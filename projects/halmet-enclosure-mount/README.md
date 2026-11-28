@@ -24,9 +24,9 @@ inside measurements: [`enclosure/`](enclosure/README.md).
 - [x] Tie points worked from above: staples replace the slot pairs that looped under the plate
 - [x] Staples softened: rounded edges, flared mouths, flat roof
 - [x] Punch-out fin dropped: the roof's 3.4 mm flat span bridges on its own
-- [ ] Print a staple, check a tie threads it and the roof bridged clean
-- [ ] Fit check in the box, then tune the box parameters
-- [ ] Final print or cut, fitted
+- [x] Print a staple, check a tie threads it and the roof bridged clean
+- [x] Fit check in the box, then tune the box parameters
+- [x] Final print or cut, fitted
 
 ## Known, and from what
 

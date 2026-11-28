@@ -38,8 +38,8 @@ Owner's, 2026-11-20. Numbered so a change can cite one.
 | R11 | The D1 mini may be bare: no male header pins assumed | one on hand is bare |
 
 Status: the order is radar (bottom), TM1637, OLED; the D1 mini lies flat on a tray behind the radar
-and TM1637, USB up, and the cable leaves through the top wall near the back (R1 to R11 met). Not yet
-printed or checked against the real monitor.
+and TM1637, USB up, and the cable leaves through the top wall near the back (R1 to R11 met). Printed and
+in use (owner, 2026-11-28); a new back plate maybe, TBD.
 
 ## Prints, PETG, no supports
 
