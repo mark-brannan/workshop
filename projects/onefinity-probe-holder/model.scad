@@ -6,7 +6,9 @@
 // The cradle is built in that frame, then mirrored and tilted (placed()). Its V side walls run on to the wall plate as fins;
 // they run horizontally into the plate and meet it through a concave fillet. One horizontal cut on the bed ends the
 // cradle, the fins and the plate; below it the probe's tip hangs free.
-// Wall-side of the probe, each fin's inner face carries a small square ledge in the pocket, just under the end of the lip's leg. Both screws sit at the top, above the cradle.
+// The support wall is a square the size of the pocket, point down in the V: the probe goes in either face down.
+// Flat face down, it rests on the square; pocket face down, the square sits in the pocket and the lip's two legs
+// hang past its upper edges. Both screws sit at the top, above the cradle.
 // Prints as installed, plate edge and foot on the bed. Every overhang is a 45 deg or steeper slope (see README).
 
 /* [Probe: owner, caliper] */
@@ -26,10 +28,10 @@ flare_from = 12;    // the flare starts this far up the V
 
 /* [Cradle] */
 tilt = 30;          // lean from vertical, top out toward the user
-v_depth = 43;       // V sides: about half the probe (side corners at 45), high enough for the ledges to reach the lip's ends
+v_depth = 43;       // V sides: about half the probe (side corners at 45)
 wall = 6;           // V arms and support wall
 front_t = 3;        // the V floor runs this far past the slot toward the wall, where the plate starts
-back_h = 56;        // support wall top above the point: past the probe's centre of mass (46 up), and the arc the arms end on clears the lip
+back_h = 56;        // the arc about the V point that the V arms' outer ends are rounded to
 
 edge_r = 2.5;       // rounding on the support wall's outer edge
 arm_r = 2;          // rounding on the V arms' top edges
@@ -40,11 +42,9 @@ keel_r = 6;         // the V's bottom rounding (cut away by the open point)
 /* [Open point: one horizontal cut, the bed, below which the probe's tip hangs free] */
 open_v = 12;        // the cut meets the support wall's face this far above the probe point; the slot's wall-side face just above the point, so no sliver of floor
 
-/* [Ledges: a small square step on each fin's inner face, wall side, in the pocket just under the end of each lip leg] */
-ledge_l = 8;        // length along the probe's edge
-ledge_in = 2;       // reach in past the probe's edge, across the face
-ledge_h = 2;        // how far it stands past the lip's face into the pocket (pocket_d deep): the pocket floor clears it by 1.8
-ledge_gap = 0.5;    // the lip leg's end sits this far above the ledge's square top
+/* [Square seat: the support wall, the pocket's size, so the pocket face can go down over it] */
+sq_gap = 1.5;       // the square's upper edges clear the lip's inner step by this, square to the edge: the V carries the probe, never the step
+sq_r = 4;           // the square's top corner rounding, clear of the pocket's milled inside corner (radius unmeasured)
 
 /* [Blend: the fins meet the plate through a concave fillet] */
 blend_r = 6;        // fillet radius where the fins meet the plate
@@ -74,12 +74,12 @@ module keel_v(h, y0 = 0) hull() {   // 90 deg V, point at y0 rounded to keel_r, 
 }
 module outer_v(h) keel_v(h + k, -k);
 module rnd(r) offset(r = r) offset(delta = -r) children();     // round the corners of a convex 2D shape
-module back_2d() intersection() {   // quarter circle: 90 deg sector about the V point, arc top at back_h; the point stays sharp
-    outer_v(back_h);
-    union() {
-        rnd(corner_r) translate([0, -k]) circle(r = back_h + k, $fn = 240);
-        intersection() { outer_v(back_h); translate([0, -k]) circle(r = 4 * corner_r); }
-    }
+// the square seat: the outer V below the seated pocket's upper edges, less sq_gap; top corner rounded, the point stays sharp
+sq_top = (pocket_s - fit_v - sq_gap) * sqrt(2);   // top corner above the probe point
+module square_2d() polygon([[0, -k], [(sq_top + k) / 2, (sq_top - k) / 2], [0, sq_top], [-(sq_top + k) / 2, (sq_top - k) / 2]]);
+module back_2d() union() {
+    rnd(sq_r) square_2d();
+    intersection() { square_2d(); translate([0, -k]) circle(r = 4 * sq_r); }
 }
 // extrude children() over 0..h with the z = 0 perimeter edge rounded to radius r (convex children only)
 module round_base(h, r, n = 10) hull() {
@@ -143,12 +143,6 @@ module fin(i) to_wall() placed() intersection() {   // the end on the arc rounde
     slab_r(w_front, w_back, edge_r) translate([0, -k]) circle(r = back_h + k, $fn = 240);
 }
 module fins() for (i = [0:1]) intersection() { fin(i); wall_side(); }
-// ledges: each a square block on the fin's inner face, from its wall-side face to ledge_h past the lip's face, rooted
-// across the flared V wall (from 1 mm inside its outer face); every face is a plane: top and inner face up, lower end 52 deg, user face 60 deg
-ledge_s1 = pocket_s - ledge_gap;   // square top, just under the lip leg's end
-ledge_w = -probe_t / 2 + fit_t + ledge_h;   // the lip's face as seated is fit_t past the slot's wall side
-module ledges() for (m = [0, 1]) placed() mirror([m, 0, 0])
-    slab(w_front, ledge_w) polygon([pe(ledge_s1 - ledge_l, 1 - wall), pe(ledge_s1, 1 - wall), pe(ledge_s1, ledge_in), pe(ledge_s1 - ledge_l, ledge_in)]);
 module fin_print() projection(cut = true) translate([0, 0, y_pf + 0.5]) rotate([-90, 0, 0]) fins();   // (x, z) on the plate face
 // Blend: each of the two fins is sliced parallel to the plate; each slice
 // grows by the fillet's offset at that distance, and consecutive slices are hulled, so the fillet is smooth.
@@ -159,28 +153,29 @@ module blend_layer(i, a) let(d = blend_r * (1 - cos(a)), o = blend_r * (1 - sin(
 module blend() for (i = [0:1], j = [0:blend_n - 1]) hull() { blend_layer(i, 90 * j / blend_n); blend_layer(i, 90 * (j + 1) / blend_n); }
 
 module holder() intersection() {
-    union() {
-        difference() {
-            union() {
-                plate();
-                fins();
-                placed() support_wall();
-                blend();
-            }
-            placed() cutter();
-            for (x = [-screw_x, screw_x], z = screw_zs) translate([x, y_pf - 30, z]) rotate([-90, 0, 0]) cylinder(d = csk_d, h = 30);   // screwdriver access
+    difference() {
+        union() {
+            plate();
+            fins();
+            placed() support_wall();
+            blend();
         }
-        ledges();
+        placed() cutter();
+        for (x = [-screw_x, screw_x], z = screw_zs) translate([x, y_pf - 30, z]) rotate([-90, 0, 0]) cylinder(d = csk_d, h = 30);   // screwdriver access
     }
     translate([-200, -200, 0]) cube(400);   // the open point's cut: the bed
 }
 
 part = "holder";    // "holder"; "probe": the probe as seated, for assembly.py; "both": preview
+probe_face = "flat";    // which face rests on the square: "flat", pocket toward the wall plate; "pocket", the probe turned face for face
 
-module probe() color("silver", 0.6) translate([0, fit_t, -fit_v * sqrt(2)]) difference() {   // resting on the V, flat face on the support wall (+w), pocket toward the wall plate
+module probe_block() difference() {   // flat face at +w, pocket at -w
     slab(-probe_t / 2, probe_t / 2) diamond();
     slab(-probe_t / 2 - 1, -probe_t / 2 + pocket_d) scale(pocket_s / probe_s) diamond();
 }
+module probe() color("silver", 0.6) translate([0, 0, -fit_v * sqrt(2)])   // resting on the V
+    if (probe_face == "pocket") translate([0, fit_t + pocket_d, 0]) rotate([0, 0, 180]) probe_block();   // pocket floor on the square
+    else translate([0, fit_t, 0]) probe_block();   // flat face on the square
 
 if (part != "probe") holder();
 if (part != "holder") placed() probe();
