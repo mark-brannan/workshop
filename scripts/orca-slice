@@ -40,7 +40,8 @@ with zipfile.ZipFile(a.model) as zin, zipfile.ZipFile(project, "w", zipfile.ZIP_
 data = out / "orca-data"
 if not data.exists() and GUI_CONF.is_dir():
     shutil.copytree(GUI_CONF, data, ignore=shutil.ignore_patterns("log", "cache", "*.lock"))
-cmd = ["orca-slicer", "--slice", "0", "--outputdir", str(out), str(project)]
+# --arrange 0: keep the model's placement (a plate's `at X Y`); the CLI otherwise re-centres it.
+cmd = ["orca-slicer", "--arrange", "0", "--slice", "0", "--outputdir", str(out), str(project)]
 if data.exists():
     cmd[1:1] = ["--datadir", str(data)]
 r = subprocess.run(cmd, cwd=out, capture_output=True, text=True)

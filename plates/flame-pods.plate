@@ -1,8 +1,8 @@
-# Three flame pods: shells down the middle, covers away from the centre (left back, left front, front right; back right empty).
+# Three flame pods centred in the rear-left quadrant (-87.5, 87.5) of the pattern plate: shells in the left column, covers in the right.
 # Rebuild with: shop plate plates/flame-pods.plate   (after `shop build projects/photocell-flame-pod`)
-projects/photocell-flame-pod/out/photocell-flame-pod_scad.stl   at 0 26
-projects/photocell-flame-pod/out/photocell-flame-pod_scad.stl   at 0 0
-projects/photocell-flame-pod/out/photocell-flame-pod_scad.stl   at 0 -26
-projects/photocell-flame-pod/out/photocell-flame-pod_cover.stl  at -80 26
-projects/photocell-flame-pod/out/photocell-flame-pod_cover.stl  at -80 -26
-projects/photocell-flame-pod/out/photocell-flame-pod_cover.stl  at 80 -26
+projects/photocell-flame-pod/out/photocell-flame-pod_scad.stl   at -120.5 115.5
+projects/photocell-flame-pod/out/photocell-flame-pod_scad.stl   at -120.5 87.5
+projects/photocell-flame-pod/out/photocell-flame-pod_scad.stl   at -120.5 59.5
+projects/photocell-flame-pod/out/photocell-flame-pod_cover.stl  at -48 115.5
+projects/photocell-flame-pod/out/photocell-flame-pod_cover.stl  at -48 87.5
+projects/photocell-flame-pod/out/photocell-flame-pod_cover.stl  at -48 59.5
