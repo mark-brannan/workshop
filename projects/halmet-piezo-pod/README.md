@@ -22,7 +22,7 @@ snap-on lid; no seal. The flanged buzzer sits inside, stacked over the module; o
 - [x] Box and lid: `model.scad`, `part-lid.scad`, tests, renders, 3MFs
 - [x] XY-MOS board calipered and photographed
 - [ ] Solder a 2-pin header to the module's J1 trigger pads, on the bench
-- [ ] Print box and lid; fit, wire, screw up
+- [ ] Redesign from scratch: this box blocks too much sound and its vent holes are not exposed (owner, 2026-11-28)
 
 ## Known, and from what
 
