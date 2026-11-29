@@ -66,6 +66,8 @@ mound_top = 10;     // its flat top, level with the top of the nut; the sides sw
 lid_round = 0.6;    // roundover on the lid plate's top edge; the mounds fall to it, so the edge is one height all round
 step = 0.1;         // curved faces are built in slabs this thick, finer than a layer
 flange_t = 2;       // spigot flange, clamped flat between fan and floor
+flange_r = 5;       // flange corner radius: 2 more than the socket's 3, so the corner never finds the socket's corner (owner, 2026-11-29: a little bigger). At 5 the M4 hole keeps 1.26 of flange outside it on the diagonal; 6 leaves 0.84
+flange_lead = 0.6;  // 45 deg chamfer round the flange's top edge as printed: the edge that goes down into the socket first (owner, 2026-11-29)
 flange_fit = 1.2;   // flange to fan socket, each side: keeps the flange at its printed 79.6 in the 82.0 socket (was 0.6 in an 80.8 socket; at 0.2 the first print pushed the box sides out, owner, 2026-11-29). The screws locate it, not the socket
 thread_gap = 1.1;   // floor hole to the spigot's rib crest, each side: keeps the printed box's 81.2 hole (owner, 2026-11-29); it only passes the thread
 
@@ -77,7 +79,7 @@ divider = 1.6;      // fan bay to pocket: separates, carries nothing (4 lines)
 floor_t = 2;        // fan sits on it; the screws clamp at the corners
 plate_t = 2.5;      // lid: the whole unit hangs from it via the collar
 pocket = 40;        // controller pocket, inside, along +X beside the fan bay: board 33 plus 3.5 each side
-r = 6;              // vertical edge rounding
+r = 5;              // vertical edge rounding; was 6. The fan binds at the socket's rounded corners (owner, 2026-11-29), and the socket's corner is r less the wall: 3, was 4. That gives the corner room without more width (owner: tweak the radius, 82.6 is too much)
 bed_chamfer = 0.8;  // 45 deg chamfer round every part's bed edge: takes up elephant's foot. The box has one and came out at its drawn 85.8; the lid and flange had none and came out 0.9 and up to 0.7 over (owner, caliper, 2026-11-29)
 fillet = 2;         // pocket floor and front corners
 corner_r = r - wall; // socket corners and the pocket's back corners: inside the rounded outside corners the wall keeps its thickness; a square one thins it to 0.3
@@ -186,12 +188,12 @@ module lid() {
   }
 }
 
-module flange_square() { w = sock - 2 * flange_fit; translate([-w / 2, -w / 2]) rrect(w, w, corner_r); }
+module flange_square() { w = sock - 2 * flange_fit; translate([-w / 2, -w / 2]) rrect(w, w, flange_r); }
 module spigot() {
   // z = 0 on the flange face under the fan (the bed when printed); the spigot grows up (down, installed), through the floor
   difference() {
     union() {
-      hull() { linear_extrude(e) offset(-bed_chamfer) flange_square(); translate([0, 0, bed_chamfer]) linear_extrude(flange_t - bed_chamfer) flange_square(); }
+      hull() { linear_extrude(e) offset(-bed_chamfer) flange_square(); translate([0, 0, bed_chamfer]) linear_extrude(flange_t - bed_chamfer - flange_lead) flange_square(); translate([0, 0, flange_t - e]) linear_extrude(e) offset(-flange_lead) flange_square(); }
       translate([0, 0, flange_t - e]) generic_threaded_rod(d = spigot_d, l = floor_t + spigot_h, pitch = pitch, profile = rib, left_handed = true, end_len = 1, anchor = BOTTOM);
     }
     translate([0, 0, -e]) cylinder(d = spigot_bore, h = flange_t + floor_t + spigot_h + 2 * e);
