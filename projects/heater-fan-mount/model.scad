@@ -27,8 +27,9 @@ pitch = 15;         // ESTIMATE, owner: 15-19; measure 10 turns at the boat
 rib_h = 2;          // helical rib that sits between the duct's wire turns
 spigot_h = 25;
 spigot_wall = 2;     // tube inside the duct: holds shape, no load beyond the duct's own grip
-spigot_d = duct_id - 0.2 + 2 * rib_h;   // rib crest; the core is a snug slip inside the wire
-spigot_bore = duct_id - 0.2 - 2 * spigot_wall;
+duct_fit = 1.2;     // core under duct_id: at 0.2 (core 76.0, crest 80.0) the printed spigot was too big, a tight fit only on the hose's fresh-cut end (owner, 2026-11-28); 1 mm off the diameter
+spigot_d = duct_id - duct_fit + 2 * rib_h;   // rib crest
+spigot_bore = duct_id - duct_fit - 2 * spigot_wall;
 // rib profile in pitch units: x along the axis, y radial from the crest; 45 deg flanks print upright
 rib = [[-1/2, -rib_h / pitch], [-(1.5 + rib_h) / pitch, -rib_h / pitch], [-1.5 / pitch, 0], [1.5 / pitch, 0], [(1.5 + rib_h) / pitch, -rib_h / pitch], [1/2, -rib_h / pitch]];
 

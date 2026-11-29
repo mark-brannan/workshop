@@ -63,4 +63,4 @@ The halmet-enclosure-mount model uses 41 x 23 with holes 37.5 x 19 for the TM163
 | DIN clip (preferred, low profile) | Printables 420009, `din_clip_heat_insert.stl`, printed apart, two M3 heat-insert holes 51 mm apart across the rail (model x = 5 and 56, rail centre 27.05), on the clip's centre line; the mount screws on with M3 countersunk | owner's choice of design |
 | Fan GDA8025 IP68, 12 V | 80 x 80 x 25 (~24.5 owner); holes 71.5 square, M4; air bore 76 | vendor drawing; owner (thickness) | [heater-fan-mount](projects/heater-fan-mount/) |
 | Diesel heater bottom rim | ~75.4 outside: a 76 bore was near a friction fit; unmeasured | owner | [heater-fan-mount](projects/heater-fan-mount/) |
-| 3" flex duct, wire helix | 76.2 ID nominal; right-hand wire, pitch 15-19 (estimate) | owner | [heater-fan-mount](projects/heater-fan-mount/) |
+| 3" flex duct, wire helix | 76.2 ID nominal, real one smaller: a 76.0 core with 80.0 rib crest is too big (owner, 2026-11-28); right-hand wire, pitch 15-19 (estimate) | owner | [heater-fan-mount](projects/heater-fan-mount/) |
