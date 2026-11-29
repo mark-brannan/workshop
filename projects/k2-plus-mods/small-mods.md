@@ -1,0 +1,93 @@
+# K2 Plus small mods
+
+What was found on 2026-11-29 for the small convenience mods, one section per mod.
+Listing facts were read from each site by a search agent; nothing here is tried on this printer unless it says measured.
+The owner's words are marked (owner). The rear exhaust has its own doc: [rear-exhaust.md](rear-exhaust.md).
+
+Why these matter: the printer's screen log holds 30 CFS errors since 2026-11-16. 25 are feed blockages
+(`key835`, `key836`, slot 1A) on 16 and 17 Nov; 5 are `key852` between 18 and 25 Nov. The blockage was never fixed;
+jobs have run from the spool since.
+
+## Nozzle wiper
+
+- Wanted (owner): a PTFE tube, Bambu style, with a brass brush; no metal plate. On hand: cheap plastic-handled
+  brass brushes to cut up, plenty of PTFE tube, one spare new Creality wiper assembly.
+- The printer's wipe move, read from `box.cfg`: X160 to X170 at Y374 (`clean_pos_left_x`, `clean_pos_right_x`,
+  `clean_pos_middle_y`). Nozzle height during the wipe: unread.
+- Stock pad interface, measured from the holder mesh in Printables 1790982 ("Creality K2 silicone wiper"; whether
+  the Plus pad is the same is unverified): recess 18.4 x 12.7 x 1.0, two 4.5 holes 5.55 apart, an 11.5 x 6.0
+  stadium pocket between.
+- Not yet in hand: the spare assembly's own shape. One photo from above with calipers on pad length, width and
+  height above its base.
+
+| Published | What it is | Why not as is |
+|---|---|---|
+| [Creality Cloud brass wiper mod](https://www.crealitycloud.com/model-detail/k2-plus-brass-wiper-mod) | brush cut in half; a "no cut" version clips on the stock wiper; 2-3 g | brush only, no tube |
+| [Extended brush remix](https://www.crealitycloud.com/model-detail/k2-plus-brass-wiper-remix-extended-brush-version) | long bristles; optional `clean_pos_right_x` 170 to 178 | brush only |
+| [Wiping brass brush upgrade](https://www.crealitycloud.com/model-detail/k2-plus-wiping-brass-brush-upgrade) | the owner's example | paid; metal plate |
+| [MakerWorld 1292657](https://makerworld.com/en/models/1292657) | takes the bought Bambu X1/P1 wiper | that wiper has a metal bracket (unverified) |
+| [Printables 1739044](https://www.printables.com/model/1739044) | all-printed spring with a PTFE tube | for the K2 mount; fit on the Plus unverified |
+
+## Tube into the toolhead
+
+- Wanted (owner): the long arc over the small add-on. ASA-CF has broken inside the tube at least once. The
+  drag-chain clips tried earlier pinched the tube.
+- No published long arc works without a lid riser.
+
+| Published | Needs | Notes |
+|---|---|---|
+| [PTFE swingarm, 1304825](https://www.printables.com/model/1304825-k2-plus-ptfe-swingarm) | a flat-walled lid riser drilled for M3 and for the tube; 3 M3x15, 2 M4x10, 1 M4x30 and nylock, a 9/32 in x 2 in spring, M4 tap, glue | at least 14.5 in of tube from the arm to the extruder; the long arm crept at chamber temperature, so the author added a short one; untested with a CFS |
+| [Bowden strain add-on v2, 1208583](https://www.printables.com/model/1208583-creality-k2-plus-add-on-to-prevent-extruder-bowden) | nothing | small; tube hole prints tight; 11 makes |
+| [Chain cover with tube holder, 1211984](https://www.printables.com/model/1211984-creality-k2-plus-cable-chain-cover-with-tube-holde) | stock screws | replaces the stock cover |
+| [Extruder tube guide, 1431354](https://www.printables.com/model/1431354) | author advises a riser of 50 mm or more | |
+| [Re-routed chain, MakerWorld 2621446](https://makerworld.com/en/models/2621446) | no riser | a longer chain with a feed-tube bracket; "K2 series"; a bigger job |
+
+## Filament buffer and Y union
+
+- Wanted (owner): the buffer in a snap-in, snap-out holder at the left rear, which is easier to reach than the
+  middle of the back; a Y so the CFS and the spool both stay connected. New clear PTFE is fine.
+- The side spool holder is off the printer (see Spool dry box), so its two M4 holes are free.
+- No published mount is verified as left rear.
+
+| Published | Where | Notes |
+|---|---|---|
+| [Clip-in buffer holder, 1316387](https://www.printables.com/model/1316387-k2-plus-cfs-filament-buffer-holder) | stock mid-rear, the buffer's own screws | six fingers, no tools; needs supports; 120 x 41 x 33.3, 31.9 cm3 |
+| [Vertical buffer mount, 1877354](https://www.printables.com/model/1877354-k2-plus-vertical-filament-buffer-spool-holder-moun) | rear panel, rear-right corner seen from the front, on the spool holder bracket's two screws (M4x12) | the same clip; whether it works with the spool holder removed is not stated; 60.9 x 33.3 x 120, 40.4 cm3 |
+| [Y splitter, 1109060](https://www.printables.com/model/1109060-creality-k2-plus-cfs-y-splitter) | cut into the tube feeding the printer inlet | 3 PC4-M10; one bumpy-junction report; 1508 downloads |
+| [Y coupling, 1166317](https://www.printables.com/model/1166317-k2-plus-cfs-y-coupling) | replaces the rear tube coupling; CFS below, spool above | press-in fittings popped out twice, one cracked; prints upright |
+| [2-into-1 union, 1163166](https://www.printables.com/model/1163166-k2-plus-k1-max-cfsk2-pro-2-into-1-accessory-filame) | not stated | PC4-M10 or PC4-M6; one buffer spring bound until the tube got a loop |
+
+The Y is plumbing only. The screen switches CFS printing back on when idle and after a Klipper restart
+([printer-notes.md](printer-notes.md)).
+
+## Spool dry box
+
+- The spool is the default feed and hangs in open air; ASA-CF is on it now, PETG sat on it a week or more.
+- The space (owner): the printer sits on an HDPE sheet on cabinet slides and slides out of a narrow bay. A stud is
+  hard against the left. On the right a building post leaves too little room for the spool holder, so the holder
+  is on a wall beam nearby, the only place it fit. The owner sees no good way to put a box on the HDPE: it would
+  need a long tube run up and around the back.
+- Wanted (owner): a custom-sized clear acrylic box, solvent welded, in place of a food container. The reusable
+  desiccant is on hand.
+- Nothing published is for the K2 Plus spool holder. Generic: [cereal-container box, 1261482](https://www.printables.com/model/1261482-upside-down-praki-cereal-container-dry-box-version).
+- Needed before any design: photos of the holder on its beam and of the tube's run with the printer in and out;
+  the beam's width and depth; the free space around the spool.
+
+## Runout on spool jobs
+
+- The toolhead's own sensor read "filament detected" during an ASA-CF spool job on 2026-11-29 (measured,
+  `shop printer`). It read empty once with PETG loaded (2026-11-18, [printer-notes.md](printer-notes.md)).
+- `shop watch` switches that sensor off when it starts a spool job (`src/shop/printwatch.py`,
+  `SET_FILAMENT_SENSOR SENSOR=filament_sensor ENABLE=0`), so a spool that runs out prints air.
+- Untested: whether a runout pauses cleanly with CFS printing off. The risk of leaving it on is a false pause.
+
+## Nozzle camera
+
+[Mount, 1268383](https://www.printables.com/model/1268383-k2-plus-nozzle-camera-mount): a USB endoscope with its head off the
+board, viewed on a Raspberry Pi running Motion; M2.6x20 screws and Y-axis spacers ("You will break your door glass
+if you don't"); no shroud fits; the author trimmed the extruder.
+
+## Drag chain link
+
+Built: [k2-drag-chain-link](../k2-drag-chain-link/README.md). A whole bought chain is listed by one reseller as
+205990621, PA66; Creality's own parts list has none (unverified).
