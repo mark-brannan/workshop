@@ -12,9 +12,9 @@ A PWM board in a pocket beside the fan sets the speed from a knob on the cabin f
 
 | Part | File | Prints | Volume |
 |---|---|---|---|
-| Box: fan socket and controller pocket | `part-box.scad` | floor down, open top up, 0.8 mm 45° chamfer round the bed edge; the round knob hole (7.5) bridges its own crown; one-line 45° webs from both sides hold up the gland hole's crown, cut it out after printing; a 3 mm square LED window right of the knob, filled with clear epoxy or CA from inside against tape on the cabin face (its 3 mm top bridges; the fill covers it) | 39.9 cm³ |
-| Lid with the 76 mm collar | `part-lid.scad` | plate down | 32.2 cm³ |
-| Spigot: flange and duct thread | `part-spigot.scad` | flange down | 18.8 cm³ |
+| Box: fan socket and controller pocket | `part-box.scad` | floor down, open top up, 0.8 mm 45° chamfer round the bed edge; the round knob hole (7.5) bridges its own crown; one-line 45° webs from both sides hold up the gland hole's crown, cut it out after printing; a 3 mm square LED window right of the knob, filled with clear epoxy or CA from inside against tape on the cabin face (its 3 mm top bridges; the fill covers it) | 40.9 cm³ |
+| Lid with the 76 mm collar | `part-lid.scad` | plate down | 27.1 cm³ |
+| Spigot: flange and duct thread | `part-spigot.scad` | flange down | 18.4 cm³ |
 | **Gauge, prints first** | `part-gauge.scad` | ring faces down | 23.5 cm³ |
 
 Every part prints in its model orientation. The knob face prints as a vertical wall, so it shows layer lines, not the plate's texture.
@@ -38,11 +38,12 @@ The fan's own lead leaves its frame near the gland end and cannot wrap past the 
 | Heater rim, outside | ~75.4 (collar bore 76.0) | owner: a 76 bore was near a friction fit on the old part. **Unmeasured**: gauge |
 | Duct wire pitch | 15, left-hand | pitch owner estimate, 15-19; hand seen on the hose (owner, 2026-11-29), was assumed right. **Unmeasured**: gauge |
 | Duct ID | 76.2 nominal; real hose smaller | spigot core 76.0 / rib crest 80.0 was too big, tight only on the hose's fresh-cut end (owner, 2026-11-28); now core 75.0, crest 79.0 (`duct_fit` 1.2). **Unmeasured**: the next print is the test |
-| Fan | 80 x 80 x 25, holes 71.5 square, bore 76 | GDA8025 IP68 vendor drawing; thickness ~24.5 owner; holes match an earlier test print |
+| Fan | 80 x 80 x 25, holes 71.5 square, bore 76 | GDA8025 IP68 vendor drawing; thickness ~24.5 owner; holes match an earlier test print. Width and corner radius **uncalipered** |
+| Fan socket | 82.0 square (`fit` 1.0 each side); box 127.6 x 87.0 outside | at 80.8 (printed 80.7) the fan was too tight (owner, 2026-11-29); where it bound is not recorded. 80.8 had stood since the first model; rounding the socket corners to radius 4 (2026-11-28) took 1.65 off the centre-to-corner reach, 57.13 to 55.48, so a fan corner sharper than radius 2.6 no longer entered. At 82.0 the reach is 56.33: radius 0.6 or more enters. The screws locate the fan, not the socket. The flange stays 79.6 (`flange_fit` 1.2), so the printed spigot still fits; a lid printed for the 85.8 box bolts on 0.6 shy of the edge all round. **Unproven**: the next box print is the test |
 | Controller | 1803BK PWM board, 32 x 32 (35 with break-off edge), holes ~26 square | listing; not calipered |
 | Pot shaft above the board | 7 | **estimate** |
 | Pot shaft across the board | centred | owner: the knob is centred on the module, so knob, standoffs and pocket share one centre line; pocket 40 wide |
 | PG9 gland | thread 15.2, hole 16 | catalogue typical, **unmeasured** |
-| Socket, flange and back pocket corners | radius 4: outside radius 6 less the 2 wall | the wall keeps its thickness round the corner. Fan's own corner radius **unmeasured**: 2.7 or more fits |
+| Socket, flange and back pocket corners | radius 4: outside radius 6 less the 2 wall | the wall keeps its thickness round the corner. Fan's own corner radius **unmeasured**: 0.6 or more fits the 82.0 socket |
 | First print, as printed | box 85.8 outside (drawn 85.8), socket 80.7 (80.8); lid 86.7 (85.8); flange 81.1 / 80.7 (80.4) | owner, caliper, 2026-11-29. The box has a 0.8 bed chamfer and came out true; the lid and flange had none. Both now have it, and the flange is 79.6 |
 | Walls | 2 shell, 3 knob face, 1.6 divider, 2.5 lid and flange | set by each wall's job; no structural load beyond the unit's own weight |

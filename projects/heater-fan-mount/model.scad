@@ -19,7 +19,7 @@ fan = 80;
 fan_t = 25;
 fan_holes = 71.5;   // square, matches the v4 test print
 fan_bore = 76;      // air path
-fit = 0.4;          // fan to socket, each side
+fit = 1.0;          // fan to socket, each side: socket 82.0. At 0.4 (80.8, printed 80.7) the fan was too tight (owner, 2026-11-29); the fan's 80 is the vendor drawing, uncalipered. The four screws locate the fan, not the socket. With the socket's radius-4 corners, 1.0 passes a fan corner of radius 0.6 or more; 0.4 needed 2.6
 
 /* [Duct: 3" flex, wire helix left-hand, pitch 15-19 (owner's estimate: residential HVAC or marine blower hose)] */
 duct_id = 76.2;     // 3" nominal, at the wire
@@ -65,7 +65,7 @@ mound_top = 10;     // its flat top, level with the top of the nut; the sides sw
 lid_round = 0.6;    // roundover on the lid plate's top edge; the mounds fall to it, so the edge is one height all round
 step = 0.1;         // curved faces are built in slabs this thick, finer than a layer
 flange_t = 2;       // spigot flange, clamped flat between fan and floor
-flange_fit = 0.6;   // flange to fan socket, each side; at 0.2 the first print pushed the box sides out (owner, 2026-11-29): the flange is the first layers, so first-layer squish takes the gap. The screws locate it, not the socket
+flange_fit = 1.2;   // flange to fan socket, each side: keeps the flange at its printed 79.6 in the 82.0 socket (was 0.6 in an 80.8 socket; at 0.2 the first print pushed the box sides out, owner, 2026-11-29). The screws locate it, not the socket
 thread_gap = 1.1;   // floor hole to the spigot's rib crest, each side: keeps the printed box's 81.2 hole (owner, 2026-11-29); it only passes the thread
 
 /* [Shell] */
