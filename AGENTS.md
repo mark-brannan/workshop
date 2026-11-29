@@ -70,6 +70,19 @@ All unmeasured. `projects/calibration/` fills this table. **Nothing ships on a g
 | K40 kerf, 3 mm acrylic | unmeasured | |
 | Router end-mill runout | unmeasured | |
 
+## Measurements and fits
+
+A dimension is in pen or in pencil. Pen: the user measured it, or said it with confidence. It is recorded the day it is given, with its date. Pencil: a guess, a feel, a listing, a vendor drawing. It is recorded as that and stays adjustable. A first design runs on pencil.
+
+What the user says in words is kept in those words: "close, probably slightly less, like 24.5"; "all four seem fine". A feel is never rounded into a number, and a hedge is never dropped to make a row look measured.
+
+- **A pencil dimension is weighed, not chased.** For each one a fit turns on, the README says what a millimetre of error does to the part: nothing, an edge to sand, a reprint. The agent works that out before any ask to measure. The ask is made only where the reading would change a decision or save a reprint, and it says which. An agent's wish for certainty is not a reason to ask.
+- **Every mating pair names its fit and its clearance.** Slip is the default, and loose: printer tolerances, not machinist's. A pair that could land in a transition fit, or in an interference fit by accident, is flagged. Interference is by design only. Clearances come from the fit-numbers table above as it fills.
+- **Every stack has one clamp surface.** Along a screw's axis the README says which face stops the lid and what gap every other face keeps.
+- **A stand-in is the part's real outline:** corners, thickness, leads. A test seats each stand-in in its cavity with the stated clearance on every axis, and runs again when a mating face changes.
+- **The gauge proves each pencil fit before the full print.** It is a thin slice of every socket whose fit rests on pencil, with its corners, its holes and the real wall at any nut. The full print proves the assembly; it is never the first test of a fit.
+- **Cheap prints first.** Orientation and supports are settled on a small, fast print, and every fit that print offers is tried on it and listed before the model changes.
+
 ## Repo rules
 
 - Tools differ from box to box. `shop doctor` lists this one's; a build skips what the box lacks, never fails on it.
