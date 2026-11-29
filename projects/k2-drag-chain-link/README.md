@@ -26,6 +26,25 @@ The model is a published one, unchanged: drofmij's "K2 Toolhead Drag Chain Link 
 | Channel inside | 10.0 wide, 13.0 high, open top |
 | Clip | 7.75 x 19.0 x 3.8 |
 
+## Compared with a link used on a K2 Plus (2026-11-29)
+
+jpabuyer's "K2 Plus Drag Chain", [Thingiverse 7049040](https://www.thingiverse.com/thing:7049040), CC BY-SA, is photographed as a whole chain on a K2 Plus, joined to the stock end piece at the toolhead.
+Its joint agrees with this link's within 0.6 mm: evidence, not proof, that this link fits the K2 Plus chain.
+Read from its `chain-K2Plus.3mf` with the slicer-added parts joined and cut; the file is not kept here.
+
+| Feature, mm | This link | jpabuyer's |
+|---|---|---|
+| Pitch | 16.0 | 16.9 |
+| Pin diameter | 4.8 | 5.0 |
+| Socket | 5.25 | 5.2 |
+| Pin-end body width | 14.0 | 14.0 |
+| Gap the pin end enters | 13.5 | 14.1 |
+| Width over the pins | 17.5 | 17.1 |
+| Channel inside, wide | 10.0 | 11.0, 9.6 at its gussets |
+| Overall | 27.5 x 17.5 x 15.0 | 30.2 x 18.1 x 14.3 |
+
+jpabuyer's has an open top and no clip; its file holds 40 links, 1.6 cm3 each.
+
 ## Print
 
 - Pose: as published, link floor down, clip flat.
