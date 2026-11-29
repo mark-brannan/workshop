@@ -44,4 +44,5 @@ The fan's own lead leaves its frame near the gland end and cannot wrap past the 
 | Pot shaft across the board | centred | owner: the knob is centred on the module, so knob, standoffs and pocket share one centre line; pocket 40 wide |
 | PG9 gland | thread 15.2, hole 16 | catalogue typical, **unmeasured** |
 | Socket, flange and back pocket corners | radius 4: outside radius 6 less the 2 wall | the wall keeps its thickness round the corner. Fan's own corner radius **unmeasured**: 2.7 or more fits |
+| First print, as printed | box 85.8 outside (drawn 85.8), socket 80.7 (80.8); lid 86.7 (85.8); flange 81.1 / 80.7 (80.4) | owner, caliper, 2026-11-29. The box has a 0.8 bed chamfer and came out true; the lid and flange had none. Both now have it, and the flange is 79.6 |
 | Walls | 2 shell, 3 knob face, 1.6 divider, 2.5 lid and flange | set by each wall's job; no structural load beyond the unit's own weight |

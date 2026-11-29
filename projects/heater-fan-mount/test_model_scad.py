@@ -284,3 +284,11 @@ def test_printed_lid_and_spigot_seat_on_printed_box(box, lid, spigot, tmp_path):
     low.apply_translation([0, 0, FAN_Z])
     assert np.isclose(low.bounds[0][2], -P["spigot_h"], atol=0.1)  # the duct thread hangs clear below the flat bottom
     assert np.isclose(ray_hits(low, (HOLE - 6, HOLE - 6, 20), (0, 0, -1))[-1][2], P["floor_t"], atol=0.05)  # flange on the floor
+
+
+def test_lid_and_flange_bed_edges_chamfered(lid, spigot):
+    # elephant's foot: unchamfered, the lid came out 0.9 over and the flange up to 0.7 (owner, 2026-11-29)
+    c = P["bed_chamfer"]
+    for part, edge in ((lid, W / 2), (spigot, FLANGE / 2)):
+        assert np.isclose(ray_hits(part, (0, edge - 0.3, -10), (0, 0, 1))[0][2], c - 0.3, atol=0.05)
+        assert np.isclose(ray_hits(part, (0, edge - c - 0.3, -10), (0, 0, 1))[0][2], 0, atol=0.02)

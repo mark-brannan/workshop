@@ -75,7 +75,7 @@ floor_t = 2;        // fan sits on it; the screws clamp at the corners
 plate_t = 2.5;      // lid: the whole unit hangs from it via the collar
 pocket = 40;        // controller pocket, inside, along +X beside the fan bay: board 33 plus 3.5 each side
 r = 6;              // vertical edge rounding
-bed_chamfer = 0.8;  // 45 deg chamfer round the box's bed edge: takes up elephant's foot, a clean line at the spigot seam
+bed_chamfer = 0.8;  // 45 deg chamfer round every part's bed edge: takes up elephant's foot. The box has one and came out at its drawn 85.8; the lid and flange had none and came out 0.9 and up to 0.7 over (owner, caliper, 2026-11-29)
 fillet = 2;         // pocket floor and front corners
 corner_r = r - wall; // socket corners and the pocket's back corners: inside the rounded outside corners the wall keeps its thickness; a square one thins it to 0.3
 boss_fillet = 1.2;  // flare at the foot of each board standoff
@@ -146,7 +146,7 @@ module box() {
 
 // the plate, its top edge rounded over
 module lid_plate() {
-  linear_extrude(plate_t - lid_round) footprint();
+  hull() { linear_extrude(e) offset(-bed_chamfer) footprint(); translate([0, 0, bed_chamfer]) linear_extrude(plate_t - lid_round - bed_chamfer) footprint(); }
   for (k = [0 : round(lid_round / step) - 1]) let (zr = (k + 1) * step)
     translate([0, 0, plate_t - lid_round + k * step - e]) linear_extrude(step + e) offset(delta = -(lid_round - sqrt(max(0, lid_round * lid_round - zr * zr)))) footprint();
 }
@@ -184,7 +184,7 @@ module spigot() {
   // z = 0 on the flange face under the fan (the bed when printed); the spigot grows up (down, installed), through the floor
   difference() {
     union() {
-      linear_extrude(flange_t) flange_square();
+      hull() { linear_extrude(e) offset(-bed_chamfer) flange_square(); translate([0, 0, bed_chamfer]) linear_extrude(flange_t - bed_chamfer) flange_square(); }
       translate([0, 0, flange_t - e]) generic_threaded_rod(d = spigot_d, l = floor_t + spigot_h, pitch = pitch, profile = rib, left_handed = false, end_len = 1, anchor = BOTTOM);
     }
     translate([0, 0, -e]) cylinder(d = spigot_bore, h = flange_t + floor_t + spigot_h + 2 * e);
