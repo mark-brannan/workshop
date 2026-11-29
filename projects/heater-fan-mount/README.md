@@ -12,7 +12,7 @@ A PWM board in a pocket beside the fan sets the speed from a knob on the cabin f
 
 | Part | File | Prints | Volume |
 |---|---|---|---|
-| Box: fan socket and controller pocket | `part-box.scad` | floor down, open top up, 0.8 mm 45° chamfer round the bed edge; the round knob hole (7.5) bridges its own crown; one-line 45° webs from both sides hold up the gland hole's crown, cut it out after printing; a 3 mm square LED window right of the knob, filled with clear epoxy or CA from inside against tape on the cabin face (its 3 mm top bridges; the fill covers it) | 38.7 cm³ |
+| Box: fan socket and controller pocket | `part-box.scad` | floor down, open top up, 0.8 mm 45° chamfer round the bed edge; the round knob hole (7.5) bridges its own crown; one-line 45° webs from both sides hold up the gland hole's crown, cut it out after printing; a 3 mm square LED window right of the knob, filled with clear epoxy or CA from inside against tape on the cabin face (its 3 mm top bridges; the fill covers it) | 39.9 cm³ |
 | Lid with the 76 mm collar | `part-lid.scad` | plate down | 32.2 cm³ |
 | Spigot: flange and duct thread | `part-spigot.scad` | flange down | 18.8 cm³ |
 | **Gauge, prints first** | `part-gauge.scad` | ring faces down | 23.5 cm³ |
@@ -43,4 +43,5 @@ The fan's own lead leaves its frame near the gland end and cannot wrap past the 
 | Pot shaft above the board | 7 | **estimate** |
 | Pot shaft across the board | centred | owner: the knob is centred on the module, so knob, standoffs and pocket share one centre line; pocket 40 wide |
 | PG9 gland | thread 15.2, hole 16 | catalogue typical, **unmeasured** |
+| Socket, flange and back pocket corners | radius 4: outside radius 6 less the 2 wall | the wall keeps its thickness round the corner. Fan's own corner radius **unmeasured**: 2.7 or more fits |
 | Walls | 2 shell, 3 knob face, 1.6 divider, 2.5 lid and flange | set by each wall's job; no structural load beyond the unit's own weight |

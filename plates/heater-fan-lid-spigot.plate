@@ -1,0 +1,4 @@
+# Heater fan mount lid and spigot, one ASA-CF job, either side of the bed centre with room for a 10 mm brim each.
+# Rebuild with: shop plate plates/heater-fan-lid-spigot.plate   (after `shop build projects/heater-fan-mount`)
+projects/heater-fan-mount/out/heater-fan-mount_lid.stl      at 0 55
+projects/heater-fan-mount/out/heater-fan-mount_spigot.stl   at 0 -55

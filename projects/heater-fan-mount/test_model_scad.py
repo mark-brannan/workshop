@@ -9,6 +9,7 @@ import pytest
 import trimesh
 from shop.scad import build_scad, find_openscad
 from shop.testing import ray_hits, seated_overlap
+from shop.thinwall import thin_spots
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
@@ -91,6 +92,12 @@ def test_box_ceilings_only_in_the_two_holes(box):
     win_z = P["floor_t"] + 3 + 1.6 + 1  # the LED window's 3 mm top: accepted, the clear fill covers it
     in_win = (c[:, 1] < Y0 + P["front"] + 0.01) & (abs(c[:, 2] - win_z - P["led_win"] / 2) < 0.05) & (abs(c[:, 0] - (POCKET_X + P["board"] / 2 - P["led_x"] + P["led_shift"])) < P["led_win"] / 2 + 0.05)
     assert (in_pot | in_gland | in_win).all(), c[~(in_pot | in_gland | in_win)][:5]
+
+
+def test_no_wall_thins_under_a_line(box, lid, spigot):
+    # the square socket corner inside the rounded back-left corner left 0.34 mm: the print opened there
+    for part in (box, lid, spigot):
+        assert thin_spots(part) == []
 
 
 def test_box_bed_edge_chamfered(box):
