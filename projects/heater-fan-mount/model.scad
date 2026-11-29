@@ -43,7 +43,7 @@ slots = 6;          // fingers the hose clamp pulls in
 board = 33;
 board_holes = 26;
 pot_z = 7;          // UNMEASURED: pot shaft centre above the board's top
-pot_bushing = 7.5;  // M7 bushing through the wall; the pot is centred on the board (owner), so knob, board and pocket share one X
+pot_bushing = 8;    // M7 bushing, 0.5 each side: printed holes come undersize, the nut clamps it through the wall; the pot is centred on the board (owner), so knob, board and pocket share one X
 knob_d = 15.5;      // knob skirt, owner: the LED window stays clear of it
 led_x = 8.5;        // indicator LED from the module's right edge, seen from the cabin (owner)
 led_win = 3;        // LED window aperture, square to the face; its 3 mm top bridges, then the fill covers it
@@ -55,6 +55,7 @@ gland = 16;         // PG9 cable gland for the 12 V feed (thread 15.2, printed h
 /* [Screws: the fan's own M4 countersunk; owner: 35 overall, 32.5 threaded] */
 screw_l = 35;
 head_d = 7.3;       // countersink at the bed: the head is 6.7 across (owner), plus 0.6 since printed holes come undersize
+screw_hole = 4.8;  // M4 through floor, flange and lid: 0.4 each side, printed holes come undersize and three printed parts stack on the fan's holes
 nut_h = 2.8;        // M4 hex nut, on top of the lid (owner)
 nut_sink = 1;       // hex pocket into the lid's top: holds the nut against turning, one screwdriver from below
 nut_d = 8.5;        // pocket across the hex's corners: a 7 mm nut, plus allowance since printed holes come undersize
@@ -64,7 +65,7 @@ lid_round = 0.6;    // roundover on the lid plate's top edge; the mounds fall to
 step = 0.1;         // curved faces are built in slabs this thick, finer than a layer
 flange_t = 2;       // spigot flange, clamped flat between fan and floor
 flange_fit = 0.6;   // flange to fan socket, each side; at 0.2 the first print pushed the box sides out (owner, 2026-11-29): the flange is the first layers, so first-layer squish takes the gap. The screws locate it, not the socket
-thread_gap = 0.6;   // floor hole to the spigot's rib crest, each side
+thread_gap = 1.1;   // floor hole to the spigot's rib crest, each side: keeps the printed box's 81.2 hole (owner, 2026-11-29); it only passes the thread
 
 /* [Shell] */
 wall = 2;           // box sides and collar: enclosure only (0.3 inH2O is nothing); thin collar fingers flex under the clamp
@@ -117,7 +118,7 @@ module box() {
       method = "circle", radius = [fillet, fillet, corner_r, corner_r], $fn = 32), height = H, bottom = os_circle(r = fillet), steps = 8);
     // the threaded spigot passes down through; the floor's corners stop its flange. Kept inside the socket's walls.
     translate([0, 0, -e]) linear_extrude(floor_t + 2 * e) intersection() { circle(d = spigot_d + 2 * thread_gap); square(sock - 2 * e, center = true); }
-    holes(4.4, floor_t + 2 * e);
+    holes(screw_hole, floor_t + 2 * e);
     countersinks();
     // fan wires into the pocket: a notch in the divider, open at the top
     translate([W / 2 - wall - e, wire_y - 3, H - 4]) cube([divider + 2 * e, 6, 4 + e]);
@@ -174,7 +175,7 @@ module lid() {
     translate([0, 0, -e]) cylinder(d = fan_bore, h = plate_t + 2 * e);
     translate([0, 0, plate_t]) cylinder(d = rim_d + 2 * collar_fit, h = rim_grip + e);   // the rim lands on the plate
     for (i = [0:slots - 1]) rotate(i * 360 / slots + 30) translate([0, -1, plate_t + 5]) cube([od, 2, rim_grip]);
-    holes(4.4, plate_t + 2 * e);
+    holes(screw_hole, plate_t + 2 * e);
     for (x = [-1, 1], y = [-1, 1]) translate([x * fan_holes / 2, y * fan_holes / 2, plate_t - nut_sink]) cylinder(d = nut_d, h = nut_h + e, $fn = 6);
   }
 }
@@ -188,7 +189,7 @@ module spigot() {
       translate([0, 0, flange_t - e]) generic_threaded_rod(d = spigot_d, l = floor_t + spigot_h, pitch = pitch, profile = rib, left_handed = false, end_len = 1, anchor = BOTTOM);
     }
     translate([0, 0, -e]) cylinder(d = spigot_bore, h = flange_t + floor_t + spigot_h + 2 * e);
-    holes(4.4, flange_t + 2 * e);
+    holes(screw_hole, flange_t + 2 * e);
     // a head taller than the floor is thick runs on into the flange's floor face
     if (csk_h > floor_t) translate([0, 0, fan_z]) rotate([180, 0, 0]) countersinks();
   }
