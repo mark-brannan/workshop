@@ -76,6 +76,7 @@ pocket = 40;        // controller pocket, inside, along +X beside the fan bay: b
 r = 6;              // vertical edge rounding
 bed_chamfer = 0.8;  // 45 deg chamfer round the box's bed edge: takes up elephant's foot, a clean line at the spigot seam
 fillet = 2;         // pocket floor and front corners
+corner_r = r - wall; // socket corners and the pocket's back corners: inside the rounded outside corners the wall keeps its thickness; a square one thins it to 0.3
 boss_fillet = 1.2;  // flare at the foot of each board standoff
 
 $fn = 96;
@@ -109,12 +110,12 @@ module box() {
   px0 = W / 2 - wall + divider; py0 = -W / 2 + wall; py1 = W / 2 - wall;
   difference() {
     hull() { linear_extrude(e) offset(-bed_chamfer) footprint(); translate([0, 0, bed_chamfer]) linear_extrude(H - bed_chamfer) footprint(); }
-    translate([-sock / 2, -sock / 2, floor_t]) cube([sock, sock, H]);
+    translate([-sock / 2, -sock / 2, floor_t]) linear_extrude(H) rrect(sock, sock, corner_r);
     // controller pocket: filleted floor and corners
     translate([0, 0, floor_t]) offset_sweep(round_corners([[px0, py0], [px0 + pocket, py0], [px0 + pocket, py1], [px0, py1]],
-      method = "circle", radius = fillet, $fn = 32), height = H, bottom = os_circle(r = fillet), steps = 8);
+      method = "circle", radius = [fillet, fillet, corner_r, corner_r], $fn = 32), height = H, bottom = os_circle(r = fillet), steps = 8);
     // the threaded spigot passes down through; the floor's corners stop its flange. Kept inside the socket's walls.
-    translate([0, 0, -e]) linear_extrude(floor_t + 2 * e) intersection() { circle(d = spigot_d + 2 * thread_gap); square(sock, center = true); }
+    translate([0, 0, -e]) linear_extrude(floor_t + 2 * e) intersection() { circle(d = spigot_d + 2 * thread_gap); square(sock - 2 * e, center = true); }
     holes(4.4, floor_t + 2 * e);
     countersinks();
     // fan wires into the pocket: a notch in the divider, open at the top
@@ -177,7 +178,7 @@ module lid() {
   }
 }
 
-module flange_square() { w = sock - 2 * flange_fit; translate([-w / 2, -w / 2]) rrect(w, w, 1); }
+module flange_square() { w = sock - 2 * flange_fit; translate([-w / 2, -w / 2]) rrect(w, w, corner_r); }
 module spigot() {
   // z = 0 on the flange face under the fan (the bed when printed); the spigot grows up (down, installed), through the floor
   difference() {
