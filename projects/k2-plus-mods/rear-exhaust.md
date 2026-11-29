@@ -75,7 +75,20 @@ changes these; the outside fan's label would firm up the one wide range.
 | What do the chute and seams leak? | one 20 min chamber-heater-alone run with them taped shut, against 15 Nov's 16.1 to 31.4 C | whether sealing is for fumes only or for heat too |
 | What is the outside fan? | read its label | firms up its pull; a manometer reading is worth it only if the fan must stay on all the time |
 | Can a job's end g-code switch a mains plug from this printer? | read the printer's Moonraker config for a power device | how the purge is triggered |
-| Rear port and screw positions, riser sockets | calipers and a photo of the back; only the chute files are on the WSL box | the plenum's outline |
+| Rear port centres, centre-screw and chute-ear positions | read from 1503481's main body mesh, which fits this printer; no calipers (owner, 2026-11-29) | the new cover's outline |
+| Riser socket | read from 1232105's `pipe_straight` file, not yet downloaded | where the risers drop on |
+
+## Read so far (2026-11-29)
+
+- Printed, by the job names still on the printer: 1503481's main body (screw version, PLA), LH duct, LH gate and
+  chute cover; a magnet-embedded main body in ABS (the owner's magnet print went badly); 1232105's back
+  attachment, straight pipe and top holder bracket; a 100 mm Y (`ventilation-y-100mm`, the 1467713 remix).
+  So the risers are 1232105's straight pipes into the 100 mm Y.
+- 1503481's main body is a flat stadium 311.2 x 137.2 x 29 mm (the mesh): a round four-spoke grille with a
+  centre hole at each end, and a chute box with two screw ears on one long side. Port centres, hole sizes
+  and ear spacing are not read yet.
+- The owner has the screw version and doubts its fit. The whole back cover and everything on the back
+  plate and the chute's screws is open to redesign, fastened by magnets, screws or anything else (owner, 2026-11-29).
 
 ## Sources read (2026-11-29)
 
