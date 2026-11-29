@@ -63,7 +63,7 @@ mound_top = 10;     // its flat top, level with the top of the nut; the sides sw
 lid_round = 0.6;    // roundover on the lid plate's top edge; the mounds fall to it, so the edge is one height all round
 step = 0.1;         // curved faces are built in slabs this thick, finer than a layer
 flange_t = 2;       // spigot flange, clamped flat between fan and floor
-flange_fit = 0.2;   // flange to fan socket, each side
+flange_fit = 0.6;   // flange to fan socket, each side; at 0.2 the first print pushed the box sides out (owner, 2026-11-29): the flange is the first layers, so first-layer squish takes the gap. The screws locate it, not the socket
 thread_gap = 0.6;   // floor hole to the spigot's rib crest, each side
 
 /* [Shell] */
