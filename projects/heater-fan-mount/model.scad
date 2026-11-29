@@ -21,7 +21,7 @@ fan_holes = 71.5;   // square, matches the v4 test print
 fan_bore = 76;      // air path
 fit = 0.4;          // fan to socket, each side
 
-/* [Duct: 3" flex, wire helix right-hand, pitch 15-19 (owner's estimate: residential HVAC or marine blower hose)] */
+/* [Duct: 3" flex, wire helix left-hand, pitch 15-19 (owner's estimate: residential HVAC or marine blower hose)] */
 duct_id = 76.2;     // 3" nominal, at the wire
 pitch = 15;         // ESTIMATE, owner: 15-19; measure 10 turns at the boat
 rib_h = 2;          // helical rib that sits between the duct's wire turns
@@ -191,7 +191,7 @@ module spigot() {
   difference() {
     union() {
       hull() { linear_extrude(e) offset(-bed_chamfer) flange_square(); translate([0, 0, bed_chamfer]) linear_extrude(flange_t - bed_chamfer) flange_square(); }
-      translate([0, 0, flange_t - e]) generic_threaded_rod(d = spigot_d, l = floor_t + spigot_h, pitch = pitch, profile = rib, left_handed = false, end_len = 1, anchor = BOTTOM);
+      translate([0, 0, flange_t - e]) generic_threaded_rod(d = spigot_d, l = floor_t + spigot_h, pitch = pitch, profile = rib, left_handed = true, end_len = 1, anchor = BOTTOM);
     }
     translate([0, 0, -e]) cylinder(d = spigot_bore, h = flange_t + floor_t + spigot_h + 2 * e);
     holes(screw_hole, flange_t + 2 * e);
@@ -218,7 +218,7 @@ module stack(gap = 0) {
   translate([0, 0, fan_z + gap]) fan_dummy();
   translate([pocket_x, -W / 2 + wall + board / 2 + 1, floor_t + 3 + gap * 0.6]) board_dummy();
   color(LID) translate([0, 0, H + 2 * gap]) lid();
-  color(BOX) translate([0, 0, fan_z + gap / 2]) rotate([180, 0, 0]) spigot();   // turned over, as a hand does it: a mirror would draw the thread left-hand
+  color(BOX) translate([0, 0, fan_z + gap / 2]) rotate([180, 0, 0]) spigot();   // turned over, as a hand does it: a mirror would draw the thread right-hand
 }
 
 module plate() {

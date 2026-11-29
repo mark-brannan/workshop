@@ -36,7 +36,7 @@ The fan's own lead leaves its frame near the gland end and cannot wrap past the 
 | Number | Value | Source |
 |---|---|---|
 | Heater rim, outside | ~75.4 (collar bore 76.0) | owner: a 76 bore was near a friction fit on the old part. **Unmeasured**: gauge |
-| Duct wire pitch | 15, right-hand | owner estimate, 15-19. **Unmeasured**: gauge |
+| Duct wire pitch | 15, left-hand | pitch owner estimate, 15-19; hand seen on the hose (owner, 2026-11-29), was assumed right. **Unmeasured**: gauge |
 | Duct ID | 76.2 nominal; real hose smaller | spigot core 76.0 / rib crest 80.0 was too big, tight only on the hose's fresh-cut end (owner, 2026-11-28); now core 75.0, crest 79.0 (`duct_fit` 1.2). **Unmeasured**: the next print is the test |
 | Fan | 80 x 80 x 25, holes 71.5 square, bore 76 | GDA8025 IP68 vendor drawing; thickness ~24.5 owner; holes match an earlier test print |
 | Controller | 1803BK PWM board, 32 x 32 (35 with break-off edge), holes ~26 square | listing; not calipered |

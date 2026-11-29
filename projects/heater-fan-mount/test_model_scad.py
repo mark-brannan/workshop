@@ -247,8 +247,8 @@ def test_spigot_bore_and_rib(spigot):
     assert np.isclose(r.min(), SPIGOT_D / 2 - P["rib_h"], atol=0.15)
 
 
-def test_spigot_rib_is_right_handed(spigot):
-    # follow the crest a quarter turn counter-clockwise (seen from the duct end, +Z): a right-hand helix climbs
+def test_spigot_rib_is_left_handed(spigot):
+    # follow the crest a quarter turn counter-clockwise (seen from the duct end, +Z): a left-hand helix falls (the duct's wire is left-hand, owner 2026-11-29)
     def crest_z(angle):
         c, s = math.cos(angle), math.sin(angle)
         zs = np.arange(P["flange_t"] + 2, P["flange_t"] + P["pitch"] + 2, 0.1)
@@ -257,7 +257,7 @@ def test_spigot_rib_is_right_handed(spigot):
 
     z0, z90 = crest_z(0.0), crest_z(math.pi / 2)
     rise = (z90 - z0) % P["pitch"]
-    assert np.isclose(rise, P["pitch"] / 4, atol=1.0), (z0, z90)
+    assert np.isclose(rise, 3 * P["pitch"] / 4, atol=1.0), (z0, z90)
 
 
 def test_spigot_four_screw_holes(spigot):
