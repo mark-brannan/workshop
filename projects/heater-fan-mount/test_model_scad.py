@@ -20,7 +20,7 @@ COLLAR_BORE = P["rim_d"] + 2 * P["collar_fit"]
 W = max(SOCK, COLLAR_BORE) + 2 * P["wall"]
 L = W + P["divider"] + P["pocket"]
 FAN_Z = P["floor_t"] + P["flange_t"]  # the fan sits on the spigot's flange
-H = FAN_Z + P["fan_t"]
+H = FAN_Z + P["fan_t"] + P["top_gap"]
 FLANGE = SOCK - 2 * P["flange_fit"]
 POCKET_X = W / 2 - P["wall"] + P["divider"] + P["pocket"] / 2
 SPIGOT_D = P["duct_id"] - P["duct_fit"] + 2 * P["rib_h"]
@@ -235,7 +235,7 @@ def test_flange_drops_in_the_socket_and_the_floor_corners_stop_it():
 
 def test_the_fans_own_screws_reach_through_the_nut():
     # heads flush in the floor, then flange, fan and lid; the nut on top of the lid has all its threads on
-    assert P["screw_l"] >= FAN_Z + P["fan_t"] + P["plate_t"] - P["nut_sink"] + P["nut_h"]
+    assert P["screw_l"] >= H + P["plate_t"] - P["nut_sink"] + P["nut_h"]
 
 
 def test_spigot_bore_and_rib(spigot):

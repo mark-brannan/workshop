@@ -19,6 +19,7 @@ fan = 80;
 fan_t = 25;
 fan_holes = 71.5;   // square, matches the v4 test print
 fan_bore = 76;      // air path
+top_gap = 1.0;      // box rim above the fan's drawn top: in the printed box the fan stood a little proud and the lid would not close on the rim (owner, 2026-11-29: add a mm or less). 1.0 is the most the 35 screw takes with the nut full on (0.7 of thread left)
 fit = 1.0;          // fan to socket, each side: socket 82.0. At 0.4 (80.8, printed 80.7) the fan was too tight (owner, 2026-11-29); the fan's 80 is the vendor drawing, uncalipered. The four screws locate the fan, not the socket. With the socket's radius-4 corners, 1.0 passes a fan corner of radius 0.6 or more; 0.4 needed 2.6
 
 /* [Duct: 3" flex, wire helix left-hand, pitch 15-19 (owner's estimate: residential HVAC or marine blower hose)] */
@@ -89,7 +90,7 @@ e = 0.01;
 W = max(fan + 2 * fit, rim_d + 2 * collar_fit) + 2 * wall;   // box width (X) and fan-bay depth: the collar never overhangs
 L = W + divider + pocket;                   // box length (X): fan bay, divider, pocket
 fan_z = floor_t + flange_t;              // the fan sits on the spigot's flange
-H = fan_z + fan_t;                       // box height
+H = fan_z + fan_t + top_gap;             // box height
 pocket_x = W / 2 - wall + divider + pocket / 2;           // pocket centre
 board_top = floor_t + 3 + 1.6;
 led_win_x = pocket_x + board / 2 - led_x + led_shift;
