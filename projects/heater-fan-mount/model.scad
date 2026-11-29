@@ -81,6 +81,7 @@ bed_chamfer = 0.8;  // 45 deg chamfer round every part's bed edge: takes up elep
 fillet = 2;         // pocket floor and front corners
 corner_r = r - wall; // socket corners and the pocket's back corners: inside the rounded outside corners the wall keeps its thickness; a square one thins it to 0.3
 boss_fillet = 2;    // flare at the foot of each board standoff; 1.2 let the first print's boss break off the floor (owner, 2026-11-29)
+pilot_skin = 0.44;  // two layers (0.2 first + 0.24) left under each board pilot: flush underside (owner, 2026-11-29); a long screw pops the skin, not the boss
 boss_d = 7;         // board standoff: 2.1 wall round the pilot; was 6
 
 $fn = 96;
@@ -122,8 +123,8 @@ module box() {
     translate([0, 0, -e]) linear_extrude(floor_t + 2 * e) intersection() { circle(d = spigot_d + 2 * thread_gap); square(sock - 2 * e, center = true); }
     holes(screw_hole, floor_t + 2 * e);
     countersinks();
-    // the board pilots run on through the floor
-    translate([pocket_x, -W / 2 + wall + board / 2 + 1, -e]) for (x = [-1, 1], y = [-1, 1]) translate([x * board_holes / 2, y * board_holes / 2]) cylinder(d = board_pilot, h = floor_t + 2 * e, $fn = 24);
+    // the board pilots run on into the floor, to a two-layer skin
+    translate([pocket_x, -W / 2 + wall + board / 2 + 1, pilot_skin]) for (x = [-1, 1], y = [-1, 1]) translate([x * board_holes / 2, y * board_holes / 2]) cylinder(d = board_pilot, h = floor_t - pilot_skin + e, $fn = 24);
     // fan wires into the pocket: a notch in the divider, open at the top
     translate([W / 2 - wall - e, wire_y - 3, H - 4]) cube([divider + 2 * e, 6, 4 + e]);
     translate([pocket_x, -W / 2 + wall + e, board_top + pot_z]) hole_y(pot_bushing, front + 2 * e);
@@ -141,7 +142,7 @@ module box() {
     circle(d = gland + 0.4);
     for (m = [0, 1]) mirror([m, 0]) translate([-gland / 4, gland / 4]) rotate(45) square([gland, gland_web], center = true);
   }
-  // board standoffs: round, flared foot, pilot hole run on through the floor so a long screw never bottoms and jacks the boss off
+  // board standoffs: round, flared foot, pilot hole run on into the floor to a two-layer skin, so a long screw pops the skin and never jacks the boss off
   translate([pocket_x, -W / 2 + wall + board / 2 + 1, floor_t - e]) for (x = [-1, 1], y = [-1, 1])
     translate([x * board_holes / 2, y * board_holes / 2]) difference() {
       offset_sweep(circle(d = boss_d, $fn = 48), height = 3 + e, bottom = os_circle(r = -boss_fillet), steps = 6);
