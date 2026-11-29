@@ -43,6 +43,7 @@ slots = 6;          // fingers the hose clamp pulls in
 /* [Controller: 1803BK PWM board 32 x 32 (35 with break-off edge), holes ~26 square] */
 board = 33;
 board_holes = 26;
+board_gap = 0.5;    // board's front edge behind the knob wall's inside face, was 1: the pads move 0.5 toward the knob (owner, 2026-11-29: very slightly)
 board_pilot = 2.7;  // M3 thread-forming screw for plastic: printed holes come ~0.2 undersize; 2.5 drove so hard the first print's boss broke off the floor (owner, 2026-11-29)
 pot_z = 7;          // UNMEASURED: pot shaft centre above the board's top
 pot_bushing = 8;    // M7 bushing, 0.5 each side: printed holes come undersize, the nut clamps it through the wall; the pot is centred on the board (owner), so knob, board and pocket share one X
@@ -73,7 +74,7 @@ thread_gap = 1.1;   // floor hole to the spigot's rib crest, each side: keeps th
 
 /* [Shell] */
 wall = 2;           // box sides and collar: enclosure only (0.3 inH2O is nothing); thin collar fingers flex under the clamp
-front = 3;          // knob wall: prints on the bed (smooth cabin face), carries the pot nut
+front = 2;          // knob wall, was 3: the pot's nut caught about one thread with the knob's washer left off (owner, 2026-11-29); now the shell's own 2
 wire_y = 23;        // fan-wire notch centre along the divider, toward the gland end: the fan's lead leaves its frame there and cannot wrap past the body or pass the wall (owner photos, 2026-11-24)
 divider = 1.6;      // fan bay to pocket: separates, carries nothing (4 lines)
 floor_t = 2;        // fan sits on it; the screws clamp at the corners
@@ -121,13 +122,13 @@ module box() {
     translate([-sock / 2, -sock / 2, floor_t]) linear_extrude(H) rrect(sock, sock, corner_r);
     // controller pocket: filleted floor and corners
     translate([0, 0, floor_t]) offset_sweep(round_corners([[px0, py0], [px0 + pocket, py0], [px0 + pocket, py1], [px0, py1]],
-      method = "circle", radius = [fillet, fillet, corner_r, corner_r], $fn = 32), height = H, bottom = os_circle(r = fillet), steps = 8);
+      method = "circle", radius = [fillet, front > wall ? fillet : corner_r, corner_r, corner_r], $fn = 32), height = H, bottom = os_circle(r = fillet), steps = 8);
     // the threaded spigot passes down through; the floor's corners stop its flange. Kept inside the socket's walls.
     translate([0, 0, -e]) linear_extrude(floor_t + 2 * e) intersection() { circle(d = spigot_d + 2 * thread_gap); square(sock - 2 * e, center = true); }
     holes(screw_hole, floor_t + 2 * e);
     countersinks();
     // the board pilots run on into the floor, to a two-layer skin
-    translate([pocket_x, -W / 2 + wall + board / 2 + 1, pilot_skin]) for (x = [-1, 1], y = [-1, 1]) translate([x * board_holes / 2, y * board_holes / 2]) cylinder(d = board_pilot, h = floor_t - pilot_skin + e, $fn = 24);
+    translate([pocket_x, -W / 2 + wall + board / 2 + board_gap, pilot_skin]) for (x = [-1, 1], y = [-1, 1]) translate([x * board_holes / 2, y * board_holes / 2]) cylinder(d = board_pilot, h = floor_t - pilot_skin + e, $fn = 24);
     // fan wires into the pocket: a notch in the divider, open at the top
     translate([W / 2 - wall - e, wire_y - 3, H - 4]) cube([divider + 2 * e, 6, 4 + e]);
     translate([pocket_x, -W / 2 + wall + e, board_top + pot_z]) hole_y(pot_bushing, front + 2 * e);
@@ -146,7 +147,7 @@ module box() {
     for (m = [0, 1]) mirror([m, 0]) translate([-gland / 4, gland / 4]) rotate(45) square([gland, gland_web], center = true);
   }
   // board standoffs: round, flared foot, pilot hole run on into the floor to a two-layer skin, so a long screw pops the skin and never jacks the boss off
-  translate([pocket_x, -W / 2 + wall + board / 2 + 1, floor_t - e]) for (x = [-1, 1], y = [-1, 1])
+  translate([pocket_x, -W / 2 + wall + board / 2 + board_gap, floor_t - e]) for (x = [-1, 1], y = [-1, 1])
     translate([x * board_holes / 2, y * board_holes / 2]) difference() {
       offset_sweep(circle(d = boss_d, $fn = 48), height = 3 + e, bottom = os_circle(r = -boss_fillet), steps = 6);
       translate([0, 0, -floor_t - e]) cylinder(d = board_pilot, h = floor_t + 3 + 3 * e, $fn = 24);
@@ -219,7 +220,7 @@ BOX = "#e0e0dc"; LID = "#e0e0dc";
 module stack(gap = 0) {
   color(BOX) box();
   translate([0, 0, fan_z + gap]) fan_dummy();
-  translate([pocket_x, -W / 2 + wall + board / 2 + 1, floor_t + 3 + gap * 0.6]) board_dummy();
+  translate([pocket_x, -W / 2 + wall + board / 2 + board_gap, floor_t + 3 + gap * 0.6]) board_dummy();
   color(LID) translate([0, 0, H + 2 * gap]) lid();
   color(BOX) translate([0, 0, fan_z + gap / 2]) rotate([180, 0, 0]) spigot();   // turned over, as a hand does it: a mirror would draw the thread right-hand
 }

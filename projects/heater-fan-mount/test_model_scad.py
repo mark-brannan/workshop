@@ -28,7 +28,7 @@ SPIGOT_BORE = P["duct_id"] - P["duct_fit"] - 2 * P["spigot_wall"]
 HOLE = P["fan_holes"] / 2
 Y0 = -W / 2 - (P["front"] - P["wall"])  # knob face
 POT_Z = P["floor_t"] + 3 + 1.6 + P["pot_z"]
-BOARD_Y = -W / 2 + P["wall"] + P["board"] / 2 + 1
+BOARD_Y = -W / 2 + P["wall"] + P["board"] / 2 + P["board_gap"]
 
 
 def build(tmp_path_factory, name):
@@ -296,7 +296,7 @@ def test_lid_and_flange_bed_edges_chamfered(lid, spigot):
 
 def test_board_pilots_run_into_the_floor_to_a_skin(box):
     # a screw that bottoms in a blind pilot jacks its boss off the floor (owner, 2026-11-29); the skin keeps the underside flush
-    cy = -W / 2 + P["wall"] + P["board"] / 2 + 1
+    cy = -W / 2 + P["wall"] + P["board"] / 2 + P["board_gap"]
     for x in (-1, 1):
         for y in (-1, 1):
             hits = ray_hits(box, (POCKET_X + x * P["board_holes"] / 2, cy + y * P["board_holes"] / 2, -10), (0, 0, 1))
