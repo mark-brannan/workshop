@@ -54,7 +54,7 @@ gland = 16;         // PG9 cable gland for the 12 V feed (thread 15.2, printed h
 
 /* [Screws: the fan's own M4 countersunk; owner: 35 overall, 32.5 threaded] */
 screw_l = 35;
-head_d = 7.3;       // countersink at the bed: the head is 6.7 across (owner), plus 0.6 since printed holes come undersize
+head_d = 7.7;       // countersink at the bed: the head is 6.7 across (owner); 7.3 printed a little small (owner, 2026-11-29)
 screw_hole = 4.8;  // M4 through floor, flange and lid: 0.4 each side, printed holes come undersize and three printed parts stack on the fan's holes
 nut_h = 2.8;        // M4 hex nut, on top of the lid (owner)
 nut_sink = 1;       // hex pocket into the lid's top: holds the nut against turning, one screwdriver from below
