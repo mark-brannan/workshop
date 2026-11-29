@@ -161,6 +161,20 @@ def test_soak_refuses_a_bed_over_the_plate_rating(monkeypatch):
     assert pw.soak(a) == 1 and sent == []
 
 
+
+def test_soak_heats_nothing_for_a_petg_job(monkeypatch):
+    import argparse
+
+    from shop import printwatch as pw
+
+    sent = []
+    monkeypatch.setattr(pw, "fetch", lambda objs: state())
+    monkeypatch.setattr(pw, "gcode", lambda s: sent.append(s))
+    monkeypatch.setattr(pw, "read_job", lambda name: Job(name, "PETG", 80.0, 20.0))
+    a = argparse.Namespace(file="lid.gcode", bed=None, chamber=None, plate="pattern", over_rating=False)
+    assert pw.soak(a) == 0 and sent == []
+
+
 from shop.printwatch import checkpoint_due, fault_keys, recoverable, taper_pct  # noqa: E402
 
 

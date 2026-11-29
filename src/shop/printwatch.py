@@ -341,6 +341,9 @@ def soak(a: argparse.Namespace) -> int:
         print("soak FAIL: a job is running")
         return 1
     job = None if a.bed is not None and a.chamber is not None else read_job(a.file)
+    if job and a.chamber is None and not job.high_temp:
+        print(f"soak skipped: {job.material} prints with no chamber soak")
+        return 0
     bed = a.bed if a.bed is not None else job.bed
     chamber = a.chamber if a.chamber is not None else (job.chamber or DEFAULT_CHAMBER)
     if chamber > MAX_CHAMBER:

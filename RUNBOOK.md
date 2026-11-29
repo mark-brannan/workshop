@@ -93,7 +93,7 @@ The order the printer notes earned the hard way
    preflight FAIL (1)
    ```
 2. **Soak.** To the file's own chamber temperature (the slicer's chamber
-   setting; 50 °C if it names none). Passes once the chamber is within 1 °C of
+   setting; 50 °C if an ASA or ABS file names none; PETG and PLA skip it). Passes once the chamber is within 1 °C of
    it and the bed has held target 15 min: about 15 min from hot, ~45 min from
    cold. Refuses a bed over the plate's rating unless `--over-rating`.
    ```
