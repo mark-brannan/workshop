@@ -1,0 +1,74 @@
+# K2 Plus rear exhaust: requirements
+
+Not a design yet. What the owner asked for, what is measured, and what has to be found out
+before a model is drawn. Lines without a name are the agent's reading or proposal.
+
+## As it sits (owner, 2026-11-29)
+
+- Printables 1503481 "K2 Plus Exhaust Manager" (Apok84) on the back: a plenum over both rear ports with two
+  manual slide gates. Gates closed: the chamber heater draws chamber air. Gates open: air goes to the duct.
+  The gates are held with duct tape and the assembly has gaps at its seams.
+- Both rear exhaust fans are in place. The seal groove against the back panel is believed sealed.
+- Two "up" risers sit on the plenum by gravity, lift off easily, and join 4 in ducting that runs out of the
+  workshop. They stay as they are.
+- A 120 V fan at the outside end of the duct runs all the time, for a small draw against the duct's friction.
+- The purge chute has no cover or flap. It runs 8-10 in of printed segments to an open bin
+  (`../printer-chute-transition`, friction fit poor, taped).
+
+## Wanted (owner, 2026-11-29)
+
+- Vents that open and close without the owner present.
+- Less exhaust and heat escaping through the chute and the seams.
+- A purge of fumes and particles through the outside vent at the end of a print.
+- If the vents are redesigned, everything on the back is redesigned with them, except the two risers.
+- The chute and the plenum fit each other; today's joint is awkward.
+
+## Proposed, not decided
+
+| Piece | Proposal | Stands on |
+|---|---|---|
+| Vent | one gravity flap at the duct outlet in place of both slide gates: rear fans on open it, off lets it drop | the rear fan staying off during heated prints (measured below) and the outside fan not pulling it open (open, below) |
+| Outside fan | switched, so it is off while the chamber is held hot and on for the purge | the owner's note that it would need a relay on its power |
+| End-of-print purge | heaters off, outside fan on, rear fans on for a set time, then both off | the job's end g-code reaching the outside fan's switch; how is unread |
+| Chute | a lid on the bin with the last segment passing through it; a flap at the chute's foot is the owner's alternative | a dead end passes no air and has nothing to jam |
+| Servo gate | only if the flap leaks | adds wiring, firmware and a position switch |
+
+## The conflict to settle first
+
+The outside fan runs all the time and a flap opens in the direction that fan pulls. A flap that only
+gravity holds shut would sit cracked open through a heated print. Either the outside fan is switched off
+while the chamber is hot, or the flap is weighted to hold against that draw and still open for the rear fans.
+Neither pressure is measured.
+
+## Measured
+
+| Fact | Value | Source |
+|---|---|---|
+| Rear fan with the chamber target set by `M141` at 50 or 55 | 0% in all 395 logged rows above 35 C, up to 50 C | `out/2026-11-16-cold-abs.csv`, `out/2026-11-16-abs-hold.csv` |
+| Rear fan with the target set by `SET_HEATER_TEMPERATURE`, or a slicer chamber of 35 | 100% | 15 Nov log; 22 Nov ASA-CF print |
+| Gates closed against the run before | about 3 C on the bed at 30 min, almost nothing on the chamber; the earlier run's gate state was not recorded | `README.md`, 15 Nov |
+| Chamber while the bed holds the chamber heater off | 13.4 to 27.2 C in 49 min, no fan moving chamber air | `out/2026-11-16-cold-abs.csv` |
+| Chamber with the heater and its fan at 30% | 27.2 to 50.0 C in 39 min | same |
+
+## To find out
+
+| Question | How | Changes |
+|---|---|---|
+| Does the chamber heater make more heat with its fan above 30%? | wall meter at 30% and at 100%, heater alone, printer idle; the owner reads the meter | whether a config change beats any printed part for heat-up |
+| What do the chute and seams leak? | one 20 min chamber-heater-alone run with them taped shut, against 15 Nov's 16.1 to 31.4 C | whether sealing is for fumes only or for heat too |
+| How strong is the outside fan's draw at the plenum, and the rear fans' push? | a light flap of card taped at the outlet, watched with each fan alone | flap weight, or whether the fan must be switched |
+| Can a job's end g-code switch a mains plug from this printer? | read the printer's Moonraker config for a power device | how the purge is triggered |
+| Rear port and screw positions, riser sockets | calipers and a photo of the back; only the chute files are on the WSL box | the plenum's outline |
+
+## Sources read (2026-11-29)
+
+| Model | Fits | Source files, licence |
+|---|---|---|
+| Printables 1503481, Exhaust Manager (Apok84) | remix of 1193116; groove for 3 mm seal cord; has a "Chute Closeout" | 3MF only, CC BY-NC-SA |
+| Printables 1193116, Chamber Heater Recirc Mod (zemlin) | removes the left rear fan, U-turn duct to the heater's intake | CC BY-NC-SA |
+| Printables 1555867, segmented chute connector (Zeyrox) | made for 1193116, not for 1503481 | one file, CC BY-NC-ND |
+| Printables 1467713, 100 mm duct remix (Alice Wright) | the risers of 1232105 | Fusion file, CC BY-SA |
+| Printables 1232105, Compact ventilation (Robertoooo) | stock rear grilles, 75 mm pipe | FreeCAD parametric, CC BY |
+
+A new plenum or chute here is drawn from calipers, not remixed: this repo is public, 1555867 forbids
+derivatives and 1503481 has no editable source.
