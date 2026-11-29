@@ -40,6 +40,23 @@ gravity holds shut would sit cracked open through a heated print. Either the out
 while the chamber is hot, or the flap is weighted to hold against that draw and still open for the rear fans.
 Neither pressure is measured.
 
+## Sized, not measured (2026-11-29)
+
+The owner has an anemometer and a manometer and asked for an estimate before any flow or pressure test.
+
+| Quantity | Estimate | Basis |
+|---|---|---|
+| What holds a gravity flap shut | 0 to 10 Pa for 0.8 mm PETG: 10 lying flat, near 0 hanging, set by the seat's angle; 12 Pa per mm of thickness, whatever the area | density x g x thickness |
+| Rear fans' push | 30 to 50 Pa stalled, perhaps 10 to 25 at flow | typical 80 mm axial fan; this fan's datasheet is unread |
+| Outside fan's pull on a shut flap | its whole stall pressure, since no flow means no duct loss: tens of Pa for a duct booster, hundreds for a mixed-flow fan | the fan's model is unknown |
+| Duct loss at 50 m3/h in 100 mm duct | 0.6 Pa/m smooth; 2 to 3 Pa/m for flexible duct (a guessed factor of 4); about 2 Pa a bend; scales with flow squared | 1.8 m/s, Re 11,800, friction factor 0.03 |
+| Purge | 4.6 chamber volumes clear 99%: about 0.5 m3 of air, under 3 min even at 10 m3/h | chamber taken as 0.1 m3, well mixed |
+
+What the sizes say: the outside fan out-pulls a gravity flap by 3 to 30 times, so an always-on fan with a
+plain flap fails without a test. With the outside fan switched off the flap has nothing to hold against and
+the rear fans open it with room to spare. The purge is minutes at any likely flow. No flow or pressure test
+changes these; the outside fan's label would firm up the one wide range.
+
 ## Measured
 
 | Fact | Value | Source |
@@ -56,7 +73,7 @@ Neither pressure is measured.
 |---|---|---|
 | Does the chamber heater make more heat with its fan above 30%? | wall meter at 30% and at 100%, heater alone, printer idle; the owner reads the meter | whether a config change beats any printed part for heat-up |
 | What do the chute and seams leak? | one 20 min chamber-heater-alone run with them taped shut, against 15 Nov's 16.1 to 31.4 C | whether sealing is for fumes only or for heat too |
-| How strong is the outside fan's draw at the plenum, and the rear fans' push? | a light flap of card taped at the outlet, watched with each fan alone | flap weight, or whether the fan must be switched |
+| What is the outside fan? | read its label | firms up its pull; a manometer reading is worth it only if the fan must stay on all the time |
 | Can a job's end g-code switch a mains plug from this printer? | read the printer's Moonraker config for a power device | how the purge is triggered |
 | Rear port and screw positions, riser sockets | calipers and a photo of the back; only the chute files are on the WSL box | the plenum's outline |
 
