@@ -164,7 +164,7 @@ def test_box_knob_centred_between_standoffs(box):
         for sy in (-1, 1):
             cx, cy = POCKET_X + sx * P["board_holes"] / 2, BOARD_Y + sy * P["board_holes"] / 2
             ring = [x for x in np.arange(cx - 4, cx + 4, 0.05) if np.isclose(top(x, cy), P["floor_t"] + 3, atol=0.05)]
-            if ring and np.isclose(top(cx, cy), P["floor_t"], atol=0.05):
+            if ring and top(cx, cy) < 0:  # the pilot runs through the floor
                 found += 1
                 pads.append((min(ring) + max(ring)) / 2)
     assert found == 4
@@ -292,3 +292,11 @@ def test_lid_and_flange_bed_edges_chamfered(lid, spigot):
     for part, edge in ((lid, W / 2), (spigot, FLANGE / 2)):
         assert np.isclose(ray_hits(part, (0, edge - 0.3, -10), (0, 0, 1))[0][2], c - 0.3, atol=0.05)
         assert np.isclose(ray_hits(part, (0, edge - c - 0.3, -10), (0, 0, 1))[0][2], 0, atol=0.02)
+
+
+def test_board_pilots_run_through_the_floor(box):
+    # a screw that bottoms in a blind pilot jacks its boss off the floor (owner, 2026-11-29)
+    cy = -W / 2 + P["wall"] + P["board"] / 2 + 1
+    for x in (-1, 1):
+        for y in (-1, 1):
+            assert ray_hits(box, (POCKET_X + x * P["board_holes"] / 2, cy + y * P["board_holes"] / 2, -10), (0, 0, 1)) == []
