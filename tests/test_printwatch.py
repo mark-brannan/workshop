@@ -70,19 +70,26 @@ def test_unreadable_patches_warn_only():
 
 
 def soaking(bed_t, ch_t=40.0):
-    return state(bed=(bed_t, 90.0), chamber=(ch_t, 50.0))
+    return state(bed=(bed_t, 90.0), chamber=(ch_t, 45.0))
 
 
-def test_soak_passes_after_45_minutes_at_target_and_warm_chamber():
-    s = Soak(bed=90, chamber=50, deadline_s=110 * 60)
-    assert s.update(0, soaking(60)) == ""
-    assert s.update(30 * 60, soaking(89)) == ""
-    assert s.update(74 * 60, soaking(90)) == ""
-    assert s.update(75 * 60, soaking(90)) == "PASS"
+def test_soak_passes_once_the_chamber_reaches_its_target_and_the_bed_has_held_15_minutes():
+    s = Soak(bed=90, chamber=45, deadline_s=110 * 60)
+    assert s.update(0, soaking(60, ch_t=20)) == ""
+    assert s.update(30 * 60, soaking(90, ch_t=40)) == ""
+    assert s.update(44 * 60, soaking(90, ch_t=44.5)) == ""  # bed at target 14 min
+    assert s.update(45 * 60, soaking(90, ch_t=44.5)) == "PASS"
+
+
+def test_soak_waits_out_the_bed_hold_when_the_chamber_is_already_warm():
+    s = Soak(bed=90, chamber=45, deadline_s=110 * 60)
+    s.update(0, soaking(90, ch_t=48))
+    assert s.update(14 * 60, soaking(90, ch_t=48)) == ""
+    assert s.update(15 * 60, soaking(90, ch_t=48)) == "PASS"
 
 
 def test_soak_clock_restarts_when_the_bed_drops_out_of_band():
-    s = Soak(bed=90, chamber=50, deadline_s=200 * 60)
+    s = Soak(bed=90, chamber=45, deadline_s=200 * 60)
     s.update(0, soaking(90))
     s.update(40 * 60, soaking(80))
     assert s.update(60 * 60, soaking(90)) == ""
@@ -90,23 +97,23 @@ def test_soak_clock_restarts_when_the_bed_drops_out_of_band():
 
 
 def test_soak_waits_on_a_cold_chamber():
-    s = Soak(bed=90, chamber=50, deadline_s=200 * 60)
+    s = Soak(bed=90, chamber=45, deadline_s=200 * 60)
     s.update(0, soaking(90, ch_t=25))
     assert s.update(50 * 60, soaking(90, ch_t=25)) == ""
 
 
 def test_soak_fails_when_the_hold_ends():
-    s = Soak(bed=90, chamber=50, deadline_s=110 * 60)
+    s = Soak(bed=90, chamber=45, deadline_s=110 * 60)
     assert s.update(60, state(bed=(90, 0.0), chamber=(40, 0.0))).startswith("FAIL")
 
 
 def test_soak_fails_on_a_heater_fault():
-    s = Soak(bed=90, chamber=50, deadline_s=110 * 60)
+    s = Soak(bed=90, chamber=45, deadline_s=110 * 60)
     assert "not heating" in s.update(60, {**soaking(50), "webhooks": {"state": "shutdown", "state_message": "Heater heater_bed not heating at expected rate"}})
 
 
 def test_soak_fails_at_the_deadline():
-    s = Soak(bed=90, chamber=50, deadline_s=110 * 60)
+    s = Soak(bed=90, chamber=45, deadline_s=110 * 60)
     assert s.update(110 * 60, soaking(70)).startswith("FAIL: not soaked")
 
 
@@ -150,7 +157,7 @@ def test_soak_refuses_a_bed_over_the_plate_rating(monkeypatch):
     sent = []
     monkeypatch.setattr(pw, "fetch", lambda objs: state())
     monkeypatch.setattr(pw, "gcode", lambda s: sent.append(s))
-    a = argparse.Namespace(file="box.gcode", bed=90.0, plate="pattern", over_rating=False)
+    a = argparse.Namespace(file="box.gcode", bed=90.0, chamber=45.0, plate="pattern", over_rating=False)
     assert pw.soak(a) == 1 and sent == []
 
 

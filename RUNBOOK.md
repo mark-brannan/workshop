@@ -92,9 +92,10 @@ The order the printer notes earned the hard way
      ok    patch: chamber check re-arms (verify_heater.py)
    preflight FAIL (1)
    ```
-2. **Soak.** About 45 min from hot, an hour from cold. Passes once the bed has
-   held target 45 min and the chamber reads 33 °C or more. Refuses a bed over
-   the plate's rating unless `--over-rating`.
+2. **Soak.** To the file's own chamber temperature (the slicer's chamber
+   setting; 50 °C if it names none). Passes once the chamber is within 1 °C of
+   it and the bed has held target 15 min: about 15 min from hot, ~45 min from
+   cold. Refuses a bed over the plate's rating unless `--over-rating`.
    ```
    shop watch soak box.gcode --plate frosted
    ```

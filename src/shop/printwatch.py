@@ -1,7 +1,7 @@
 """Preflight and heat soak for a K2 Plus job (``shop watch``).
 
     shop watch preflight <file.gcode> --plate frosted|pattern|smooth|epoxy --vents closed|open [--cfs] [--fix]
-    shop watch soak <file.gcode> --plate ... [--over-rating] [--bed C] [--chamber C] [--bed-min 45] [--chamber-min 33]
+    shop watch soak <file.gcode> --plate ... [--over-rating] [--bed C] [--chamber C] [--bed-min 15]
     shop watch upload <local.gcode> [--cfs]   send a sliced file; a spool job loses its tool changes
     shop watch start <file.gcode> --plate ... --vents ... [--cfs]
     shop watch frame <layer> <out.jpg>   the camera frame after that layer, during or after a job
@@ -51,6 +51,8 @@ PATCHES = {
     "start mesh at job bed temp": (f"{CONFIG}/gcode_macro.cfg", "first_layer_bed_temp"),
 }
 MACROS = ("HEAT_HOLD", "BED_VIEW")
+DEFAULT_CHAMBER = 50  # a high-temp file that names no chamber temperature
+MAX_CHAMBER = 50  # the skill's ceiling; above it needs the user's word
 OBJECTS = [
     "webhooks",
     "print_stats",
@@ -77,6 +79,7 @@ class Job:
     bed: float
     height: float
     toolchanges: list[str] = field(default_factory=list)
+    chamber: float = 0  # the slicer's chamber temperature; 0 when the file names none
 
     @property
     def high_temp(self) -> bool:
@@ -128,14 +131,14 @@ def job_checks(st: dict, job: Job, plate: str, vents: str, cfs: bool, macros: se
 
 @dataclass
 class Soak:
-    """Pass once the bed has held target for ``bed_min`` minutes and the chamber is warm."""
+    """Pass once the chamber is within ``chamber_band`` of its target and the bed has held target for ``bed_min`` minutes."""
 
     bed: float
     chamber: float
     deadline_s: float
-    bed_min: float = 45
-    chamber_min: float = 33
+    bed_min: float = 15
     band: float = 2
+    chamber_band: float = 1
     since: float | None = None
 
     def held_min(self, t: float) -> float:
@@ -156,7 +159,7 @@ class Soak:
         else:
             self.since = None
         chamber = st["temperature_sensor chamber_temp"]["temperature"]
-        if self.held_min(t) >= self.bed_min and chamber >= self.chamber_min:
+        if self.held_min(t) >= self.bed_min and chamber >= self.chamber - self.chamber_band:
             return "PASS"
         if t >= self.deadline_s:
             return f"FAIL: not soaked before the hold ends (bed {self.held_min(t):.0f} min at target, chamber {chamber:.1f} C)"
@@ -197,7 +200,7 @@ def resolve(name: str) -> str:
 
 def read_job(name: str) -> Job:
     meta = api("/server/files/metadata?filename=" + urllib.parse.quote(name), timeout=30)
-    return Job(name, meta.get("filament_type", "?"), float(meta.get("first_layer_bed_temp", 0)), float(meta.get("object_height", 0)), toolchanges(name))
+    return Job(name, meta.get("filament_type", "?"), float(meta.get("first_layer_bed_temp", 0)), float(meta.get("object_height", 0)), toolchanges(name), float(meta.get("chamber_temp") or 0))
 
 
 def on_printer(cmd: str, timeout: float = 60) -> str:
@@ -337,15 +340,20 @@ def soak(a: argparse.Namespace) -> int:
     if st["print_stats"]["state"] in ("printing", "paused"):
         print("soak FAIL: a job is running")
         return 1
-    bed = a.bed if a.bed is not None else read_job(a.file).bed
+    job = None if a.bed is not None and a.chamber is not None else read_job(a.file)
+    bed = a.bed if a.bed is not None else job.bed
+    chamber = a.chamber if a.chamber is not None else (job.chamber or DEFAULT_CHAMBER)
+    if chamber > MAX_CHAMBER:
+        print(f"soak FAIL: chamber {chamber:.0f} over {MAX_CHAMBER} C; pass --chamber to set it")
+        return 1
     rated = PLATES[a.plate]
     if rated is not None and bed > rated and not a.over_rating:
         print(f"soak FAIL: bed {bed:.0f} over the {a.plate} plate's {rated} C rating; --over-rating to accept")
         return 1
     hold = int(st["gcode_macro _HEAT_HOLD_VARS"]["hold_min"])
-    s = Soak(bed, a.chamber, (hold - 10) * 60, a.bed_min, a.chamber_min)
-    print(f"soak  bed {bed:.0f}  chamber {a.chamber:.0f}  hold {hold} min  pass: bed {a.bed_min:.0f} min at target, chamber >= {a.chamber_min:.0f} C", flush=True)
-    gcode(f"HEAT_HOLD BED={bed:.0f} CHAMBER={a.chamber:.0f}")
+    s = Soak(bed, chamber, (hold - 10) * 60, a.bed_min)
+    print(f"soak  bed {bed:.0f}  chamber {chamber:.0f}  hold {hold} min  pass: chamber >= {chamber - s.chamber_band:.0f} C, bed {a.bed_min:.0f} min at target", flush=True)
+    gcode(f"HEAT_HOLD BED={bed:.0f} CHAMBER={chamber:.0f}")
     t0, last = time.monotonic(), -1
     while True:
         time.sleep(a.poll)
@@ -589,9 +597,8 @@ def main(argv: list[str]) -> int:
     sk.add_argument("--plate", required=True, choices=PLATES)
     sk.add_argument("--over-rating", action="store_true", help="accept a bed above the plate's rating")
     sk.add_argument("--bed", type=float, help="default: the file's first-layer bed temperature")
-    sk.add_argument("--chamber", type=float, default=50)
-    sk.add_argument("--bed-min", type=float, default=45)
-    sk.add_argument("--chamber-min", type=float, default=33)
+    sk.add_argument("--chamber", type=float, help=f"default: the file's chamber temperature, else {DEFAULT_CHAMBER}")
+    sk.add_argument("--bed-min", type=float, default=15)
     sk.add_argument("--poll", type=float, default=30)
     up = sub.add_parser("upload")
     up.add_argument("file")
