@@ -15,3 +15,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261120t093844z
 - masthead-sky-sensor UV: AS7331 over hand-fitting LTR-390's last stock Undo: swap the UV row back before any board order ([#5](https://github.com/mark-brannan/workshop/pull/5))
+
+### 20261129t134657z
+- Measurements and fits drafted as its own AGENTS.md section, after Fit numbers, not folded into Conventions ([#10](https://github.com/mark-brannan/workshop/pull/10))
