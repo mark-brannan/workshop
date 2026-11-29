@@ -66,13 +66,13 @@ changes these; the outside fan's label would firm up the one wide range.
 | Gates closed against the run before | about 3 C on the bed at 30 min, almost nothing on the chamber; the earlier run's gate state was not recorded | `README.md`, 15 Nov |
 | Chamber while the bed holds the chamber heater off | 13.4 to 27.2 C in 49 min, no fan moving chamber air | `out/2026-11-16-cold-abs.csv` |
 | Chamber with the heater and its fan at 30% | 27.2 to 50.0 C in 39 min | same |
-| Wall meter, chamber heater alone at full power, chamber 47 C, bed off, heater fan 30% then 100% then 30% | "high 200s, 400, 300s", and 280 once at 30% (owner's words, in the order seen); 22 W with everything off, 33 W with the rear fan. Which number belongs to which step, and so about 120 W more at 100%, is the agent's reading | 2026-11-29 04:20 to 04:24; fan set by `SET_PTC_FAN_SPEED` (`printer-notes.md`, Fans) |
+| Wall meter, chamber heater alone at full power, chamber 47 C, bed off, heater fan 30% then 100% then 30% | no result: the meter jumped about and no number can be tied to a fan step (owner, 2026-11-29). The steps were called on a timer in chat, and the heater's half-power soft start fell inside one. What stands: 22 W with everything off, 33 W with the rear fan alone | 2026-11-29 04:20 to 04:24; fan set by `SET_PTC_FAN_SPEED` (`printer-notes.md`, Fans) |
 
 ## To find out
 
 | Question | How | Changes |
 |---|---|---|
-| Does the chamber heater make more heat with its fan above 30%? | wall meter at 30% and at 100%, heater alone, printer idle; the owner reads the meter | whether a config change beats any printed part for heat-up |
+| Does the chamber heater make more heat with its fan above 30%? | wall meter at 30% and at 100%, heater alone, printer idle; one step per ask, the printer showing the heater steady at full power first, the owner answering with one number in their own time | whether a config change beats any printed part for heat-up |
 | What do the chute and seams leak? | one 20 min chamber-heater-alone run with them taped shut, against 15 Nov's 16.1 to 31.4 C | whether sealing is for fumes only or for heat too |
 | What is the outside fan? | read its label | firms up its pull; a manometer reading is worth it only if the fan must stay on all the time |
 | Can a job's end g-code switch a mains plug from this printer? | read the printer's Moonraker config for a power device | how the purge is triggered |
