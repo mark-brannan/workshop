@@ -66,6 +66,7 @@ changes these; the outside fan's label would firm up the one wide range.
 | Gates closed against the run before | about 3 C on the bed at 30 min, almost nothing on the chamber; the earlier run's gate state was not recorded | `README.md`, 15 Nov |
 | Chamber while the bed holds the chamber heater off | 13.4 to 27.2 C in 49 min, no fan moving chamber air | `out/2026-11-16-cold-abs.csv` |
 | Chamber with the heater and its fan at 30% | 27.2 to 50.0 C in 39 min | same |
+| Wall meter, chamber heater alone at full power, chamber 47 C, bed off, heater fan 30% then 100% then 30% | "high 200s, 400, 300s", and 280 once at 30% (owner's words, in the order seen); 22 W with everything off, 33 W with the rear fan. Which number belongs to which step, and so about 120 W more at 100%, is the agent's reading | 2026-11-29 04:20 to 04:24; fan set by `SET_PTC_FAN_SPEED` (`printer-notes.md`, Fans) |
 
 ## To find out
 

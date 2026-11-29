@@ -23,6 +23,9 @@ where the sound came from.
 - `fan0_speed`, `fan3_speed`, `fan4_speed` never read nonzero in any test. The config defines tach pins for fan0..fan2 only, so fan3 and fan4 are probably unused (inference).
 - fan1 shares pin PA0 with `temperature_fan chamber_fan` (thermostat, target 35 C), so its duty can change on its own.
 - Not yet identified or shown by the tool: `heater_fan chamber_fan` (chamber PTC heater fan, runs with the chamber heater; untested because that heater drew no power on 2026-11-12) and `output_pin extruder_fan` (spun 6 s, no tach on any channel; whether it turned is unknown).
+- Chamber heater fan (`heater_fan chamber_fan`): stock `heater_fan.py` fixes it at 30% whenever the chamber target is above 40 and the heater has power; at a target of 40 or less it runs at 100% (read on the printer, 2026-11-29; the 40-or-less path is untested). Patched 2026-11-29 04:18 on the owner's yes: `SET_PTC_FAN_SPEED SPEED=0.3..1` sets it live, and it is 0.3 again after every restart. Original at `heater_fan.py.bak-20261129` beside it and in `/rom`. Undo: copy it back and restart Klipper. A firmware update will overwrite the patch.
+- The chamber heater runs at 50% for about a minute each time the chamber falls 2 C under its target (`heaters.py`, `start_heating_seconds < 200`; seen 04:21, 2026-11-29). A wall-meter reading in that minute is at half power.
+- A Klipper restart leaves the rear exhaust fan at 100% (its own 35 C target) until a chamber target above 40 is set again; the heat hold is lost too and `HEAT_HOLD` re-arms it (2026-11-29, heaters off about 1 min, no `key798`).
 - `SET_PIN PIN=fan0` also sets `fan0_en`. `M106` rescales by per-fan minimums (fan0 25, fan1 50, fan2 100 of 255).
 
 ## Heating
