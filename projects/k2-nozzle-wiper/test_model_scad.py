@@ -114,7 +114,7 @@ def test_each_upper_end_feature_has_a_prop_one_layer_under_it(built, bare, name)
 
 def test_the_props_are_thin_and_leave_no_flat_overhang_but_the_trough_lid(built, bare):
     m, b = trimesh.load(built["stl"]), trimesh.load(bare["stl"])
-    assert b.volume == pytest.approx(BARE, abs=30)         # the part as used
+    assert b.volume == pytest.approx(BARE - SLOTS, abs=30)  # the part as used
     assert 150 < m.volume - b.volume < 350                 # mm3 of fins (229; the spring loop and the end wall need none now)
     # the one flat span left is the trough's upper end wall, an 11 x 7 bridge held on three sides; the props leave no other
     assert [round(s["span"]) for s in flat_spans(m)] == [11]
@@ -153,3 +153,32 @@ def test_3mf_holds_one_named_object(built):
     model = zipfile.ZipFile(built["3mf"]).read("3D/3dmodel.model").decode()
     assert model.count("<object ") == 1
     assert 'name="nozzle-wiper"' in model
+
+
+# The mount screws run in vertical pills as on the stock K2 Plus wiper (parts.md): 3.45 across, 2.0 of travel, countersunk; the
+# front jaw's self-tapped holes 2.8 across, drawn out the same. Print x = -9 - installed Z, print y = installed Y + 1.3, print
+# z = installed X; the screws are at installed X 5 and 15, Z -6.25.
+SLOTS = 148   # mm3 the pills take beyond the published round holes
+SCREW_X = -2.75
+JAWS = {"back jaw": (-4.5, 3.45), "front jaw": (3.0, 2.8)}   # print y mid jaw, pill width
+
+
+@pytest.mark.parametrize("jaw", JAWS)
+@pytest.mark.parametrize("z", (5.0, 15.0))
+def test_each_mount_screw_runs_in_a_pill_with_2_of_travel(built, jaw, z):
+    m = trimesh.load(built["stl"])
+    y, w = JAWS[jaw]
+    reach = 1.0 + w / 2                 # half the travel and the screw's radius
+    assert not any(solid_at(m, SCREW_X + s * (reach - 0.25), y, z) for s in (-1, 0, 1))   # a round hole is solid here
+    assert all(solid_at(m, SCREW_X + s * (reach + 0.3), y, z) for s in (-1, 1))
+    assert not solid_at(m, SCREW_X, y, z - (w / 2 - 0.25)) and solid_at(m, SCREW_X, y, z - (w / 2 + 0.3))   # across, below the axis
+    apex = 1.0 + w / 2 * 1.414          # above it, a 45° gable over the pill, up in print: no flat ceiling
+    assert not solid_at(m, SCREW_X, y, z + apex - 0.3) and solid_at(m, SCREW_X, y, z + apex + 0.3)
+
+
+@pytest.mark.parametrize("z", (5.0, 15.0))
+def test_the_countersink_runs_the_pills_length(built, z):
+    m = trimesh.load(built["stl"])
+    for s in (-1, 1):
+        assert not solid_at(m, SCREW_X + s * 3.6, -6.3, z)   # just inside the back jaw's face: 1.0 of travel and the countersink (round: 3.0)
+        assert solid_at(m, SCREW_X + s * 3.6, -4.5, z)       # past its depth, the jaw
