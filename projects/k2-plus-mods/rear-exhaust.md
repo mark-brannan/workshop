@@ -84,6 +84,18 @@ The lines below are the owner's unless marked.
   at the chute's foot, slid in through the flat face on grooves in the two chute ribs. In, the foot is a closed
   pocket of about 200 cm3 (46 x 53 x 81, from the mesh numbers); pulled, the chute runs through to the collar.
   Its grooves stand upright in the print, so they need no support. Waste per job is unmeasured.
+- 2026-11-30: "Yes, slide door, but I see the need for a slight depression before waste meets the door."
+  The owner's sketch:
+
+  ```
+  ____    ____ ( bottom of pill)
+      \  /       (small recess, rounded? smoothed?)
+      ----        (door)
+  ```
+
+  Read as (agent): the door sits a little below the pill's bottom line, at the foot of a short recess that
+  narrows to it. Drawn first with smoothed 45 degree sides (agent's default). With the flat face on the bed
+  the recess's sides stand upright in the print, so any slope prints without support.
 
 Read from the 1503481 meshes this session (agent): the parts sit in assembly coordinates. Each duct spans
 z 23 to 79 and y -50.6 to 80; the chute cover runs from y 74 down the body's face to y -50.6. So in the model
