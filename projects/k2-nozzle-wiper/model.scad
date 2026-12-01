@@ -12,10 +12,9 @@ bristles = [32, 8, 14];
 chan = 20;           // channel length
 head_slot = [11.0, 7.8];   // across the head, and its thickness
 lip = 1.0;           // over the head's shoulder, bed side only
-rail = 4.5;          // far side: a 45° rail along the floor, the head's lower edge against its foot
-wall_clear = 5;      // the wall's top, below the bristle tips
+far_wall = 4.0;      // far side: a low wall square against the head's side; the bed-side wall stands as tall as the deck
 base_t = 2.5;
-tips_over_tube = 0.7;   // bristle tips above the tube's top
+tips_over_tube = 2.5;   // bristle tips above the tube's top: at least 2 (owner)
 pinch_tap = 2.8;     // M3 pinch screw, self-tapped
 /* [Print] */
 with_props = true;   // breakaway props under what starts in mid-air; false shows the part as it is used
@@ -82,16 +81,15 @@ module tear(d) hull() { circle(d = d); translate([d / 2 * 1.414 - 0.01, 0]) squa
 jaw_t = -ref_back - ref_slot + ref_front;   // the back jaw, 3.8
 box_z0 = floor_z - base_t;
 slot_x = (ref_len - head_slot[0]) / 2;
-wall_top = floor_z + brush_head[2] + bristles[2] - wall_clear;
-// On its end the bed-side wall lies on the bed and everything else stands on it or leans at 45°: one wall, no ceiling. The wall is
-// full height for its whole length (owner); a keeper bar crosses the head's top at the jaw; the M3 pinches the head against the rail.
+// On its end the bed-side wall lies on the bed, as tall as the deck for its whole length (owner). The far wall is uppermost in print
+// and starts in mid-air over the head's slot. A keeper bar crosses the head's top at the jaw; the M3 pinches the head against the far wall.
 module trough() difference() {
     union() {
         // the back jaw carried down to the floor, and up 2 past the published jaw's rounded foot so no seam is left across it
         translate([0, back_y, box_z0]) cube([ref_len, jaw_t, ref_foot - ref_top - box_z0 + 2]);
         translate([0, back_y - chan, box_z0]) cube([ref_len, chan + 0.5, base_t]);
-        rotate([90, 0, 90]) linear_extrude(slot_x + lip) polygon([[back_y + 0.3, box_z0 + 0.5], [back_y - chan + 0.02, box_z0 + 0.5], [back_y - chan + 0.02, wall_top], [back_y + 0.3, wall_top]]);   // 0.02 short of the floor's end, so no face is shared
-        translate([0, back_y + 0.3, 0]) rotate([90, 0, 0]) linear_extrude(chan + 0.28) polygon([[ref_len - rail - base_t + 0.5, box_z0 + 0.5], [ref_len, box_z0 + 0.5], [ref_len, floor_z + rail]]);   // 45°, its foot buried in the floor
+        rotate([90, 0, 90]) linear_extrude(slot_x + lip) polygon([[back_y + 0.3, box_z0 + 0.5], [back_y - chan + 0.02, box_z0 + 0.5], [back_y - chan + 0.02, deck_top + 1], [back_y + 0.3, deck_top + 1]]);   // above_deck() trims it level   // 0.02 short of the floor's end, so no face is shared
+        translate([0, back_y + 0.3, 0]) rotate([90, 0, 0]) linear_extrude(chan + 0.28) polygon([[ref_len - slot_x - 1, box_z0 + 0.5], [ref_len, box_z0 + 0.5], [ref_len, floor_z + far_wall], [ref_len - slot_x - 1, floor_z + far_wall]]);   // the head's slot cuts its inner face
         translate([0, back_y - 3, floor_z + head_slot[1]]) cube([ref_len - slot_x + 1, 3.5, 3]);
     }
     translate([slot_x, back_y - chan - 1, floor_z]) cube([head_slot[0], chan + 1, head_slot[1]]);
