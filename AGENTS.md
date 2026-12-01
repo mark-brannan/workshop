@@ -55,7 +55,7 @@ SVG is an intermediate only; never the deliverable handed to the user.
 - Parameters at the top of every model: a dataclass (Python) or Customizer-commented variables (OpenSCAD).
 - Every model has a test file asserting bounding box, a volume window and feature counts.
 - Every build writes a PNG; the agent looks at it before reporting.
-- A plate-like part whose hole spacing or fit against a measured object is unproven gets a `part-gauge.scad`, and the gauge prints first. By default it is sliced from the model: `shop gauge projects/<slug> "mount()" <z_plate> [<z_wall>]`. It is hand-written where the gauge should drop features or save plastic.
+- A plate-like part whose hole spacing or fit against a measured object is unproven gets a `part-gauge.scad`, and the gauge prints first. By default it is sliced from the model: `shop gauge projects/<slug> "mount()" <z_plate> [<z_wall>]`. It is hand-written where the gauge should drop features or save plastic. Which fits a gauge covers, and who decides to skip it: Measurements and fits.
 
 ## Fit numbers (calibration)
 
@@ -77,10 +77,11 @@ A dimension is in pen or in pencil. Pen: the user measured it, or said it with c
 What the user says in words is kept in those words: "close, probably slightly less, like 24.5"; "all four seem fine". A feel is never rounded into a number, and a hedge is never dropped to make a row look measured.
 
 - **A pencil dimension is weighed, not chased.** For each one a fit turns on, the README says what a millimetre of error does to the part: nothing, an edge to sand, a reprint. The agent works that out before any ask to measure. The ask is made only where the reading would change a decision or save a reprint, and it says which. An agent's wish for certainty is not a reason to ask.
-- **Every mating pair names its fit and its clearance.** Slip is the default, and loose: printer tolerances, not machinist's. A pair that could land in a transition fit, or in an interference fit by accident, is flagged. Interference is by design only. Clearances come from the fit-numbers table above as it fills.
+- **Every mating pair names its fit and its clearance in the project README.** Slip is the default, and loose: printer tolerances, not machinist's. A pair that could land in a transition fit, or in an interference fit by accident, is flagged there. Interference is by design only. Clearances come from the fit-numbers table above as it fills; until then a clearance is pencil, generous and stated.
 - **Every stack has one clamp surface.** Along a screw's axis the README says which face stops the lid and what gap every other face keeps.
 - **A stand-in is the part's real outline:** corners, thickness, leads. A test seats each stand-in in its cavity with the stated clearance on every axis, and runs again when a mating face changes.
-- **The gauge proves each pencil fit before the full print.** It is a thin slice of every socket whose fit rests on pencil, with its corners, its holes and the real wall at any nut. The full print proves the assembly; it is never the first test of a fit.
+- **Every unproven fit has a gauge, ready to print before the full print.** It is a thin slice of every socket not yet proven in print, whether its numbers are pen or pencil, with its corners, its holes and the real wall at any nut; a custom gauge, or a few sub-gauges, where the design warrants. Skipping the gauge is the user's call, never the agent's. The full print proves the assembly; it is the first test of a fit only when the user chose that.
+- **A fit is proven by agreement, not by a print.** There is more than one way to prove a fit. Pencil moves to pen only when the user and the agent have talked over how the gauge or test print fitted and decided together.
 - **Cheap prints first.** Orientation and supports are settled on a small, fast print, and every fit that print offers is tried on it and listed before the model changes.
 
 ## Repo rules
