@@ -1,6 +1,58 @@
 --- a/mnt/UDISK/printer_data/config/gcode_macro.cfg
 +++ b/mnt/UDISK/printer_data/config/gcode_macro.cfg
-@@ -483,69 +483,80 @@
+@@ -361,50 +361,51 @@
+     {% elif params.S|int > 0 %}
+       SET_TEMPERATURE_FAN_TARGET TEMPERATURE_FAN=chamber_fan TARGET={params.S|default(35)}
+       SET_HEATER_TEMPERATURE HEATER=chamber_heater TARGET=0
+     {% else %}
+       SET_TEMPERATURE_FAN_TARGET TEMPERATURE_FAN=chamber_fan TARGET=35
+       SET_HEATER_TEMPERATURE HEATER=chamber_heater TARGET=0
+       {% if params.S|int == 0 %}
+         SET_PIN PIN=fan1 VALUE=0
+         # SET_TEMPERATURE_FAN_SWITCH TEMPERATURE_FAN=chamber_fan VALUE=0
+       {% endif %}
+     {% endif %}
+   {% endif %}
+ 
+ [gcode_macro M191]
+ gcode:
+   {% if 'S' in params|upper %}
+     # SET_TEMPERATURE_FAN_SWITCH TEMPERATURE_FAN=chamber_fan VALUE=1
+     {% if printer["temperature_fan chamber_fan"].speed > 0.0 %}
+       SET_PIN PIN=fan1 VALUE=255
+     {% else %}
+       SET_PIN PIN=fan1 VALUE=0
+     {% endif %}
+     {% if params.S|int > 40 %}
+       SET_TEMPERATURE_FAN_TARGET TEMPERATURE_FAN=chamber_fan TARGET=0
+       SET_PIN PIN=fan1 VALUE=0
++      M106 P2 S1
+       SET_HEATER_TEMPERATURE HEATER=chamber_heater TARGET={params.S} WAIT=1
+     {% elif params.S|int > 0 %}
+       SET_TEMPERATURE_FAN_TARGET TEMPERATURE_FAN=chamber_fan TARGET={params.S|default(35)}
+       SET_HEATER_TEMPERATURE HEATER=chamber_heater TARGET=0  WAIT=1
+     {% else %}
+       SET_TEMPERATURE_FAN_TARGET TEMPERATURE_FAN=chamber_fan TARGET=35
+       SET_HEATER_TEMPERATURE HEATER=chamber_heater TARGET=0
+       {% if params.S|int == 0 %}
+         SET_PIN PIN=fan1 VALUE=0
+         # SET_TEMPERATURE_FAN_SWITCH TEMPERATURE_FAN=chamber_fan VALUE=0
+       {% endif %}
+     {% endif %}
+   {% endif %}
+ 
+ [gcode_macro M900]
+ gcode:
+   {% if 'K' in params %}
+     {% if 'E' in params %}
+       SET_PRESSURE_ADVANCE EXTRUDER={params.E} ADVANCE={params.K}
+     {% else %}
+       SET_PRESSURE_ADVANCE ADVANCE={params.K}
+     {% endif %}
+   {% endif %}
+ 
+ [delayed_gcode wait_temp]
+@@ -483,69 +484,80 @@
      {action_respond_info("max_delta: %s" % (max_delta))}
      {% if temp >= target %}
        {% set tmp = temp + max_delta + 1 %}
@@ -81,7 +133,7 @@
  gcode:
    SET_GCODE_VARIABLE MACRO=START_PRINT VARIABLE=prepare VALUE=0
  
-@@ -607,50 +618,51 @@
+@@ -607,50 +619,51 @@
        G1 E-{E} F4000
      {% else %}
        {action_respond_info("Extruder not hot enough")}
@@ -133,7 +185,7 @@
  [gcode_macro FIRST_FLOOR_PAUSE]
  description: Pause the first floor print
  # change this if you need more or less extrusion
-@@ -1050,50 +1062,56 @@
+@@ -1050,50 +1063,56 @@
    TURN_OFF_HEATERS
    BED_MANUAL_CAL_END
  
