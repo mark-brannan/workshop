@@ -10,9 +10,11 @@ screws, the brush where the silicone was.
 
 One PETG piece: [Printables 1739044](https://www.printables.com/model/1739044-k2-standard-filament-wiper-mod)
 (Paul Dryden, CC BY-NC 4.0, for the standard K2) with its spring and tube holder as published. The tube sits between two
-ears on a W spring, an M2 into its bore at each end. Two things differ from the published part: the slot over the lip is
-4.0, and the shelf behind the back jaw gives way to a brush trough. The brush head stands upright in the trough, pinched
-by one M3 screw; it lifts out from above, and with it out the mount screws are reachable.
+ears on a W spring, an M2 into its bore at each end. What differs from the published part: the slot over the lip is
+4.0; the shelf behind the back jaw gives way to a brush trough; the ears' screw-head recesses are filled, so the M2 heads
+sit proud and the bed side is flat. The trough is a closed box (back jaw, 2.5 floor, 2.5 far wall, 1.6 end walls), the
+back jaw solid from the slot's closed end to the trough floor with no seam where the published jaw ended. The brush head
+stands upright in the trough, pinched by one M3 screw; it lifts out from above, and with it out the mount screws are reachable.
 
 This print is the test and the gauge (owner, 2026-11-30). Held in reserve: a spring more like Bambu's, a different slot
 width, different hole spacing.
@@ -34,7 +36,7 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 | Front jaw's top edge | published; stands 1.3 above the slot's closed end, 0.1 above the tube's top | on the wipe line between tube and brush | the nozzle rubs it: file it down |
 | Room past the lip | "there is depth" (owner) | trough floor 19.5 below the slot's closed end, 20.8 back from the lip's front face | less than that: a reprint with a shallower trough and cut bristles |
 
-The brush head is cut to 25 or less along its 40 length, the easy direction (owner).
+The brush head is cut to 16.5 or less along its 40 length, the easy direction, to fit between the trough's end walls (16.8 inside). The wipe crosses the 8 wide bristle strip, so the length cut costs no wipe.
 
 ## Still to do on the printer, after the part fits
 
@@ -92,12 +94,15 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
 - PETG, 100 % infill, as the published part was run. The 3MF's saved slicer settings are still the ASA ones: not re-sliced.
 - Stands on its end, the tube's axis up: the spring bends within its layers, not across them.
 - Overhangs: the published part's inner spring loop, tube ear and end wall exist only at each end, so the upper ones start
-  in mid-air. Each has a breakaway prop modelled in (`with_props`), two lines thick, standing on its twin below and stopping
-  one layer short: snap at the top, cut at the foot. A puck on the bed holds the lower ear's screw-head recess.
+  in mid-air. Each has a breakaway support modelled in (`with_props`), two lines thick, standing on its twin below and stopping
+  one layer short: snap at the top, cut at the foot. Under the upper tube ear, five fins across it, tied by a spine, each
+  head widening at 45° to the ear's outline. The fins' feet cross the lower ear's M2 hole (a 2 mm bridge); the screw clears it.
+- The trough's upper end wall is a flat bridge in print, 11 across, 7 deep, held on three sides (back jaw, floor, far
+  wall), open on the fourth. Kept as the stronger shape; to be settled with the owner: bridge it, or a breakaway comb inside.
 - Left: `shop build` flags no flat overhang; Orca still says "floating cantilever": each still starts over an empty layer. The
   end wall's underside is mid-layer (18.7), so Orca leaves two empty layers under it, not one. Props unproven in print.
 - Hardware: two mount screws (M3 self-tapping, length unproven), two M2 x 8 self-tapping or one M2 x 20 for the tube, one M3 for the brush.
-- 5.7 cm3, of which 0.56 is props (the published part: 4.3).
+- 6.3 cm3, of which 0.56 is fins and props; the part as used 5.7 (was 5.15; the published part: 4.3).
 
 ## Files
 

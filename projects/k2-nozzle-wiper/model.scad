@@ -7,9 +7,10 @@
 slot_w = 4.0;        // slot over the lip (published 3.0 was too narrow)
 /* [Brush: head 10.5 wide, 7.4 thick, bristles 14 tall and 8 wide (owner, 2026-11-30)] */
 brush_w = 11.0;      // trough across the head
-brush_wall = 2;
+brush_wall = 2.5;    // far wall, and the two end walls that close the trough into a box
 brush_deep = 7;
-base_t = 2;
+base_t = 2.5;
+end_t = 1.6;         // trough end walls: the head is cut to 16.5 or less to fit between them
 tips_over_tube = 0.7;   // bristle tips above the tube's top
 pinch_tap = 2.8;     // M3 pinch screw, self-tapped
 /* [Print] */
@@ -64,22 +65,37 @@ module prop(under, foot, gap, path, top = [], reach = 0) {
 }
 module props() {
     prop(1.3, ref_len - 1.3, 0.25, wall_path, wall_top, 3.2);   // end wall: its underside is mid-layer at print Z 18.7, so the gap is a layer and a bit
-    prop(2.0, ref_len - 2.0, 0.2, ear_path, ear_top, 1.8);     // tube ear
+    fins(2.0, ref_len - 2.0, 0.2, [[8.9, 22.0, 24.3], [10.05, 22.0, 25.4], [11.2, 22.0, 25.4], [12.35, 22.0, 25.4], [13.5, 22.35, 24.0]], 22.4, 24.75, 23.6);   // tube ear: five fins and a spine
     prop(3.0, ref_len - 3.0, 0.2, loop_path);                  // inner spring loop
-    // the lower ear's screw-head recess opens onto the bed, its ceiling at print Z 1.0: a puck on the bed under it, held by one first-layer tab
-    translate([ref_len - 1.0 + 0.2, 0, 0]) rotate([90, 0, 90]) linear_extrude(1.0 - 0.2) translate(recess) circle(r = recess_r - 0.3, $fn = 48);
-    translate([ref_len - prop_layer, 0, 0]) rotate([90, 0, 90]) linear_extrude(prop_layer) translate(recess) rotate(-90) translate([recess_r - 0.6, -prop_t / 2]) square([1.2, prop_t]);
 }
-module published() { core(); if (with_props) props(); }
+// Breakaway fins: each [z, ya, yb] is a fin across Y at z, its head spanning ya..yb just inside the feature's underside; it narrows
+// at 45° to its foot (y0..y1, inside the twin it stands on) and stops a layer short of the feature. A spine at ys ties them.
+module fins(under, foot, gap, fs, y0, y1, ys) {
+    translate([under + gap, 0, 0]) rotate([90, 0, 90]) {
+        for (f = fs) let (a = max(y0, f[1]), b = min(y1, f[2]), d = max(a - f[1], f[2] - b, 0.01)) {
+            hull() { translate([f[1], f[0] - prop_t / 2, 0]) cube([f[2] - f[1], prop_t, 0.01]); translate([a, f[0] - prop_t / 2, d]) cube([b - a, prop_t, 0.01]); }
+            translate([a, f[0] - prop_t / 2, d]) cube([b - a, prop_t, foot + prop_fuse - under - gap - d]);
+        }
+        translate([ys - prop_t / 2, fs[0][0], 1.2]) cube([prop_t, fs[len(fs) - 1][0] - fs[0][0], foot + prop_fuse - under - gap - 1.2]);
+    }
+}
+// The published ears have a 1.0 deep screw-head recess at each end; filled, so the heads sit proud and the bed side is flat.
+module recess_fill() for (x = [0, ref_len - 1.0]) translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(1.0) translate(recess) difference() { circle(r = recess_r + 0.05, $fn = 48); circle(d = 2.05, $fn = 48); }
+module published() { core(); recess_fill(); if (with_props) props(); }
 module installed() translate([ref_len, -ref_front, -ref_top]) rotate([0, 0, 180]) rotate([90, 0, 0]) children();   // a turn, never a mirror
 
 module tear(d) hull() { circle(d = d); translate([d / 2 * 1.414 - 0.01, 0]) square(0.01); }   // point toward +X, up in print
+jaw_t = -ref_back - ref_slot + ref_front;   // the back jaw, 3.8
+box_z0 = floor_z - base_t;
 module trough() difference() {
-    translate([0, 0, 0]) rotate([90, 0, 90]) linear_extrude(ref_len) {   // (Y, Z) profile run along X
-        translate([back_y, floor_z - base_t]) square([-ref_back - ref_slot + ref_front, ref_foot - ref_top - floor_z + base_t + 0.01]);   // the back jaw carried down to the floor
-        translate([far_y, floor_z - base_t]) square([back_y - far_y + 0.01, base_t]);
-        translate([far_y, floor_z]) square([brush_wall, brush_deep]);
+    union() {
+        // floor, far wall and end walls as one box; the back jaw carried down to its floor, and up 2 past the published jaw's
+        // rounded foot so no seam is left across it
+        translate([0, far_y, box_z0]) cube([ref_len, back_y - far_y + 0.5, base_t + brush_deep]);
+        translate([0, back_y, box_z0]) cube([ref_len, jaw_t, ref_foot - ref_top - box_z0 + 2]);
     }
+    // the trough: the end walls close it into a box; the upper one is a 3-sided bridge in print, 11 x 7
+    translate([end_t, far_y + brush_wall, floor_z]) cube([ref_len - 2 * end_t, back_y - far_y - brush_wall, brush_deep + 1]);
     translate([ref_len / 2, far_y + brush_wall + 0.5, floor_z + brush_deep / 2]) rotate([90, 0, 0]) linear_extrude(brush_wall + 1.5) tear(pinch_tap);
 }
 

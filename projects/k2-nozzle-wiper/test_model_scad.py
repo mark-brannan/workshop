@@ -50,9 +50,9 @@ def crossings(m, z, below_top):
 def test_one_closed_body_standing_on_its_end(built):
     m = trimesh.load(built["stl"])
     assert m.is_watertight and len(m.split()) == 1
-    assert np.allclose(m.extents, [25.5, 36.16, 20.0], atol=0.1)  # 20 up, as published; 36.16 from the trough's far wall to the spring
+    assert np.allclose(m.extents, [26.0, 36.66, 20.0], atol=0.1)  # 20 up, as published; 36.66 from the trough's far wall to the spring
     assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
-    assert 5400 < m.volume < 6000  # mm3: 5711, of which 558 is props
+    assert 6000 < m.volume < 6500  # mm3: 6258, of which the fins and props are a share (test below)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -69,16 +69,25 @@ def test_the_spring_and_tube_holder_are_the_published_ones(built, bare):
     m = trimesh.load(bare["stl"])
     v = m.vertices[m.vertices[:, 1] > 5.2 + 0.5]
     back = np.column_stack([20 - v[:, 2], 15 - v[:, 0], v[:, 1] - 1.0])
-    assert len(np.unique(back.round(3), axis=0)) > 3000
+    back = back[~in_recess(back)]   # the screw-head recesses at each ear's ends are filled: the heads sit proud
+    assert len(np.unique(back.round(3), axis=0)) > 2500   # 2690, the filled recesses taken out
     assert all(np.abs(r - p).sum(axis=1).min() < 0.01 for p in back)
     # with them: the published spring and holder are still all there (a few vertices go where a prop joins)
     m = trimesh.load(built["stl"])
     back = np.column_stack([20 - m.vertices[:, 2], 15 - m.vertices[:, 0], m.vertices[:, 1] - 1.0])
+    r = r[~in_recess(r)]
+    r = r[~((np.abs(r[:, 0] - 18) < 0.01) & (np.hypot(r[:, 1] - 23.2, r[:, 2] - 11.05) < 1.1))]   # the lower hole's rim, where the fins cross it
     found = [np.abs(back - p).sum(axis=1).min() < 0.01 for p in r]
     assert np.mean(found) > 0.98   # 99.9 %: 5 of 3396 are gone
 
 
+def in_recess(p):   # published frame: within the 5.1 recess round the tube's axis, in the 1.0 at either end
+    near = np.hypot(p[:, 1] - 23.2, p[:, 2] - 11.05) < 2.65
+    return near & ((p[:, 0] < 1.05) | (p[:, 0] > 18.95))
+
+
 # What starts in mid-air on end, in print x, y: the probe, the height its underside starts at, the prop's gap below it.
+BARE = 5698   # mm3, the part as used (was 5153: +545 from the filled recesses, the boxed trough and the seam fill)
 UPPER = {
     "end wall": (-12.0, 4.0, 18.7, 0.25),   # its underside is mid-layer, so the gap is a layer and a bit
     "tube ear": (-9.9, 12.0, 18.0, 0.2),
@@ -97,12 +106,14 @@ def test_each_upper_end_feature_has_a_prop_one_layer_under_it(built, bare, name)
     assert not solid_at(b, x, y, under - gap - 0.03)       # nothing there without it
 
 
-def test_the_props_are_thin_and_leave_no_flat_overhang(built, bare):
+def test_the_props_are_thin_and_leave_no_flat_overhang_but_the_trough_lid(built, bare):
     m, b = trimesh.load(built["stl"]), trimesh.load(bare["stl"])
-    assert b.volume == pytest.approx(5153, abs=30)         # the part as used
-    assert 450 < m.volume - b.volume < 650                 # mm3 of props: 558, 11 % of the part
-    assert flat_spans(b) and not flat_spans(m)             # bare: the lower ear's head recess over the bed, 4.0 across
-    assert solid_at(m, -8.2, 13.6, 0.4) and not solid_at(m, -8.2, 13.6, 0.9) and solid_at(m, -8.2, 13.6, 1.1)   # the puck under that recess
+    assert b.volume == pytest.approx(BARE, abs=30)         # the part as used
+    assert 400 < m.volume - b.volume < 650                 # mm3 of fins and props
+    # the one flat span left is the trough's upper end wall, an 11 x 7 bridge held on three sides; the props leave no other
+    assert [round(s["span"]) for s in flat_spans(m)] == [11]
+    # the lower ear's screw-head face is flat on the bed: no recess, no puck
+    assert all(solid_at(m, -8.2, 13.6, z) for z in (0.1, 0.5, 0.9, 1.1))
     # along the mid span the props cross nothing: the bare part's outline is all still there, and what is added stays 0.25 clear of it
     for z in (5.0, 10.0, 15.0):
         was, now = section(b, z), section(m, z)
@@ -110,9 +121,26 @@ def test_the_props_are_thin_and_leave_no_flat_overhang(built, bare):
         assert now.difference(was.buffer(0.25)).area == pytest.approx(now.area - was.area, abs=0.05)
 
 
+def test_the_tube_ear_fins_stand_on_the_lower_ear_and_are_five(built, bare):
+    m, b = trimesh.load(built["stl"]), trimesh.load(bare["stl"])
+    added = section(m, 10.0).difference(section(b, 10.0).buffer(0.01))
+    ear = [g for g in getattr(added, "geoms", [added]) if g.centroid.y > 5 and g.centroid.x < -7]
+    assert len(ear) == 1                                    # five fins tied by a spine: one piece
+    assert ear[0].area == pytest.approx(5 * 0.9 * 2.3, rel=0.25)
+
+
 def test_the_brush_trough_is_behind_the_back_jaw(built):
     m = trimesh.load(built["stl"])
-    assert m.bounds[0][1] == pytest.approx(-20.8 + 1.3, abs=0.05)  # far wall: 7.8 to the jaw's back, 11 trough, 2 wall
+    assert m.bounds[0][1] == pytest.approx(-21.3 + 1.3, abs=0.05)  # far wall: 7.8 to the jaw's back, 11 trough, 2.5 wall
+
+
+def test_the_trough_is_a_box_and_the_back_jaw_has_no_seam(built):
+    m = trimesh.load(built["stl"])
+    # print x is installed -Z - 9, print y installed Y + 1.3. End walls: solid mid-trough at each end, open between
+    assert solid_at(m, 7.0, -13.7, 0.8) and solid_at(m, 7.0, -13.7, 19.2) and not solid_at(m, 7.0, -13.7, 10.0)
+    # the back jaw is solid through the published jaw's rounded foot (installed Z -17), on both faces
+    for y in (-6.0, -3.2):
+        assert all(solid_at(m, x, y, 10.0) for x in (7.0, 7.6, 8.0, 8.4, 9.0))
 
 
 def test_3mf_holds_one_named_object(built):
