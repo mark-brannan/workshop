@@ -8,7 +8,7 @@ This variant drops the silicone. A variant that keeps the silicone beside the br
 Along the wipe, as the stock wiper is laid out (owner): the chute, the tube where the metal blade was, the lip with its two
 screws, the brush where the silicone was.
 
-One PETG piece. A slot sits over the lip and two screws clamp it. On the chute side the tube lies along the lip in a clip
+One ASA piece. A slot sits over the lip and two screws clamp it. On the chute side the tube lies along the lip in a clip
 on the end of a leaf spring, so what the nozzle sheds falls in the chute: the nozzle glances over the tube's round top and the
 spring takes up the height. The spring is one leaf, 0.9 thick and 25 wide, with a single 6 radius bend. Past the lip the
 brush head stands upright in an open trough against the back jaw, pinched by one M3 screw; it lifts out from above, and
@@ -71,7 +71,9 @@ moves, is unread: the two wipe lines are listed below.
 
 ## Print
 
-- PETG. Stands on its end: every wall is an extrusion along the print's Z, and the spring bends within its layers, not across them.
+- Plain ASA; the fit test prints in it (owner, 2026-11-30). The part lives in a 50 °C chamber, and ASA-CF makes the leaf about twice as stiff and snaps near 2 % strain (typical figures, no datasheet read).
+- Sliced as Generic ASA, 0.20 Strength, High Temp Plate, bed 90, nozzle 260, chamber 50: 7.25 g, 38 min, on the printer as `k2-nozzle-wiper_ASA_38m.gcode`.
+- Stands on its end: every wall is an extrusion along the print's Z, and the spring bends within its layers, not across them.
 - Overhangs: none flat. The screw holes are point-up; the far rest closes over the slot as a 45° roof.
 - Hardware: two mount screws (M3 self-tapping, length unproven), one M2 x 8 self-tapping for the tube, one M3 for the brush.
 - 7.1 cm3.
