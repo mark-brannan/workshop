@@ -27,7 +27,8 @@ fin_gap = 0.2;       // under the upper wall and its lip, and off the floor: the
 lip_t = 0.8;         // the lip over the head's top edges
 lip_in = 1.0;        // over each long shoulder (1.25): 0.25 short of the bristles
 keeper_inset = 0;    // no pocket: the head's end butts the back jaw's flat face, clear of the screw heads; friction holds it (owner, 2026-12-01)
-base_t = 2.5;
+base_t = 2.0;        // the cradle's floor (owner, 2026-12-01: thin everything for consistency; was 2.5)
+cradle_wall_t = 2.0; // the cradle's long walls, outside the head's slot (owner, 2026-12-01; were 4.5, out to the part's ends)
 tips_over_tube = 2.0;   // bristle tips above the tube's top: at least 2 (owner)
 /* [Print] */
 with_props = true;   // the breakaway fins across the brush cradle; false shows the part as it is used
@@ -119,8 +120,8 @@ module trough(w = head_slot[0]) let (slot_x = slot_x_of(w), y1 = back_y - chan, 
         union() {
             // the back jaw carried down to the floor, and up 2 past the published jaw's rounded foot so no seam is left across it
             translate([0, back_y, box_z0]) cube([ref_len, jaw_t, ref_foot - ref_top - box_z0 + 2]);
-            translate([0, y1, box_z0]) cube([ref_len, chan + 0.3, base_t]);
-            for (x = [0, x1 - lip_in]) translate([x, y1 + 0.02, box_z0 + 0.5]) cube([x0 + lip_in, chan - clear_run - 0.02, cradle_top - box_z0 - 0.5]);
+            translate([x0 - cradle_wall_t, y1, box_z0]) cube([w + 2 * cradle_wall_t, chan + 0.3, base_t]);
+            for (x = [x0 - cradle_wall_t, x1 - lip_in]) translate([x, y1 + 0.02, box_z0 + 0.5]) cube([cradle_wall_t + lip_in, chan - clear_run - 0.02, cradle_top - box_z0 - 0.5]);
         }
         translate([x0, y1 - 1, floor_z]) cube([w, chan + 1, head_slot[1]]);   // the head, run out the far end
         translate([x0 + lip_in, y1 - 1, floor_z]) cube([w - 2 * lip_in, chan + 1, 20]);   // the bristles' way out, between the lips
@@ -170,7 +171,7 @@ mound_t = 1.0;        // the ridge's thickness over the slot
 deck_y1 = jaw_front + 0.01;  // the deck's chute-side edge: the front jaw's chute face, 0.01 past it so no face is shared (was 2.0, short of the jaw's rounded edge)
 wrap_reach = deck_y1 - (back_y + jaw_t);   // across, from the screw wall's lip face to the front jaw's chute face
 gusset_h = deck_top + wrap_drop;           // the deck's top to the screw wall's bottom
-gusset_run = jaw_t;                        // the gusset's thickness, and the screw wall past the slot: a wall like the screw wall. Pencil
+gusset_run = 2.0;                          // the gusset's thickness, and the screw wall past the slot (owner, 2026-12-01: thin everything for consistency; was 3.8). Pencil
 module yz(x, pts) translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(0.01) polygon(pts);   // a 0.01 slice at X = x, drawn in (Y, Z)
 function rect(y0, y1, z0, z1) = [[y0, z0], [y1, z0], [y1, z1], [y0, z1]];
 module front_end() let (x1 = -front_wall_gap, x2 = x1 - gusset_run, yi = back_y + jaw_t, zb = -wrap_drop, zt = deck_top + 1) {   // like all here, 1 over the deck's top, trimmed with it
