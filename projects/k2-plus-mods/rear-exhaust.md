@@ -47,6 +47,18 @@ The lines below are the owner's unless marked.
   outlet and its height (y 80); a 45 degree scoop under each chimney; the chute as a closed tube built into the
   face, ending in the section the printed ball adapter already takes; a gravity lid in a cassette that drops
   into each chimney from the top, its swing inside the cassette (agent's proposal).
+- 2026-11-30, on concept 1: "The original was too boxy, yes. I prefer the rounded/circular shape of all the
+  originals. I'm not tied to the existing ball adapter that we printed, or any particular design for where it
+  connects to the existing chute opening. A shorter, simpler chute design and connection might be better". The
+  2D profile view was confusing on how the chute works and whether it goes to the side.
+- Concept 2 (`out/rear-exhaust-concept-2.png`, agent's drawings, none chosen): A, a round dome over each port
+  as in 1503481, the chute leaning 15 mm into the gap between them and running to the lower edge; B, one pill
+  over both ports with the chute straight down inside it; C, the domes of A with a 60 mm spout ending in a
+  round collar, the printed segments hanging from there. The lid cassette is a frame that hangs on the outlet's
+  rim and a lid with two pins printed on its back edge, dropped into open slots in the frame: no screws.
+- Whether the chute goes to the side (agent, from the meshes): the chute hole spans x 18 to 64 and a 101 mm
+  dome over the right port starts at x 54.4, so a straight drop meets the dome by about 10 mm; 1503481's cover
+  jogs to x 0 to 48.5 for that. The risers (x 73.5 to 136.5) are clear of a straight drop.
 
 Read from the 1503481 meshes this session (agent): the parts sit in assembly coordinates. Each duct spans
 z 23 to 79 and y -50.6 to 80; the chute cover runs from y 74 down the body's face to y -50.6. So in the model
