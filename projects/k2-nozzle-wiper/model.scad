@@ -17,10 +17,10 @@ brush_head = [40, 10.5, 7.4];
 bristles = [32, 8, 14];
 head_slot = [11.0, 7.8];   // across the head, and its thickness
 side_wall = 2.0;     // the long sides: ~2 of room there (owner, 2026-12-01)
-end_wall = 3.0;      // the far end: ~3 of room there (owner, 2026-12-01)
+end_wall = 0;        // the far end is open: the head slides in from there (owner, 2026-12-01); ~3 of room there if a stop comes back
 lip_t = 0.8;         // the lip over the head's top edges
 lip_in = 1.0;        // over the long shoulders (1.25 each): 0.25 short of the bristles
-end_lip_in = 3.0;    // over the far shoulder (4.0): 1.0 short of the bristles
+end_lip_in = 0;      // no far lip: the far end is open
 jaw_skin = 1.0;      // left between the jaw's pocket and the slot's face
 base_t = 2.5;
 tips_over_tube = 2.5;   // bristle tips above the tube's top: at least 2 (owner)
@@ -105,16 +105,16 @@ chan = brush_head[0] + 0.4 - keeper_inset;  // the head's slot in front of the j
 box_z0 = floor_z - base_t;
 slot_x = (ref_len - head_slot[0]) / 2;
 cradle_top = floor_z + head_slot[1] + lip_t;
-// The cradle: floor, a wall each long side, a wall across the far end, a lip over the head's top edges on all three, and the
-// head's near end in a pocket in the back jaw, whose roof is the fourth lip.
+// The cradle: floor, a wall each long side with a lip over the head's top edges, the far end open for the head to slide in,
+// and the head's near end in a pocket in the back jaw, whose roof is the lip across that end. Held by friction.
 module trough() difference() {
     union() {
         // the back jaw carried down to the floor, and up 2 past the published jaw's rounded foot so no seam is left across it
         translate([0, back_y, box_z0]) cube([ref_len, jaw_t, ref_foot - ref_top - box_z0 + 2]);
         translate([slot_x - side_wall, back_y - chan - end_wall, box_z0]) cube([head_slot[0] + 2 * side_wall, chan + end_wall + 0.3, cradle_top - box_z0]);
     }
-    translate([slot_x, back_y - chan, floor_z]) cube([head_slot[0], chan + 0.5, head_slot[1]]);   // the head
-    translate([slot_x + lip_in, back_y - chan + end_lip_in, floor_z]) cube([head_slot[0] - 2 * lip_in, chan - end_lip_in + 0.01, 20]);   // the bristles' way out, between the lips
+    translate([slot_x, back_y - chan - 1, floor_z]) cube([head_slot[0], chan + 1.5, head_slot[1]]);   // the head, run out the far end
+    translate([slot_x + lip_in, back_y - chan - 1, floor_z]) cube([head_slot[0] - 2 * lip_in, chan + 1.01, 20]);   // the bristles' way out, between the lips
 }
 // The published jaws are tied only by an end wall at each end, one 2 tall and one 4, with the slot open to the top between them.
 // Here one flat deck closes the slot over its whole length at the front jaw's published top, and nothing of the mount stands above

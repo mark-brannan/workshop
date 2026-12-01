@@ -17,7 +17,7 @@ SHOTS = [
     ("The front side, where the nozzle comes in: the cradle, lips over the head's edges", "100,-95,75"),
     ("Side on, from the back of the chamber: head sunk 2.8 into the jaw", "-170,-18,-5"),
     ("From above: chute side at the top", "10,-18.1,160"),
-    ("From the back side, above: the far end wall and its lip", "-80,-95,60"),
+    ("From the back side, above: the far end open, where the head slides in", "-80,-95,60"),
 ]
 SIZE = (1000, 760)
 BG = (29, 31, 33)
