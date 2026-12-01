@@ -52,7 +52,7 @@ def test_one_closed_body_standing_on_its_end(built):
     assert m.is_watertight and len(m.split()) == 1
     assert np.allclose(m.extents, [24.6, 43.17, 20.0], atol=0.1)  # 20 up, as published; 24.6 to the tube ears' tops; 43.17 from the brush channel's end to the spring
     assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
-    assert 7500 < m.volume < 8000  # mm3: 7765, of which the fins and props are a share (test below)
+    assert 7900 < m.volume < 8400  # mm3: 8133, of which the fins and props are a share (test below)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -87,7 +87,7 @@ def in_recess(p):   # published frame: within the ears, drawn out to a 6.7 disc 
 
 
 # What starts in mid-air on end, in print x, y: the probe, the height its underside starts at, the prop's gap below it.
-BARE = 7535   # mm3, the part as used (was 5153: +545 the filled recesses, boxed trough and seam fill; +383 the full-disc ears and full-length hairpin; +151 the deck; +1303 the brush channel along the wipe, for the boxed trough)
+BARE = 7903   # mm3, the part as used (was 5153: +545 the filled recesses, boxed trough and seam fill; +383 the full-disc ears and full-length hairpin; +151 the deck; +1671 the brush channel along the wipe with its full-height wall, for the boxed trough)
 UPPER = {
     "tube ear": (-9.9, 12.0, 18.0, 0.2),
 }

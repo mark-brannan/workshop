@@ -16,8 +16,8 @@ ears on a W spring, an M2 into its bore at each end. What differs from the publi
 4.0, and closed over its whole length by one flat deck at the front jaw's top (the published jaws were tied only by an end wall
 at each end, one 2 tall and one 4, with the slot open to the top between them); the shelf behind the back jaw gives way to a brush channel; the ears' screw-head recesses are filled, so the M2 heads
 sit proud and the bed side is flat. The brush lies along the wipe, uncut,
-and slides in from the open end of a 20 long channel with one wall, on the side that prints on the bed. That wall is a
-gusset from the back jaw down to a 1.0 lip over the head's shoulder. On the other side a 45° rail runs along the floor; a
+and slides in from the open end of a 20 long channel with one wall, on the side that prints on the bed. That wall is full
+height for its whole length (owner), 5 below the bristle tips, with a 1.0 lip over the head's shoulder. On the other side a 45° rail runs along the floor; a
 bar crosses the head's top at the jaw; one M3 through the wall pinches the head against the rail. The head stands 20 out
 past the channel. The back jaw is solid from the slot's closed end to the channel floor, no seam where the published jaw ended.
 
@@ -108,7 +108,7 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
 - Left: `shop build` flags no flat overhang; Orca said "floating cantilever" of the props before the deck (not re-sliced
   since). Fins unproven in print.
 - Hardware: two mount screws (M3 self-tapping, length unproven), two M2 x 8 self-tapping or one M2 x 20 for the tube, one M3 for the brush.
-- 7.8 cm3, of which 0.23 is fins; the part as used 7.5 (6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
+- 8.1 cm3, of which 0.23 is fins; the part as used 7.9 (6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
 
 ## Files
 

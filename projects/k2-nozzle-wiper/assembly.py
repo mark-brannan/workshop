@@ -15,7 +15,7 @@ AT = "10,-18,-9"   # the middle of the part, as installed
 # label, camera eye; the nozzle wipes along Y: chute (+Y), tube, lip, brush (-Y)
 SHOTS = [
     ("The open side (up in print): 45° rail, keeper bar, brush standing out", "100,-95,75"),
-    ("The bed side (down in print): gusset wall, pinch screw hole", "-170,-18,-5"),
+    ("The bed side (down in print): full-height wall, pinch screw hole", "-170,-18,-5"),
     ("From above: chute side at the top", "10,-18.1,160"),
     ("From the bed side, above: the lip over the head's shoulder", "-80,-95,60"),
 ]

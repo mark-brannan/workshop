@@ -12,9 +12,8 @@ bristles = [32, 8, 14];
 chan = 20;           // channel length
 head_slot = [11.0, 7.8];   // across the head, and its thickness
 lip = 1.0;           // over the head's shoulder, bed side only
-lip_t = 2.0;
 rail = 4.5;          // far side: a 45° rail along the floor, the head's lower edge against its foot
-wall_clear = 5;      // the wall's top at the jaw, below the bristle tips
+wall_clear = 5;      // the wall's top, below the bristle tips
 base_t = 2.5;
 tips_over_tube = 0.7;   // bristle tips above the tube's top
 pinch_tap = 2.8;     // M3 pinch screw, self-tapped
@@ -85,13 +84,13 @@ box_z0 = floor_z - base_t;
 slot_x = (ref_len - head_slot[0]) / 2;
 wall_top = floor_z + brush_head[2] + bristles[2] - wall_clear;
 // On its end the bed-side wall lies on the bed and everything else stands on it or leans at 45°: one wall, no ceiling. The wall is
-// a gusset from the jaw down to the lip; a keeper bar crosses the head's top at the jaw; the M3 pinches the head against the rail.
+// full height for its whole length (owner); a keeper bar crosses the head's top at the jaw; the M3 pinches the head against the rail.
 module trough() difference() {
     union() {
         // the back jaw carried down to the floor, and up 2 past the published jaw's rounded foot so no seam is left across it
         translate([0, back_y, box_z0]) cube([ref_len, jaw_t, ref_foot - ref_top - box_z0 + 2]);
         translate([0, back_y - chan, box_z0]) cube([ref_len, chan + 0.5, base_t]);
-        rotate([90, 0, 90]) linear_extrude(slot_x + lip) polygon([[back_y + 0.3, box_z0 + 0.5], [back_y - chan + 0.02, box_z0 + 0.5], [back_y - chan + 0.02, floor_z + head_slot[1] + lip_t], [back_y + 0.3, wall_top]]);   // 0.02 short of the floor's end, so no face is shared
+        rotate([90, 0, 90]) linear_extrude(slot_x + lip) polygon([[back_y + 0.3, box_z0 + 0.5], [back_y - chan + 0.02, box_z0 + 0.5], [back_y - chan + 0.02, wall_top], [back_y + 0.3, wall_top]]);   // 0.02 short of the floor's end, so no face is shared
         translate([0, back_y + 0.3, 0]) rotate([90, 0, 0]) linear_extrude(chan + 0.28) polygon([[ref_len - rail - base_t + 0.5, box_z0 + 0.5], [ref_len, box_z0 + 0.5], [ref_len, floor_z + rail]]);   // 45°, its foot buried in the floor
         translate([0, back_y - 3, floor_z + head_slot[1]]) cube([ref_len - slot_x + 1, 3.5, 3]);
     }
