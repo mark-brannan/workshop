@@ -48,6 +48,11 @@ The brush head keeps its 40 length: 20 in the channel, 20 standing out. The wipe
 The wipe has to reach from the tube to the brush, about 25 across the lip. Which `box.cfg` line that is, and which end
 moves, is unread: the two wipe lines are listed below.
 
+Pinning the wipe to the part (owner, 2026-12-01): when the stock wiper comes off for the test print's fit check, park the
+cold nozzle at printer (158.5, 374), the wipe's own spot, and read the tip against the bare lip and its two screw holes.
+That turns the overlay's anchor (`wipe_overlay.py`, now pencil from photos) into pen. The recorded path itself is in
+`../k2-plus-mods/out/2026-12-01-box-nozzle-clean.csv`.
+
 ## The fit test (owner, 2026-11-30)
 
 - "I printed it and it broke. I'm not sure if this was a problem with the material (I used ASA-CF) or the nozzle size (unsure) or something with slicer settings (possibly wrong layer heights?)". The job is not in the printer's history. Where it broke: not said.
