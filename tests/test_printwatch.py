@@ -187,19 +187,46 @@ def test_first_checkpoint_waits_for_layer_2s_frame():
     assert checkpoint_due(3, set()) == 2
 
 
-def test_checkpoints_run_2_10_50_then_every_100():
-    seen, got = set(), []
-    for layer in range(1, 330):
-        c = checkpoint_due(layer, seen)
+def run_job(layers: int, minutes: float, start: int = 1) -> list[tuple[int, float]]:
+    """Checkpoints (layer, print minutes) over a job of even layers, as successive ``next`` calls see it."""
+    per, seen, at, got = minutes * 60 / layers, set(), 0.0, []
+    for layer in range(start, layers + 1):
+        dur = layer * per
+        c = checkpoint_due(layer, seen, dur - at)
         if c is not None:
             seen.add(c)
-            got.append(c)
-    assert got == [2, 10, 50, 100, 200, 300]
+            at = dur
+            got.append((c, dur / 60))
+    return got
 
 
-def test_a_late_start_takes_only_the_newest_checkpoint():
-    assert checkpoint_due(237, set()) == 200
-    assert checkpoint_due(237, {200}) is None
+def test_after_layers_2_and_10_no_frame_is_more_than_15_print_minutes_after_the_last():
+    from shop.printwatch import EVERY_MIN
+    got = run_job(100, 138)  # the 2 h 18 job whose part let go between layers 42 and 50
+    assert [c for c, _ in got[:2]] == [2, 10]
+    gaps = [b - a for (_, a), (_, b) in zip(got, got[1:])]
+    assert max(gaps) <= EVERY_MIN + 138 / 100 + 1e-9  # one layer late at most
+    assert any(42 <= c <= 50 for c, _ in got)
+
+
+def test_a_long_gap_in_layers_is_bounded_in_time():
+    # 500 layers over 10 h: the old rule left 100 layers, over 1 h 40, between frames
+    got = run_job(500, 600)
+    layers = [c for c, _ in got]
+    assert layers[:2] == [2, 10]
+    assert max(b - a for a, b in zip(layers, layers[1:])) <= 15 * 500 / 600 + 1
+
+
+def test_slow_layers_get_a_frame_every_layer_once_15_minutes_pass():
+    assert checkpoint_due(40, {10}, elapsed=15 * 60) == 39
+    assert checkpoint_due(40, {10}, elapsed=15 * 60 - 1) is None
+    assert checkpoint_due(40, {39}, elapsed=20 * 60) is None  # that layer's frame is already taken
+
+
+def test_a_late_start_takes_the_newest_layer():
+    assert checkpoint_due(237, set(), elapsed=3 * 3600) == 236
+    assert checkpoint_due(237, {236}, elapsed=60) is None
+    assert checkpoint_due(5, set(), elapsed=0) == 2
 
 
 def test_taper_is_flat_below_60_and_70_percent_at_the_top():
@@ -288,17 +315,6 @@ def test_a_spool_upload_drops_only_tool_change_lines():
 
     src = b"START_PRINT EXTRUDER_TEMP=250\nT0\nM109 S250\n;T0 in a comment\nTIMELAPSE_TAKE_FRAME\nT12\n"
     assert spool_gcode(src) == b"START_PRINT EXTRUDER_TEMP=250\nM109 S250\n;T0 in a comment\nTIMELAPSE_TAKE_FRAME\n"
-
-
-def test_a_short_part_gets_about_five_frames_and_a_tall_one_keeps_the_old_schedule():
-    from shop.printwatch import checkpoints
-    assert checkpoints(46) == [2, 10, 22, 33, 44]
-    assert checkpoints(529) == [2, 10, 50, 100, 200, 300, 400, 500]
-
-
-def test_checkpoint_due_uses_the_part_s_layer_count():
-    assert checkpoint_due(23, {10}, count=46) == 22
-    assert checkpoint_due(23, {22}, count=46) is None
 
 
 SLICES = [{"path": "box_PETG_36m32s.gcode", "modified": 1}, {"path": "box_PETG_42m43s.gcode", "modified": 3},

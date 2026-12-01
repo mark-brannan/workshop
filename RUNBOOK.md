@@ -126,7 +126,8 @@ The order the printer notes earned the hard way
    | `watch DONE: job complete at layer 529` | 3 | finished |
 
    Without `--plate` and `--vents`, a fault before layer 1 is reported, not restarted.
-   Frames come after layers 2, 10, 50, then every 100. A part taller than
+   Frames come after layers 2 and 10, then whenever 15 minutes of print time
+   have passed since the last frame, however many layers. A part taller than
    60 mm slows linearly to 70% speed at its top (`M220`); `--no-taper` turns
    that off, `--taper-from` and `--taper-to` move it. The taper only runs while
    `next` is running. Nothing here ever cancels a print.

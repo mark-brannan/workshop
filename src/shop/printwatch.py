@@ -8,8 +8,8 @@
     shop watch next <file.gcode> --plate ... --vents ... [--cfs] [--frames DIR] [--taper-from 60] [--taper-to 70] [--no-taper]
 
 Start re-runs preflight, re-sends the feed setting the screen undoes on idle, and starts the job.
-Next blocks until the next checkpoint frame (after layers 2, 10, 50, then every 100), the job's
-end or a fault, tapering speed (M220) on a tall part as it goes. Before layer 1 it restarts
+Next blocks until the next checkpoint frame (after layers 2 and 10, then whenever 15 minutes of
+print time have passed since the last frame), the job's end or a fault, tapering speed (M220) on a tall part as it goes. Before layer 1 it restarts
 Klipper and the job on a known fault, at most twice; after layer 1 it never touches the job.
 Exit 0 frame ready, 3 job ended, 1 fault for the user. It never cancels a print.
 Preflight reads only, unless ``--fix`` sends the fixes it names. Soak sends one ``HEAT_HOLD``
@@ -408,29 +408,25 @@ def frame(a: argparse.Namespace) -> int:
     return 0
 
 
-CHECKPOINTS = (2, 10, 50)
-EVERY = 100
+CHECKPOINTS = (2, 10)  # first-layer adhesion; after these, frames come by print time
+EVERY_MIN = 15  # print minutes at most between checkpoint frames
 RECOVERABLE = ("key22", "key798", "key559", "key852")  # printer notes, Stalls and Heating
 MAX_RECOVERIES = 2
 WATCH_OBJECTS = ["webhooks", "print_stats", "virtual_sdcard", "gcode_move"]
 KEY = re.compile(r"\bkey\d+\b")
 
 
-def checkpoints(count: int) -> list[int]:
-    """Layers to look at: 2, 10 (50 on a tall part), then a quarter of the part apart, 100 at most."""
-    every = min(EVERY, max(10, count // 4))
-    base = [*CHECKPOINTS] if count > 100 else [2, 10]
-    return base + [c for c in range(every, count, every) if c - base[-1] >= every // 2]
+def checkpoint_due(layer: int, done: set[int], elapsed: float = 0.0) -> int | None:
+    """The checkpoint to frame at ``layer`` (frames trail by one), if newer than any done.
 
-
-def checkpoint_due(layer: int, done: set[int], every: int = EVERY, count: int | None = None) -> int | None:
-    """The newest checkpoint whose frame exists at ``layer`` (frames trail by one), if newer than any done."""
-    if count:
-        passed = [c for c in checkpoints(count) if c < layer]
-    else:
-        passed = [c for c in CHECKPOINTS if c < layer] + list(range(every, layer, every))
-    latest = max(passed, default=None)
-    return latest if latest is not None and latest > max(done, default=0) else None
+    Layers 2 and 10 always; after that the newest layer once ``elapsed`` print seconds since the
+    last checkpoint frame reach ``EVERY_MIN`` minutes, however many layers that spans."""
+    newest, last = layer - 1, max(done, default=0)
+    due = [c for c in CHECKPOINTS if last < c <= newest]
+    if newest >= CHECKPOINTS[0] and elapsed >= EVERY_MIN * 60:
+        due.append(newest)
+    latest = max(due, default=None)
+    return latest if latest is not None and latest > last else None
 
 
 def taper_pct(z: float, height: float, start: float = 60, end: int = 70) -> int:
@@ -488,6 +484,8 @@ def next_(a: argparse.Namespace) -> int:
     frames.mkdir(parents=True, exist_ok=True)
     done = {int(f.stem.split("-")[1]) for f in frames.glob("layer-*.jpg")}
     rec_file = frames / "recoveries"
+    at_file = frames / "last-duration"  # print_duration at the last checkpoint frame
+    at = float(at_file.read_text()) if at_file.exists() else 0.0
     recoveries = int(rec_file.read_text()) if rec_file.exists() else 0
     height = read_job(a.file).height
     since, sent, stall, misses, last = None, None, (None, time.monotonic()), 0, 0
@@ -544,10 +542,12 @@ def next_(a: argparse.Namespace) -> int:
                 gcode(f"M220 S{pct}")
                 sent = pct
                 print(f"  taper  Z {st['gcode_move']['gcode_position'][2]:.1f} of {height:.1f}: speed {pct}%", flush=True)
-        c = checkpoint_due(layer, done, count=int(st["virtual_sdcard"].get("layer_count") or 0) or None)
+        dur = float(ps.get("print_duration") or 0)
+        c = checkpoint_due(layer, done, dur - at)
         if c is not None:
             out = frames / f"layer-{c:04d}.jpg"
             if frame(argparse.Namespace(layer=c, out=str(out))) == 0:
+                at_file.write_text(str(dur))
                 print(f"watch CHECKPOINT layer {c} of {st['virtual_sdcard'].get('layer_count', '?')}: {out}")
                 a.last_frame = (c, out, int(st["virtual_sdcard"].get("layer_count") or 0))
                 return 0
