@@ -16,9 +16,9 @@ prints the list; `shop watch <cmd> --help` prints each one's flags.
 | slice a 3MF to g-code, no GUI | `orca-slicer --slice 0 --outputdir <dir> <file.3mf>` |
 | run every test | `uv run pytest -q` (from `~/workshop`) |
 | see what the printer is doing | `shop printer` |
-| check a job before starting it | `shop watch preflight <file.gcode> --plate frosted --vents closed` |
-| heat-soak for an ASA or ABS job | `shop watch soak <file.gcode> --plate frosted` |
-| start a job safely | `shop watch start <file.gcode> --plate frosted --vents closed` |
+| check a job before starting it | `shop watch preflight <file.gcode> --plate epoxy --vents closed` |
+| heat-soak for an ASA or ABS job | `shop watch soak <file.gcode> --plate epoxy` |
+| start a job safely | `shop watch start <file.gcode> --plate epoxy --vents closed` |
 | start a job and watch it to the end; a cheap model checks each frame | `shop watch <file.gcode>` |
 | watch whatever is printing now | `shop watch` |
 | watch a running job, frame by frame | `shop watch next` |
@@ -87,13 +87,13 @@ The order the printer notes earned the hard way
 1. **Preflight.** Read-only; add `--fix` to send the fixes it names (Z lift, feed setting).
    Example output, trimmed:
    ```
-   shop watch preflight box.gcode --plate frosted --vents closed
+   shop watch preflight box.gcode --plate epoxy --vents closed
    ```
    ```
      ok    printer ready, job complete
      ok    file ASA-CF, bed 90, height 102.4 mm
      FAIL  Z 2.00 below 10: homing XY here drags the nozzle   fix: G90...
-     ok    plate frosted rated 120 C, bed 90
+     ok    plate epoxy: no published rating, bed 90 (ASA-CF finished at 90 twice here)
      ok    rear vents closed
      ok    spool job, CFS printing off
      ok    macro HEAT_HOLD
@@ -106,17 +106,17 @@ The order the printer notes earned the hard way
    it and the bed has held target 15 min: about 15 min from hot, ~45 min from
    cold. Refuses a bed over the plate's rating unless `--over-rating`.
    ```
-   shop watch soak box.gcode --plate frosted
+   shop watch soak box.gcode --plate epoxy
    ```
 3. **Start.** Runs preflight with fixes, re-sends the CFS setting the screen
    undoes when idle, starts the job, and checks it is printing within 60 s.
    Add `--cfs` to feed from the CFS; the default is the spool.
    ```
-   shop watch start box.gcode --plate frosted --vents closed
+   shop watch start box.gcode --plate epoxy --vents closed
    ```
 4. **Watch.** Run it again after each frame until it says `DONE`:
    ```
-   shop watch next [--plate frosted --vents closed [--cfs]]
+   shop watch next [--plate epoxy --vents closed [--cfs]]
    ```
    | It prints | Exit | Means |
    |---|---|---|

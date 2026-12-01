@@ -30,10 +30,11 @@ the printer, and says which.
 
 ## The loop
 
-1. **Ask once, all three, unless the message says:** plate (`frosted`,
-   `smooth`, `pattern`, `epoxy`), rear vents (`closed`, `open`), feed (spool,
-   or `--cfs`). A PETG job on the pattern plate with vents open and the spool is
-   the default and needs no question.
+1. **Ask once, both, unless the message says:** rear vents (`closed`, `open`),
+   feed (spool, or `--cfs`). The plate is `epoxy`, always, unless the message
+   names another (owner, 2026-12-01). The file's `curr_bed_type` label is the
+   slicer's and is not the plate on the bed; never raise it. A PETG job with
+   vents open and the spool needs no question.
 2. `preflight … --fix`. A FAIL with no fix goes to the user with its line. A `STALE GCODE` warning goes to the user with its line before `start`: the file on the printer was sliced before the model last changed shape.
 3. ASA or ABS: `soak` in the background; on PASS, go on.
 4. `start`.

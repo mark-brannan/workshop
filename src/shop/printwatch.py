@@ -104,7 +104,7 @@ def job_checks(st: dict, job: Job, plate: str, vents: str, cfs: bool, macros: se
 
     rated = PLATES[plate]
     if rated is None:
-        c.append(Check("ok", f"plate {plate}, bed {job.bed:.0f}"))
+        c.append(Check("ok", f"plate {plate}: no published rating, bed {job.bed:.0f} (ASA-CF finished at 90 twice here)"))
     else:
         c.append(Check("FAIL" if job.bed > rated else "ok", f"plate {plate} rated {rated} C, bed {job.bed:.0f}"))
     if job.high_temp and job.bed > 100:
@@ -273,10 +273,10 @@ def feed_gcode(cfs: bool) -> str:
 
 def preflight(a: argparse.Namespace, fix: bool | None = None) -> int:
     job = read_job(a.file)
-    if job.high_temp and (a.plate is None or a.vents is None):
-        print(f"preflight: {job.material} job needs --plate and --vents; they are not guessed for it")
+    if job.high_temp and a.vents is None:
+        print(f"preflight: {job.material} job needs --vents; it is not guessed for it")
         return 1
-    a.plate, a.vents = a.plate or "pattern", a.vents or "open"
+    a.plate, a.vents = a.plate or "epoxy", a.vents or "open"
     macros = {o.split(" ", 1)[1] for o in api("/printer/objects/list")["objects"] if o.startswith("gcode_macro ")}
     patches = read_patches()
     print(f"preflight  {a.file}")
@@ -605,7 +605,7 @@ def main(argv: list[str]) -> int:
         watching = name == "next"  # a running job needs them only for a pre-layer-1 restart
         if not watching:  # next watches whatever is printing
             pf.add_argument("file", **({"nargs": "?"} if name == "run" else {}))
-        pf.add_argument("--plate", choices=PLATES, help="default for a PETG job: pattern; required for ASA/ABS")
+        pf.add_argument("--plate", choices=PLATES, help="default: epoxy, the plate on the printer")
         pf.add_argument("--vents", choices=("closed", "open"), help="default for a PETG job: open; required for ASA/ABS")
         pf.add_argument("--cfs", action="store_true", help="feed from the CFS; default is the spool")
         pf.add_argument("--fix", action="store_true", help="send the fixes the failed checks name, then re-check")
@@ -618,7 +618,7 @@ def main(argv: list[str]) -> int:
             pf.add_argument("--stall-min", type=float, default=20, help="minutes at one file position before layer 1")
     sk = sub.add_parser("soak")
     sk.add_argument("file")
-    sk.add_argument("--plate", required=True, choices=PLATES)
+    sk.add_argument("--plate", default="epoxy", choices=PLATES)
     sk.add_argument("--over-rating", action="store_true", help="accept a bed above the plate's rating")
     sk.add_argument("--bed", type=float, help="default: the file's first-layer bed temperature")
     sk.add_argument("--chamber", type=float, help=f"default: the file's chamber temperature, else {DEFAULT_CHAMBER}")
