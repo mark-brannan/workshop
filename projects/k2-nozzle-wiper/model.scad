@@ -143,15 +143,21 @@ module deck() translate([0, back_y, -0.01]) cube([ref_len, -back_y + 2.0, deck_t
 module keeper_pocket() translate([slot_x, back_y - 0.1, floor_z]) cube([head_slot[0], keeper_inset + 0.1, head_slot[1]]);
 module above_deck() translate([-1, -50, deck_top]) cube([ref_len + 2, 50 + trim_to, 10]);
 
-// Past the front end (installed X 0), outside the chute: the deck and the screw wall carried forward over the chute's front wall,
-// then a corner gusset between them only, on the chute's exterior face (owner, 2026-12-01). It grows from both walls at 45° in
+// Past the front end (installed X 0), outside the chute: the screw wall carried forward beside the chute's forward wall,
+// then the deck and a corner gusset between them only, on the chute's exterior face (owner, 2026-12-01). It grows from both walls at 45° in
 // print, so no layer starts in mid-air.
 front_wall_t = 3.5;   // the chute's forward wall. Pencil (owner, 2026-11-30): "~3 to 3.5mm (hard to measure)"
 front_wall_gap = front_wall_t + 0.5;   // slip, as the slot over the lip
 gusset = 3.0;         // its legs, down the screw wall and along the deck
-gusset_run = 4.0;     // along X, the first 3 grown at 45°
+gusset_run = 5.0;     // along X: the deck grows 4 at 45°, the gusset 3; both full for the last 1
 module front_gusset() let (x1 = -front_wall_gap, x2 = x1 - gusset_run, yi = back_y + jaw_t) {
-    translate([x2, back_y, -0.01]) cube([-x2 + 0.01, -back_y, deck_top + 0.01]);   // the deck, over the slot
+    // the part sits in a recess in the lip, below the lip on both sides (owner, 2026-12-01; ~3.1 deep, a photo read): over the
+    // forward wall only the screw wall runs on, outside the lip's line; the deck resumes past it
+    hull() {   // the deck, past the forward wall: grown from the screw wall at 45° in print, full width for the last 1
+        translate([x1 - 0.01, back_y, -0.01]) cube([0.01, jaw_t, deck_top + 0.01]);
+        translate([x2, back_y, -0.01]) cube([gusset_run - (-back_y - jaw_t), -back_y, deck_top + 0.01]);
+    }
+    translate([x1 - 0.01, back_y, -0.01]) cube([-x1 + 0.02, jaw_t, deck_top + 0.01]);   // over the gap: the screw wall's width only
     translate([x2, back_y, -gusset - 1]) cube([-x2 + 0.01, jaw_t, gusset + 1]);    // the screw wall
     hull() for (x = [x1 + 0.01, x1 - gusset, x2]) translate([x - 0.01, 0, 0]) rotate([90, 0, 90]) linear_extrude(0.01)
         let (g = x == x1 + 0.01 ? 0.05 : gusset) polygon([[yi - 0.01, 0.01], [yi + g, 0.01], [yi - 0.01, -g]]);

@@ -56,7 +56,7 @@ def test_one_closed_body_standing_on_its_end(built):
     assert whole.is_watertight and len(whole.split()) == 2   # the wiper and the wall gauge
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [23.81, 63.55, 28.0], atol=0.1)   # 20 and the front gusset's 8
+    assert np.allclose(m.extents, [23.81, 63.55, 29.0], atol=0.1)   # 20 and the front gusset's 9
     assert m.bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the ears' discs stand highest of the part, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
     assert 8400 < m.volume < 8650  # mm3: the wiper alone, with the cradle's fins, the front gusset and nothing under the tube ear (8531)
@@ -122,11 +122,12 @@ def test_the_front_gusset_ties_deck_and_screw_wall_past_the_chutes_front_wall(bu
     # print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X; the slot's back corner at installed
     # (Y -4.0, Z 0); the chute's front wall passes installed X 0 to -4.0
     m = wiper_of(built["stl"])
-    for z in (21.0, 23.5):   # over the chute's front wall: the deck and the screw wall, the slot under the deck open
-        assert solid_at(m, 10.0, -2.2, z) and solid_at(m, 8.0, -4.0, z)
-        assert not solid_at(m, 8.5, -2.4, z) and not solid_at(m, 7.0, 3.3, z)
-    assert solid_at(m, 8.5, -2.4, 27.5)   # the gusset, in the corner between them
-    assert not solid_at(m, 6.0, 0.5, 27.5)   # and nothing toward the chute
+    for z in (21.0, 23.5):   # beside the chute's forward wall, which stands over the recess the part sits in: the screw wall only
+        assert solid_at(m, 10.0, -4.5, z) and solid_at(m, 8.0, -4.0, z)
+        assert not any(solid_at(m, x, y, z) for x in (8.5, 10.0, 12.0) for y in (-2.4, -1.0, 0.5, 3.3))
+    assert solid_at(m, 10.0, -2.2, 28.5)   # the deck, past it
+    assert solid_at(m, 8.5, -2.4, 28.5)   # the gusset, in the corner between them
+    assert not solid_at(m, 6.0, 0.5, 28.5)   # and nothing toward the chute
 
 
 def test_the_tube_ears_are_whole_discs(built):
