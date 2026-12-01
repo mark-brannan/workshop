@@ -117,11 +117,12 @@ function slot_x_of(w) = (ref_len - w) / 2;
 slot_x = slot_x_of(head_slot[0]);
 chan = brush_head[0] + 0.4;   // the cradle, the head's whole length and 0.4 end play, from the back jaw's face
 cradle_top = floor_z + head_slot[1] + lip_t;
+// The back jaw carried down to z0, and up 2 past the published jaw's rounded foot so no seam is left across it.
+module back_jaw_down(z0) translate([0, back_y, z0]) cube([ref_len, jaw_t, ref_foot - ref_top - z0 + 2]);
 // The cradle: floor, a wall each long side with a lip over the head's top edges, the far end open for the head to slide in.
 module trough(w = head_slot[0]) let (slot_x = slot_x_of(w)) difference() {
     union() {
-        // the back jaw carried down to the floor, and up 2 past the published jaw's rounded foot so no seam is left across it
-        translate([0, back_y, box_z0]) cube([ref_len, jaw_t, ref_foot - ref_top - box_z0 + 2]);
+        back_jaw_down(box_z0);
         translate([slot_x - side_wall, back_y - chan, box_z0]) cube([w + 2 * side_wall, chan + 0.3, cradle_top - box_z0]);
     }
     translate([slot_x, back_y - chan - 1, floor_z]) cube([w, chan + 1, head_slot[1]]);   // the head, run out the far end
@@ -139,7 +140,13 @@ module keeper_pocket() translate([slot_x, back_y - 0.1, floor_z]) cube([head_slo
 module above_deck() translate([-1, -50, deck_top]) cube([ref_len + 2, 50 + trim_to, 10]);
 
 module ear_cap() translate([-1, trim_to, ear_top]) cube([ref_len + 2, 50, 20]);
-module wiper() difference() { union() { installed() published(); trough(); deck(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); }
+// Shared with part-wedge-clamp.scad, which holds the brush its own way: the mount less any brush hold, the cuts every variant takes,
+// the frame it needs (`use` brings modules and functions, not variables), and the print pose.
+module mount_base() { installed() published(); deck(); }
+module mount_cuts() { above_deck(); ear_cap(); installed() screw_slots(); }
+function wiper_frame() = [back_y, floor_z, ref_len, brush_head, bristles];
+module print_pose() translate([9, 1.3, ref_len]) rotate([0, 90, 0]) children();
+module wiper() difference() { union() { mount_base(); trough(); } mount_cuts(); keeper_pocket(); }
 
 // Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) in its channel, bristles up.
 module tube_standin() installed() lift() translate([ear_t, ref_tube[0], ref_tube[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
@@ -151,4 +158,4 @@ module brush_seated() translate([ref_len / 2, back_y + keeper_inset - 0.25, floo
 
 // Print pose: the back-facing end on the bed, X pointing down. A turn, never a mirror.
 if (part == "assembly") { color("#b9a8e0") wiper(); color("#f2f2f2") tube_standin(); brush_seated(); }
-else if (part == "print") translate([9, 1.3, ref_len]) rotate([0, 90, 0]) wiper();
+else if (part == "print") print_pose() wiper();
