@@ -11,6 +11,8 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 
 - Shell 311.2 x 147.2 x 56, flat face on the bed, open side up; the printer's back panel closes it.
 - Chute between two full-depth ribs, 44.76 apart: the inside of the chute cover on the printer today.
+- Each rib is eight louvres below the chute hole: slats leaning 45 degrees down into the chute, 4 gap, overlapping.
+  Air crosses the plenum (about 17 cm2 a rib); a falling piece cannot.
 - Recess: 10 below the pill's bottom line, narrowing 1.4 a side to a 42 throat, radius 3 at each turn.
 - Door: 2 x 45.4 plate through the flat face, 2 into each side wall; its lip stops it against the face.
 - Below the door, 12 of U-section for whatever hangs there.
@@ -21,7 +23,7 @@ Every position is from 1503481's mesh, unchecked on the printer; a millimetre of
 
 | Dimension | Value | Source | A wrong guess costs |
 |---|---|---|---|
-| Throat | 42 | the printer's chute opening is 46 x 42 (mesh) | a jam above the door; a reprint to widen |
+| Throat | 42 | the printer's chute opening is 46 x 42 (mesh); a purge piece is "no more than 15mm diameter on the high end (and probably less than 10mm on average)" (owner's estimate, 2026-11-30) | a jam above the door; a reprint to widen |
 | Door clearance | 0.3 a face and edge | agent | a door to sand, or a loose one that leaks |
 | Magnets | 8 x 3, four | agent | pockets to redraw before the print |
 | Chute side | right of centre seen from behind | mesh | a reprint: the shell mates one way round |

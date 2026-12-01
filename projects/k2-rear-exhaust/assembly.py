@@ -40,7 +40,7 @@ def main():
         sect = Path(tmp) / "section.png"
         with ThreadPoolExecutor(4) as pool:
             jobs = [pool.submit(shoot, osc, p, s[1], s[2], s[3]) for p, s in zip(pngs, SHOTS)]
-            jobs.append(pool.submit(shoot, osc, sect, ['part="section"'], "28,-56,330,28,-56,0", ["--projection=ortho"], (1600, 1000)))
+            jobs.append(pool.submit(shoot, osc, sect, ['part="section"'], "40.5,-36,430,40.5,-36,0", ["--projection=ortho"], (1600, 1000)))
             for j in jobs:
                 j.result()
         sheet = Image.new("RGB", (2 * SIZE[0], 3 * (SIZE[1] + 44)), BG)

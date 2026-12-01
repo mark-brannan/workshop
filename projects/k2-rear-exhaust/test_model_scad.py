@@ -73,3 +73,14 @@ def test_chute_is_on_the_ears_side_not_its_mirror(built):
         assert len(ray_hits(s, (-x, y, 100), (0, 0, -1))) == 0 and s.bounds[1][1] > y   # mirrored: no shell there at all
     assert ray_hits(s, (CX, 40, 100), (0, 0, -1))[0][2] == pytest.approx(D, abs=0.01)  # the flat face covers the chute
     assert len(ray_hits(s, (CX, 40, 100), (0, 0, -1))) == 2               # and nothing but the face: open to the panel
+
+
+def test_louvres_pass_air_and_hold_waste(built):
+    s, xi, y0, pitch, tv, run = built["fit"], CX - 22.38, Y_B + 2.4 + 5.7, 8.0, 2.3, 8.0
+    for y in np.arange(y0, y0 + 7 * pitch, 1.3):                      # straight across: always a slat in the way
+        hit = ray_hits(s, (CX, y, 28), (-1, 0, 0))
+        assert hit and min(abs(h[0] - xi) for h in hit) <= run + 0.01, y
+    for i in range(7):                                                # up through a gap at 45 degrees: clear of the rib
+        yc = y0 + i * pitch + tv + (pitch - tv) / 2
+        hit = ray_hits(s, (xi + 2, yc - 2, 28), (-1, 1, 0))
+        assert all(h[0] < xi - run - 1 for h in hit), (i, hit[:1])

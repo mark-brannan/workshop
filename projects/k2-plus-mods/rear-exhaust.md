@@ -105,6 +105,10 @@ The lines below are the owner's unless marked.
   circulate...no ?" Agent: yes. With the door shut the chute and the plenum are the same chamber-side air, so a
   sealed rib buys nothing; the ribs only steer waste. Not drawn yet: ribs as louvres, upright slats that let
   air cross and shed waste inward. What the recirc designs intend is unread: Printables refused the fetch (403).
+- 2026-11-30: "Yes, louvres. The size of a purge piece needs no measure, only an estimate. I would estimate no
+  more than 15mm diameter on the high end (and probably less than 10mm on average). Anything larger is likely to
+  be a major clog that needed manual intervention regardless of the chute dimensions". Drawn (agent, not
+  accepted yet): each rib as eight overlapping slats, 4 gap, below the chute hole.
 
 Read from the 1503481 meshes this session (agent): the parts sit in assembly coordinates. Each duct spans
 z 23 to 79 and y -50.6 to 80; the chute cover runs from y 74 down the body's face to y -50.6. So in the model
