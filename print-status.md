@@ -16,7 +16,7 @@ Evidence for "printed" is the K2 Plus job history; a project is never done on a 
 | onefinity-probe-holder | next | never printed; no gauge |
 | esp32-mrd066a-mount, esp32-freenove-mount | needed, not high priority | never printed |
 | din-rail-clips-plate | printing | started 2026-11-26 |
-| k2-nozzle-wiper | printing, ASA | started 2026-12-01 as `k2-wiper-y-asa.gcode` (2 h 18, 40.7 g) with its wall gauge and the two k2-plus-y variants: the test print is the gauge (slot 7.0, screw pills with a millimetre scale, comb 3.0 to 7.5 for the chute wall); mount still pencil. A variant keeping the silicone: not designed |
+| k2-nozzle-wiper | printed 2026-12-01, not yet looked at | ran to the end as `k2-wiper-y-asa.gcode` (ASA, epoxy plate) with its wall gauge; the wiper and gauge stand whole in the last frame, under strings from the Y connectors that let go on the same plate between layers 42 and 50. Next: the owner's read of the comb and the screw scale against the chute; mount still pencil |
 | k2-drag-chain-link | printed, fit untested | 2026-11-29: one link and clip, ASA-CF, epoxy plate, 15 min; next is the fit on the K2 Plus chain |
 | halmet-piezo-pod | new design, from scratch | the box blocks too much sound and its vent holes are not exposed; not a reprint |
 | din-rail-bench-stand | needs more work | never printed |
