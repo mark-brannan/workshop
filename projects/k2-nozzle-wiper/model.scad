@@ -15,6 +15,7 @@ tips_over_tube = 0.7;   // bristle tips above the tube's top
 pinch_tap = 2.8;     // M3 pinch screw, self-tapped
 /* [Print] */
 with_props = true;   // breakaway props under what starts in mid-air; false shows the part as it is used
+part = "print";      // [print, assembly] assembly: as installed, with the tube and the brush it holds
 /* [Read from the published mesh, in its own frame] */
 ref_len = 20;        // along the tube
 ref_slot = 3.0;
@@ -106,5 +107,17 @@ module trough() difference() {
 
 module wiper() { installed() published(); trough(); }
 
+// Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) cut to fit the trough, bristles up.
+brush_head = [40, 10.5, 7.4];
+bristles = [32, 8, 14];
+brush_cut = ref_len - 2 * end_t - 0.3;   // 16.5
+module tube_standin() installed() translate([ear_t, ref_tube[0], ref_tube[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
+module brush_standin(l = brush_head[0]) {   // on its back, its length along X from the origin, centred on Y
+    color("#33373d") translate([0, -brush_head[1] / 2, 0]) cube([l, brush_head[1], brush_head[2]]);
+    color("#c9a227") translate([max(0, (l - bristles[0]) / 2), -bristles[1] / 2, brush_head[2]]) cube([min(l, bristles[0]), bristles[1], bristles[2]]);
+}
+module brush_seated() translate([(ref_len - brush_cut) / 2, far_y + brush_wall + (back_y - far_y - brush_wall) / 2, floor_z]) brush_standin(brush_cut);
+
 // Print pose: X goes up.
-translate([-9, 1.3, 0]) rotate([0, -90, 0]) wiper();
+if (part == "assembly") { color("#b9a8e0") wiper(); color("#f2f2f2") tube_standin(); brush_seated(); }
+else translate([-9, 1.3, 0]) rotate([0, -90, 0]) wiper();

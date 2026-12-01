@@ -5,6 +5,8 @@ This variant drops the silicone. A variant that keeps the silicone beside the br
 
 ![the part in print pose](out/k2-nozzle-wiper_scad_pv_views.png)
 
+![as installed, with the tube and the brush it holds](out/assembly.png)
+
 Along the wipe, as the stock wiper is laid out (owner): the chute, the tube where the metal blade was, the lip with its two
 screws, the brush where the silicone was.
 
