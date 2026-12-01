@@ -13,6 +13,17 @@ The model is a published one, unchanged: Paul Dryden's "K2 (STANDARD) Filament W
 - Which way up it mounts is the agent's reading of the listing's photos: tube on top, mount screws level.
 - The author printed PETG, 100% infill. 0 recorded makes on 2026-11-29.
 
+## The fit test (owner, 2026-11-30)
+
+- "I printed it and it broke. I'm not sure if this was a problem with the material (I used ASA-CF) or the nozzle size (unsure) or something with slicer settings (possibly wrong layer heights?)". The job is not in the printer's history. Where it broke: not said.
+- On the mount: "I think it was a little off, but the width of the slot that goes over the plastic edge/lip was too narrow, if I remember correctly".
+- Next is a design of our own: a PTFE tube with a brass brush, the silicone optional. Widening the wipe move in `box.cfg` is allowed. All numbers pencil; the full part is the first fit test, no gauge and no caliper ask (owner's call).
+
+## Read from the printer (2026-11-30)
+
+- The toolhead's height is fixed; the bed moves. A wiper on the frame meets the nozzle at one height, set by the part alone.
+- `box.cfg` holds two wipe lines: X135 to X160 at Y378 (`clean_left_pos`, `clean_right_pos`, beside the purge point X133 Y378) and X160 to X170 at Y374 (`clean_pos_left_x`, `clean_pos_right_x`, `clean_pos_middle_y`). Which one runs over the wiper is unread: the move is in compiled code.
+
 ## Numbers read from the published mesh (2026-11-29), not from this printer
 
 | Feature | mm |
