@@ -15,11 +15,12 @@ One PETG piece: [Printables 1739044](https://www.printables.com/model/1739044-k2
 ears on a W spring, an M2 into its bore at each end. What differs from the published part: the slot over the lip is
 4.0, and closed over its whole length by one flat deck at the front jaw's top (the published jaws were tied only by an end wall
 at each end, one 2 tall and one 4, with the slot open to the top between them); the shelf behind the back jaw gives way to a brush channel; the ears' screw-head recesses are filled, so the M2 heads
-sit proud and the bed side is flat. The brush lies along the wipe, uncut,
-and slides in from the open end of a 20 long channel. The wall toward the back of the chamber, the side that prints on the bed, is as tall as the deck
-for its whole length (owner), 5.7 below the bristle tips, with a 1.0 lip over the head's shoulder. On the front side, where the nozzle comes in on its diagonal, a low wall, 4.0 up from the floor, stands against the head's side, its inner face a 45° slope up from the floor so it prints without a ceiling: it meets the head's lower edge, not its whole side (owner: "a nominal side wall on the other side of the brush to hold it square and true in the channel");
-the head's end butts the back jaw's flat face; the 1.0 pocket that tucked it in is gone, since the raised head reached into the countersunk screw heads (owner, 2026-12-01: drop the pocket). Friction in the channel holds it: no screw. The head stands 20 out
-past the channel. The back jaw is solid from the slot's closed end to the channel floor, no seam where the published jaw ended.
+sit proud and the bed side is flat. The brush lies along the wipe, uncut, in a cradle the head's whole length (40.4): a floor, a 2.0 wall each long side with a 0.8 lip
+1.0 over each shoulder, the far end open so the head slides in, and its near end butting the back jaw's flat face. Friction holds
+it: no screw, no pocket (the pocket reached the countersunk screw heads; owner, 2026-12-01). The cradle is the brush-head-holder
+session's design (owner, 2026-12-01), brought onto the raised spring. The head is sized for the thinner reading, 7.0, so the
+bristle tips stand 2.0 over the tube's top (2.4 if it is 7.4). No supports, teardrops or 45° slopes are modelled until the owner
+says it is time to design for the print; `with_props` is off.
 
 This print is the test and the gauge (owner, 2026-11-30). Held in reserve: a spring more like Bambu's, a different slot
 width, different hole spacing.
