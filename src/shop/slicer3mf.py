@@ -79,7 +79,9 @@ def carry(prior: bytes | None, fresh_path: Path) -> str:
     new_mesh, height = _centre(MESH.search(fresh_model).group(0))
 
     zin = zipfile.ZipFile(BytesIO(prior))
-    obj = next(n for n in zin.namelist() if n.startswith("3D/Objects/") and n.endswith(".model"))
+    obj = next((n for n in zin.namelist() if n.startswith("3D/Objects/") and n.endswith(".model")), None)
+    if obj is None:  # settings grafted onto a bare OpenSCAD 3mf: the mesh sits in 3dmodel.model, unplaced
+        return _carry_flat(zin, prior, fresh_path, fresh_model)
     old_text = zin.read(obj).decode()
     if _same(_verts(MESH.search(old_text).group(0)), _verts(new_mesh)):
         fresh_path.write_bytes(prior)
@@ -101,6 +103,27 @@ def carry(prior: bytes | None, fresh_path: Path) -> str:
                 data = MESH.sub(lambda _: new_mesh, old_text, count=1).encode()
             elif info.filename == "3D/3dmodel.model":
                 data = ITEM.sub(fix_item, data.decode()).encode()
+            zout.writestr(info, data)
+    fresh_path.write_bytes(out.getvalue())
+    return f"geometry changed: settings carried, previous project archived as {arch.name}"
+
+
+def _carry_flat(zin: zipfile.ZipFile, prior: bytes, fresh_path: Path, fresh_model: str) -> str:
+    """``carry`` for a project whose one mesh is in ``3D/3dmodel.model``: both meshes share OpenSCAD's frame."""
+    old_text = zin.read("3D/3dmodel.model").decode()
+    old_mesh, fresh_mesh = MESH.search(old_text), MESH.search(fresh_model)
+    if old_mesh is None:
+        return f"slicer project has no mesh to graft onto: {archive(prior, fresh_path)}, settings not carried"
+    if _same(_verts(old_mesh.group(0)), _verts(fresh_mesh.group(0))):
+        fresh_path.write_bytes(prior)
+        return "geometry unchanged: slicer project kept"
+    arch = _archive(prior, fresh_path)
+    out = BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zout:
+        for info in zin.infolist():
+            data = zin.read(info.filename)
+            if info.filename == "3D/3dmodel.model":
+                data = MESH.sub(lambda _: fresh_mesh.group(0), old_text, count=1).encode()
             zout.writestr(info, data)
     fresh_path.write_bytes(out.getvalue())
     return f"geometry changed: settings carried, previous project archived as {arch.name}"

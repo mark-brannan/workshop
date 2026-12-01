@@ -1,0 +1,124 @@
+"""Slice a model 3MF headless with the resolved settings of a saved OrcaSlicer project.
+
+    shop slice <settings.3mf> <model.3mf> <outdir> [--bed "Textured PEI Plate"] [--arrange auto|0|1]
+
+The CLI cannot resolve a preset's ``inherits`` from the packed system bundles, so it can't use a
+user preset file directly. A project 3MF saved from the GUI carries every setting already
+resolved; this grafts that project's settings onto the model, slices it, and leaves in
+``<outdir>``:
+
+* ``<model name>.3mf``: Orca's own project export, with the grafted settings put back verbatim
+  (the export truncates ``inherits_group``, and Orca then refuses its own file). Given the
+  project's ``out/`` as ``<outdir>``, this replaces the bare model, and ``shop build`` keeps it;
+* ``<model stem>.gcode``: plate 1's g-code; its header lines are printed to check before upload.
+
+Then the kept 3MF is sliced again as ``shop build`` would (``shop.orcacheck``) and Orca's warnings
+printed. Orca runs in a throwaway directory with its own ``--datadir``, so it never touches a GUI's
+config. ``--arrange auto`` arranges a model whose build items carry no placement (a 3MF straight
+from ``shop build``) and keeps the placement of one that has it (a plate's ``at X Y``).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+from . import orcacheck
+
+SETTINGS = "Metadata/project_settings.config"
+ITEM = re.compile(r"<item\b[^>]*>")
+CHECK = ("printer_settings_id", "print_settings_id", "filament_settings_id", "filament_type",
+         "curr_bed_type", "layer_height", "nozzle_temperature =", "total filament used [g]")
+
+
+def read_settings(threemf: Path) -> dict:
+    with zipfile.ZipFile(threemf) as z:
+        return json.loads(z.read(SETTINGS))
+
+
+def placed(model: Path) -> bool:
+    """Whether every build item in the model carries a transform (a plate placed by ``shop plate``)."""
+    with zipfile.ZipFile(model) as z:
+        items = ITEM.findall(z.read("3D/3dmodel.model").decode())
+    return bool(items) and all("transform=" in i for i in items)
+
+
+def graft(settings: dict, model: Path, dest: Path) -> None:
+    """``model`` with ``settings`` as its project settings, written to ``dest``."""
+    with zipfile.ZipFile(model) as zin, zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as zout:
+        for i in zin.infolist():
+            if i.filename != SETTINGS:
+                zout.writestr(i, zin.read(i))
+        zout.writestr(SETTINGS, json.dumps(settings, indent=1))
+
+
+def error(tmp: Path, r: subprocess.CompletedProcess) -> str:
+    res = tmp / "result.json"
+    if res.exists():
+        j = json.loads(res.read_text())
+        return f"orca-slicer return {j.get('return_code')}: {j.get('error_string', '').strip()}"
+    return f"orca-slicer exit {r.returncode}, no result.json\n{(r.stdout + r.stderr)[-800:]}"
+
+
+def slice_model(settings_3mf: Path, model: Path, outdir: Path, bed: str | None = None,
+                arrange: str = "auto", exe: str = "orca-slicer") -> tuple[Path, Path]:
+    """Graft, slice and keep; returns the kept 3MF and the g-code. Raises RuntimeError on a failed slice."""
+    settings = read_settings(settings_3mf)
+    if bed:
+        settings["curr_bed_type"] = bed
+    arr = arrange if arrange != "auto" else ("0" if placed(model) else "1")
+    outdir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="orca-slice-") as t:
+        tmp = Path(t)
+        project = tmp / "grafted.3mf"
+        graft(settings, model, project)
+        cmd = [exe, "--datadir", str(tmp / "dd"), "--arrange", arr, "--orient", "0", "--slice", "0",
+               "--outputdir", str(tmp), "--export-3mf", "sliced.3mf", str(project)]
+        r = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True)
+        res = tmp / "result.json"
+        ok = res.exists() and json.loads(res.read_text()).get("return_code") == 0
+        gcodes = sorted(tmp.glob("plate_*.gcode"))
+        if r.returncode or not ok or not gcodes or not (tmp / "sliced.3mf").exists():
+            raise RuntimeError(error(tmp, r))
+        kept = outdir / model.name
+        gcode = outdir / f"{model.stem}.gcode"
+        graft(settings, tmp / "sliced.3mf", tmp / "kept.3mf")  # the export truncates inherits_group
+        shutil.copyfile(tmp / "kept.3mf", kept)
+        shutil.copyfile(gcodes[0], gcode)
+    return kept, gcode
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(prog="shop slice", description=__doc__.splitlines()[0])
+    ap.add_argument("settings", type=Path, help="a 3MF saved from OrcaSlicer, carrying the settings")
+    ap.add_argument("model", type=Path, help="the model 3MF, e.g. projects/<slug>/out/<slug>_scad.3mf")
+    ap.add_argument("outdir", type=Path, help="where the kept 3MF and g-code go, e.g. projects/<slug>/out")
+    ap.add_argument("--bed", help="override curr_bed_type, e.g. 'Textured PEI Plate'")
+    ap.add_argument("--arrange", choices=("auto", "0", "1"), default="auto",
+                    help="auto: arrange an unplaced model, keep a placed plate (default)")
+    a = ap.parse_args(argv)
+    exe = shutil.which("orca-slicer")
+    if exe is None:
+        print("no orca-slicer on PATH: scripts/install-orcaslicer-linux or -mac", file=sys.stderr)
+        return 2
+    try:
+        kept, gcode = slice_model(a.settings, a.model, a.outdir.resolve(), a.bed, a.arrange, exe)
+    except RuntimeError as e:
+        print(e, file=sys.stderr)
+        return 1
+    print(kept)
+    print(gcode)
+    for line in gcode.open():
+        if line.startswith("; ") and any(line[2:].startswith(k) for k in CHECK):
+            print("  " + line.strip())
+    warns = orcacheck.warnings(kept)
+    for w in warns:
+        print(f"  warning: {w}")
+    return 1 if any(w.startswith("Orca: Orca could not slice it") for w in warns) else 0

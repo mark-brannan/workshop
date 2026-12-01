@@ -55,10 +55,19 @@ Mac the user's presets are in `~/Library/Application Support/OrcaSlicer/user/`
 The CLI cannot resolve a preset's `inherits` from those packed bundles, so a
 user preset file passed to `--load-settings` fails ("Preset was not found in
 the loaded bundle"). With no saved project for the model, borrow the settings
-of one that is: `scripts/orca-slice <saved.3mf> <model.3mf> <outdir> [--bed
-"Textured PEI Plate"]` grafts its resolved settings onto the model and slices.
-K2 Plus PETG at 0.20 Strength: `projects/shower-sump-platform/out/shower-sump-platform_scad.3mf`. It slices with the settings carried in a 3MF saved from
-OrcaSlicer, so slice the user's saved project, not a bare mesh:
+of one that is:
+
+```
+shop slice <saved.3mf> projects/<slug>/out/<slug>_scad.3mf projects/<slug>/out [--bed "Textured PEI Plate"]
+```
+
+It leaves `<slug>_scad.3mf` carrying those settings (kept by the next `shop
+build`) and `<slug>_scad.gcode`, prints the g-code header, then Orca's
+warnings on the kept 3MF; exit 0 is a clean slice. Saved projects to borrow:
+K2 Plus PETG at 0.20 Strength, `projects/shower-sump-platform/out/shower-sump-platform_scad.3mf`;
+K2 Plus ASA, `projects/k2-nozzle-wiper/out/k2-nozzle-wiper_scad.3mf`.
+The raw CLI slices with the settings carried in a 3MF saved from OrcaSlicer,
+so slice the user's saved project, not a bare mesh:
 
 ```
 orca-slicer --datadir <scratch>/orca --slice 0 --outputdir <scratch> --export-3mf sliced.3mf <file.3mf>
