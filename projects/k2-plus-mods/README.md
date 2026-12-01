@@ -23,6 +23,24 @@ Machine facts (fan map, tach channels, addresses): [printer-notes.md](printer-no
 | 6 | Moonraker into Home Assistant | printer entities show in HA | remove the integration | two-way |
 | 7 | Full Rcpilot33 install, then the Cartographer probe | — | factory reset | **one-way: needs a factory reset. Stop and confer.** Upstream validated 1.1.8.0, this printer's firmware (log, 2026-12-01) |
 
+## Ladder
+
+Step 7 taken a rung at a time: pieces of the Rcpilot33 suite copied in by hand, lowest risk first, each tried and its
+result logged below. Destination, the owner's current thinking (2026-12-01): the Cartographer, "Yes, probably"; a mod
+is assumed to have a benefit until strong evidence shows it has none, and the doing builds expertise either way.
+A factory reset is not counted as a cost (owner, 2026-12-01): rung 1 makes it a re-run.
+
+| Rung | What | Answers, from the log and printer notes | Touches | Undo |
+|---|---|---|---|---|
+| 1 | One command re-applies every change of ours | 18 Nov update wiped the macro edits; `apply.sh` covers only the three Python patches | repo script | — |
+| 2 | Fork brought up to current upstream | the 30 Nov inventory read code a month old | `~/k2-improvements`, the GitHub fork | — |
+| 3 | Screw-turn readout (`SCREWS_TILT_CALCULATE`) | the bed screw test (owner, 28 Nov); 0.45 to 0.84 mm slope | one new Python module, one cfg | remove the include |
+| 4 | Mesh saved per bed and chamber temperature | mesh re-probed every start; mesh once taken at 50 °C | our `START_PRINT`, one cfg | remove the include |
+| 5 | Guarded restart | `key798` and "motor parameters are initializing" after a restart, 17, 22 (twice) and 29 Nov | `configfile.py` | copy back from `/rom` |
+| 6 | Safe-XY probe module, fast stop | 22 Nov bed gouge; 16 Nov soak only an emergency stop could end | new Python modules | remove them |
+| 7 | Cartographer mounted, wired and flashed beside the stock probe | V4 AIO owned; fit in the published mount unread | toolhead, USB cable | unplug |
+| 8 | Core stack with our soak in `custom/overrides.cfg`, then the probe switch | 9 x 9 mesh at 42.5 mm spacing on a bed 0.45 mm out; Home Assistant (step 6) | boot path, root home, Moonraker, Fluidd, six Klipper files | factory reset, then rung 1. **Confer first.** |
+
 ## Access: getting into the printer
 
 The printer is `root@192.168.0.190`. SSH takes keys only (password login off since 2026-11-30); adbd is off.
