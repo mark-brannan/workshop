@@ -188,6 +188,18 @@ def part_names(scad: Path) -> list[str]:
     return [n.strip() for n in m.group(1).split(",") if n.strip()] if m else []
 
 
+def body_names(declared: list[str], n: int, base: str) -> tuple[list[str], str | None]:
+    """A name per body: the ``// parts:`` names when there is one per body, else ``base`` (one body)
+    or ``base-1``, ``base-2``, ... with a warning to declare them."""
+    if n == 1:
+        return [declared[0] if declared else base], None
+    if len(declared) == n:
+        return declared, None
+    return [f"{base}-{i}" for i in range(1, n + 1)], (
+        f"{n} objects but {len(declared)} names on the '// parts:' line;"
+        f" objects are named {base}-1, {base}-2, ...: declare a name per part")
+
+
 def name_object(tmf: Path, name: str) -> None:
     """Replace OpenSCAD's default object name in a one-object 3MF."""
     with zipfile.ZipFile(tmf) as z:
@@ -236,10 +248,9 @@ def build_scad(scad_path: Path | str, outdir: Path | str, name: str, two_d: bool
         if len(bodies) > 1:  # a plate: one object per body, so the slicer can move each
             from .plate import Placed, write_3mf
 
-            if len(declared) != len(bodies):
-                paths["3mf_warning"] = (f"{len(bodies)} objects but {len(declared)} names on the '// parts:' line;"
-                                        f" objects are named {base}-1, {base}-2, ...: declare a name per part")
-                declared = [f"{base}-{i}" for i in range(1, len(bodies) + 1)]
+            declared, warning = body_names(declared, len(bodies), base)
+            if warning:
+                paths["3mf_warning"] = warning
             write_3mf([Placed(n, b) for n, b in zip(declared, bodies)], tmf)
             if prior is not None:
                 paths["3mf_note"] = slicer3mf.archive(prior, tmf) + "; settings not carried onto a multi-object plate"

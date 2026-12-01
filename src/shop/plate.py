@@ -2,8 +2,9 @@
 
 A ``.plate`` file lists STL paths (repo-relative, one per line, ``#`` comments). Each part keeps its
 print orientation, may turn 90° about Z, and is shelf-packed onto the K2 Plus bed. Writes
-``plates/out/<name>.3mf`` (one named object per part, so the slicer can print by object), a merged
-``.stl`` and PNGs. Rebuild after any part's ``shop build``; the plate reads the current STLs.
+``plates/out/<name>.3mf`` (one object per body, named from its model's ``// parts:`` line, so the
+slicer and the printer's EXCLUDE_OBJECT can move or drop each one), a merged ``.stl`` and PNGs. A
+listed STL is one model: its bodies move together and keep their places relative to each other. Rebuild after any part's ``shop build``; the plate reads the current STLs.
 
 A line may end ``at X Y``: the part's footprint centre, mm from the bed centre, print orientation kept
 (no turn). Then every line needs one and nothing is packed; the same STL may be listed more than once.
@@ -103,18 +104,58 @@ def write_3mf(placed: list[Placed], path: Path) -> None:
         z.writestr("3D/3dmodel.model", model)
 
 
+def scad_for(stl: Path) -> Path:
+    """The model an ``out/<slug>_<stem>.stl`` was built from (``shop build``'s naming)."""
+    proj = stl.parent.parent
+    stem = stl.stem.removeprefix(proj.name.removeprefix("demo-") + "_")
+    return proj / ("model.scad" if stem == "scad" else f"part-{stem}.scad")
+
+
+def named_bodies(stl: Path) -> list[tuple[str, trimesh.Trimesh]]:
+    """The STL's bodies with the names ``shop build`` gives them in its own 3MF."""
+    from .scad import body_names, part_names, split_bodies
+
+    bodies = split_bodies(stl)
+    scad = scad_for(stl)
+    names, warning = body_names(part_names(scad) if scad.exists() else [], len(bodies), stl.stem.removesuffix("_scad"))
+    if warning:
+        print(f"   WARNING {stl.name}: {warning}")
+    return list(zip(names, bodies))
+
+
+def lay_out(entries: list[tuple[Path, tuple[float, float] | None]]) -> list[Placed]:
+    """Place each listed model whole (packed, or at its ``at X Y``), then one Placed per body."""
+    models = {p: named_bodies(p) for p, _ in entries}
+    groups = [(f"{p.stem}-{i}" if sum(q == p for q, _ in entries) > 1 else p.stem, p, at) for i, (p, at) in enumerate(entries, 1)]
+    whole = [(label, trimesh.util.concatenate([b for _, b in models[p]])) for label, p, _ in groups]
+    if entries and all(at for _, at in entries):
+        placed = place([(label, m, at) for (label, m), (_, _, at) in zip(whole, groups)])
+    elif any(at for _, at in entries):
+        raise ValueError("give every part an `at X Y`, or none")
+    else:
+        placed = pack(whole)
+    seen: dict[str, int] = {}
+    bodies = []
+    stl_of = {label: p for label, p, _ in groups}
+    for g in placed:  # pack and place move a copy whole, so its faces keep the order concatenate gave them
+        start = 0
+        for name, b in models[stl_of[g.name]]:
+            n = len(b.faces)
+            m = g.mesh.submesh([np.arange(start, start + n)], append=True)
+            start += n
+            seen[name] = seen.get(name, 0) + 1
+            bodies.append(Placed(name if seen[name] == 1 else f"{name}-{seen[name]}", m))
+        assert start == len(g.mesh.faces), f"{g.name}: faces reordered while placing"
+    return bodies
+
+
 def build(plate: Path) -> Path:
     from .render import render_png
 
-    entries = read_plate(plate)
-    meshes = {p: trimesh.load(p, force="mesh") for p, _ in entries}
-    if entries and all(at for _, at in entries):
-        placed = place([(f"{p.stem}-{i}" if sum(q == p for q, _ in entries) > 1 else p.stem, meshes[p], at)
-                        for i, (p, at) in enumerate(entries, 1)])
-    elif any(at for _, at in entries):
-        raise SystemExit(f"{plate.name}: give every part an `at X Y`, or none")
-    else:
-        placed = pack([(p.stem, meshes[p]) for p, _ in entries])
+    try:
+        placed = lay_out(read_plate(plate))
+    except ValueError as e:
+        raise SystemExit(f"{plate.name}: {e}") from None
     out = plate.parent / "out"
     out.mkdir(exist_ok=True)
     tmf = out / f"{plate.stem}.3mf"
