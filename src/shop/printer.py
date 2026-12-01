@@ -44,7 +44,7 @@ def _key() -> str:
     raise RuntimeError(f"K2PLUS_API_KEY not in the environment or {KEY_FILE}")
 
 
-def api(path: str, body: dict | None = None, timeout: float = 20) -> dict:
+def api(path: str, body: dict | None = None, timeout: float = 10) -> dict:
     """GET (or POST with ``body``) a Moonraker endpoint; return its ``result``."""
     data = json.dumps(body).encode() if body is not None else None
     headers = {"X-Api-Key": _key(), **({"Content-Type": "application/json"} if data else {})}

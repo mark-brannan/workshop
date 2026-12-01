@@ -194,7 +194,28 @@ def pick_gcode(name: str, files: list[dict], running: str | None) -> str:
     return pick
 
 
+def where(e: BaseException) -> str:
+    """Which call timed out: the Moonraker path, or the ssh command."""
+    if isinstance(e, subprocess.TimeoutExpired):
+        return "ssh " + " ".join(map(str, e.cmd))[-60:]
+    tb = e.__traceback__
+    path = None
+    while tb:
+        path = tb.tb_frame.f_locals.get("path", path)
+        tb = tb.tb_next
+    return str(path or "an unknown call").split("&")[0]
+
+
 def resolve(name: str) -> str:
+    """An exact gcode name costs one metadata call (0.06 s); only a stem or 3MF name pays for the
+    whole-folder list (434 files, 5-6 s, no paging in Moonraker)."""
+    if name.lower().endswith(".gcode"):
+        try:
+            api("/server/files/metadata?filename=" + urllib.parse.quote(name), timeout=30)
+            return name
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
     return pick_gcode(name, api("/server/files/list?root=gcodes", timeout=60), running_file())
 
 
@@ -623,7 +644,7 @@ def main(argv: list[str]) -> int:
     except (urllib.error.URLError, TimeoutError, ConnectionError, subprocess.TimeoutExpired) as e:
         why = getattr(e, "reason", e)
         if isinstance(e, (TimeoutError, subprocess.TimeoutExpired)) or isinstance(why, TimeoutError):
-            print(f"watch {a.cmd}: a request to the printer at {URL} timed out ({why}); it may be up but busy, so retry before checking the network")
+            print(f"watch {a.cmd}: a request to the printer at {URL} timed out ({why}) on {where(e)}; it may be up but busy, so retry before checking the network")
         else:
             print(f"watch {a.cmd}: cannot reach the printer at {URL} ({why}); is it on and on the network?")
         return 1
