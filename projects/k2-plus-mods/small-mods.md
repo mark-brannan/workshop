@@ -3,6 +3,7 @@
 What was found on 2026-11-29 for the small convenience mods, one section per mod.
 Listing facts were read from each site by a search agent; nothing here is tried on this printer unless it says measured.
 The owner's words are marked (owner). The rear exhaust has its own doc: [rear-exhaust.md](rear-exhaust.md).
+The owner's Printables collection of K2 Plus models found interesting: [K2 Plus](https://www.printables.com/@Solace_2202014/collections/2957226) (76 models on 2026-11-30, no nozzle wiper among them).
 
 Why these matter: the printer's screen log holds 30 CFS errors since 2026-11-16. 25 are feed blockages
 (`key835`, `key836`, slot 1A) on 16 and 17 Nov; 5 are `key852` between 18 and 25 Nov. The blockage was never fixed;
@@ -27,6 +28,18 @@ jobs have run from the spool since.
 | [Wiping brass brush upgrade](https://www.crealitycloud.com/model-detail/k2-plus-wiping-brass-brush-upgrade) | the owner's example | paid; metal plate |
 | [MakerWorld 1292657](https://makerworld.com/en/models/1292657) | takes the bought Bambu X1/P1 wiper | that wiper has a metal bracket (unverified) |
 | [Printables 1739044](https://www.printables.com/model/1739044) | all-printed spring with a PTFE tube | for the K2 mount; fit on the Plus unverified |
+| [MakerWorld 1325172](https://makerworld.com/en/models/1325172) | 1292657 recut for the thick-wall chute; stock screws, no nuts | STL only; takes the Bambu wiper |
+| [MakerWorld 1730682](https://makerworld.com/en/models/1730682) | 1292657 with a wider saddle and the holes flipped | STL only; takes the Bambu wiper |
+| [Creality Cloud PTFE wiper](https://www.crealitycloud.com/model-detail/k2-plus-nozzle-wiper-no-support) | mostly printed, PTFE tube on an M2x20; a second version for the thick wall | no brush; thick-wall file not confirmed present |
+
+Read from those pages on 2026-11-30, none measured:
+
+- The K2 Plus chute has two revisions. Earlier: a thinner wall, through bolts, the wiper brings its own M3 nuts. Newer: a
+  thicker wall ("3,7mm thick wall", one seller; "wider gap, 3.5mm", one commenter) with nuts or inserts in the chute, stock
+  screws reused. Every chute-mounted wiper found was recut for the newer one.
+- No page states a hole spacing. 1292657 carries a STEP (`K2 Wiper Replacement v2.step`, 69 kB, thin-wall chute), not downloaded.
+- Two users of 1292657 found the wiper too near the nozzle and it melted; one user of 1730682 on a newer printer made it 3 taller.
+- Creality sells one wiper kit for the K2 Plus and another for the K2 and K2 Pro: the standard K2 mount is likely not the Plus's.
 
 ## Tube into the toolhead
 
