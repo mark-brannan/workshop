@@ -16,7 +16,7 @@ Evidence for "printed" is the K2 Plus job history; a project is never done on a 
 | onefinity-probe-holder | next | never printed; no gauge |
 | esp32-mrd066a-mount, esp32-freenove-mount | needed, not high priority | never printed |
 | din-rail-clips-plate | printing | started 2026-11-26 |
-| k2-nozzle-wiper | next, PETG | our own part, a sprung tube across the wipe and a brass brush beyond it; mount in pencil, brush numbers the owner's; the print is the first fit test (owner, 2026-11-30). The published part printed in ASA-CF broke and its slot was too narrow |
+| k2-nozzle-wiper | needs design work | our own sprung-tube and brass-brush part: the brush is modelled over the chute and belongs past the lip, where the silicone is; the spring's give is open (owner, 2026-11-30). The published part printed in ASA-CF broke at its spring loops and its slot was too narrow |
 | k2-drag-chain-link | printed, fit untested | 2026-11-29: one link and clip, ASA-CF, epoxy plate, 15 min; next is the fit on the K2 Plus chain |
 | halmet-piezo-pod | new design, from scratch | the box blocks too much sound and its vent holes are not exposed; not a reprint |
 | din-rail-bench-stand | needs more work | never printed |

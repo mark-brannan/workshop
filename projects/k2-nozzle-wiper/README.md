@@ -1,5 +1,7 @@
 # K2 nozzle wiper
 
+**Not ready to print.** The model has the brush on the chute side of the tube; it belongs at 3, past the lip (owner's layout, below). The spring's give is also open.
+
 Purpose: wipe the K2 Plus nozzle across a short sprung PTFE tube, then through a strip of brass brush. No silicone, no metal plate.
 
 ![the part in print pose](out/k2-nozzle-wiper_scad_pv_views.png)
@@ -39,6 +41,8 @@ Lengthen the wipe to reach the brush, about 18 further from the lip than the tub
 - "the loopy bends (springs) leading to the ptfe tube mount point were weak and we had breakage".
 - "in the original design the tube is a very short section that runs perpendicular to the direction of the wipe itself"; "the spring accounts for variation in tube height naturally: the head just gently glanced over the rounded surface of the tube".
 - Brushes on hand: "bristles are ~8mm wide by 32mm long, and the head of the brush where the bristles mount is ~40mm long and 10.5mm wide, 7.4mm tall/thick. The bristles extend from the surface of the plastic brush head ~14mm." The head's 40 length is the easy one to cut; height and width are harder.
+- The stock wiper from above, along the wipe: "[    0    ][ 1 ][2][ 3 ] where 1 is the thin piece of metal that we are replacing with ptfe tube, 2 is the lip of the chute where the screws go through, 3 is the silicone brush area. And 0 is the open space for the chute."
+- On the model of 2026-11-30 (brush beyond the tube): it puts the brush over the chute, "increasing risk of blockage", or the tube outside it; and on its spring: "It was weak before and now is thinner and has potentially less give (unclear)".
 - Next is a design of our own: a PTFE tube with a brass brush, the silicone optional. Widening the wipe move in `box.cfg` is allowed. All numbers pencil; the full part is the first fit test, no gauge and no caliper ask (owner's call).
 
 ## Read from the printer (2026-11-30)
