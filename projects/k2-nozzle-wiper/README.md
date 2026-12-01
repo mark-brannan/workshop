@@ -42,6 +42,9 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 | Front jaw's top edge | published; stands 1.3 above the slot's closed end, 3.7 under the tube's top | on the wipe line between tube and brush | nothing: the nozzle clears it |
 | Room past the lip | "there is depth" (owner) | channel floor 14.4 below the slot's closed end; the channel ends 27.8 back from the lip's front face, the uncut brush 48; room back along the wipe unmeasured | under 48: cut the head, the easy cut. Under 28: a reprint with a shorter channel |
 
+Flagged, the slot over the lip: it could land in a transition fit. The comb proved 4.0 on a slot 3 thick; the part's is
+20 long and 7.8 deep, over a wall that may bulge at its inserts. Snug: file the front jaw's slot face. Stuck: 4.5 and a reprint.
+
 The brush head keeps its 40 length: 20 in the channel, 20 standing out. The wipe runs along the 32 long bristle strip.
 
 ## Still to do on the printer, after the part fits
