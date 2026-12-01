@@ -14,10 +14,12 @@ One PETG piece: [Printables 1739044](https://www.printables.com/model/1739044-k2
 (Paul Dryden, CC BY-NC 4.0, for the standard K2) with its spring and tube holder as published. The tube sits between two
 ears on a W spring, an M2 into its bore at each end. What differs from the published part: the slot over the lip is
 4.0, and closed over its whole length by one flat deck at the front jaw's top (the published jaws were tied only by an end wall
-at each end, one 2 tall and one 4, with the slot open to the top between them); the shelf behind the back jaw gives way to a brush trough; the ears' screw-head recesses are filled, so the M2 heads
-sit proud and the bed side is flat. The trough is a closed box (back jaw, 2.5 floor, 2.5 far wall, 1.6 end walls), the
-back jaw solid from the slot's closed end to the trough floor with no seam where the published jaw ended. The brush head
-stands upright in the trough, pinched by one M3 screw; it lifts out from above, and with it out the mount screws are reachable.
+at each end, one 2 tall and one 4, with the slot open to the top between them); the shelf behind the back jaw gives way to a brush channel; the ears' screw-head recesses are filled, so the M2 heads
+sit proud and the bed side is flat. The brush lies along the wipe, uncut,
+and slides in from the open end of a 20 long channel. The wall on the side that prints on the bed is as tall as the deck
+for its whole length (owner), 2.4 below the bristle tips, with a 1.0 lip over the head's shoulder. On the other side a low wall, 4.0 up from the floor, stands square against the head's side (owner: "a nominal side wall on the other side of the brush to hold it square and true in the channel"); a
+bar crosses the head's top at the jaw; one M3 through the bed-side wall pinches the head against the far wall. The head stands 20 out
+past the channel. The back jaw is solid from the slot's closed end to the channel floor, no seam where the published jaw ended.
 
 This print is the test and the gauge (owner, 2026-11-30). Held in reserve: a spring more like Bambu's, a different slot
 width, different hole spacing.
@@ -34,12 +36,12 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 | Tube between its ears | held by an M2 in the bore at each end | 16.0 bay, 2.05 holes, as published | loose: one M2 x 20 right through |
 | Tube height | sprung against the nozzle | as published: axis 0.8 below the slot's closed end, 10.75 out | the spring takes a millimetre either way |
 | Spring's give | published: "initially quite strong", softens after a few prints, 150 hours in PETG; no number | legs 1.45 thick, as published | too stiff: the reserve spring; a reprint |
-| Brush head in its trough | slip, pinched | trough 11.0 for a 10.5 head (owner) | the pinch screw takes it up |
-| Bristle tips | 0.7 above the tube's top | head 7.4 + bristles 14 (owner, both ~) | low: shim under the head. High: trim the bristles |
+| Brush head in its channel | slip, pinched | slot 11.0 x 7.8 for a 10.5 x 7.4 head (owner): 0.25 a side, 0.4 over, pencil | loose: the pinch screw takes it up. Tight: file the head |
+| Bristle tips | 2.5 above the tube's top, 2.4 above the deck (owner: "at LEAST 2mm higher" than the tube's top) | head 7.4 + bristles 14 (owner, both ~) | low: shim under the head. High: trim the bristles |
 | Front jaw's top edge | published; stands 1.3 above the slot's closed end, 0.1 above the tube's top | on the wipe line between tube and brush | the nozzle rubs it: file it down |
-| Room past the lip | "there is depth" (owner) | trough floor 19.5 below the slot's closed end, 20.8 back from the lip's front face | less than that: a reprint with a shallower trough and cut bristles |
+| Room past the lip | "there is depth" (owner) | channel floor 17.7 below the slot's closed end; the channel ends 27.8 back from the lip's front face, the uncut brush 48; room back along the wipe unmeasured | under 48: cut the head, the easy cut. Under 28: a reprint with a shorter channel |
 
-The brush head is cut to 16.5 or less along its 40 length, the easy direction, to fit between the trough's end walls (16.8 inside). The wipe crosses the 8 wide bristle strip, so the length cut costs no wipe.
+The brush head keeps its 40 length: 20 in the channel, 20 standing out. The wipe runs along the 32 long bristle strip.
 
 ## Still to do on the printer, after the part fits
 
@@ -57,6 +59,25 @@ moves, is unread: the two wipe lines are listed below.
 - On the model of 2026-11-30 (brush beyond the tube): it puts the brush over the chute, "increasing risk of blockage", or the tube outside it; and on its spring: "It was weak before and now is thinner and has potentially less give (unclear)".
 - How the brush sits at 3: "Upright, there is depth"; and "I want to also consider a variant of the design that keeps BOTH the brass brush and the silicon piece, vs a variant that drops the silicone piece entirely in favor of the brass brush".
 - Next is a design of our own: a PTFE tube with a brass brush, the silicone optional. Widening the wipe move in `box.cfg` is allowed. All numbers pencil; the full part is the first fit test, no gauge and no caliper ask (owner's call).
+
+## What stands highest (owner, 2026-12-01)
+
+"The lip over the chute must NOT be higher than the ptfe tube or the brush bristles. That is the whole function of this
+part: the top most 'sticky-outy' bits are the bits that do the wiping --the ptfe tube, the brush."
+
+The brush meets this; the tube does not yet. Heights above the slot's closed end (the chute lip's top):
+
+| | mm |
+|---|---|
+| Bristle tips | 3.7 |
+| Tube ears' tops | 2.6 |
+| Deck over the lip, and the brush channel's bed-side wall | 1.3 |
+| Tube's top | 1.2 |
+| Brush channel's far wall | -13.7 |
+
+On the brush channel: "I do want a full height wall on the bed side (square/rectangular) for strength"; and of the side
+that prints uppermost, "we might need a little bit of a squared corner on the top printed side of the brush, but can wait
+to see and maybe do a test fit. It might be just a small lip or overhang anyway".
 
 ## The stock K2 Plus wiper (owner, caliper, 2026-11-30)
 
@@ -101,12 +122,13 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
   (`with_props`), standing on its twin below and stopping one layer short: snap at the top, cut at the foot. Under the upper
   tube ear, a full disc here, seven fins across it, tied by a spine, each
   head widening at 45° to the ear's outline. The fins' feet cross the lower ear's M2 hole (a 2 mm bridge); the screw clears it.
-- The trough's upper end wall is a flat bridge in print, 11 across, 7 deep, held on three sides (back jaw, floor, far
-  wall), open on the fourth. Kept as the stronger shape; to be settled with the owner: bridge it, or a breakaway comb inside.
-- Left: `shop build` flags only the trough's end wall; Orca said "floating cantilever" of the props before the deck (not re-sliced
+- The brush channel's bed-side wall lies on the bed; the lip stands on it and the keeper bar is a column. The far wall is
+  uppermost and starts in mid-air over the head's slot: a flat overhang 20 long, 4 out from the floor. Not held yet (owner:
+  "Model the part first and then we'll deal with the print mechanics later").
+- Left: `shop build` flags that one flat overhang; Orca said "floating cantilever" of the props before the deck (not re-sliced
   since). Fins unproven in print.
 - Hardware: two mount screws (M3 self-tapping, length unproven), two M2 x 8 self-tapping or one M2 x 20 for the tube, one M3 for the brush.
-- 6.5 cm3, of which 0.23 is fins; the part as used 6.2 (was 5.15; the published part: 4.3).
+- 8.4 cm3, of which 0.23 is fins; the part as used 8.2 (7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
 
 ## Files
 

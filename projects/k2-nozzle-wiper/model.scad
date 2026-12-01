@@ -1,5 +1,5 @@
 // A sprung nozzle wiper for the K2 Plus: Paul Dryden's "K2 (STANDARD) Filament Wiper Mod", Printables 1739044 (CC BY-NC 4.0),
-// with its spring and tube holder as published, the slot over the lip widened, and a brass brush trough behind the back jaw.
+// with its spring and tube holder as published, the slot over the lip widened, and a brass brush channel behind the back jaw.
 // The published mesh is two shells: ref_spring.stl (spring, tube ears, the front jaw's chute half) and ref_mount.stl (the rest).
 // Installed: X along the lip and the tube, +Y the chute side, Z up, Z 0 the slot's closed end. Printed on its end, X up.
 // parts: nozzle-wiper
@@ -9,13 +9,16 @@ screw_travel = 2.0;    // up and down the lip the part may slide on its screws, 
 screw_tap_w = 2.8;     // the front jaw's self-tapped holes, as published, drawn out the same
 screw_cs_d = 6.5;      // countersink, as published
 slot_w = 4.0;        // slot over the lip (published 3.0 was too narrow)
-/* [Brush: head 10.5 wide, 7.4 thick, bristles 14 tall and 8 wide (owner, 2026-11-30)] */
-brush_w = 11.0;      // trough across the head
-brush_wall = 2.5;    // far wall, and the two end walls that close the trough into a box
-brush_deep = 7;
+/* [Brush: head 40 long, 10.5 wide, 7.4 thick; bristles 32 long, 8 wide, 14 tall (owner, 2026-11-30)] */
+// The head lies along the wipe and slides in from the open end; it is left uncut and stands out past the channel.
+brush_head = [40, 10.5, 7.4];
+bristles = [32, 8, 14];
+chan = 20;           // channel length
+head_slot = [11.0, 7.8];   // across the head, and its thickness
+lip = 1.0;           // over the head's shoulder, bed side only
+far_wall = 4.0;      // far side: a low wall square against the head's side; the bed-side wall stands as tall as the deck
 base_t = 2.5;
-end_t = 1.6;         // trough end walls: the head is cut to 16.5 or less to fit between them
-tips_over_tube = 0.7;   // bristle tips above the tube's top
+tips_over_tube = 2.5;   // bristle tips above the tube's top: at least 2 (owner)
 pinch_tap = 2.8;     // M3 pinch screw, self-tapped
 /* [Print] */
 with_props = true;   // breakaway props under what starts in mid-air; false shows the part as it is used
@@ -34,8 +37,7 @@ $fn = 96;
 grow = slot_w - ref_slot;
 cut = ref_front - ref_slot / 2;   // mid slot: the back jaw moves away from here
 back_y = -(ref_front - ref_back) - grow;   // installed: the back jaw's outer face, the trough's near wall
-far_y = back_y - brush_w - brush_wall;
-floor_z = ref_tube[0] - ref_top + tube_d / 2 + tips_over_tube - 14 - 7.4;   // head and bristles stand on it
+floor_z = ref_tube[0] - ref_top + tube_d / 2 + tips_over_tube - bristles[2] - brush_head[2];   // head and bristles stand on it
 
 module big(z0, z1) translate([-1, -50, z0]) cube([ref_len + 2, 100, z1 - z0]);
 module ref_mount() import("ref_mount.stl", convexity = 10);
@@ -92,16 +94,20 @@ module screw_slots() for (p = screw_at) translate([p[0], p[1], 0]) {
 }   // 40 facets: at 96 the cone lies almost on the published countersink's facets and the union does not close
 jaw_t = -ref_back - ref_slot + ref_front;   // the back jaw, 3.8
 box_z0 = floor_z - base_t;
+slot_x = (ref_len - head_slot[0]) / 2;
+// On its end the bed-side wall lies on the bed, as tall as the deck for its whole length (owner). The far wall is uppermost in print
+// and starts in mid-air over the head's slot. A keeper bar crosses the head's top at the jaw; the M3 pinches the head against the far wall.
 module trough() difference() {
     union() {
-        // floor, far wall and end walls as one box; the back jaw carried down to its floor, and up 2 past the published jaw's
-        // rounded foot so no seam is left across it
-        translate([0, far_y, box_z0]) cube([ref_len, back_y - far_y + 0.5, base_t + brush_deep]);
+        // the back jaw carried down to the floor, and up 2 past the published jaw's rounded foot so no seam is left across it
         translate([0, back_y, box_z0]) cube([ref_len, jaw_t, ref_foot - ref_top - box_z0 + 2]);
+        translate([0, back_y - chan, box_z0]) cube([ref_len, chan + 0.5, base_t]);
+        rotate([90, 0, 90]) linear_extrude(slot_x + lip) polygon([[back_y + 0.3, box_z0 + 0.5], [back_y - chan + 0.02, box_z0 + 0.5], [back_y - chan + 0.02, deck_top + 1], [back_y + 0.3, deck_top + 1]]);   // above_deck() trims it level   // 0.02 short of the floor's end, so no face is shared
+        translate([0, back_y + 0.3, 0]) rotate([90, 0, 0]) linear_extrude(chan + 0.28) polygon([[ref_len - slot_x - 1, box_z0 + 0.5], [ref_len, box_z0 + 0.5], [ref_len, floor_z + far_wall], [ref_len - slot_x - 1, floor_z + far_wall]]);   // the head's slot cuts its inner face
+        translate([0, back_y - 3, floor_z + head_slot[1]]) cube([ref_len - slot_x + 1, 3.5, 3]);
     }
-    // the trough: the end walls close it into a box; the upper one is a 3-sided bridge in print, 11 x 7
-    translate([end_t, far_y + brush_wall, floor_z]) cube([ref_len - 2 * end_t, back_y - far_y - brush_wall, brush_deep + 1]);
-    translate([ref_len / 2, far_y + brush_wall + 0.5, floor_z + brush_deep / 2]) rotate([90, 0, 0]) linear_extrude(brush_wall + 1.5) tear(pinch_tap);
+    translate([slot_x, back_y - chan - 1, floor_z]) cube([head_slot[0], chan + 1, head_slot[1]]);
+    translate([-1, back_y - chan / 2, floor_z + 2.5]) rotate([0, 90, 0]) cylinder(d = pinch_tap, h = slot_x + 2, $fn = 32);
 }
 
 // The published jaws are tied only by an end wall at each end, one 2 tall and one 4, with the slot open to the top between them.
@@ -114,16 +120,13 @@ module above_deck() translate([-1, -50, deck_top]) cube([ref_len + 2, 50 + trim_
 
 module wiper() difference() { union() { installed() published(); trough(); deck(); } above_deck(); installed() screw_slots(); }
 
-// Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) cut to fit the trough, bristles up.
-brush_head = [40, 10.5, 7.4];
-bristles = [32, 8, 14];
-brush_cut = ref_len - 2 * end_t - 0.3;   // 16.5
+// Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) in its channel, bristles up.
 module tube_standin() installed() translate([ear_t, ref_tube[0], ref_tube[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
 module brush_standin(l = brush_head[0]) {   // on its back, its length along X from the origin, centred on Y
     color("#33373d") translate([0, -brush_head[1] / 2, 0]) cube([l, brush_head[1], brush_head[2]]);
     color("#c9a227") translate([max(0, (l - bristles[0]) / 2), -bristles[1] / 2, brush_head[2]]) cube([min(l, bristles[0]), bristles[1], bristles[2]]);
 }
-module brush_seated() translate([(ref_len - brush_cut) / 2, far_y + brush_wall + (back_y - far_y - brush_wall) / 2, floor_z]) brush_standin(brush_cut);
+module brush_seated() translate([ref_len / 2, back_y - 0.25, floor_z + 0.2]) rotate([0, 0, -90]) brush_standin();
 
 // Print pose: X goes up.
 if (part == "assembly") { color("#b9a8e0") wiper(); color("#f2f2f2") tube_standin(); brush_seated(); }

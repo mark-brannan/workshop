@@ -11,13 +11,13 @@ from PIL import Image, ImageDraw, ImageFont
 from shop.scad import OpenSCAD
 
 HERE = Path(__file__).parent
-AT = "10,-3,-9"   # the middle of the part, as installed
+AT = "10,-18,-9"   # the middle of the part, as installed
 # label, camera eye; the nozzle wipes along Y: chute (+Y), tube, lip, brush (-Y)
 SHOTS = [
-    ("From above the brush end: chute and tube at the back", "75,-85,60"),
-    ("Along the tube (from +X): the wipe runs right to left, tube then brush", "150,-3,-5"),
-    ("From above: chute side at the top", "10,-3.1,140"),
-    ("From the chute side: tube in front, brush behind the lip", "-45,90,45"),
+    ("The far side (up in print): low far wall, keeper bar, brush standing out", "100,-95,75"),
+    ("The bed side (down in print): wall as tall as the deck, pinch screw hole", "-170,-18,-5"),
+    ("From above: chute side at the top", "10,-18.1,160"),
+    ("From the bed side, above: the lip over the head's shoulder", "-80,-95,60"),
 ]
 SIZE = (1000, 760)
 BG = (29, 31, 33)
