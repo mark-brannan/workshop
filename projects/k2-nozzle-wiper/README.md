@@ -134,6 +134,14 @@ how much, is not said yet: the comb felt 4.0 and the slot is 7.0.
 Tried: the part on the lip, the brush in its channel, the two together. Not tried: the screws, the driver's reach, the
 tube, the nozzle against either.
 
+On the brush's hold: "the brush friction fit feels pretty good, but the fins are adding friction as much as the actual
+measurement/width (a guess)". Pencil, a feel: the 11.0 x 7.8 channel is not proven by this hold.
+
+On the supports under the tube's ears: "The fins/supports around the area holding the ptfe tube are excessive. Full
+stop."; "it would have been better to print that totally unsupported in my opinion (and have drips/defects) than what we
+have now: I can't get the supports out without likely damaging the whole part". The seven fins and their spine are
+still in the printed part. The next print carries none there.
+
 The agent's read of the owner's photos (`photos/2026-12-01-testfit-01` to `-11`), pencil:
 
 | Photo | Reads |
