@@ -1,15 +1,11 @@
 #!/bin/sh
-# Re-apply the K2 Plus Klipper patches after a firmware update. Usage: apply.sh [--check]
-# --check: dry-run against the live files (reverse, so it passes only while the patches are in place).
-# Patched files are listed in printer-notes.md. Restart Klipper after: ssh root@192.168.0.190 /etc/init.d/klipper restart
-# then wait ~1 min and check state (key798 can follow a restart).
+# Re-apply every workshop change to the K2 Plus after a firmware update or factory reset. Usage: apply.sh [--check]
+# What it covers, step by step: remote.sh. --check changes nothing and exits 1 if anything is missing.
+# Plain apply skips what is in place, keeps a .bak-<date> of each file it edits, and never restarts Klipper:
+# ssh root@192.168.0.190 /etc/init.d/klipper restart, then wait ~1 min and check state (key798 can follow a restart).
+# PRINTER overrides the ssh target; ROOT runs against a test tree on the printer instead of /.
 set -e
 cd "$(dirname "$0")"
-P=root@192.168.0.190
-for f in heaters heater_fan verify_heater; do
-  if [ "$1" = "--check" ]; then
-    ssh -q -o LogLevel=ERROR $P 'cd / && patch -p1 -R --dry-run' < $f.patch >/dev/null && echo "$f: in place"
-  else
-    ssh -q -o LogLevel=ERROR $P 'cd / && cp usr/share/klipper/klippy/extras/'$f'.py usr/share/klipper/klippy/extras/'$f'.py.bak-$(date +%Y%m%d) && patch -p1' < $f.patch
-  fi
-done
+P=${PRINTER:-root@192.168.0.190}
+tar -cf - ./*.patch remote.sh -C .. chamber_soak.cfg bed_view.cfg |
+  ssh -q -o LogLevel=ERROR "$P" "rm -rf /tmp/wsapply && mkdir /tmp/wsapply && cd /tmp/wsapply && tar -xf - && ROOT='${ROOT:-}' sh remote.sh $1"

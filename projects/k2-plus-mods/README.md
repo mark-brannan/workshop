@@ -32,7 +32,7 @@ A factory reset is not counted as a cost (owner, 2026-12-01): rung 1 makes it a 
 
 | Rung | What | Answers, from the log and printer notes | Touches | Undo |
 |---|---|---|---|---|
-| 1 | One command re-applies every change of ours | 18 Nov update wiped the macro edits; `apply.sh` covers only the three Python patches | repo script | — |
+| 1 | One command re-applies every change of ours | 18 Nov update wiped the macro edits; done 2026-12-01: `patches/apply.sh` | repo script | — |
 | 2 | Fork brought up to current upstream | the 30 Nov inventory read code a month old | `~/k2-improvements`, the GitHub fork | — |
 | 3 | Screw-turn readout (`SCREWS_TILT_CALCULATE`) | the bed screw test (owner, 28 Nov); 0.45 to 0.84 mm slope | one new Python module, one cfg | remove the include |
 | 4 | Mesh saved per bed and chamber temperature | mesh re-probed every start; mesh once taken at 50 °C | our `START_PRINT`, one cfg | remove the include |
@@ -61,15 +61,14 @@ Keys today (2): the Mac and the WSL box. Boxes not yet added (owner, 2026-11-30,
 **Lost every key.** Password SSH is off, so there is no way in over the network. Undo needs the touchscreen's own
 root shell or a console, which is untried here. Keep one box with a key.
 
-**After a firmware update,** check: `patches/apply.sh --check` (Klipper patches), `grep Auth /etc/config/dropbear`
-on the printer (both `off`), `nc -z 192.168.0.190 5037` (should be refused). The update of 18 Nov reset the stock config files.
+**After a firmware update,** check: `patches/apply.sh --check` (every change of ours, SSH and adbd included).
+The update of 18 Nov reset the stock config files.
 
 ## Klipper patches
 
-Three patched files on the printer (`heaters.py` bed-first rule off, `heater_fan.py` live `SET_PTC_FAN_SPEED`,
-`verify_heater.py` chamber re-arm), kept as diffs against `/rom` in `patches/`. A firmware update overwrites them:
-`patches/apply.sh --check` says whether they are in place, `patches/apply.sh` re-applies, then restart Klipper.
-The macro and cfg edits (`gcode_macro.cfg`, `sensorless.cfg`, `chamber_soak.cfg`, `bed_view.cfg`) are not in this set.
+Every change of ours on the printer, kept in `patches/` as diffs against the factory files in `/rom`, plus our own cfg files.
+`patches/apply.sh --check` lists each as ok or MISSING; `patches/apply.sh` re-applies what is missing, then restart Klipper.
+The list: `patches/remote.sh`. A new change to the printer is not done until it is in that list.
 
 ## Step 3 settings
 
@@ -124,3 +123,4 @@ Reference only: `macros/start_print` in Rcpilot33/k2-improvements. No full insta
   - Every menu feature needs the bootstrap first: Entware under `/mnt/UDISK/opt`, root's home moved to `/mnt/UDISK/root`. The menu installs one feature at a time and has no uninstall. Cfg and Python drops copied by hand work without the bootstrap (inferred).
   - Cartographer (V4 AIO named as supported, USB only, no CAN path) needs the whole core stack, replaces six Klipper Python files with no backup, removes `[prtouch_v3]` from `printer.cfg`, and uses a USB bridge binary with no published source. Its back-out is a known-good stock backup or a factory reset. Mesh 50 x 50 (6.7 mm spacing against 42.5 mm today). The published mount (MakerWorld 1174588) is drawn for the V3 right-angle probe; whether the V4 AIO fits it is unread.
   - Field reports (21 GitHub issue threads, 5 Creality forum threads; Reddit not reachable): no unbootable printer found; the breakages reported are on firmware 1.1.2 to 1.1.3 with the archived original repo. The maintainer works nearly alone (385 of 505 commits). No third-party report on 1.1.7.0 or 1.1.8.0. Sources disagree on whether a factory reset deletes `printer_data`.
+- 2026-12-01: rung 1. `apply.sh` now covers all 12 changes: three Python patches, `gcode_macro.cfg` and `sensorless.cfg` as diffs against `/rom/usr/share/klipper/config/F008_CR0CN240319C13`, our two cfg files, the `printer.cfg` includes and bed `check_gain_time`, dropbear key-only, adbd off. Tested on a factory copy in the printer's `/tmp`: check 12 MISSING, apply, check 12 ok, second apply changes nothing, result matches live. Live `--check`: 12 ok. Busybox `patch` places a hunk wherever its context matches, so the 3-line-context macro diff landed in the wrong macro; the macro diff carries 25 lines.

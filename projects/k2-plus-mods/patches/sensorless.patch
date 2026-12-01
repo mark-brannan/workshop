@@ -1,0 +1,13 @@
+--- a/mnt/UDISK/printer_data/config/sensorless.cfg
++++ b/mnt/UDISK/printer_data/config/sensorless.cfg
+@@ -19,7 +19,9 @@
+     {% if printer.toolhead.position.z|int < 5 %}
+       {% set z_park = 5.0 - printer.toolhead.position.z|int %}
+       G91
+-      # G1 z{z_park} F600
++      {% if printer.print_stats.state not in ["printing", "paused"] or printer.print_stats.filament_used|float == 0 %}
++        G1 Z{z_park} F600
++      {% endif %}
+       G90
+     {% endif %}
+   {% else %}
