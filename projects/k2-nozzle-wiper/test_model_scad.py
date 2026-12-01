@@ -98,7 +98,7 @@ def in_recess(p):   # published frame: within the ears, drawn out to a 6.7 disc 
 
 
 # What starts in mid-air on end, in print x, y: the probe, the height its underside starts at, the prop's gap below it.
-BARE = 7261   # mm3, the part as used, round screw holes (was 5153: +545 the filled recesses, boxed trough and seam fill; +383 the full-disc ears and full-length hairpin; +151 the deck; +1671 the brush channel along the wipe with its full-height wall, for the boxed trough; +313 the wall up to the deck and the far wall, for the rail; -200 the keeper bar sunk into the jaw as a pocket; -783 the spring raised 3.8 and the channel 3.3 with it, so a shorter tall wall and back jaw carry-down, the ears capped, the far wall sloped, the published tap holes closed at the chute face)
+BARE = 7298   # mm3, the part as used, round screw holes (was 5153: +545 the filled recesses, boxed trough and seam fill; +383 the full-disc ears and full-length hairpin; +151 the deck; +1671 the brush channel along the wipe with its full-height wall, for the boxed trough; +313 the wall up to the deck and the far wall, for the rail; -200 the keeper bar sunk into the jaw as a pocket; -783 the spring raised 3.8 and the channel 3.3 with it, so a shorter tall wall and back jaw carry-down, the ears capped, the far wall sloped, the published tap holes closed at the chute face; +37 the jaw's pocket filled, the brush's end butting the jaw's face)
 UPPER = {
     "tube ear": (10.6, 12.0, 18.0, 0.2),   # installed Z 1.6, below the M2 hole (published Y 21.8, raised 3.8)
 }
@@ -166,10 +166,8 @@ def test_the_channel_has_a_deck_high_wall_on_the_bed_a_low_far_wall_and_the_back
     assert solid_at(m, -3.7, y, 17.5) and not solid_at(m, -3.2, y, 17.5)       # installed X 2.5: 1.95 up
     assert solid_at(m, -1.6, y, 19.75) and not solid_at(m, -1.2, y, 19.75)     # out to the part's end, 4.0 up from the floor
     assert not solid_at(m, -5.2, y, 15.8)                                      # installed X 4.2: the slope's foot, clear of the head
-    # the head's end tucks 1.0 into the back jaw (installed Y -7.8 to -6.8), under the jaw's face, and nothing stands proud of it
-    assert not any(solid_at(m, x, -6.0, z) for x in (1.3, -2.7) for z in (6.0, 10.0, 14.0))   # the pocket, the head's outline
-    assert solid_at(m, 1.3, -5.2, 10.0)                                        # its back, 1.0 in
-    assert solid_at(m, 2.8, -6.0, 10.0) and solid_at(m, 2.8, -5.2, 10.0)       # its roof, the keeper: installed Z -6.2, over the head's top
+    # no pocket: the head's end butts the back jaw's flat face (installed Y -7.8), clear of the screw heads
+    assert solid_at(m, 1.3, -6.0, 10.0)                                        # the jaw is solid where the pocket was, between the screws
     assert not any(solid_at(m, x, -8.0, 10.0) for x in (3.9, 2.8))             # no bar proud of the jaw's face
     assert solid_at(m, -2.9, -16.5, 2.0)                                       # no screw through the wall: the head is not pinched
     # the back jaw and the channel's base are one, down to the base (installed Z -16.9), on both faces, clear of the countersink

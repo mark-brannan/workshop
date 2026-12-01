@@ -18,7 +18,7 @@ at each end, one 2 tall and one 4, with the slot open to the top between them); 
 sit proud and the bed side is flat. The brush lies along the wipe, uncut,
 and slides in from the open end of a 20 long channel. The wall toward the back of the chamber, the side that prints on the bed, is as tall as the deck
 for its whole length (owner), 5.7 below the bristle tips, with a 1.0 lip over the head's shoulder. On the front side, where the nozzle comes in on its diagonal, a low wall, 4.0 up from the floor, stands against the head's side, its inner face a 45° slope up from the floor so it prints without a ceiling: it meets the head's lower edge, not its whole side (owner: "a nominal side wall on the other side of the brush to hold it square and true in the channel");
-the head's end tucks 1.0 into a pocket in the back jaw's face, whose roof keeps its top edge down. Nothing else holds the head yet: no screw. The head stands 20 out
+the head's end butts the back jaw's flat face; the 1.0 pocket that tucked it in is gone, since the raised head reached into the countersunk screw heads (owner, 2026-12-01: drop the pocket). Friction in the channel holds it: no screw. The head stands 20 out
 past the channel. The back jaw is solid from the slot's closed end to the channel floor, no seam where the published jaw ended.
 
 This print is the test and the gauge (owner, 2026-11-30). Held in reserve: a spring more like Bambu's, a different slot
@@ -72,6 +72,13 @@ That turns the overlay's anchor (`wipe_overlay.py`, now pencil from photos) into
 - The part is flipped: it prints on "the side closest to the back of the chamber", and the tall wall is on that side. The nozzle's diagonal into the wipe comes from the front, over the low wall.
 - "there seems to be a bit of a slit in that chute's lip where the assembly sits". Not looked at yet.
 - An idea, not built: "a design that omits the deck or has a very very minimal deck and then supports it on the other side with a ridge between the walls where the deck could have been (thicker, stronger though)".
+
+## The stock wiper on the chute (owner, 2026-12-01)
+
+- "As best I can tell, the assembly rests on a cut out down from the lips top edge (datum) in addition to the screws."
+- "The crest of the metal ridge/blade (silver) is about 10mm in front of the face that the screw heads rest against."
+- Blade crest above the top of the thin black metal plate the comb is fixed to: "between ~4 or 4.5 mm", chained: rubber pad ~2.9 thick (blade bedding), blade ~1.4 above it; the plate "appears to be 0.5mm thick, so that's 4.5 to 5mm above our datum, minus the depth of the hypothetical cut out that the assembly rests on".
+- Against the model (agent's reading): measured from the same resting surface, the stock blade's crest stands 4.5 to 5.0 and this tube's top 5.0 at its lowest setting, so the tube starts level with the blade it replaces and slides up from there. The 10 mm offset is not yet compared with the tube's place: which face "in front" counts from is unread.
 
 ## The datum (owner, 2026-12-01)
 
