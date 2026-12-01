@@ -210,3 +210,11 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
 ## Files
 
 - `out/k2-nozzle-wiper_scad.3mf`: two objects, `nozzle-wiper` and `wall-gauge`.
+
+## Datum session, 2026-12-01 (in progress)
+
+- Datum: the right side of the small square post on the chute's front wall (owner: "Post's right side"; the chute's outer front-right edge).
+- X: the needle in the cold nozzle was walked onto the post's right side by photo-guided steps; at **X159.2** neither the owner's photo nor the agent's read could tell which way a 0.1 step should go. Pending the owner's agreement to call it pen.
+- Y: unread. Head at Y374; front photos cannot show depth.
+- Klipper limits Y to 352 until `SET_LIMITS MAXY=400`; the head reaches Y374 after it.
+- Photo reads, agent, pencil (±1, scaled on the 10.05 screw spacing; the X read from the same photos was off by ~5, so trust them loosely): cut-out depth below the main edge 3.1-3.2; cut-out length post to step ~20.4 (the part is 20.0: a snug slip, flagged); insert centres ~3.9 below the cut-out floor; nozzle tip ~2 above the main edge, ~5 above the cut-out floor.
