@@ -1,17 +1,32 @@
 # K2 nozzle wiper
 
-Purpose: a fit test of a published PTFE-tube nozzle wiper on the K2 Plus.
+Purpose: wipe the K2 Plus nozzle on a PTFE tube, then on a strip of brass brush. No silicone, no metal plate, no spring.
 
-The model is a published one, unchanged: Paul Dryden's "K2 (STANDARD) Filament Wiper Mod",
-[Printables 1739044](https://www.printables.com/model/1739044-k2-standard-filament-wiper-mod), CC BY-NC 4.0.
-`ref_k2_filament_wiper.stl` is its STL; `model.scad` only stands it on the bed.
+![the part in print pose](out/k2-nozzle-wiper_scad_pv_views.png)
 
-## Unproven
+One rigid PETG body. A slot sits over the printer's lip and two screws clamp it. The tube snaps into a clip and one M2 screw
+pins its bore. The brush strip, cut from a plastic-handled brush, stands in an open trough beside the tube and is pinched
+by one M3 screw, so it lifts out from above with the part still mounted.
 
-- The listing says K2, not K2 Plus. Nothing has been measured on this printer's wiper mount. The print is the fit test.
-- Tube only, no brush. Nothing in the mesh matches the stock pad numbers in [small-mods.md](../k2-plus-mods/small-mods.md).
-- Which way up it mounts is the agent's reading of the listing's photos: tube on top, mount screws level.
-- The author printed PETG, 100% infill. 0 recorded makes on 2026-11-29.
+Every number is pencil. The mount and the tube's place come from a published part for the K2,
+[Printables 1739044](https://www.printables.com/model/1739044-k2-standard-filament-wiper-mod) (Paul Dryden, CC BY-NC 4.0;
+`ref_k2_filament_wiper.stl`), with the slot widened. This print is the first fit test (owner's call): no gauge.
+
+## Fits, and what a millimetre of error does
+
+| Pair | Fit | Pencil | If it is off |
+|---|---|---|---|
+| Slot over the lip | slip, loose; the screws close it | 4.0 (published 3.0 was too narrow) | too wide: nothing. Too narrow: a reprint |
+| Mount screws | through 3.6, self-tapped 2.8 | 10 apart, 6.2 below the lip's top | no slack in the tapped holes: a reprint |
+| Tube in its clip | snap, 0.24 squeeze at the mouth | 4.0 tube | loose: the M2 still pins it. Tight: open `clip_open` |
+| Tube height | meets the nozzle | axis 0.3 below the lip's top, 11 out | low: no wipe. High: the nozzle drags. One parameter, a reprint |
+| Brush in its trough | loose, pinched | 10 wide, 12 long, 10 deep | small: trim the handle. Large: the screw takes it up |
+
+Unread: which way the wipe runs. The design takes it along the lip, tube first, brush to the right.
+
+## Still to do on the printer, after the part fits
+
+Lengthen the wipe to reach the brush: `clean_pos_right_x` in `box.cfg`, 170 to about 182.
 
 ## The fit test (owner, 2026-11-30)
 
@@ -40,11 +55,11 @@ The model is a published one, unchanged: Paul Dryden's "K2 (STANDARD) Filament W
 
 ## Print
 
-- Hardware, from the listing: one M2 x 20 self-tapping screw, or two M2 x 8. Mount screws: not listed.
-- Pose: the listing gives none. Here it lies on its side, the spring's outline on the bed.
-- Overhangs are the author's shape, as published; none holds itself up. `shop build` warns of three flat ones, 3.0 to 4.5.
-- It does not warn of the worst: at z 17 the two inner spring legs start in the air, 1.45 wide and about 17 long.
+- PETG. Stands on its end, the tail down: every wall is an extrusion along the print's Z.
+- Overhangs: none flat. The screw holes are point-up; the far rest closes over the slot as a 45° roof.
+- Hardware: two mount screws (M3 self-tapping, length unproven), one M2 x 8 self-tapping for the tube, one M3 for the brush.
+- 9.8 cm3.
 
 ## Files
 
-- `out/k2-nozzle-wiper_scad.3mf`: two objects, `wiper-spring` and `wiper-mount`.
+- `out/k2-nozzle-wiper_scad.3mf`: one object, `nozzle-wiper`.
