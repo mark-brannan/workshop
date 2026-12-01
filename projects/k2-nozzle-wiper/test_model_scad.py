@@ -26,13 +26,9 @@ def bare(tmp_path_factory):
     return built_from(tmp_path_factory.mktemp("wiper-bare"), props=False)
 
 
-def built_from(d, props=True):
+def built_from(d, props=False):   # no supports are modelled until the owner says so
     for f in ("model.scad", "ref_mount.stl", "ref_spring.stl"):
         (d / f).write_bytes((HERE / f).read_bytes())
-    if not props:
-        scad = (d / "model.scad").read_text()
-        assert "with_props = true;" in scad
-        (d / "model.scad").write_text(scad.replace("with_props = true;", "with_props = false;"))
     return build_scad(d / "model.scad", d, "wiper", render=False, threemf=True)
 
 
@@ -50,11 +46,11 @@ def test_one_closed_body_standing_on_its_end(built):
     m = trimesh.load(built["stl"])
     assert m.is_watertight and len(m.split()) == 1
     # 20 up, as published; 22.21 from the front jaw's foot (installed Z -17.41) to the ears' caps (4.8, the tube's top 5.0 less 0.2);
-    # 43.15 from the brush channel's end to the spring (drawn 0.02 into the jaw's face)
-    assert np.allclose(m.extents, [22.21, 43.15, 20.0], atol=0.1)
+    # 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face)
+    assert np.allclose(m.extents, [22.21, 63.55, 20.0], atol=0.1)
     assert m.bounds[1][0] - 9 == pytest.approx(4.8, abs=0.01)   # nothing of the part above the ears' caps: the tube stands highest
     assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
-    assert 7000 < m.volume < 7450  # mm3: 7216, of which the fins and props are a share (test below)
+    assert 7100 < m.volume < 7400  # mm3: 7245, the brush in a full-length cradle, no supports
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -97,13 +93,6 @@ def in_recess(p):   # published frame: within the ears, drawn out to a 6.7 disc 
     return near & ((p[:, 0] < 2.05) | (p[:, 0] > 17.95))
 
 
-# What starts in mid-air on end, in print x, y: the probe, the height its underside starts at, the prop's gap below it.
-BARE = 7298   # mm3, the part as used, round screw holes (was 5153: +545 the filled recesses, boxed trough and seam fill; +383 the full-disc ears and full-length hairpin; +151 the deck; +1671 the brush channel along the wipe with its full-height wall, for the boxed trough; +313 the wall up to the deck and the far wall, for the rail; -200 the keeper bar sunk into the jaw as a pocket; -783 the spring raised 3.8 and the channel 3.3 with it, so a shorter tall wall and back jaw carry-down, the ears capped, the far wall sloped, the published tap holes closed at the chute face; +37 the jaw's pocket filled, the brush's end butting the jaw's face)
-UPPER = {
-    "tube ear": (10.6, 12.0, 18.0, 0.2),   # installed Z 1.6, below the M2 hole (published Y 21.8, raised 3.8)
-}
-
-
 def test_one_flat_deck_closes_the_slot_its_whole_length_and_nothing_stands_on_it(bare):
     # print x = installed Z + 9, print y = installed Y + 1.3: the deck is installed Z 0 to 1.3, the slot's middle installed Y -2
     b = trimesh.load(bare["stl"])
@@ -112,67 +101,23 @@ def test_one_flat_deck_closes_the_slot_its_whole_length_and_nothing_stands_on_it
         assert not solid_at(b, 10.6, -0.7, z)       # nothing of the mount above it: the published end walls stood 2 and 4
 
 
-@pytest.mark.parametrize("name", UPPER)
-def test_each_upper_end_feature_has_a_prop_one_layer_under_it(built, bare, name):
-    x, y, under, gap = UPPER[name]
-    m, b = trimesh.load(built["stl"]), trimesh.load(bare["stl"])
-    assert solid_at(m, x, y, under + 0.05)                 # the feature
-    assert not solid_at(m, x, y, under - 0.05)             # air, one layer
-    assert not solid_at(m, x, y, under - gap + 0.03)
-    assert solid_at(m, x, y, under - gap - 0.03)           # the prop's top
-    assert not solid_at(b, x, y, under - gap - 0.03)       # nothing there without it
-
-
-def test_the_props_are_thin_and_leave_no_flat_overhang(built, bare):
-    m, b = trimesh.load(built["stl"]), trimesh.load(bare["stl"])
-    assert b.volume == pytest.approx(BARE - SLOTS, abs=30)  # the part as used
-    assert 150 < m.volume - b.volume < 350                 # mm3 of fins (207, their heads kept 0.5 under the ears' caps)
-    # the far wall's 45° slope holds itself up. Left (raised with the owner): the self-tapped pills' flat sides, 6 long now, one
-    # ceiling each in print; a roof there would take away the face the screw bites
-    spans = flat_spans(m)
-    assert [(round(f["z"], 1), round(f["span"])) for f in spans] == [(6.4, 3), (16.4, 3)]   # installed X 13.6 and 3.6
-    # the lower ear's screw-head face is flat on the bed: no recess, no puck
-    assert all(solid_at(m, 12.0, 13.6, z) for z in (0.1, 0.5, 0.9, 1.1))
-    # along the mid span the props cross nothing: the bare part's outline is all still there, and what is added stays 0.25 clear of it
-    for z in (5.0, 10.0, 15.0):
-        was, now = section(b, z), section(m, z)
-        assert was.difference(now.buffer(0.01)).area < 0.01
-        assert now.difference(was.buffer(0.25)).area == pytest.approx(now.area - was.area, abs=0.05)
-
-
-def test_the_tube_ear_fins_stand_on_the_lower_ear_and_are_seven(built, bare):
-    m, b = trimesh.load(built["stl"]), trimesh.load(bare["stl"])
-    added = section(m, 10.0).difference(section(b, 10.0).buffer(0.01))
-    ear = [g for g in getattr(added, "geoms", [added]) if g.centroid.y > 5 and g.centroid.x > 7]
-    assert len(ear) == 1                                    # seven fins tied by a spine: one piece
-    assert ear[0].area == pytest.approx(7 * 0.9 * 2.3, rel=0.25)
-
-
-def test_the_brush_channel_runs_20_back_from_the_jaw(built):
+# The brush in its cradle (brush-head-holder session, owner 2026-12-01). Print x = installed Z + 9, print y = installed Y + 1.3,
+# print z = 20 - installed X. The head's slot runs installed X 4.5 to 15.5 (print z 4.5 to 15.5), floor installed Z -14.0 (x -5.0)
+# to -6.2 (x 2.8); the lips 0.8 over it; the walls 2.0 each side; the cradle 40.4 long from the back jaw's face (installed Y -7.8).
+def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
     m = trimesh.load(built["stl"])
-    assert m.bounds[0][1] == pytest.approx(-27.8 + 1.3, abs=0.05)  # 7.8 to the jaw's back, 20 of channel; the brush stands out past it
-
-
-def test_the_channel_has_a_deck_high_wall_on_the_bed_a_low_far_wall_and_the_back_jaw_has_no_seam(built):
-    m = trimesh.load(built["stl"])
-    # print x is installed Z + 9, print y installed Y + 1.3, print z 20 - installed X. The floor is at x -8.7, the head's top at -1.3.
-    y = -20.0   # clear of the screw
-    # the floor is at x -5.4 (installed Z -14.4: bristle tips 7.0, 2.0 over the tube's top 5.0), the head's slot up to 2.4
-    assert solid_at(m, -0.7, y, 2.0)                                           # the wall, on the bed
-    assert solid_at(m, 10.0, y, 2.0) and not solid_at(m, 10.6, y, 2.0)       # as tall as the deck, installed Z 1.3, and no taller
-    assert not any(solid_at(m, -0.7, y, z) for z in (5.0, 10.0, 15.0))          # the head's slot
-    assert solid_at(m, 3.4, y, 5.0) and not solid_at(m, 3.4, y, 6.0)         # the lip over the head's shoulder, 1.0
-    # the far wall, its inner face a 45° slope from the slot's edge (installed X 4.45 at the floor) to 4.0 up at X 0.45
-    assert solid_at(m, -3.7, y, 17.5) and not solid_at(m, -3.2, y, 17.5)       # installed X 2.5: 1.95 up
-    assert solid_at(m, -1.6, y, 19.75) and not solid_at(m, -1.2, y, 19.75)     # out to the part's end, 4.0 up from the floor
-    assert not solid_at(m, -5.2, y, 15.8)                                      # installed X 4.2: the slope's foot, clear of the head
-    # no pocket: the head's end butts the back jaw's flat face (installed Y -7.8), clear of the screw heads
-    assert solid_at(m, 1.3, -6.0, 10.0)                                        # the jaw is solid where the pocket was, between the screws
-    assert not any(solid_at(m, x, -8.0, 10.0) for x in (3.9, 2.8))             # no bar proud of the jaw's face
-    assert solid_at(m, -2.9, -16.5, 2.0)                                       # no screw through the wall: the head is not pinched
-    # the back jaw and the channel's base are one, down to the base (installed Z -16.9), on both faces, clear of the countersink
+    assert m.bounds[0][1] == pytest.approx(-7.8 - 40.4 + 1.3, abs=0.05)   # the head's 40 and 0.4 of play
+    for y in (-20.0, -40.0):
+        assert all(solid_at(m, 0.0, y, z) for z in (3.5, 16.5))           # a wall each long side
+        assert not any(solid_at(m, 0.0, y, z) for z in (5.0, 10.0, 15.0))  # the head's slot
+        assert solid_at(m, 3.2, y, 5.0) and solid_at(m, 3.2, y, 15.0)     # the lips over its shoulders, 1.0 in
+        assert not solid_at(m, 3.2, y, 10.0)                                # the bristles' way out between them
+        assert solid_at(m, -6.0, y, 10.0) and not solid_at(m, -4.0, y, 10.0)   # the floor under it
+    assert not solid_at(m, 0.0, -46.6, 10.0)   # the far end open: the head slides in there
+    assert solid_at(m, 0.0, -6.0, 10.0)        # its near end butts the back jaw's face: no pocket
+    # the back jaw and the cradle's base are one, down to the base (installed Z -16.5), clear of the countersink
     for y in (-6.0, -3.2):
-        assert all(solid_at(m, x, y, 19.5) for x in (-5.6, -6.5, -7.2, -7.7))
+        assert all(solid_at(m, x, y, 19.5) for x in (-5.2, -6.1, -6.8, -7.3))
 
 
 def test_3mf_holds_one_named_object(built):
