@@ -80,6 +80,11 @@ The brush meets this; the tube does not yet. Heights above the slot's closed end
 | Tube's top | 1.2 |
 | Brush channel's far wall | -13.7 |
 
+Where the nozzle tip stands against these is unmeasured; the overlay assumes 1.2, the tube's top. Pencil, read off the two
+photos of the stock wiper on the chute and scaled on its 10.05 screw spacing (2026-12-01): the stock comb's tooth tips
+stand 5.5 to 7.5 above the lip's top, which puts the tip about 4 to 7 up, above the bristle tips. One reading settles it:
+lip top to nozzle tip, taken with the anchor reading below.
+
 On the brush channel: "I do want a full height wall on the bed side (square/rectangular) for strength"; and of the side
 that prints uppermost, "we might need a little bit of a squared corner on the top printed side of the brush, but can wait
 to see and maybe do a test fit. It might be just a small lip or overhang anyway".
