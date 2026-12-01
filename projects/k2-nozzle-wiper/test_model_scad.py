@@ -57,10 +57,10 @@ def test_one_closed_body_standing_on_its_end(built):
     assert whole.is_watertight and len(whole.split()) == 2   # the wiper and the wall gauge
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [23.81, 63.55, 32.9], atol=0.1)   # 20, the forward wall's slot 4.0 and the gusset's 8.9
+    assert np.allclose(m.extents, [23.81, 63.55, 30.64], atol=0.1)   # 20, the forward wall's slot 4.0 and the gusset's 6.6
     assert m.bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the ears' discs stand highest of the part, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
-    assert 9000 < m.volume < 9350  # mm3: the wiper alone, with the cradle's fins, the deck at the main edge, the front end's gusset and nothing under the tube ear (9164)
+    assert 9600 < m.volume < 9950  # mm3: the wiper alone, with the cradle's fins, the deck at the main edge, the front end's gusset and nothing under the tube ear (9793)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -119,23 +119,24 @@ def test_one_flat_deck_closes_the_slot_its_whole_length_and_nothing_stands_on_it
         assert z > 18 or not solid_at(b, 12.3, -0.7, z)       # nothing of the mount above it but the mound's ramp, in the last 1.9 at the front end: the published end walls stood 2 and 4
 
 
-def test_the_front_end_hugs_the_chutes_corner_with_a_flat_gusset_under_a_mound(built):
+def test_the_front_end_hugs_the_chutes_corner_with_a_gusset_under_a_mound(built):
     # print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X. The deck's top is installed Z 3.1, its
     # edges Y -7.8 and 3.9, the front jaw's chute face; the forward wall's slot X -4.0 to 0; the mound's crown Z 4.4, 0.3 over the
-    # wall's top. Past the slot a gusset in the deck's plane fills the corner between the screw wall (lip face Y -4.0) and the
-    # forward wall: a triangle in plan, 7.9 each way past a 1.0 land, to the screw wall's end at X -12.9
+    # wall's top. Past the slot the screw wall (lip face Y -4.0) runs on its whole height, to X -10.6, and a gusset stands against
+    # it, upright across the lip's line: grown at 45° across from the screw wall and down from the mound, whole for its last 1.0
     m = wiper_of(built["stl"])
     for z in (20.5, 22.0, 23.5):   # the slot: the screw wall outside the lip's line, the mound over it, nothing between
         assert solid_at(m, 10.0, -4.5, z)
         assert not any(solid_at(m, x, y, z) for x in (5.0, 9.5, 12.0) for y in (-2.4, 1.0, 3.0))
         assert not solid_at(m, 12.25, -1.0, z) and solid_at(m, 13.0, -1.0, z) and not solid_at(m, 13.6, -1.0, z)
-    # past the slot, the gusset: flat on top, to the front jaw's chute face for its first 1.0, hung from the mound
-    assert all(solid_at(m, 11.9, y, 24.6) for y in (-6.2, -1.0, 5.0)) and not solid_at(m, 11.9, 5.5, 24.6)
-    assert solid_at(m, 13.0, 5.0, 22.0) and solid_at(m, 11.9, 5.0, 10.0)   # the mound and the deck reach that face too
-    # 4.7 past the slot: narrowed at 45° toward the screw wall (to Y 0.2), the deck's thickness, nothing under it
-    assert solid_at(m, 11.9, -1.0, 28.7) and solid_at(m, 9.5, -1.0, 28.7) and not solid_at(m, 11.9, 3.0, 28.7) and not solid_at(m, 8.5, -1.0, 28.7) and not solid_at(m, 12.3, -1.0, 28.7)
-    assert not solid_at(m, 11.9, -1.0, 32.5)   # at the screw wall's end, gone
-    assert all(solid_at(m, 4.5, -4.5, z) for z in (28.7, 32.5)) and not solid_at(m, 2.5, -4.5, 32.5)   # the screw wall beside it, 6 below the cut-out's floor
+    assert solid_at(m, 13.0, 5.0, 22.0) and solid_at(m, 11.9, 5.0, 10.0)   # the mound and the deck reach the front jaw's chute face
+    # past the slot, the gusset, whole at 6.3: its long edge from the deck's top at that face (Y 3.9, Z 3.1) to the screw wall's bottom (Y -4.0, Z -16.5)
+    assert solid_at(m, 11.0, 4.2, 30.3) and not solid_at(m, 11.0, 5.5, 30.3) and not solid_at(m, 12.3, -1.0, 30.3)   # under the deck's top, flat
+    assert solid_at(m, 2.3, 0.3, 30.3) and not solid_at(m, 2.3, 2.3, 30.3)       # halfway down, halfway across
+    assert solid_at(m, -6.0, -4.5, 30.3) and not solid_at(m, -6.0, -1.2, 30.3)   # near the bottom, the screw wall and little more
+    assert solid_at(m, -7.0, -4.5, 30.3) and not solid_at(m, -8.0, -4.5, 30.3)   # the screw wall its whole height, to the cradle's base
+    # 2.0 past the slot it is still growing, 2.0 across from the screw wall and 2.0 down from the deck's top
+    assert solid_at(m, 11.0, 4.2, 26.0) and solid_at(m, 2.3, -1.7, 26.0) and not solid_at(m, 2.3, 0.3, 26.0)
 
 
 def test_the_tube_ears_are_whole_discs(built):

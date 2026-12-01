@@ -181,12 +181,14 @@ Built, 2026-12-01 (owner: "The deck should raise to the height of the wall. The 
 | Deck | one flat rectangle, its top at the chute's main edge, 3.1 over the cut-out's floor (was 2.0); 32.9 x 11.7, its chute-side edge at the front jaw's chute face (was 2.0 in from the slot) | owner; 3.1 is the photo read; the edge at the jaw's face the agent's, pencil, so the mound lands on deck all the way across |
 | Slot for the forward wall | 4.0 wide at the front end, through the deck, open to the chute side | owner; 4.0 is the wall's 3.5 and 0.5 slip, pencil |
 | Mound | a ridge over the slot the deck's whole width, to the front jaw's chute face (owner), crown 4.4: 0.3 clear of the wall's top, 1.0 thick, ramped at 45° both ways | owner's option, built; the numbers the agent's, pencil |
-| Gusset | a flat plate in the deck's plane, at the forward wall's height, in the corner between the screw wall and the forward wall's outside face: a triangle in plan, across to the front jaw's chute face (7.9 from the screw wall's lip face) and 7.9 forward along the screw wall, past a 1.0 land; the deck's thickness, nothing under it | owner: "parallel to the deck, parallel to the path of travel, parallel to the forward lip of the chute"; "extend forward as far as needed to match the X dimension of the wall inside the chute and join with it", read as the printer's X, the front jaw's face. 45° and the 1.0 land the agent's, pencil. A 6-deep wall there (33c3c37) was a misreading |
-| Screw wall | carried 12.9 past the front end outside the lip's line, 6 deep | 6 the agent's, pencil |
+| Gusset | upright against the screw wall, on the forward wall's outside face, across the lip's line (the orientation of 1dccb77): a triangle, its long edge from the deck's top at the chute-side edge (the front jaw's chute face) down to the screw wall's bottom; 7.9 across, 19.6 tall, 6.6 along the lip | owner: "Locate the point on the top of the deck, at the furthest forward edge (closest to ptfe tube in X) ... trace an edge down to the bottom of the screw wall". The flat plate (7ecb605) and the 6-deep wall (33c3c37) were misreadings |
+| Screw wall | carried 10.6 past the front end outside the lip's line (owner: "past the datum, past the vertical corner's edge"), its whole height, 16.5 below the floor | whole height the agent's reading of "the bottom of the screw wall", pencil; was 6 |
 
-Screw wall, gusset, mound and front jaw are one shape round the post, as the jaws are round the lip. In print the gusset hangs from the mound, its underside cut at 45° over its first 3.1, and narrows toward the screw wall. With `with_mound=false` nothing joins it to the front jaw. `shop build` flags nothing new.
+Axes: the model's X is the printer's Y, along the lip; the model's +Y is the printer's -X, toward the tube (`wipe_overlay.py`). The owner's X and Y are the printer's.
 
-Flagged: the screw wall now runs 12.9 past the part's front end (was 9), 6 below the cut-out's floor, and the gusset 11.7 wide beside the forward wall, into room outside the chute that is unread.
+Screw wall, gusset, mound and front jaw are one shape round the post, as the jaws are round the lip. In print the gusset grows at 45° both ways, across from the screw wall and down from the mound; the two meet on the long edge 5.6 past the slot, and it is whole for 1.0 more. Its face toward the forward wall is cut back accordingly. With `with_mound=false` nothing joins it to the front jaw.
+
+Flagged: the screw wall and gusset now reach 10.6 past the front end and 16.5 below the cut-out's floor, into room outside the chute that is unread. `shop build` flags nothing new: the same four flat overhangs as 1dccb77.
 
 The mound's crown, 4.4, is 0.6 under the tube's top and 2.0 under the ears' tops; it lies past the tube's end, 7 from the nearer recorded wipe line (model X 7.1). Flagged: the nozzle's diagonal into the wipe is unread against it.
 
@@ -307,7 +309,7 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
   take away the face the screw bites; raised with the owner. Orca said "floating cantilever" of the props before the deck (not re-sliced
   since). Fins unproven in print.
 - Hardware: two M3 countersunk machine screws for the chute's inserts, x 6 (x 8 if the inserts run deep); the stock button heads would stand proud under the brush. Two M2 x 8 self-tapping or one M2 x 20 for the tube.
-- 9.2 cm3 with the flat gusset round the chute's corner (9.0 with the deck at the main edge, the slotted front end and its mound; 8.5 with the 2.0 deck and the 3 x 3 gusset; 8.0 before that), fins included; the part as used 7.8 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
+- 9.8 cm3 with the gusset from the deck's edge to the screw wall's bottom (9.0 with the deck at the main edge, the slotted front end and its mound; 8.5 with the 2.0 deck and the 3 x 3 gusset; 8.0 before that), fins included; the part as used 7.8 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
 
 ## Files
 
