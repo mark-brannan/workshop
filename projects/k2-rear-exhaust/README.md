@@ -11,8 +11,8 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 
 - Shell 311.2 x 147.2 x 56, flat face on the bed, open side up; the printer's back panel closes it.
 - Chute between two full-depth ribs, 44.76 apart: the inside of the chute cover on the printer today.
-- Each rib is eight louvres below the chute hole: slats leaning 45 degrees down into the chute, 4 gap, overlapping.
-  Air crosses the plenum (about 17 cm2 a rib); a falling piece cannot.
+- Below the chute hole each rib is open but for three slats, 1.3 thick, 22 apart, leaning 45 degrees into the chute.
+  They nudge a falling piece; they don't fence it. A piece that strays sits in the plenum until it is cleared out.
 - Recess: 10 below the pill's bottom line, narrowing 1.4 a side to a 42 throat, radius 3 at each turn.
 - Door: 2 x 45.4 plate through the flat face, 2 into each side wall; its lip stops it against the face.
 - Below the door, 12 of U-section for whatever hangs there.

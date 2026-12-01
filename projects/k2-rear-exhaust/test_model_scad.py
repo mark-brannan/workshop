@@ -75,12 +75,13 @@ def test_chute_is_on_the_ears_side_not_its_mirror(built):
     assert len(ray_hits(s, (CX, 40, 100), (0, 0, -1))) == 2               # and nothing but the face: open to the panel
 
 
-def test_louvres_pass_air_and_hold_waste(built):
-    s, xi, y0, pitch, tv, run = built["fit"], CX - 22.38, Y_B + 2.4 + 5.7, 8.0, 2.3, 8.0
-    for y in np.arange(y0, y0 + 7 * pitch, 1.3):                      # straight across: always a slat in the way
-        hit = ray_hits(s, (CX, y, 28), (-1, 0, 0))
-        assert hit and min(abs(h[0] - xi) for h in hit) <= run + 0.01, y
-    for i in range(7):                                                # up through a gap at 45 degrees: clear of the rib
-        yc = y0 + i * pitch + tv + (pitch - tv) / 2
-        hit = ray_hits(s, (xi + 2, yc - 2, 28), (-1, 1, 0))
-        assert all(h[0] < xi - run - 1 for h in hit), (i, hit[:1])
+def test_ribs_are_open_but_for_three_thin_slats(built):
+    s, xi, rib_y, pitch, tv, run = built["fit"], CX - 22.38, Y_B + 2.4 + 61.7, 22.0, 1.3, 8.0
+    for i in range(3):                                                # each slat: two lines thick, leaning down into the chute
+        y = rib_y - i * pitch
+        for dx, dy in ((4, 4), (7, 7)):                               # clear of the rib the top slat stands on
+            ys = [h[1] for h in ray_hits(s, (xi - dx, y + dy + 5, 28), (0, -1, 0)) if h[1] > y + dy - 1]
+            assert ys[0] - ys[1] == pytest.approx(tv, abs=0.01), (i, dx)
+    for i in range(2):                                                # between slats, straight across: open to the plenum
+        hit = ray_hits(s, (CX, rib_y - i * pitch - 6, 28), (-1, 0, 0))
+        assert all(h[0] < xi - 40 for h in hit), (i, hit[:1])
