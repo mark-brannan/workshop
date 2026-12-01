@@ -69,8 +69,8 @@ def test_the_spring_and_tube_holder_are_the_published_ones(built, bare):
     m = trimesh.load(bare["stl"])
     v = m.vertices[m.vertices[:, 1] > 5.2 + 0.5]
     back = np.column_stack([20 - v[:, 2], 15 - v[:, 0], v[:, 1] - 1.0])
-    back = back[~in_recess(back)]   # the screw-head recesses at each ear's ends are filled: the heads sit proud
-    assert len(np.unique(back.round(3), axis=0)) > 2500   # 2690, the filled recesses taken out
+    back = back[~in_recess(back)]   # the ears are full discs, their screw-head recesses filled
+    assert len(np.unique(back.round(3), axis=0)) > 1850   # 1946, the full-disc ears taken out
     assert all(np.abs(r - p).sum(axis=1).min() < 0.01 for p in back)
     # with them: the published spring and holder are still all there (a few vertices go where a prop joins)
     m = trimesh.load(built["stl"])
@@ -81,9 +81,9 @@ def test_the_spring_and_tube_holder_are_the_published_ones(built, bare):
     assert np.mean(found) > 0.98   # 99.9 %: 5 of 3396 are gone
 
 
-def in_recess(p):   # published frame: within the 5.1 recess round the tube's axis, in the 1.0 at either end
-    near = np.hypot(p[:, 1] - 23.2, p[:, 2] - 11.05) < 2.65
-    return near & ((p[:, 0] < 1.05) | (p[:, 0] > 18.95))
+def in_recess(p):   # published frame: within the ears, drawn out to a 6.7 disc round the M2 hole, 2.0 thick at either end
+    near = np.hypot(p[:, 1] - 23.25, p[:, 2] - 11.13) < 3.4
+    return near & ((p[:, 0] < 2.05) | (p[:, 0] > 17.95))
 
 
 # What starts in mid-air on end, in print x, y: the probe, the height its underside starts at, the prop's gap below it.

@@ -48,12 +48,11 @@ prop_t = 0.9;        // two lines
 prop_layer = 0.2;
 prop_fuse = 0.05;    // into the twin it stands on
 loop_path = [[10.575, 14.2], [10.575, 8.3], [10.85, 7.6], [11.45, 7.22], [12.15, 7.12], [12.85, 7.22], [13.42, 7.6], [13.72, 8.3], [13.72, 14.2]];   // down the middle of the 1.45 loop
-ear_path = [[22.4, 8.95], [24.9, 9.1], [24.9, 13.2], [22.4, 13.4]];   // round the M2 hole, open toward the cradle
-ear_top = [[21.95, 7.9], [24.25, 8.35], [25.45, 9.25], [25.45, 13.1], [24.6, 13.8], [23.5, 14.1], [22.4, 13.98], [21.95, 13.8]];   // the ear's underside, 0.3 in
 wall_path = [[24.75, -6.75], [25.35, -5.2], [24.75, -3.65], [25.35, -2.1], [24.75, -0.55], [25.35, 0.5]];   // a zigzag on the lower end wall, which is 1.8 wide where the upper is 4
 wall_top = [[24.3, -7.2], [27.7, -7.2], [27.7, 2.3], [27.3, 3.3], [26.4, 3.9], [25.6, 3.9], [25.6, 0.95], [24.3, 0.95]];   // the upper end wall's underside past the jaws, 0.3 in
-recess = [23.2, 11.05];   // the tube's axis, as ref_tube: the head recess round it, 1.0 deep at each end
-recess_r = 2.55;
+recess = [23.25, 11.13];  // the ears' M2 hole, from the published mesh
+ear_r = 3.35;        // the ears drawn out to a full disc
+ear_t = 2.0;         // as published
 module chain(pts, d) for (i = [0 : len(pts) - 2]) hull() { translate(pts[i]) circle(d = d, $fn = 24); translate(pts[i + 1]) circle(d = d, $fn = 24); }
 // from gap under the feature's underside (X under) down to the twin's top (X foot); print Z is 20 - X. The top spreads to `top` over `reach`, a layer out per layer up.
 module prop(under, foot, gap, path, top = [], reach = 0) {
@@ -65,7 +64,7 @@ module prop(under, foot, gap, path, top = [], reach = 0) {
 }
 module props() {
     prop(1.3, ref_len - 1.3, 0.25, wall_path, wall_top, 3.2);   // end wall: its underside is mid-layer at print Z 18.7, so the gap is a layer and a bit
-    fins(2.0, ref_len - 2.0, 0.2, [[8.9, 22.0, 24.3], [10.05, 22.0, 25.4], [11.2, 22.0, 25.4], [12.35, 22.0, 25.4], [13.5, 22.35, 24.0]], 22.4, 24.75, 23.6);   // tube ear: five fins and a spine
+    fins(2.0, ref_len - 2.0, 0.2, [[8.9, 21.3, 25.2], [10.05, 20.6, 25.9], [11.2, 20.4, 26.1], [12.35, 20.65, 25.85], [13.5, 21.45, 25.05]], 22.4, 24.75, 23.6);   // tube ear: five fins and a spine
     prop(3.0, ref_len - 3.0, 0.2, loop_path);                  // inner spring loop
 }
 // Breakaway fins: each [z, ya, yb] is a fin across Y at z, its head spanning ya..yb just inside the feature's underside; it narrows
@@ -79,12 +78,11 @@ module fins(under, foot, gap, fs, y0, y1, ys) {
         translate([ys - prop_t / 2, fs[0][0], 1.2]) cube([prop_t, fs[len(fs) - 1][0] - fs[0][0], foot + prop_fuse - under - gap - 1.2]);
     }
 }
-// The published ears have a 1.0 deep screw-head recess at each end; filled, so the heads sit proud and the bed side is flat.
-// The fill is the ear's own section just inside the recess, so it keeps the ear's outline (the recess breaks out through its edge)
-// and the published hole's centre.
-module ear_section(x) projection(cut = true) translate([0, 0, -x]) rotate([-90, 0, 0]) rotate([0, 0, -90]) import("ref_spring.stl", convexity = 10);   // (Y, Z) at X = x
-module recess_fill() for (e = [[0, 1.5], [ref_len - 1.0, ref_len - 1.5]]) translate([e[0], 0, 0]) rotate([90, 0, 90]) linear_extrude(1.0) intersection() { ear_section(e[1]); translate(recess) circle(r = recess_r + 0.05, $fn = 48); }
-module published() { core(); recess_fill(); if (with_props) props(); }
+// The published ears are flat-topped, with a 1.0 deep screw-head recess at each end. Here each is a full disc round the M2 hole,
+// for strength, with no recess: the heads sit proud and the bed side is flat. The ears stand above the tube; the spring lets the
+// nozzle ride over them.
+module ears() for (x = [0, ref_len - ear_t + 0.02]) translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(ear_t - 0.02) translate(recess) difference() { circle(r = ear_r, $fn = 64); circle(d = 2.05, $fn = 48); }
+module published() { core(); ears(); if (with_props) props(); }
 module installed() translate([ref_len, -ref_front, -ref_top]) rotate([0, 0, 180]) rotate([90, 0, 0]) children();   // a turn, never a mirror
 
 module tear(d) hull() { circle(d = d); translate([d / 2 * 1.414 - 0.01, 0]) square(0.01); }   // point toward +X, up in print
