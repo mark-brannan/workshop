@@ -14,10 +14,11 @@ from shop.scad import OpenSCAD
 HERE = Path(__file__).parent
 PATH_CSV = HERE.parent / "k2-plus-mods" / "out" / "2026-12-01-box-nozzle-clean.csv"
 
-# Pencil: the stock silicone spans printer X160-170 centred on Y374 (box.cfg's own comments), taken to sit against the
-# lip's far face; so the lip's middle, between the two screws, is at printer (158.5, 374). In the model that is (10, -2).
+# Pencil, from the owner's photos with the nozzle parked at printer (158.5, 374), 2026-12-01: the tip "looks very close to
+# the chute edge", over the stock comb's chute end ("that silicone comb starts just before the chute edge"). The chute edge
+# is the slot's chute-side face, model Y 0; across, the tip is taken as centred between the screws, model X 10.
 ANCHOR_PRINTER = (158.5, 374.0)
-ANCHOR_MODEL = (10.0, -2.0)
+ANCHOR_MODEL = (10.0, 0.0)
 TIP_Z = 1.2   # pencil: the nozzle tip grazes the tube's top
 # Phases of the recording, seconds from its start: what each colour is
 PHASES = [(2.14, 2.37, "#9e9e9e"), (2.37, 2.90, "#ff1744"), (2.90, 3.98, "#ffd600")]
