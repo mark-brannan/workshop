@@ -80,7 +80,10 @@ module fins(under, foot, gap, fs, y0, y1, ys) {
     }
 }
 // The published ears have a 1.0 deep screw-head recess at each end; filled, so the heads sit proud and the bed side is flat.
-module recess_fill() for (x = [0, ref_len - 1.0]) translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(1.0) translate(recess) difference() { circle(r = recess_r + 0.05, $fn = 48); circle(d = 2.05, $fn = 48); }
+// The fill is the ear's own section just inside the recess, so it keeps the ear's outline (the recess breaks out through its edge)
+// and the published hole's centre.
+module ear_section(x) projection(cut = true) translate([0, 0, -x]) rotate([-90, 0, 0]) rotate([0, 0, -90]) import("ref_spring.stl", convexity = 10);   // (Y, Z) at X = x
+module recess_fill() for (e = [[0, 1.5], [ref_len - 1.0, ref_len - 1.5]]) translate([e[0], 0, 0]) rotate([90, 0, 90]) linear_extrude(1.0) intersection() { ear_section(e[1]); translate(recess) circle(r = recess_r + 0.05, $fn = 48); }
 module published() { core(); recess_fill(); if (with_props) props(); }
 module installed() translate([ref_len, -ref_front, -ref_top]) rotate([0, 0, 180]) rotate([90, 0, 0]) children();   // a turn, never a mirror
 
