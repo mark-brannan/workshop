@@ -76,11 +76,13 @@ moves, is unread: the two wipe lines are listed below.
 
 - PETG, 100 % infill, as the published part was run. The 3MF's saved slicer settings are still the ASA ones: not re-sliced.
 - Stands on its end, the tube's axis up: the spring bends within its layers, not across them.
-- Overhangs, not yet held: the published part's inner spring loop and far tube ear exist only at each end, so the upper
-  ones start in mid-air; the upper end wall spans the 17.4 pocket. `shop build` flags 4.0 flat spans and Orca a floating
-  cantilever. No support plan yet; not ready to print.
+- Overhangs: the published part's inner spring loop, tube ear and end wall exist only at each end, so the upper ones start
+  in mid-air. Each has a breakaway prop modelled in (`with_props`), two lines thick, standing on its twin below and stopping
+  one layer short: snap at the top, cut at the foot. A puck on the bed holds the lower ear's screw-head recess.
+- Left: `shop build` flags no flat overhang; Orca still says "floating cantilever": each still starts over an empty layer. The
+  end wall's underside is mid-layer (18.7), so Orca leaves two empty layers under it, not one. Props unproven in print.
 - Hardware: two mount screws (M3 self-tapping, length unproven), two M2 x 8 self-tapping or one M2 x 20 for the tube, one M3 for the brush.
-- 5.2 cm3 (the published part: 4.3).
+- 5.7 cm3, of which 0.56 is props (the published part: 4.3).
 
 ## Files
 
