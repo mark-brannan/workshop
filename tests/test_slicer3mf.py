@@ -55,3 +55,32 @@ def test_changed_geometry_archives_and_grafts(tmp_path):
         zs = [v[2] for v in slicer3mf._verts(z.read("3D/Objects/o.model").decode())]
         assert max(zs) - min(zs) == 8 and abs(max(zs) + min(zs)) < 1e-6  # new mesh, recentred
         assert 'transform="1 0 0 0 1 0 0 0 1 5 6 4"' in z.read("3D/3dmodel.model").decode()  # sits on the bed
+
+
+def flat_project(path: Path, h: float):
+    """Settings grafted onto a bare OpenSCAD 3mf: no 3D/Objects, the mesh in 3dmodel.model, unplaced."""
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("3D/3dmodel.model", MODEL.format(v=verts((0, 0, 0), (10, 0, 0), (0, 10, h))))
+        z.writestr(slicer3mf.SETTINGS, '{"layer_height": "0.2"}')
+
+
+def test_flat_project_unchanged_is_kept(tmp_path):
+    p = tmp_path / "a.3mf"
+    flat_project(p, 4)
+    old = p.read_bytes()
+    prior = slicer3mf.read_prior(p)
+    fresh(p, 4)
+    assert "unchanged" in slicer3mf.carry(prior, p)
+    assert p.read_bytes() == old
+
+
+def test_flat_project_changed_keeps_settings_and_takes_new_mesh(tmp_path):
+    p = tmp_path / "a.3mf"
+    flat_project(p, 4)
+    prior = slicer3mf.read_prior(p)
+    fresh(p, 8)
+    slicer3mf.carry(prior, p)
+    assert len(list((tmp_path / "printed").glob("a.*.3mf"))) == 1
+    with zipfile.ZipFile(p) as z:
+        assert z.read(slicer3mf.SETTINGS) == b'{"layer_height": "0.2"}'
+        assert max(v[2] for v in slicer3mf._verts(z.read("3D/3dmodel.model").decode())) == 8

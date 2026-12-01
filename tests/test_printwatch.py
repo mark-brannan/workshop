@@ -38,6 +38,10 @@ def test_asa_on_the_80c_pattern_plate_fails():
     assert len(failed(state(), plate="pattern")) == 1
 
 
+def test_asa_on_the_epoxy_plate_passes_without_a_warning():
+    assert all(c.level == "ok" for c in job_checks(state(), ASA, "epoxy", "closed", False, set(MACROS), GOOD_PATCHES))
+
+
 def test_petg_on_pattern_plate_with_open_vents_passes():
     assert failed(state(), job=Job("p.gcode", "PETG", 70.0, 10.0), plate="pattern", vents="open") == []
 
