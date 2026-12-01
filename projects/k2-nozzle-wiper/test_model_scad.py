@@ -158,7 +158,7 @@ def test_3mf_holds_one_named_object(built):
 # The mount screws run in vertical pills as on the stock K2 Plus wiper (parts.md): 3.45 across, 2.0 of travel, countersunk; the
 # front jaw's self-tapped holes 2.8 across, drawn out the same. Print x = -9 - installed Z, print y = installed Y + 1.3, print
 # z = installed X; the screws are at installed X 5 and 15, Z -6.25.
-SLOTS = 148   # mm3 the pills take beyond the published round holes
+SLOTS = 111  # mm3 the pills take beyond the published round holes
 SCREW_X = -2.75
 JAWS = {"back jaw": (-4.5, 3.45), "front jaw": (3.0, 2.8)}   # print y mid jaw, pill width
 
@@ -171,10 +171,8 @@ def test_each_mount_screw_runs_in_a_pill_with_2_of_travel(built, jaw, z):
     reach = 1.0 + w / 2                 # half the travel and the screw's radius
     assert not any(solid_at(m, SCREW_X + s * (reach - 0.25), y, z) for s in (-1, 0, 1))   # a round hole is solid here
     assert all(solid_at(m, SCREW_X + s * (reach + 0.3), y, z) for s in (-1, 1))
-    assert not solid_at(m, SCREW_X, y, z - (w / 2 - 0.25)) and solid_at(m, SCREW_X, y, z - (w / 2 + 0.3))   # across, below the axis
-    apex = 1.0 + w / 2 * 1.414          # above it, a 45° gable over the pill, up in print: no flat ceiling
-    assert not solid_at(m, SCREW_X, y, z + apex - 0.3) and solid_at(m, SCREW_X, y, z + apex + 0.3)
-
+    for s in (-1, 1):   # across
+        assert not solid_at(m, SCREW_X, y, z + s * (w / 2 - 0.25)) and solid_at(m, SCREW_X, y, z + s * (w / 2 + 0.3))
 
 @pytest.mark.parametrize("z", (5.0, 15.0))
 def test_the_countersink_runs_the_pills_length(built, z):
