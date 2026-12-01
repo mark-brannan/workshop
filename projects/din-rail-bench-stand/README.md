@@ -1,7 +1,5 @@
 # DIN-rail bench stand
 
-Symphony: none yet
-
 Purpose: a desk "mini rack" for the bench: PSUs, buck/boost, a Pi or ESP32 on breakouts, a V/A meter, within reach.
 Several stands sit side by side. Each stand is two of these end brackets and four TS35 rails cut to length:
 two across the sloped face, one flat on the foot in front, and one flat at the back under the face for AC gear

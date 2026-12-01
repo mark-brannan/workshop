@@ -127,9 +127,10 @@ Undecided is not a home. Work goes where its purpose is: choosing something for 
 | PCB | here, `projects/<slug>/` | KiCad |
 | One-off mockup nobody will edit | not committed | SVG |
 
-- A boat-bound project's README has a `Symphony:` line linking the symphony paths it plugs into (full GitHub URLs to symphony's `main`), or `Symphony: none yet`.
-  `shop symphony` prints the index; a test fails on a link whose path left symphony's main.
-- Before designing a part that will be installed on the boat, read the symphony paths on its `Symphony:` line; firmware, pin choices and circuits there constrain the part.
+- A project that plugs into another repo (symphony, home-automation, any other) has a `Related:` line in its README:
+  full GitHub links to paths on that repo's `main`, or a code word for a repo this public one must not name. No relation, no line.
+  `shop related` prints the index; a test fails on a link whose path left its repo's main, and on a code word the private map lacks.
+- Before designing a part, read the paths on its `Related:` line; firmware, pin choices and circuits there constrain the part.
 - A fact has one home. Don't copy a symphony table here; link it.
 
 ## Sibling repo: home-automation (firmware and Home Assistant)

@@ -1,7 +1,5 @@
 # Desk presence sensor
 
-Symphony: none yet
-
 **Firmware and radar tuning live in the home-automation repo, not here:** `~/home-automation`
 ([mark-brannan/home-automation](https://github.com/mark-brannan/home-automation)),
 `esphome/desk-presence-esp8266.yaml` with the radar block in `esphome/common/ld2410.yaml`.

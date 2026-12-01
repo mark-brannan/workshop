@@ -10,8 +10,6 @@ Board screws are M2 self-tapping, straight into 1.8 pilot holes in the standoffs
 Print as modelled: plate flat, standoffs up, no supports. The gauge (`out/esp32-mrd066a-mount_gauge.3mf`) prints first.
 Assembly render: `out/assembly.png`, `out/assembly_exploded.png` (`uv run python assembly.py`; the board is a stand-in slab).
 
-Symphony: none yet
-
 ## Measured, and from what
 
 | Value | mm | Source |

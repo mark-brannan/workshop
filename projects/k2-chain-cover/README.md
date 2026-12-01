@@ -1,7 +1,5 @@
 # K2 chain cover with tube holder
 
-Symphony: none yet
-
 Purpose: hold the filament tube on its way into the K2 Plus toolhead, where ASA-CF has broken inside it. It replaces the stock cable chain cover.
 
 The model is a published one, unchanged: Robertoooo's "Creality K2 Plus cable chain cover with tube holder",

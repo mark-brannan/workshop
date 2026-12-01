@@ -5,8 +5,6 @@ with no slicer supports.
 
 ![the part in print pose](out/k2-spool-holder-mount_scad_pv_views.png)
 
-Symphony: none yet
-
 Source: the owner's `k2-plus-vertical-buffer-spool-holder-mount.3mf` (Google Drive, `3d printing/`), mesh kept as is.
 Its two overlapping shells, the plate with its clips and the round screw tab, are `ref_mount_body.stl` and
 `ref_mount_tab.stl`. They are unioned into one body here. The mesh is stored in print pose: the 3MF's own placement,

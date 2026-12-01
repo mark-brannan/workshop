@@ -1,6 +1,6 @@
 # One-wire bus board
 
-Symphony: [`firmware/halmet/src/halmet_onewire.h`](https://github.com/mark-brannan/symphony/tree/main/firmware/halmet/src/halmet_onewire.h), [`reference/halmet_firmware.md`](https://github.com/mark-brannan/symphony/tree/main/reference/halmet_firmware.md)
+Related: [`firmware/halmet/src/halmet_onewire.h`](https://github.com/mark-brannan/symphony/tree/main/firmware/halmet/src/halmet_onewire.h), [`reference/halmet_firmware.md`](https://github.com/mark-brannan/symphony/tree/main/reference/halmet_firmware.md)
 
 Purpose: tie seven 3-pin screw terminals, each [G D V] in a row, into three nets
 (GND, DATA, VCC) with no jumpers and no insulated wire. Six field terminals and a

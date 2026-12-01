@@ -10,7 +10,7 @@
     shop watch preflight|upload|soak|start|next <file>   K2 Plus job preflight, upload, heat soak, start, watch
     shop watch frame <layer> <out.jpg>   the camera frame after a layer
     shop fusion                      the folder to add in Fusion's Scripts panel
-    shop symphony                      boat-bound projects and the symphony paths they link
+    shop related                       projects and the related-repo paths they link
 """
 
 from __future__ import annotations
@@ -69,10 +69,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import printwatch
 
         return printwatch.main(rest)
-    if cmd == "symphony":
-        from . import symphony
+    if cmd == "related":
+        from . import related
 
-        return symphony.main()
+        return related.main()
     if cmd == "fusion":
         base = _fusion_path()
         sep = "\\" if "\\" in base else "/"

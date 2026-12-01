@@ -1,7 +1,5 @@
 # Rudder angle sensor
 
-Symphony: none yet
-
 Autopilot work is symphony#171; no symphony path covers the lazarette yet.
 
 Purpose: a home-made stand-in for [pypilot's rudder sensor](https://pypilot.org/opencart/index.php?route=product/product&language=en-gb&product_id=54):

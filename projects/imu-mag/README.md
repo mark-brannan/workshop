@@ -1,6 +1,6 @@
 # IMU and magnetometer
 
-Symphony: [`reference/pypilot_containerization.md`](https://github.com/mark-brannan/symphony/tree/main/reference/pypilot_containerization.md), [`runbooks/pypilot.md`](https://github.com/mark-brannan/symphony/tree/main/runbooks/pypilot.md)
+Related: [`reference/pypilot_containerization.md`](https://github.com/mark-brannan/symphony/tree/main/reference/pypilot_containerization.md), [`runbooks/pypilot.md`](https://github.com/mark-brannan/symphony/tree/main/runbooks/pypilot.md)
 
 Choosing the motion sensor (gyro and accelerometer) and the magnetometer for the boat's
 attitude and heading, read by pypilot through its RTIMULib2 fork with a driver we write.

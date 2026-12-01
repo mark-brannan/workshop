@@ -1,7 +1,5 @@
 # Rudder sensor pedestal
 
-Symphony: none yet
-
 Autopilot work is symphony#171; no symphony path covers the lazarette yet.
 
 Purpose: hold the home-made [`rudder-angle-sensor`](../rudder-angle-sensor/) (rev 2) low in the lazarette on starboard, the ram's

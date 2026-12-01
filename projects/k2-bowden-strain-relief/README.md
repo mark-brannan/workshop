@@ -1,7 +1,5 @@
 # K2 tube strain add-on
 
-Symphony: none yet
-
 Purpose: hold the filament tube straight above the K2 Plus extruder's connector, where ASA-CF has broken inside it. It sits under the stock toolhead cover.
 
 The model is a published one, unchanged: Robertoooo's "add-on to prevent extruder bowden connection damage v2",

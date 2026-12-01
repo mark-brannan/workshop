@@ -8,8 +8,6 @@ The rail runs along X, the board's long side; each clip spans the short side (Y,
 Print as modelled: plate flat, standoffs up, no supports. The gauge (`out/esp32-freenove-mount_gauge.3mf`) prints first.
 Assembly render: `out/assembly.png`, `out/assembly_exploded.png` (`uv run python assembly.py`; the board is a stand-in slab).
 
-Symphony: none yet
-
 ## Measured, and from what
 
 | Value | mm | Source |

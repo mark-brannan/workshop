@@ -1,7 +1,5 @@
 # Tool caddy
 
-Symphony: none yet
-
 Purpose: a small desktop caddy holding the bench's small drivers, in three zones.
 
 Prototype, not designed. Numbers are owner-stated, not calipered here; zone spacings are "for now".

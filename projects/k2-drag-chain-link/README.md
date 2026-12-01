@@ -1,7 +1,5 @@
 # K2 drag chain link
 
-Symphony: none yet
-
 Purpose: one replacement link, with its clip, for the K2 Plus toolhead drag chain, which has one broken link and sags.
 
 The model is a published one, unchanged: drofmij's "K2 Toolhead Drag Chain Link V2",

@@ -1,6 +1,6 @@
 # Shower-sump platform
 
-Symphony: [`diagrams/electrical/circuit-inventory.md`](https://github.com/mark-brannan/symphony/tree/main/diagrams/electrical/circuit-inventory.md)
+Related: [`diagrams/electrical/circuit-inventory.md`](https://github.com/mark-brannan/symphony/tree/main/diagrams/electrical/circuit-inventory.md)
 
 Purpose: a level seat for the shower sump box down in the bilge, forward of amidships, so the sump sits
 low, at bilge level. The underside follows the hull's V.

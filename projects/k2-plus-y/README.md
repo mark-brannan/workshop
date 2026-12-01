@@ -1,7 +1,5 @@
 # K2 Plus Y
 
-Symphony: none yet
-
 Purpose: feed the K2 Plus from the spool and from the CFS through one PTFE run, with no swapping. The spool
 (ASA-CF now, maybe TPU later) takes the straight leg; the CFS, via the vertical buffer, takes the curved one.
 The Y hangs inline on its tubes, with no mount, as Printables 1166317 does. Why our own Y and not a published one:

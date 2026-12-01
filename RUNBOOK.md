@@ -24,7 +24,7 @@ prints the list; `shop watch <cmd> --help` prints each one's flags.
 | watch a running job, frame by frame | `shop watch next` |
 | grab the camera frame after a layer | `shop watch frame <layer> out.jpg` |
 | find the Fusion scripts folder | `shop fusion` |
-| see which parts plug into the boat | `shop symphony` |
+| see which parts plug into other repos | `shop related` |
 
 `<file.gcode>` is the name as the printer lists it (what OrcaSlicer uploaded),
 not a path on this box.

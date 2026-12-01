@@ -3,8 +3,6 @@
 Outline of the head's mirror over the sink, for a shatterproof replacement
 (acrylic mirror, polycarbonate mirror or laminated glass). No corner is square.
 
-Symphony: none yet
-
 ## Deliverables
 
 - `out/symphony-head-mirror.dxf`: outline in mm on layer `cut`, front view (reflective face up).

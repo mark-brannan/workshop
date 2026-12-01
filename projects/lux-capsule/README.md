@@ -1,6 +1,6 @@
 # Lux sensor capsule on top of a horizontal 1.5" tube
 
-Symphony: [`diagrams/electrical/symphony-dc-overview.drawio`](https://github.com/mark-brannan/symphony/tree/main/diagrams/electrical/symphony-dc-overview.drawio)
+Related: [`diagrams/electrical/symphony-dc-overview.drawio`](https://github.com/mark-brannan/symphony/tree/main/diagrams/electrical/symphony-dc-overview.drawio)
 
 Purpose: the smallest head that holds a VEML7700, a PTFE disc and the glass cabochon, sits on top of a horizontal 38.1 mm tube facing up, and is zip-tied on.
 The cat5 pairs land directly on a small screw terminal; there is no extender board. Replaces the taller [lux-tube-cap](../lux-tube-cap/README.md), which assumed a vertical tube.
