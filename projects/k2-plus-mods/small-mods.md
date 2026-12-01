@@ -9,6 +9,28 @@ Why these matter: the printer's screen log holds 30 CFS errors since 2026-11-16.
 (`key835`, `key836`, slot 1A) on 16 and 17 Nov; 5 are `key852` between 18 and 25 Nov. The blockage was never fixed;
 jobs have run from the spool since.
 
+## Every mod, where it stands
+
+Times and grams are OrcaSlicer's estimate, Generic ASA, 0.20 Strength (2026-12-01).
+
+| Mod | Link | Here | Next |
+|---|---|---|---|
+| Nozzle wiper | [k2-nozzle-wiper](../k2-nozzle-wiper/README.md) | own design; on the printer, 38 min | first fit test |
+| Bowden strain add-on | [1208583](https://www.printables.com/model/1208583) | 3MF ready; 17 min, 1.4 g | print; drill the tube hole if tight |
+| Vertical buffer mount | [1877354](https://www.printables.com/model/1877354) | [3MF ready](../k2-spool-holder-mount/README.md); 1 h 35, 29 g | print |
+| Chain cover, tube holder | [1211984](https://www.printables.com/model/1211984) | [3MF built](../k2-chain-cover/README.md); 24° flanks unsupported | design breakaway supports |
+| Drag chain link | [k2-drag-chain-link](../k2-drag-chain-link/README.md) | printed, ASA-CF | fit on the chain |
+| Y splitter | [1109060](https://www.printables.com/model/1109060) | not started | cut into the inlet tube; 3 PC4-M10 |
+| Y coupling | [1166317](https://www.printables.com/model/1166317) | not started | replaces the rear coupling; fittings popped out for others |
+| 2-into-1 union | [1163166](https://www.printables.com/model/1163166) | not started | PC4-M10 or PC4-M6 |
+| Clip-in buffer holder | [1316387](https://www.printables.com/model/1316387) | not started | stock mid-rear; needs supports |
+| PTFE swingarm | [1304825](https://www.printables.com/model/1304825) | not started | needs a lid riser, spring, M3/M4 hardware |
+| Extruder tube guide | [1431354](https://www.printables.com/model/1431354) | not started | needs a 50 mm+ riser |
+| Re-routed chain | [MakerWorld 2621446](https://makerworld.com/en/models/2621446) | not started | a longer chain; a bigger job |
+| Nozzle camera | [1268383](https://www.printables.com/model/1268383) | not started | USB endoscope, Pi; M2.6 hardware |
+| Rear exhaust | [rear-exhaust.md](rear-exhaust.md) | drawn, not ready | review the shape |
+| Spool dry box | below | not started | photos and the beam's size |
+
 ## Nozzle wiper
 
 - Wanted (owner): a PTFE tube, Bambu style, with a brass brush; no metal plate. On hand: cheap plastic-handled
