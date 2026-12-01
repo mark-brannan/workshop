@@ -58,6 +58,16 @@ moves, is unread: the two wipe lines are listed below.
 In [parts.md](../../parts.md). Its chute screw slots read 6.6 inside to inside and "~13.5" outside to outside: ~10.05
 centre to centre, which agrees with the published 10.0. The owner's direct centre reading, "~9.5 but I'm less confident".
 
+How it attaches (owner, 2026-11-30): "The face that sits flat against the chute is ~10mm. The *opposite* side of that face
+(where the screws enter the slots and the heads of the screws would rest)" is the 20.4 x 9.0 one. Photos: the stock wiper on the
+owner's chute ([photos/stock-k2plus-wiper-on-chute.jpg](photos/stock-k2plus-wiper-on-chute.jpg)), and an earlier official
+version with threaded holes in place of slots, "a problematic design" Creality retired
+([photos/older-official-wiper-threaded-holes.jpg](photos/older-official-wiper-threaded-holes.jpg)). The model's mount is still the
+standard K2's and has not been checked against these. Sources the owner pointed to, unread (the wiki needs a browser; MakerWorld
+refuses automated fetches): [Creality wiki, K2 Plus nozzle wiper](https://wiki.creality.com/en/k2-flagship-series/k2-plus/nozzle-wiper),
+and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the wings,
+[MakerWorld 1325172](https://makerworld.com/en/models/1325172-creality-k2-plus-replacement-nozzle-wiper-updated).
+
 ## Read from the printer (2026-11-30)
 
 - The toolhead's height is fixed; the bed moves. A wiper on the frame meets the nozzle at one height, set by the part alone.
