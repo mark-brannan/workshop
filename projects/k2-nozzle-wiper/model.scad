@@ -1,7 +1,8 @@
 // A sprung nozzle wiper for the K2 Plus: Paul Dryden's "K2 (STANDARD) Filament Wiper Mod", Printables 1739044 (CC BY-NC 4.0),
 // with its spring and tube holder as published, the slot over the lip widened, and a brass brush channel behind the back jaw.
 // The published mesh is two shells: ref_spring.stl (spring, tube ears, the front jaw's chute half) and ref_mount.stl (the rest).
-// Installed: X along the lip and the tube, +Y the chute side, Z up, Z 0 the slot's closed end. Printed on its end, X up.
+// Installed: X along the lip and the tube, toward the back of the chamber; +Y the chute side; Z up, Z 0 the slot's closed end.
+// Printed on its end, the back-facing end (X 20) on the bed.
 // parts: nozzle-wiper
 /* [Mount] */
 screw_slot_w = 3.45;   // the mount screws' pills, across: the stock K2 Plus wiper's slots (parts.md)
@@ -15,12 +16,11 @@ brush_head = [40, 10.5, 7.4];
 bristles = [32, 8, 14];
 chan = 20;           // channel length
 head_slot = [11.0, 7.8];   // across the head, and its thickness
-lip = 1.0;           // over the head's shoulder, bed side only
+lip = 1.0;           // over the head's shoulder, on the tall wall only
 keeper_inset = 1.0;  // the head's end tucks this far into the back jaw, under the jaw's face: nothing stands proud of it
-far_wall = 4.0;      // far side: a low wall square against the head's side; the bed-side wall stands as tall as the deck
+far_wall = 4.0;      // front side, where the nozzle comes in: a low wall square against the head's side; the back wall stands as tall as the deck
 base_t = 2.5;
 tips_over_tube = 2.5;   // bristle tips above the tube's top: at least 2 (owner)
-pinch_tap = 2.8;     // M3 pinch screw, self-tapped
 /* [Print] */
 with_props = true;   // breakaway props under what starts in mid-air; false shows the part as it is used
 part = "print";      // [print, assembly] assembly: as installed, with the tube and the brush it holds
@@ -62,17 +62,20 @@ recess = [23.25, 11.13];  // the ears' M2 hole, from the published mesh
 ear_r = 3.35;        // the ears drawn out to a full disc
 ear_t = 2.0;         // as published
 module props() {
-    fins(2.0, ref_len - 2.0, 0.2, [[8.2, 21.95, 24.55], [8.9, 21.3, 25.2], [10.05, 20.6, 25.9], [11.2, 20.4, 26.1], [12.35, 20.65, 25.85], [13.5, 21.45, 25.05], [14.0, 21.85, 24.65]], 22.4, 24.75, 23.6);   // tube ear: seven fins and a spine
+    fins(ref_len - 2.0, 2.0, 0.2, [[8.2, 21.95, 24.55], [8.9, 21.3, 25.2], [10.05, 20.6, 25.9], [11.2, 20.4, 26.1], [12.35, 20.65, 25.85], [13.5, 21.45, 25.05], [14.0, 21.85, 24.65]], 22.4, 24.75, 23.6);   // tube ear: seven fins and a spine
 }
 // Breakaway fins: each [z, ya, yb] is a fin across Y at z, its head spanning ya..yb just inside the feature's underside; it narrows
 // at 45° to its foot (y0..y1, inside the twin it stands on) and stops a layer short of the feature. A spine at ys ties them.
+// It runs from under toward foot, either way along X.
 module fins(under, foot, gap, fs, y0, y1, ys) {
-    translate([under + gap, 0, 0]) rotate([90, 0, 90]) {
+    s = sign(foot - under);
+    run = abs(foot - under) - gap + prop_fuse;
+    translate([under + s * gap, 0, 0]) rotate([90, 0, 90]) {
         for (f = fs) let (a = max(y0, f[1]), b = min(y1, f[2]), d = max(a - f[1], f[2] - b, 0.01)) {
-            hull() { translate([f[1], f[0] - prop_t / 2, 0]) cube([f[2] - f[1], prop_t, 0.01]); translate([a, f[0] - prop_t / 2, d]) cube([b - a, prop_t, 0.01]); }
-            translate([a, f[0] - prop_t / 2, d]) cube([b - a, prop_t, foot + prop_fuse - under - gap - d]);
+            hull() { translate([f[1], f[0] - prop_t / 2, s > 0 ? 0 : -0.01]) cube([f[2] - f[1], prop_t, 0.01]); translate([a, f[0] - prop_t / 2, s > 0 ? d : -d - 0.01]) cube([b - a, prop_t, 0.01]); }
+            translate([a, f[0] - prop_t / 2, s > 0 ? d : -run]) cube([b - a, prop_t, run - d]);
         }
-        translate([ys - prop_t / 2, fs[0][0], 1.2]) cube([prop_t, fs[len(fs) - 1][0] - fs[0][0], foot + prop_fuse - under - gap - 1.2]);
+        translate([ys - prop_t / 2, fs[0][0], s > 0 ? 1.2 : -run]) cube([prop_t, fs[len(fs) - 1][0] - fs[0][0], run - 1.2]);
     }
 }
 // The published ears are flat-topped, with a 1.0 deep screw-head recess at each end. Here each is a full disc round the M2 hole,
@@ -96,19 +99,18 @@ module screw_slots() for (p = screw_at) translate([p[0], p[1], 0]) {
 jaw_t = -ref_back - ref_slot + ref_front;   // the back jaw, 3.8
 box_z0 = floor_z - base_t;
 slot_x = (ref_len - head_slot[0]) / 2;
-// On its end the bed-side wall lies on the bed, as tall as the deck for its whole length (owner). The far wall is uppermost in print
-// and starts in mid-air over the head's slot. The head's end tucks into a pocket in the back jaw, which keeps its top edge down; the M3
-// pinches the head against the far wall.
+// The tall wall, as tall as the deck for its whole length, is on the back side and lies on the bed in print (owner). The low wall is on
+// the front side, under the nozzle's way in; it is uppermost in print and starts in mid-air over the head's slot. The head's end tucks
+// into a pocket in the back jaw, which keeps its top edge down. Nothing else holds the head yet.
 module trough() difference() {
     union() {
         // the back jaw carried down to the floor, and up 2 past the published jaw's rounded foot so no seam is left across it
         translate([0, back_y, box_z0]) cube([ref_len, jaw_t, ref_foot - ref_top - box_z0 + 2]);
         translate([0, back_y - chan, box_z0]) cube([ref_len, chan + 0.5, base_t]);
-        rotate([90, 0, 90]) linear_extrude(slot_x + lip) polygon([[back_y + 0.3, box_z0 + 0.5], [back_y - chan + 0.02, box_z0 + 0.5], [back_y - chan + 0.02, deck_top + 1], [back_y + 0.3, deck_top + 1]]);   // above_deck() trims it level   // 0.02 short of the floor's end, so no face is shared
-        translate([0, back_y + 0.3, 0]) rotate([90, 0, 0]) linear_extrude(chan + 0.28) polygon([[ref_len - slot_x - 1, box_z0 + 0.5], [ref_len, box_z0 + 0.5], [ref_len, floor_z + far_wall], [ref_len - slot_x - 1, floor_z + far_wall]]);   // the head's slot cuts its inner face
+        translate([ref_len - slot_x - lip, 0, 0]) rotate([90, 0, 90]) linear_extrude(slot_x + lip) polygon([[back_y + 0.3, box_z0 + 0.5], [back_y - chan + 0.02, box_z0 + 0.5], [back_y - chan + 0.02, deck_top + 1], [back_y + 0.3, deck_top + 1]]);   // above_deck() trims it level   // 0.02 short of the floor's end, so no face is shared
+        translate([0, back_y + 0.3, 0]) rotate([90, 0, 0]) linear_extrude(chan + 0.28) polygon([[0, box_z0 + 0.5], [slot_x + 1, box_z0 + 0.5], [slot_x + 1, floor_z + far_wall], [0, floor_z + far_wall]]);   // the head's slot cuts its inner face
     }
     translate([slot_x, back_y - chan - 1, floor_z]) cube([head_slot[0], chan + 1, head_slot[1]]);
-    translate([-1, back_y - chan / 2, floor_z + 2.5]) rotate([0, 90, 0]) cylinder(d = pinch_tap, h = slot_x + 2, $fn = 32);
 }
 
 // The published jaws are tied only by an end wall at each end, one 2 tall and one 4, with the slot open to the top between them.
@@ -131,6 +133,6 @@ module brush_standin(l = brush_head[0]) {   // on its back, its length along X f
 }
 module brush_seated() translate([ref_len / 2, back_y + keeper_inset - 0.25, floor_z + 0.2]) rotate([0, 0, -90]) brush_standin();
 
-// Print pose: X goes up.
+// Print pose: the back-facing end on the bed, X pointing down. A turn, never a mirror.
 if (part == "assembly") { color("#b9a8e0") wiper(); color("#f2f2f2") tube_standin(); brush_seated(); }
-else translate([-9, 1.3, 0]) rotate([0, -90, 0]) wiper();
+else translate([9, 1.3, ref_len]) rotate([0, 90, 0]) wiper();

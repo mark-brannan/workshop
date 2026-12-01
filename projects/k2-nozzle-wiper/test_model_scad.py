@@ -41,9 +41,9 @@ def solid_at(m, x, y, z):
 
 
 def crossings(m, z, below_top):
-    # print pose: X up in print is the tube's axis; installed Z is print -X. Walk across the jaws at one height.
+    # print pose: the tube's axis stands up; installed Z is print X - 9. Walk across the jaws at one height.
     segs = trimesh.intersections.mesh_plane(m, [0, 0, 1], [0, 0, z])
-    x0 = m.bounds[1][0] - 2.6 - below_top  # the tube ears stand 2.6 above the slot's closed end
+    x0 = m.bounds[0][0] + 2.6 + below_top  # up from the channel floor's underside
     return sorted(a[1] + (b[1] - a[1]) * (x0 - a[0]) / (b[0] - a[0]) for a, b in segs if (a[0] - x0) * (b[0] - x0) < 0)
 
 
@@ -68,15 +68,15 @@ def test_the_spring_and_tube_holder_are_the_published_ones(built, bare):
     # without its props: every vertex past the front jaw's chute face, turned back into the published frame, is a published vertex
     m = trimesh.load(bare["stl"])
     v = m.vertices[m.vertices[:, 1] > 5.2 + 0.5]
-    back = np.column_stack([20 - v[:, 2], 15 - v[:, 0], v[:, 1] - 1.0])
+    back = np.column_stack([v[:, 2], v[:, 0] + 15, v[:, 1] - 1.0])
     back = back[~in_recess(back) & ~((back[:, 0] > 2.4) & (back[:, 0] < 17.6))]   # the ears are full discs; the spring's middle is its end section drawn through
     assert len(np.unique(back.round(3), axis=0)) > 900   # the ears and the drawn-through middle taken out
     assert all(np.abs(r - p).sum(axis=1).min() < 0.01 for p in back)
     # with them: the published spring and holder are still all there (a few vertices go where a prop joins)
     m = trimesh.load(built["stl"])
-    back = np.column_stack([20 - m.vertices[:, 2], 15 - m.vertices[:, 0], m.vertices[:, 1] - 1.0])
+    back = np.column_stack([m.vertices[:, 2], m.vertices[:, 0] + 15, m.vertices[:, 1] - 1.0])
     r = r[~in_recess(r) & ~((r[:, 0] > 2.4) & (r[:, 0] < 17.6))]
-    r = r[~((np.abs(r[:, 0] - 18) < 0.01) & (np.hypot(r[:, 1] - 23.2, r[:, 2] - 11.05) < 1.1))]   # the lower hole's rim, where the fins cross it
+    r = r[~((np.abs(r[:, 0] - 2) < 0.01) & (np.hypot(r[:, 1] - 23.2, r[:, 2] - 11.05) < 1.1))]   # the lower hole's rim, where the fins cross it
     found = [np.abs(back - p).sum(axis=1).min() < 0.01 for p in r]
     assert np.mean(found) > 0.98   # 99.9 %: 5 of 3396 are gone
 
@@ -87,18 +87,18 @@ def in_recess(p):   # published frame: within the ears, drawn out to a 6.7 disc 
 
 
 # What starts in mid-air on end, in print x, y: the probe, the height its underside starts at, the prop's gap below it.
-BARE = 8016   # mm3, the part as used (was 5153: +545 the filled recesses, boxed trough and seam fill; +383 the full-disc ears and full-length hairpin; +151 the deck; +1671 the brush channel along the wipe with its full-height wall, for the boxed trough; +313 the wall up to the deck and the far wall, for the rail; -200 the keeper bar sunk into the jaw as a pocket)
+BARE = 8044   # mm3, the part as used (was 5153: +545 the filled recesses, boxed trough and seam fill; +383 the full-disc ears and full-length hairpin; +151 the deck; +1671 the brush channel along the wipe with its full-height wall, for the boxed trough; +313 the wall up to the deck and the far wall, for the rail; -200 the keeper bar sunk into the jaw as a pocket)
 UPPER = {
-    "tube ear": (-9.9, 12.0, 18.0, 0.2),
+    "tube ear": (9.9, 12.0, 18.0, 0.2),
 }
 
 
 def test_one_flat_deck_closes_the_slot_its_whole_length_and_nothing_stands_on_it(bare):
-    # print x = -9 - installed Z, print y = installed Y + 1.3: the deck is installed Z 0 to 1.3, the slot's middle installed Y -2
+    # print x = installed Z + 9, print y = installed Y + 1.3: the deck is installed Z 0 to 1.3, the slot's middle installed Y -2
     b = trimesh.load(bare["stl"])
     for z in (0.3, 5.0, 10.0, 15.0, 19.7):
-        assert solid_at(b, -9.65, -0.7, z)           # the deck, over the slot
-        assert not solid_at(b, -10.6, -0.7, z)       # nothing of the mount above it: the published end walls stood 2 and 4
+        assert solid_at(b, 9.65, -0.7, z)           # the deck, over the slot
+        assert not solid_at(b, 10.6, -0.7, z)       # nothing of the mount above it: the published end walls stood 2 and 4
 
 
 @pytest.mark.parametrize("name", UPPER)
@@ -117,9 +117,9 @@ def test_the_props_are_thin_and_leave_no_flat_overhang(built, bare):
     assert b.volume == pytest.approx(BARE - SLOTS, abs=30)  # the part as used
     assert 150 < m.volume - b.volume < 350                 # mm3 of fins (229; the spring loop and the end wall need none now)
     spans = flat_spans(m)   # one, left for now (owner): the far wall of the brush channel starts in mid-air over the head's slot, and the jaw's pocket 1.0 on
-    assert [(round(f["z"], 1), round(f["span"])) for f in spans] == [(15.5, 21)]
+    assert [(round(f["z"], 1), round(f["span"])) for f in spans] == [(15.5, 4)]   # 4 out from the floor, 21 long
     # the lower ear's screw-head face is flat on the bed: no recess, no puck
-    assert all(solid_at(m, -8.2, 13.6, z) for z in (0.1, 0.5, 0.9, 1.1))
+    assert all(solid_at(m, 8.2, 13.6, z) for z in (0.1, 0.5, 0.9, 1.1))
     # along the mid span the props cross nothing: the bare part's outline is all still there, and what is added stays 0.25 clear of it
     for z in (5.0, 10.0, 15.0):
         was, now = section(b, z), section(m, z)
@@ -130,7 +130,7 @@ def test_the_props_are_thin_and_leave_no_flat_overhang(built, bare):
 def test_the_tube_ear_fins_stand_on_the_lower_ear_and_are_seven(built, bare):
     m, b = trimesh.load(built["stl"]), trimesh.load(bare["stl"])
     added = section(m, 10.0).difference(section(b, 10.0).buffer(0.01))
-    ear = [g for g in getattr(added, "geoms", [added]) if g.centroid.y > 5 and g.centroid.x < -7]
+    ear = [g for g in getattr(added, "geoms", [added]) if g.centroid.y > 5 and g.centroid.x > 7]
     assert len(ear) == 1                                    # seven fins tied by a spine: one piece
     assert ear[0].area == pytest.approx(7 * 0.9 * 2.3, rel=0.25)
 
@@ -142,23 +142,23 @@ def test_the_brush_channel_runs_20_back_from_the_jaw(built):
 
 def test_the_channel_has_a_deck_high_wall_on_the_bed_a_low_far_wall_and_the_back_jaw_has_no_seam(built):
     m = trimesh.load(built["stl"])
-    # print x is installed -Z - 9, print y installed Y + 1.3, print z installed X. The floor is at x 8.7, the head's top at 1.3.
+    # print x is installed Z + 9, print y installed Y + 1.3, print z 20 - installed X. The floor is at x -8.7, the head's top at -1.3.
     y = -20.0   # clear of the screw
-    assert solid_at(m, 4.0, y, 2.0)                                            # the wall, on the bed
-    assert solid_at(m, -10.0, y, 2.0) and not solid_at(m, -10.6, y, 2.0)       # as tall as the deck, installed Z 1.3, and no taller
-    assert not any(solid_at(m, 4.0, y, z) for z in (5.0, 10.0, 15.0))          # the head's slot
-    assert solid_at(m, -0.1, y, 5.0) and not solid_at(m, -0.1, y, 6.0)         # the lip over the head's shoulder, 1.0
-    assert all(solid_at(m, x, y, 15.8) for x in (5.2, 7.0, 8.4))               # the far wall, square against the head's side
-    assert solid_at(m, 7.0, y, 19.5) and not solid_at(m, 4.2, y, 18.0)         # out to the part's end, and 4.0 up from the floor
+    assert solid_at(m, -4.0, y, 2.0)                                           # the wall, on the bed
+    assert solid_at(m, 10.0, y, 2.0) and not solid_at(m, 10.6, y, 2.0)       # as tall as the deck, installed Z 1.3, and no taller
+    assert not any(solid_at(m, -4.0, y, z) for z in (5.0, 10.0, 15.0))          # the head's slot
+    assert solid_at(m, 0.1, y, 5.0) and not solid_at(m, 0.1, y, 6.0)         # the lip over the head's shoulder, 1.0
+    assert all(solid_at(m, x, y, 15.8) for x in (-5.2, -7.0, -8.4))               # the far wall, square against the head's side
+    assert solid_at(m, -7.0, y, 19.5) and not solid_at(m, -4.2, y, 18.0)         # out to the part's end, and 4.0 up from the floor
     # the head's end tucks 1.0 into the back jaw (installed Y -7.8 to -6.8), under the jaw's face, and nothing stands proud of it
-    assert not any(solid_at(m, x, -6.0, z) for x in (2.0, 6.0) for z in (6.0, 10.0, 14.0))   # the pocket, the head's outline
-    assert solid_at(m, 2.0, -5.2, 10.0)                                        # its back, 1.0 in
-    assert solid_at(m, 0.5, -6.0, 10.0) and solid_at(m, 0.5, -5.2, 10.0)       # its roof, the keeper: installed Z -9.5, over the head's top
-    assert not any(solid_at(m, x, -8.0, 10.0) for x in (-0.6, 0.5))            # no bar proud of the jaw's face
-    assert not solid_at(m, 6.2, -16.5, 2.0)                                    # the pinch screw's hole through the wall, mid channel
+    assert not any(solid_at(m, x, -6.0, z) for x in (-2.0, -6.0) for z in (6.0, 10.0, 14.0))   # the pocket, the head's outline
+    assert solid_at(m, -2.0, -5.2, 10.0)                                        # its back, 1.0 in
+    assert solid_at(m, -0.5, -6.0, 10.0) and solid_at(m, -0.5, -5.2, 10.0)       # its roof, the keeper: installed Z -9.5, over the head's top
+    assert not any(solid_at(m, x, -8.0, 10.0) for x in (0.6, -0.5))            # no bar proud of the jaw's face
+    assert solid_at(m, -6.2, -16.5, 2.0)                                       # no screw through the wall: the head is not pinched
     # the back jaw is solid through the published jaw's rounded foot (installed Z -17), on both faces
     for y in (-6.0, -3.2):
-        assert all(solid_at(m, x, y, 17.5) for x in (7.0, 7.6, 8.0, 8.4, 9.0))   # beside the head's pocket
+        assert all(solid_at(m, x, y, 17.5) for x in (-7.0, -7.6, -8.0, -8.4, -9.0))   # beside the head's pocket
 
 
 def test_3mf_holds_one_named_object(built):
@@ -171,7 +171,7 @@ def test_3mf_holds_one_named_object(built):
 # front jaw's self-tapped holes 2.8 across, drawn out the same. Print x = -9 - installed Z, print y = installed Y + 1.3, print
 # z = installed X; the screws are at installed X 5 and 15, Z -6.25.
 SLOTS = 111  # mm3 the pills take beyond the published round holes
-SCREW_X = -2.75
+SCREW_X = 2.75
 JAWS = {"back jaw": (-4.5, 3.45), "front jaw": (3.0, 2.8)}   # print y mid jaw, pill width
 
 
