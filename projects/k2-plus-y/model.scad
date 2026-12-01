@@ -5,6 +5,7 @@
 //   y-printed-bore  each PTFE tube stops at the bottom of its fitting's socket; filament runs printed bore between.
 //   y-ptfe-deep     the PTFE runs on through the fittings, deep into the body, to where the legs crowd;
 //                   only the merge (~33 mm) is printed bore, so ASA-CF rubs less plastic.
+// Marked: one ring round the outlet = printed bore, two = PTFE deep.
 // Print pose lying flat, as both published Ys print. Origin: the merge point on the straight bore, +X to the printer.
 // parts: y-printed-bore, y-ptfe-deep
 
@@ -124,6 +125,12 @@ module bores(deep) {
   }
 }
 
+// Tell them apart by touch: V-rings round the outlet boss, one on the printed bore, two on PTFE deep. 45° flanks, no overhang.
+module rings(n) {
+  for (i = [1:n]) translate(p3([x_out + 3 * i - 0.5, 0])) rotate([0, 90, 0])
+    rotate_extrude($fn = 64) polygon([[rb + 1, -1.8], [rb - 0.8, 0], [rb + 1, 1.8]]);
+}
+
 module y(deep) {
   difference() {
     body();
@@ -131,6 +138,7 @@ module y(deep) {
     mouth_cut(lead_end, -theta);
     mouth_cut([x_out, 0], 180);
     bores(deep);
+    rings(deep ? 2 : 1);
     translate(p3([x_in, 0])) socket();
     translate(p3(lead_end)) rotate([0, 0, -theta]) socket();
     translate(p3([x_out, 0])) rotate([0, 0, 180]) socket();

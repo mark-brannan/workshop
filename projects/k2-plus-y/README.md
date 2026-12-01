@@ -14,7 +14,10 @@ Two variants, one plate (`out/k2-plus-y_scad.3mf`), to try side by side:
 | `y-printed-bore` | 3 mm past each fitting, on the step into the 2.5 bore | about 95 mm |
 | `y-ptfe-deep` | inlets run in about 30 mm, to where the legs crowd; the outlet runs back to just past the merge | about 33 mm, through the merge only |
 
+Tell them apart by the V-rings round the outlet: one is printed bore, two is PTFE deep.
+
 ![bore cut](out/k2-plus-y-bore-cut.png)
+![rings](out/k2-plus-y-rings.png)
 
 ## Shape (from the meshes, 2026-12-01)
 
