@@ -23,6 +23,13 @@ Machine facts (fan map, tach channels, addresses): [printer-notes.md](printer-no
 | 6 | Moonraker into Home Assistant | printer entities show in HA | remove the integration | two-way |
 | 7 | Full Rcpilot33 install, then the Cartographer probe | — | factory reset | **one-way: needs a factory reset, 1.1.7.0 untested upstream. Stop and confer.** |
 
+## Klipper patches
+
+Three patched files on the printer (`heaters.py` bed-first rule off, `heater_fan.py` live `SET_PTC_FAN_SPEED`,
+`verify_heater.py` chamber re-arm), kept as diffs against `/rom` in `patches/`. A firmware update overwrites them:
+`patches/apply.sh --check` says whether they are in place, `patches/apply.sh` re-applies, then restart Klipper.
+The macro and cfg edits (`gcode_macro.cfg`, `sensorless.cfg`, `chamber_soak.cfg`, `bed_view.cfg`) are not in this set.
+
 ## Step 3 settings
 
 | Material | Chamber target | Soak cap | Source |
@@ -60,3 +67,4 @@ Reference only: `macros/start_print` in Rcpilot33/k2-improvements. No full insta
 - 2026-11-29: why the chamber heater waits for the bed, read on the printer: stock `/usr/share/klipper/klippy/extras/heaters.py` (identical to the `/rom` copy), `ControlBangBang.temperature_update`, sets the chamber heater's power to 0 whenever `heater_bed_state == 1` (bed heating); its comment says the bed comes first and the chamber heater starts once the bed is done. Creality's rule; the reason given is priority, and a power budget for an 800 W bed beside the chamber heater is a guess. On this unit the bed makes 226 W, so both at once is about 615 W at the wall (33.5 idle + 226 + 355). In the 16 Nov cold start that rule held the chamber heater at 0 for 49 min of an ~88 min heat-up. Heat-up time for ASA and ABS is the owner's biggest pain point (owner, 2026-11-29).
 - 2026-11-29 01:20: bed-first rule patched out on the owner's yes: `heaters.py` line 280 `if is_chamber_heater and heater_bed_state == 1:` → `if False and ...` (snapshot `~/k2-backups/2026-11-29-0120-config.tar.gz` on the WSL box, 30 files). Undo: copy the file back from `/rom/usr/share/klipper/klippy/extras/heaters.py`, restart Klipper; a firmware update likely restores it. After `/etc/init.d/klipper restart` the first gcode failed `key798` (motor connection); a `FIRMWARE_RESTART` cleared it.
 - 2026-11-29 01:24–02:38: cold-start soak with the patch (`out/2026-11-29-patched-heatup.csv`, chamber-heater sensor): bed 19→90 °C (target 90, not 100), chamber 15→49.4 °C, epoxy plate, vents closing during the run (owner), both heaters at 100% from the start. Soak PASS at 74 min, then the heater-fan-mount box (ASA-CF, spool) started. Against the 16 Nov cold start (bed target 100, room ~12 °C, so not like for like): bed 90 at 30.7 min (35.2), chamber 40 at 33.8 (64.6), 45 at 45.5 (75.1), 48 at 63.8 (83.8). About 30 min saved to 45 °C. The last few degrees are now the slow part: chamber heater at 100% from 45.5 to 74 min for 45→49.4 °C with the bed already holding at ~0.6 power, so the chamber heater against chamber losses sets the pace, not the bed.
+- 2026-11-30: the three Python patches saved as `patches/*.patch` with `apply.sh`; `--check` found all three in place. Config snapshot `~/k2-backups/2026-11-30-1957-config.tar.gz`.

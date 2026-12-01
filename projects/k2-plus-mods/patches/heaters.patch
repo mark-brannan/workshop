@@ -1,0 +1,11 @@
+--- a/usr/share/klipper/klippy/extras/heaters.py
++++ b/usr/share/klipper/klippy/extras/heaters.py
+@@ -277,7 +277,7 @@
+             heater_bed_state = self.printer.lookup_object('heater_bed').heater_bed_state
+             heater_bed_last_pwm_value = self.printer.lookup_object('heater_bed').last_pwm_value
+             # 在PTC加热的时候处理热床加热逻辑
+-            if is_chamber_heater and heater_bed_state == 1:
++            if False and is_chamber_heater and heater_bed_state == 1:  # workshop 2026-11-29: chamber heater runs with the 226 W bed; undo: copy from /rom
+                 # 热床加热中,不允许开启PTC加热, PTC加热暂停，优先保证热床加热，热床加热完成，再开始PTC加热
+                 self.temp_coff = 0
+                 self.heater.start_heating_seconds = 0
