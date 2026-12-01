@@ -13,14 +13,14 @@ screws, the brush where the silicone was.
 One PETG piece: [Printables 1739044](https://www.printables.com/model/1739044-k2-standard-filament-wiper-mod)
 (Paul Dryden, CC BY-NC 4.0, for the standard K2) with its spring and tube holder as published. The tube sits between two
 ears on a W spring, an M2 into its bore at each end. What differs from the published part: the slot over the lip is
-4.0, and closed over its whole length by one flat deck at the front jaw's top (the published jaws were tied only by an end wall
+7.0, and closed over its whole length by one flat deck at the front jaw's top (the published jaws were tied only by an end wall
 at each end, one 2 tall and one 4, with the slot open to the top between them); the shelf behind the back jaw gives way to a brush channel; the ears' screw-head recesses are filled, so the M2 heads
-sit proud and the bed side is flat. The brush lies along the wipe, uncut, in a cradle the head's whole length (40.4): a floor, a 2.0 wall each long side with a 0.8 lip
-1.0 over each shoulder, the far end open so the head slides in, and its near end butting the back jaw's flat face. Friction holds
-it: no screw, no pocket (the pocket reached the countersunk screw heads; owner, 2026-12-01). The cradle is the brush-head-holder
-session's design (owner, 2026-12-01), brought onto the raised spring. The head is sized for the thinner reading, 7.0, so the
-bristle tips stand 2.0 over the tube's top (2.4 if it is 7.4). No supports, teardrops or 45° slopes are modelled until the owner
-says it is time to design for the print; `with_props` is off.
+sit proud and the bed side is flat. The brush lies along the wipe, uncut, on a floor the head's whole length (40.4), its near end butting the back jaw's flat
+face. The first 20 from the jaw is floor only: each mount screw sits on a top corner of the head's end, so the screws go in before
+the brush, with a clear way in for screw and driver. Over the far 20 a wall each long side, the same on both, with a 0.8 lip 1.0 over the head's
+shoulder (owner, 2026-12-01: no 45°; solid, squared, symmetric overhangs, joined with thin fins; sanding or filing cleans it up). The far end is open so
+the head slides in; friction holds it: no screw, no pocket. The head is sized for the thinner reading, 7.0, so the bristle tips
+stand 2.0 over the tube's top (2.4 if it is 7.4).
 
 This print is the test and the gauge (owner, 2026-11-30). Held in reserve: a spring more like Bambu's, a different slot
 width, different hole spacing.
@@ -32,8 +32,8 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
-| Slot over the lip | slip, loose; the screws close it | 4.0, pencil (published 3.0 was too narrow) | too wide: nothing. Too narrow: a reprint |
-| Mount screws | vertical pills as on the stock wiper: through 3.45 countersunk, self-tapped 2.8 and blind, 0.9 short of the chute face; 6.0 of travel, upward only | 10 apart (stock K2 Plus wiper's slots: ~10.05, owner), 6.2 below the lip's top, pencil. M3 x 10 countersunk at most: a longer screw runs into the spring's root | the travel takes a nozzle 4.5 to 10.5 over the lip |
+| Slot over the lip | loose; the screws clamp the back jaw to the wall's face, the slot's spare stays open on the chute side | 7.0, pencil: the wall is a "thicker, reinforced section" on newer chutes, thickness unread; published 3.0 was too narrow | too wide: nothing. Too narrow: a reprint, and the wall gauge says by how much |
+| Mount screws | vertical pills, 3.8 across, countersunk; axes from 4.0 to 11.5 below the slot's closed end (7.5 of travel); a millimetre scale between them on the head face, grooves at 4 to 11, wider at 5 and 10. The front jaw's self-tapped 2.8 pills are kept for a chute without inserts | 10 apart (stock slots ~10.05, owner); holes guessed 6.1 ± 0.7 below the edge, 7.0 ± 0.9 below the slot's closed end with the tube on the nozzle | the travel covers 3 below the guess and 4.5 above |
 | Tube between its ears | held by an M2 in the bore at each end | 16.0 bay, 2.05 holes, as published | loose: one M2 x 20 right through |
 | Tube height | sprung against the nozzle, set by touch | top 5.0 resting on the lip (`nozzle_z` 4.5 + `tube_press` 0.5), the published 1.2 raised 3.8; 6.0 more up the screws' pills | the travel and the spring take it |
 | Spring's give | published: "initially quite strong", softens after a few prints, 150 hours in PETG; no number | legs 1.45 thick, as published | too stiff: the reserve spring; a reprint |
@@ -90,7 +90,7 @@ Heights are above the chute's main top edge. K2 Plus evidence is the owner's cal
 |---|---|
 | Screw holes 6.25 below the lip's top | photo, scaled on the 10.05 spacing: 6.7 as it reads, about 6.1 with the camera's upward look taken off. 6.4 ± 0.8 |
 | Screw spacing 10.0 | 10.05, owner caliper |
-| Countersunk self-tappers through the lip into the front jaw | stock: hex button heads; a copper-coloured knurled ring shows in each slot above the head, which reads as a brass threaded insert in the lip. Unconfirmed |
+| Countersunk self-tappers through the lip into the front jaw | stock: M3, 2.0 hex key (Creality). A copper-coloured ring shows round each head in the owner's photo. Early chutes had a thin wall with through holes and a wiper with threaded holes; newer ones a thicker wall with "nut inserts molded into the chute" and, on the owner's, a slotted wiper |
 | The slot's closed end rests on the lip's top | unproven: the 3.0 slot never went on; the cut-out is unmeasured |
 | The tube's place across the lip | blade crest "about 10mm in front" of the screw-head face; not compared |
 
@@ -101,6 +101,22 @@ the short teeth's tips 4.9 to 5.5 (caliper: 11.6 above the screw axis, the screw
 Screws against the brush head: the head's top is 11.5 below the nozzle tip (0.5 + 2.0 - 14), so -6.5 to -5.5; the screw
 axes are at -6.4 ± 0.8. Across, the axes are 5.0 either side of centre and the head's sides 5.25. Each screw sits on a top
 corner of the head's end; for the head to pass under the screw heads it would have to drop 3 to 5.
+
+## The test print of 2026-12-01: what it reads (owner: make it a gauge)
+
+No measuring asked for; the print carries its own scales.
+
+| Feature | What it tells |
+|---|---|
+| Wall gauge, a flat comb: slots 3.0 to 7.5 in steps of 0.5, the cut corner at the 3.0 end | the narrowest slot that slides over the chute wall where the wiper sits is the wall's thickness; a slot that stops short of its 12 depth has met something on the wall's face |
+| Scale between the screw pills | where the screw heads' centres sit with the tube just touching the nozzle; pushed down onto the wall, the same scale reads the holes' depth below the edge, less any cut-out |
+| Slot 7.0 | the spare on the chute side, seen from above, is 7.0 less the wall |
+| Clear run | whether a driver reaches both screws with the brush out |
+
+From public K2 Plus sources (read 2026-12-01): [Creality's wiper page](https://wiki.creality.com/en/k2-flagship-series/k2-plus/nozzle-wiper)
+and its video give 2 x M3 with a 2.0 hex key, and set height by bringing the nozzle onto the spring plate, then tightening.
+[MakerWorld 1325172](https://makerworld.com/en/models/1325172-creality-k2-plus-replacement-nozzle-wiper-updated) is a remix
+"to fit the thicker wall" that reuses the original screws. No source states the wall's thickness or the holes' depth.
 
 ## The datum (owner, 2026-12-01)
 
@@ -177,21 +193,20 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
 
 ## Print
 
-- PETG, 100 % infill, as the published part was run. The 3MF's saved slicer settings are still the ASA ones: not re-sliced.
+- Sliced 2026-12-01 in ASA with the saved K2 Plus settings (0.20 Strength, borrowed from k2-spool-holder-mount): 54 min, 11.1 g, wiper and wall gauge together. The published part was run in PETG at 100 % infill.
 - Stands on its end, the tube's axis up, the end that faces the back of the chamber on the bed: the spring bends within its layers, not across them.
 - Overhangs: the published part's tube ears exist only at each end, so the upper one starts in mid-air (the W spring's inner
   hairpin and the deck over the slot run the full length here, so they need none). It has a breakaway support modelled in
   (`with_props`), standing on its twin below and stopping one layer short: snap at the top, cut at the foot. Under the upper
   tube ear, a full disc here, seven fins across it, tied by a spine, each
   head widening at 45° to the ear's outline. The fins' feet cross the lower ear's M2 hole (a 2 mm bridge); the screw clears it.
-- The brush channel's bed-side wall lies on the bed; the lip stands on it. The far wall is
-  uppermost; its inner face slopes at 45° up from the floor, so it holds itself up over the head's slot.
+- The cradle's bed-side wall lies on the bed. The front-side wall and its lip are uppermost: a flat overhang 7.8 out over the head's slot, on five breakaway fins one line (0.5) thick, 4 apart, that join the two walls; each stands on the bed-side wall and stops 0.2 under the upper one and 0.2 off the floor (owner: squared, symmetric, thin fins; file or sand after). `shop build` flags the spans between fins; Orca says "floating regions" of them.
 - Left: `shop build` flags the two self-tapped pills, 6 long now: each has a flat ceiling 3 out in print. A roof there would
   take away the face the screw bites; raised with the owner. Orca said "floating cantilever" of the props before the deck (not re-sliced
   since). Fins unproven in print.
-- Hardware: two mount screws (M3 self-tapping countersunk, 10 at most), two M2 x 8 self-tapping or one M2 x 20 for the tube.
+- Hardware: two M3 countersunk machine screws for the chute's inserts, x 6 (x 8 if the inserts run deep); the stock button heads would stand proud under the brush. Two M2 x 8 self-tapping or one M2 x 20 for the tube.
 - 7.2 cm3, of which 0.21 is fins; the part as used 7.0 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
 
 ## Files
 
-- `out/k2-nozzle-wiper_scad.3mf`: one object, `nozzle-wiper`.
+- `out/k2-nozzle-wiper_scad.3mf`: two objects, `nozzle-wiper` and `wall-gauge`.

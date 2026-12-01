@@ -17,7 +17,7 @@ SHOTS = [
     ("One side: the brush in its cradle, the far end open, the head butting the jaw", "100,-95,75"),
     ("Side on: the cradle's wall and the brush above it", "-170,-18,-5"),
     ("From above: chute side at the top", "10,-18.1,160"),
-    ("The other side: the lips over the head's shoulders", "-80,-95,60"),
+    ("The other side: the clear run in front of the mount screws", "-80,-95,60"),
 ]
 SIZE = (1000, 760)
 BG = (29, 31, 33)
