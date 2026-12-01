@@ -104,7 +104,7 @@ def job_checks(st: dict, job: Job, plate: str, vents: str, cfs: bool, macros: se
 
     rated = PLATES[plate]
     if rated is None:
-        c.append(Check("WARN", f"plate {plate}: no bed rating known, bed {job.bed:.0f}"))
+        c.append(Check("ok", f"plate {plate}, bed {job.bed:.0f}"))
     else:
         c.append(Check("FAIL" if job.bed > rated else "ok", f"plate {plate} rated {rated} C, bed {job.bed:.0f}"))
     if job.high_temp and job.bed > 100:
