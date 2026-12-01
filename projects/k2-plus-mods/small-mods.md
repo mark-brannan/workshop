@@ -20,7 +20,7 @@ Times and grams are OrcaSlicer's estimate, Generic ASA, 0.20 Strength (2026-12-0
 | Vertical buffer mount | [1877354](https://www.printables.com/model/1877354) | [3MF ready](../k2-spool-holder-mount/README.md); 1 h 35, 29 g | print |
 | Chain cover, tube holder | [1211984](https://www.printables.com/model/1211984) | [3MF built](../k2-chain-cover/README.md); 24° flanks unsupported | design breakaway supports |
 | Drag chain link | [k2-drag-chain-link](../k2-drag-chain-link/README.md) | printed, ASA-CF | fit on the chain |
-| Y (one of three, or our own mix) | [1109060](https://www.printables.com/model/1109060) splitter, [1166317](https://www.printables.com/model/1166317) coupling, [1163166](https://www.printables.com/model/1163166) union | not started | choose one; only one is needed (owner) |
+| Y (one of three, or our own mix) | [1109060](https://www.printables.com/model/1109060) splitter, [1166317](https://www.printables.com/model/1166317) coupling, [1163166](https://www.printables.com/model/1163166) union | not started | choose one; only one is needed; leaning 1163166 (owner, 2026-12-01) |
 | Clip-in buffer holder | [1316387](https://www.printables.com/model/1316387) | not started | stock mid-rear; needs supports |
 | PTFE swingarm | [1304825](https://www.printables.com/model/1304825) | not started | needs a lid riser, spring, M3/M4 hardware |
 | Extruder tube guide | [1431354](https://www.printables.com/model/1431354) | not started | needs a 50 mm+ riser |
