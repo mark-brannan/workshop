@@ -43,16 +43,16 @@ def solid_at(m, x, y, z):
 def crossings(m, z, below_top):
     # print pose: X up in print is the tube's axis; installed Z is print -X. Walk across the jaws at one height.
     segs = trimesh.intersections.mesh_plane(m, [0, 0, 1], [0, 0, z])
-    x0 = m.bounds[1][0] - 4 - below_top  # the end walls stand 4 above the slot's closed end
+    x0 = m.bounds[1][0] - 2.6 - below_top  # the tube ears stand 2.6 above the slot's closed end
     return sorted(a[1] + (b[1] - a[1]) * (x0 - a[0]) / (b[0] - a[0]) for a, b in segs if (a[0] - x0) * (b[0] - x0) < 0)
 
 
 def test_one_closed_body_standing_on_its_end(built):
     m = trimesh.load(built["stl"])
     assert m.is_watertight and len(m.split()) == 1
-    assert np.allclose(m.extents, [26.0, 36.66, 20.0], atol=0.1)  # 20 up, as published; 36.66 from the trough's far wall to the spring
+    assert np.allclose(m.extents, [24.6, 36.66, 20.0], atol=0.1)  # 20 up, as published; 24.6 to the tube ears' tops; 36.66 from the trough's far wall to the spring
     assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
-    assert 6000 < m.volume < 6500  # mm3: 6258, of which the fins and props are a share (test below)
+    assert 6200 < m.volume < 6700  # mm3: 6461, of which the fins and props are a share (test below)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -87,11 +87,18 @@ def in_recess(p):   # published frame: within the ears, drawn out to a 6.7 disc 
 
 
 # What starts in mid-air on end, in print x, y: the probe, the height its underside starts at, the prop's gap below it.
-BARE = 6081   # mm3, the part as used (was 5153: +545 the filled recesses, boxed trough and seam fill; +383 the full-disc ears and full-length hairpin)
+BARE = 6232   # mm3, the part as used (was 5153: +545 the filled recesses, boxed trough and seam fill; +383 the full-disc ears and full-length hairpin; +151 the deck)
 UPPER = {
-    "end wall": (-12.0, 4.0, 18.7, 0.25),   # its underside is mid-layer, so the gap is a layer and a bit
     "tube ear": (-9.9, 12.0, 18.0, 0.2),
 }
+
+
+def test_one_flat_deck_closes_the_slot_its_whole_length_and_nothing_stands_on_it(bare):
+    # print x = -9 - installed Z, print y = installed Y + 1.3: the deck is installed Z 0 to 1.3, the slot's middle installed Y -2
+    b = trimesh.load(bare["stl"])
+    for z in (0.3, 5.0, 10.0, 15.0, 19.7):
+        assert solid_at(b, -9.65, -0.7, z)           # the deck, over the slot
+        assert not solid_at(b, -10.6, -0.7, z)       # nothing of the mount above it: the published end walls stood 2 and 4
 
 
 @pytest.mark.parametrize("name", UPPER)
@@ -108,7 +115,7 @@ def test_each_upper_end_feature_has_a_prop_one_layer_under_it(built, bare, name)
 def test_the_props_are_thin_and_leave_no_flat_overhang_but_the_trough_lid(built, bare):
     m, b = trimesh.load(built["stl"]), trimesh.load(bare["stl"])
     assert b.volume == pytest.approx(BARE, abs=30)         # the part as used
-    assert 300 < m.volume - b.volume < 650                 # mm3 of fins and props (374; the spring loop needs none now)
+    assert 150 < m.volume - b.volume < 350                 # mm3 of fins (229; the spring loop and the end wall need none now)
     # the one flat span left is the trough's upper end wall, an 11 x 7 bridge held on three sides; the props leave no other
     assert [round(s["span"]) for s in flat_spans(m)] == [11]
     # the lower ear's screw-head face is flat on the bed: no recess, no puck

@@ -47,28 +47,13 @@ module core() {   // in the published frame, the slot widened by moving the back
     translate([0, 0, cut]) scale([1, 1, (grow + 0.02) / 0.5]) translate([0, 0, -cut]) intersection() { ref_mount(); big(cut - 0.5, cut); }   // the end walls, drawn out across the wider slot
     translate([0, 0, -grow]) intersection() { ref_mount(); big(ref_back, cut); }
 }
-// The published part's inner spring loops, tube ears and end walls exist only at each end, so on its end the upper ones start in
-// mid-air. Each gets a breakaway prop: a wall two lines thick standing on its twin below, stopping one layer short of it, widening
-// at 45° under the two flat ones. Snap it off at the top, cut it at the foot. Outlines are (Y, Z), read from the published mesh.
+// The published tube ears exist only at each end, so on its end the upper one starts in mid-air: it gets breakaway fins.
 prop_t = 0.9;        // two lines
-prop_layer = 0.2;
 prop_fuse = 0.05;    // into the twin it stands on
-wall_path = [[24.75, -6.75], [25.35, -5.2], [24.75, -3.65], [25.35, -2.1], [24.75, -0.55], [25.35, 0.5]];   // a zigzag on the lower end wall, which is 1.8 wide where the upper is 4
-wall_top = [[24.3, -7.2], [27.7, -7.2], [27.7, 2.3], [27.3, 3.3], [26.4, 3.9], [25.6, 3.9], [25.6, 0.95], [24.3, 0.95]];   // the upper end wall's underside past the jaws, 0.3 in
 recess = [23.25, 11.13];  // the ears' M2 hole, from the published mesh
 ear_r = 3.35;        // the ears drawn out to a full disc
 ear_t = 2.0;         // as published
-module chain(pts, d) for (i = [0 : len(pts) - 2]) hull() { translate(pts[i]) circle(d = d, $fn = 24); translate(pts[i + 1]) circle(d = d, $fn = 24); }
-// from gap under the feature's underside (X under) down to the twin's top (X foot); print Z is 20 - X. The top spreads to `top` over `reach`, a layer out per layer up.
-module prop(under, foot, gap, path, top = [], reach = 0) {
-    n = ceil(reach / prop_layer);
-    translate([under + gap, 0, 0]) rotate([90, 0, 90]) {
-        for (i = [0 : 1 : n - 1]) translate([0, 0, i * prop_layer]) linear_extrude(prop_layer + 0.01) intersection() { polygon(top); chain(path, prop_t + 2 * (reach - i * prop_layer)); }
-        translate([0, 0, n * prop_layer]) linear_extrude(foot + prop_fuse - under - gap - n * prop_layer) chain(path, prop_t);
-    }
-}
 module props() {
-    prop(1.3, ref_len - 1.3, 0.25, wall_path, wall_top, 3.2);   // end wall: its underside is mid-layer at print Z 18.7, so the gap is a layer and a bit
     fins(2.0, ref_len - 2.0, 0.2, [[8.2, 21.95, 24.55], [8.9, 21.3, 25.2], [10.05, 20.6, 25.9], [11.2, 20.4, 26.1], [12.35, 20.65, 25.85], [13.5, 21.45, 25.05], [14.0, 21.85, 24.65]], 22.4, 24.75, 23.6);   // tube ear: seven fins and a spine
 }
 // Breakaway fins: each [z, ya, yb] is a fin across Y at z, its head spanning ya..yb just inside the feature's underside; it narrows
@@ -104,7 +89,15 @@ module trough() difference() {
     translate([ref_len / 2, far_y + brush_wall + 0.5, floor_z + brush_deep / 2]) rotate([90, 0, 0]) linear_extrude(brush_wall + 1.5) tear(pinch_tap);
 }
 
-module wiper() { installed() published(); trough(); }
+// The published jaws are tied only by an end wall at each end, one 2 tall and one 4, with the slot open to the top between them.
+// Here one flat deck closes the slot over its whole length at the front jaw's published top, and nothing of the mount stands above
+// it: on its end every layer of the mount stands on the one below, and the nozzle crosses one flat face.
+deck_top = 1.3;      // the front jaw's top, as published: 0.1 above the tube's top
+trim_to = 4.25;      // installed Y: the tall end wall reaches 4.0; the spring and ears lie past 4.3
+module deck() translate([0, back_y, -0.01]) cube([ref_len, -back_y + 2.0, deck_top + 0.01]);   // into the front jaw's flat top, past its rounded edge
+module above_deck() translate([-1, -50, deck_top]) cube([ref_len + 2, 50 + trim_to, 10]);
+
+module wiper() difference() { union() { installed() published(); trough(); deck(); } above_deck(); }
 
 // Print pose: X goes up.
 translate([-9, 1.3, 0]) rotate([0, -90, 0]) wiper();

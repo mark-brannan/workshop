@@ -11,7 +11,8 @@ screws, the brush where the silicone was.
 One PETG piece: [Printables 1739044](https://www.printables.com/model/1739044-k2-standard-filament-wiper-mod)
 (Paul Dryden, CC BY-NC 4.0, for the standard K2) with its spring and tube holder as published. The tube sits between two
 ears on a W spring, an M2 into its bore at each end. What differs from the published part: the slot over the lip is
-4.0; the shelf behind the back jaw gives way to a brush trough; the ears' screw-head recesses are filled, so the M2 heads
+4.0, and closed over its whole length by one flat deck at the front jaw's top (the published jaws were tied only by an end wall
+at each end, one 2 tall and one 4, with the slot open to the top between them); the shelf behind the back jaw gives way to a brush trough; the ears' screw-head recesses are filled, so the M2 heads
 sit proud and the bed side is flat. The trough is a closed box (back jaw, 2.5 floor, 2.5 far wall, 1.6 end walls), the
 back jaw solid from the slot's closed end to the trough floor with no seam where the published jaw ended. The brush head
 stands upright in the trough, pinched by one M3 screw; it lifts out from above, and with it out the mount screws are reachable.
@@ -93,17 +94,17 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
 
 - PETG, 100 % infill, as the published part was run. The 3MF's saved slicer settings are still the ASA ones: not re-sliced.
 - Stands on its end, the tube's axis up: the spring bends within its layers, not across them.
-- Overhangs: the published part's tube ear and end wall exist only at each end, so the upper ones start in mid-air (the W
-  spring's inner hairpin runs the full length here, so it needs none). Each has a breakaway support modelled in (`with_props`),
-  two lines thick, standing on its twin below and stopping one layer short: snap at the top, cut at the foot. Under the upper
+- Overhangs: the published part's tube ears exist only at each end, so the upper one starts in mid-air (the W spring's inner
+  hairpin and the deck over the slot run the full length here, so they need none). It has a breakaway support modelled in
+  (`with_props`), standing on its twin below and stopping one layer short: snap at the top, cut at the foot. Under the upper
   tube ear, a full disc here, seven fins across it, tied by a spine, each
   head widening at 45° to the ear's outline. The fins' feet cross the lower ear's M2 hole (a 2 mm bridge); the screw clears it.
 - The trough's upper end wall is a flat bridge in print, 11 across, 7 deep, held on three sides (back jaw, floor, far
   wall), open on the fourth. Kept as the stronger shape; to be settled with the owner: bridge it, or a breakaway comb inside.
-- Left: `shop build` flags no flat overhang; Orca still says "floating cantilever": each still starts over an empty layer. The
-  end wall's underside is mid-layer (18.7), so Orca leaves two empty layers under it, not one. Props unproven in print.
+- Left: `shop build` flags only the trough's end wall; Orca said "floating cantilever" of the props before the deck (not re-sliced
+  since). Fins unproven in print.
 - Hardware: two mount screws (M3 self-tapping, length unproven), two M2 x 8 self-tapping or one M2 x 20 for the tube, one M3 for the brush.
-- 6.3 cm3, of which 0.56 is fins and props; the part as used 5.7 (was 5.15; the published part: 4.3).
+- 6.5 cm3, of which 0.23 is fins; the part as used 6.2 (was 5.15; the published part: 4.3).
 
 ## Files
 
