@@ -254,7 +254,7 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
   take away the face the screw bites; raised with the owner. Orca said "floating cantilever" of the props before the deck (not re-sliced
   since). Fins unproven in print.
 - Hardware: two M3 countersunk machine screws for the chute's inserts, x 6 (x 8 if the inserts run deep); the stock button heads would stand proud under the brush. Two M2 x 8 self-tapping or one M2 x 20 for the tube.
-- 8.3 cm3 with the full ear discs and the 2.0 deck (8.0 before), fins included; the part as used 7.8 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
+- 8.5 cm3 with the full ear discs, the 2.0 deck and the front gusset (8.0 before), fins included; the part as used 7.8 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
 
 ## Files
 
