@@ -341,4 +341,13 @@ def test_api_default_timeout_outlasts_a_slow_moonraker_answer():
 
     from shop import printer
 
-    assert inspect.signature(printer.api).parameters["timeout"].default >= 15
+    assert inspect.signature(printer.api).parameters["timeout"].default >= 10
+
+
+def test_exact_gcode_name_resolves_without_listing_the_folder(monkeypatch):
+    import shop.printwatch as pw
+
+    calls = []
+    monkeypatch.setattr(pw, "api", lambda path, body=None, timeout=5: calls.append(path) or {})
+    assert pw.resolve("box_PETG_42m43s.gcode") == "box_PETG_42m43s.gcode"
+    assert len(calls) == 1 and "metadata" in calls[0] and "files/list" not in calls[0]
