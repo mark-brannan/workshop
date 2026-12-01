@@ -33,7 +33,32 @@ before a model is drawn. Lines without a name are the agent's reading or proposa
 | Chute | a lid on the bin with the last segment passing through it; a flap at the chute's foot is the owner's alternative | a dead end passes no air and has nothing to jam |
 | Servo gate | only if the flap leaks | adds wiring, firmware and a position switch |
 
+## Design session (2026-11-30)
+
+The lines below are the owner's unless marked.
+
+- 2026-11-30: the outside fan is switched off while the chamber is held hot and on for the purge, by a
+  smart plug or a relay. Plain gravity lids then need no latch.
+- 2026-11-30: the new shell holds to the back panel by magnets pressed into open pockets after the print,
+  plus the two chute screws. The back panel stays on.
+- 2026-11-30: concept 1 (`out/rear-exhaust-concept-1a.png`): the answer was "Change the shape"; what to
+  change is not yet said. Concept 1 is one shell printed standing up on the 311 mm footprint, lower corners
+  cut at 45 degrees; one chamber over both ports; a chimney at each port (x = +-105) that keeps the 63.0 x 48.0
+  outlet and its height (y 80); a 45 degree scoop under each chimney; the chute as a closed tube built into the
+  face, ending in the section the printed ball adapter already takes; a gravity lid in a cassette that drops
+  into each chimney from the top, its swing inside the cassette (agent's proposal).
+
+Read from the 1503481 meshes this session (agent): the parts sit in assembly coordinates. Each duct spans
+z 23 to 79 and y -50.6 to 80; the chute cover runs from y 74 down the body's face to y -50.6. So in the model
++y is up, the chute hole is on the top edge and the purge falls down the face between the ports. The gates are
+rotary discs with four spokes and a tab, turned by hand, not slides.
+
+Sized, not measured (agent): a lid holds 12 Pa per mm of PETG lying flat; the stack pull of a 50 C chamber over
+0.3 m of riser is about 0.4 Pa.
+
 ## The conflict to settle first
+
+Settled 2026-11-30 by the first line above; kept for the reasoning.
 
 The outside fan runs all the time and a flap opens in the direction that fan pulls. A flap that only
 gravity holds shut would sit cracked open through a heated print. Either the outside fan is switched off
