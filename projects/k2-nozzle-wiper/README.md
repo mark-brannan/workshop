@@ -25,7 +25,7 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
 | Slot over the lip | slip, loose; the screws close it | 4.0, pencil (published 3.0 was too narrow) | too wide: nothing. Too narrow: a reprint |
-| Mount screws | through 3.25 countersunk, self-tapped 2.8, as published | 10 apart, 6.2 below the lip's top, pencil | no slack in the tapped holes: a reprint |
+| Mount screws | through 3.25 countersunk, self-tapped 2.8, as published | 10 apart (stock K2 Plus wiper's slots: ~10.05, owner), 6.2 below the lip's top, pencil | no slack in the tapped holes: a reprint |
 | Tube between its ears | held by an M2 in the bore at each end | 16.0 bay, 2.05 holes, as published | loose: one M2 x 20 right through |
 | Tube height | sprung against the nozzle | as published: axis 0.8 below the slot's closed end, 10.75 out | the spring takes a millimetre either way |
 | Spring's give | published: "initially quite strong", softens after a few prints, 150 hours in PETG; no number | legs 1.45 thick, as published | too stiff: the reserve spring; a reprint |
@@ -52,6 +52,11 @@ moves, is unread: the two wipe lines are listed below.
 - On the model of 2026-11-30 (brush beyond the tube): it puts the brush over the chute, "increasing risk of blockage", or the tube outside it; and on its spring: "It was weak before and now is thinner and has potentially less give (unclear)".
 - How the brush sits at 3: "Upright, there is depth"; and "I want to also consider a variant of the design that keeps BOTH the brass brush and the silicon piece, vs a variant that drops the silicone piece entirely in favor of the brass brush".
 - Next is a design of our own: a PTFE tube with a brass brush, the silicone optional. Widening the wipe move in `box.cfg` is allowed. All numbers pencil; the full part is the first fit test, no gauge and no caliper ask (owner's call).
+
+## The stock K2 Plus wiper (owner, caliper, 2026-11-30)
+
+In [parts.md](../../parts.md). Its chute screw slots read 6.6 inside to inside and "~13.5" outside to outside: ~10.05
+centre to centre, which agrees with the published 10.0. The owner's direct centre reading, "~9.5 but I'm less confident".
 
 ## Read from the printer (2026-11-30)
 
