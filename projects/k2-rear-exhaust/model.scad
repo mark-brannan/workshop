@@ -22,11 +22,13 @@ boss_d = 8.6;      // stays inside the bump's wall, which stops 3 short of the r
 /* [Chute, mm] */
 chute_w = 44.76;   // between the ribs: the inside of the chute cover that is on the printer today
 throat = 42;       // at the door: the printer's own chute opening is 46 x 42
-recess = 10;       // the pill's bottom line down to the door
-smooth = 3;        // radius where rib meets slope and slope meets throat
+recess = 20;       // the pill's bottom line down to the door
+mouth = 76;        // the recess at the pill's floor: shoulders slope from here down to the throat
+lead = 3;          // straight throat above the door
+smooth = 5;        // radius where floor meets slope and slope meets throat
 open = 61.7;       // above the pill's wall, each rib is open to the plenum for air to cross
-slat = [8, 22, 1.3, 3]; // the few slats left in that opening: run across, pitch, thickness up the rib (two lines
-                   // square to the slat), count. Each leans 45 degrees down into the chute; none overlaps the next
+slat = [14, 22, 1.3]; // the one fin in each opening: run across, foot above the floor, thickness up the rib (two lines
+                   // square to the fin). It leans 45 degrees down into the chute
 
 /* [Door, mm: clearances are pencil] */
 door_t = 2;
@@ -50,7 +52,8 @@ y_door = y_b - recess;                       // the slot's upper face
 slot_t = door_t + 2 * door_gap;
 y_end = y_door - slot_t - stub;
 top = bump[2] - W;
-rib_y = y_b + W + open;                      // the solid rib's foot, where the top slat stands
+y_f = y_b + W;                               // the pill floor's top
+rib_y = y_f + open;                          // the solid rib's foot, where the top slat stands
 MAGS = [[-pill_d/2 - port_x + 7, 0], [pill_d/2 + port_x - 7, 0], [-40, pill_d/2 - 7], [-40, -pill_d/2 + 7]];
 SAND = "#d9c08a"; TEAL = "#7fd1c7"; GREY = "#8b95a5"; DARK = "#3a3f47"; INK = "#f2f2f2";
 
@@ -58,12 +61,15 @@ module outline2d() offset(r = -2) offset(r = 2) union() {            // stadium 
     hull() for (s = [-1, 1]) translate([s * port_x, 0]) circle(d = pill_d);
     translate([bump[0] + 6, 0]) offset(r = 6) square([bump[1] - bump[0] - 12, bump[2] - 6]);
 }
-module void2d() offset(r = smooth) offset(r = -2 * smooth) offset(r = smooth) polygon([   // the waste's path
-    [cx - chute_w/2, top], [cx + chute_w/2, top], [cx + chute_w/2, y_b],
-    [cx + throat/2, y_b - (chute_w - throat)/2], [cx + throat/2, y_end - 20],
-    [cx - throat/2, y_end - 20], [cx - throat/2, y_b - (chute_w - throat)/2], [cx - chute_w/2, y_b]]);
+function side(s, air) = concat(                                      // one side of the waste's path, top to bottom
+    [[cx + s * chute_w/2, top]],
+    air ? [[cx + s * chute_w/2, y_f + air], [cx + s * (mouth/2 + air), y_f + air], [cx + s * (mouth/2 + air), y_f]] : [[cx + s * chute_w/2, y_f]],
+    [[cx + s * mouth/2, y_f], [cx + s * throat/2, y_door + lead], [cx + s * throat/2, y_end - 20]]);
+function path(air) = concat(side(1, air), [for (i = [len(side(-1, air)) - 1 : -1 : 0]) side(-1, air)[i]]);
+// the cut runs out along the floor's top (through air) so the floor rounds over into the slope
+module void2d() offset(r = smooth) offset(r = -2 * smooth) offset(r = smooth) polygon(path(2 * smooth + 2));
 module foot2d() intersection() {
-    offset(delta = foot_wall) void2d();
+    offset(r = foot_wall) polygon(path(0));
     translate([cx - 60, y_end]) square([120, y_b + W - y_end]);
 }
 module footprint2d() { outline2d(); foot2d(); }
@@ -72,7 +78,7 @@ module walls2d() difference() {
         difference() { outline2d(); offset(delta = -W) outline2d(); }
         for (s = [-1, 1]) {                                                                               // chute ribs
             xi = cx + s * chute_w/2; xo = xi + s * slat[0];
-            for (i = [0 : slat[3] - 1]) let(y = rib_y - i * slat[1])
+            let(y = y_f + slat[1])
                 polygon([[xi, y], [xi, y + slat[2]], [xo, y + slat[2] + slat[0]], [xo, y + slat[0]]]);
             translate([min(xi, xi + s * W), rib_y]) square([W, top - rib_y + e]);
         }
@@ -127,13 +133,14 @@ module section() {
     color(TEAL) linear_extrude(0.7) projection(cut = true) translate([0, 0, -D/2]) door();
     color(INK) translate([0, 0, 1]) linear_extrude(0.2) {
         dim([cx - chute_w/2, -31], [cx + chute_w/2, -31], 0, str(chute_w, " between ribs"));
-        translate([cx + 34, -20]) text(str(slat[3], " slats a side: ", slat[1], " pitch, ", slat[2], " thick"), size = 2.8, valign = "center", font = "DejaVu Sans:style=Bold");
+        dim([cx - mouth/2, y_f + 4], [cx + mouth/2, y_f + 4], 0, str(mouth, " mouth"));
+        translate([cx + 42, -16]) text(str("one fin a side: ", slat[0], " run, ", slat[2], " thick"), size = 2.8, valign = "center", font = "DejaVu Sans:style=Bold");
         dim([cx - throat/2, y_door + 3], [cx + throat/2, y_door + 3], 0, str(throat, " throat"));
-        dim([cx + 32, y_door], [cx + 32, y_b], 0, str(recess, " recess: pill line to door"));
-        dim([cx + 32, y_end], [cx + 32, y_door - slot_t], 0, str(stub, " stub"));
+        dim([cx + 50, y_door], [cx + 50, y_b], 0, str(recess, " recess: pill line to door"));
+        dim([cx + 50, y_end], [cx + 50, y_door - slot_t], 0, str(stub, " stub"));
         dim([cx - foot_wall - throat/2, y_end - 4], [cx + foot_wall + throat/2, y_end - 4], 0, str(throat + 2 * foot_wall, " outside"));
         translate([cx - 30, y_door - slot_t/2]) text(str("door ", door_t, " in a ", slot_t, " slot, ", groove, " into each wall"), size = 2.8, halign = "right", valign = "center", font = "DejaVu Sans:style=Bold");
-        translate([cx - 30, y_b + 5]) text("pill's bottom line", size = 2.8, halign = "right", font = "DejaVu Sans:style=Bold");
+        translate([cx - 46, y_b + 5]) text("pill's bottom line", size = 2.8, halign = "right", font = "DejaVu Sans:style=Bold");
     }
 }
 
