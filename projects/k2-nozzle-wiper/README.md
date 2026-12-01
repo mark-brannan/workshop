@@ -176,6 +176,31 @@ The part sits in a recess in the lip, below the lip on both sides: "the assembly
 
 The model on main still has the interim front end: the screw wall alone over the forward wall, then a deck grown at 45° and a 3 x 3 gusset.
 
+## The chute stand-in (agent, 2026-12-01, every number pencil)
+
+![the part seated on the chute stand-in](out/seated.png)
+
+`chute_standin()` in `model.scad`, drawn from what is known and nothing else. `part="chute"` builds it alone; `with_chute=true` adds it to the assembly.
+
+| Piece | Drawn | From |
+|---|---|---|
+| Lip the jaws pinch | 3.6 thick, its outer face against the back jaw | owner, dial calipers: "a little over 3.5 mm" |
+| Cut-out the part rests in | floor at the model's Z 0, 3.1 below the main edge, 20.4 long, the 20.0 part midway | photo reads (Datum session) |
+| Forward wall, the post its corner | 3.5 thick, to the main edge, its outer face in line with the lip's, run 26 into the chute | owner: "~3 to 3.5mm (hard to measure)"; the run is drawn, not read |
+| Lip past the step | to the main edge, 10 drawn | photo read |
+| Inserts | 4.8 and 14.8 past the post's cut-out side, 3.9 below the floor | photo reads |
+
+Not drawn, unknown: the lip's corner radii, anything outside the chute past the forward wall, the chute's other walls, the slit in the lip, the slot with the metal pin.
+
+What seating the interim part on it shows (agent's read):
+
+| | |
+|---|---|
+| Forward wall | clears: 0.2 to the part's front end, 0.3 to the deck past it, the screw wall passing outside it |
+| Deck against the main edge | the deck's top is 2.0, the main edge 3.1: the deck lies 1.1 below the edge at both ends, the forward wall standing 1.1 over it |
+| Slot's closed end | the published fillet on the back jaw's side (0.3 across, 0.5 down) meets a lip drawn square-cornered: the part rides up to 0.5 high, or 0.3 off the jaw, unless the lip's corner is rounded. Flagged |
+| Screws | an M3 at each insert passes its pill with the part on the floor, at the pill's top end: the travel left is upward only, which is the way the part slides. Along the lip the inserts read 0.4 off the pills' centres, all of the pill's 0.4 side play |
+
 ## The datum (owner, 2026-12-01)
 
 "the front, right edge of the chute, at the same vertical height as the main edge of both edges of the chute (i.e. not the

@@ -9,6 +9,7 @@ import trimesh
 from shapely.geometry import Point, box
 from shop.overhang import flat_spans
 from shop.scad import build_scad, find_openscad
+from shop.testing import seated_overlap
 from shop.thinwall import section
 
 HERE = Path(__file__).parent
@@ -227,3 +228,45 @@ def test_the_raised_spring_grows_from_the_front_jaws_chute_face_and_hangs_clear_
     # the tap pills stop 0.9 short of the chute face: the root stands on whole jaw there
     for z in (5.0, 15.0):
         assert solid_at(b, MID, 3.45 + 1.3, z) and not solid_at(b, MID, 2.6 + 1.3, z)
+
+
+# print pose back to installed: the turn a hand makes, undone
+INSTALLED = "rotate([0, -90, 0]) translate([-9, -1.3, -20])"
+
+
+@pytest.fixture(scope="module")
+def chute(tmp_path_factory):
+    d = tmp_path_factory.mktemp("chute")
+    for f in ("model.scad", "ref_mount.stl", "ref_spring.stl"):
+        (d / f).write_bytes((HERE / f).read_bytes())
+    scad = (d / "model.scad").read_text()
+    assert 'part = "print";' in scad
+    (d / "model.scad").write_text(scad.replace('part = "print";', 'part = "chute";'))
+    return trimesh.load(build_scad(d / "model.scad", d, "chute", render=False)["stl"])
+
+
+def test_the_part_seats_on_the_chute_stand_in(built, chute, tmp_path):
+    # lip, cut-out, forward wall, the lip past the step: the printed part shares their space in one place only, the published
+    # fillet in the slot's closed end on the back jaw's side (0.3 across, 0.5 down, the part's length), against a lip drawn
+    # square-cornered. 0.02 up: the deck is drawn 0.01 into the slot's closed end.
+    shared = seated_overlap(tmp_path, chute, wiper_of(built["stl"]), "translate([0, 0, 0.02]) " + INSTALLED)
+    assert shared < 0.2
+    assert seated_overlap(tmp_path, chute, wiper_of(built["stl"]), "translate([0, 0, 0.5]) " + INSTALLED) < 0.001
+
+
+def test_the_stand_in_is_the_chute_as_read(chute):
+    # installed frame: the cut-out's floor Z 0, 20.4 long about the 20.0 part; the main edge 3.1 up; the lip 3.6 from Y -4.0
+    assert chute.bounds[1][2] == pytest.approx(3.1, abs=0.01)
+    assert solid_at(chute, 10, -2.0, -0.2) and not solid_at(chute, 10, -2.0, 0.2)     # the cut-out's floor
+    assert solid_at(chute, -1.0, -2.0, 2.9) and solid_at(chute, 21.0, -2.0, 2.9)       # the post, and past the step
+    assert not solid_at(chute, 10, -0.2, -5) and not solid_at(chute, 10, -4.2, -5)     # the lip, 3.6
+    assert solid_at(chute, -2.0, 15, 2.9) and not solid_at(chute, 2.0, 15, -5)         # the forward wall runs into the chute
+
+
+@pytest.mark.parametrize("x", [4.6, 14.6])
+def test_an_m3_at_each_insert_passes_its_pill_with_the_part_resting_on_the_floor(built, x):
+    # inserts 4.8 and 14.8 past the post's cut-out side (X -0.2), 3.9 below the floor: photo reads. 1.45: an M3's shank, just under
+    m = wiper_of(built["stl"])
+    for dx, dz in ((0, 0), (-1.45, 0), (1.45, 0), (0, 1.45), (0, -1.45)):
+        ix, iy, iz = x + dx, -6.0, -3.9 + dz           # in the back jaw
+        assert not solid_at(m, iz + 9, iy + 1.3, 20 - ix)

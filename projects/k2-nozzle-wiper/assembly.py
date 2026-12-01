@@ -1,6 +1,7 @@
 """The pictures for the README, drawn from model.scad: `shop build` runs this after the meshes.
 
 out/assembly.png  as installed, props off, with the PTFE tube (white) and the brass brush (dark head, brass bristles)
+out/seated.png    the same, seated on the chute stand-in (grey; the inserts brass)
 """
 
 import tempfile
@@ -19,6 +20,12 @@ SHOTS = [
     ("From above: chute side at the top", "10,-18.1,160"),
     ("The other side: the clear run in front of the mount screws", "-80,-95,60"),
 ]
+SEATED = [   # the front end, X 0, is where the chute's forward wall stands
+    ("Front end, from outside the chute: the screw wall beside the forward wall", "-55,-75,45"),
+    ("Front end, from inside the chute: the forward wall, the gap, the deck past it", "-55,60,45"),
+    ("From above: chute side at the top, the forward wall on the left", "10,-18.1,160"),
+    ("Along the lip from the front end: the part in the cut-out, below the main edge", "-150,-4,6"),
+]
 SIZE = (1000, 760)
 BG = (29, 31, 33)
 
@@ -29,16 +36,16 @@ def shoot(osc, out, eye, defines=()):
             f"--camera={eye},{AT}", "--viewall", *d)
 
 
-def sheet(osc, path, defines=()):
+def sheet(osc, path, defines=(), shots=SHOTS):
     font = ImageFont.load_default(26)
     with tempfile.TemporaryDirectory() as tmp:
-        pngs = [Path(tmp) / f"{i}.png" for i in range(len(SHOTS))]
+        pngs = [Path(tmp) / f"{i}.png" for i in range(len(shots))]
         with ThreadPoolExecutor(4) as pool:
-            for j in [pool.submit(shoot, osc, p, s[1], defines) for p, s in zip(pngs, SHOTS)]:
+            for j in [pool.submit(shoot, osc, p, s[1], defines) for p, s in zip(pngs, shots)]:
                 j.result()
         img = Image.new("RGB", (2 * SIZE[0], 2 * (SIZE[1] + 44)), BG)
         draw = ImageDraw.Draw(img)
-        for i, (p, s) in enumerate(zip(pngs, SHOTS)):
+        for i, (p, s) in enumerate(zip(pngs, shots)):
             x, y = (i % 2) * SIZE[0], (i // 2) * (SIZE[1] + 44)
             img.paste(Image.open(p).convert("RGB"), (x, y + 44))
             draw.text((x + 16, y + 8), s[0], fill=(240, 240, 240), font=font)
@@ -50,4 +57,5 @@ def sheet(osc, path, defines=()):
 if __name__ == "__main__":
     osc = OpenSCAD()
     sheet(osc, HERE / "out" / "assembly.png")
+    sheet(osc, HERE / "out" / "seated.png", ("with_chute=true",), SEATED)
     osc.cleanup()
