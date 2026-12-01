@@ -32,7 +32,7 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
 | Slot over the lip | slip, loose; the screws close it | 4.0, pencil (published 3.0 was too narrow) | too wide: nothing. Too narrow: a reprint |
-| Mount screws | through 3.25 countersunk, self-tapped 2.8, as published | 10 apart (stock K2 Plus wiper's slots: ~10.05, owner), 6.2 below the lip's top, pencil | no slack in the tapped holes: a reprint |
+| Mount screws | vertical pills as on the stock wiper: through 3.45 countersunk, self-tapped 2.8, 2.0 of travel | 10 apart (stock K2 Plus wiper's slots: ~10.05, owner), 6.2 below the lip's top, pencil | too short: the part sits where the published holes put it |
 | Tube between its ears | held by an M2 in the bore at each end | 16.0 bay, 2.05 holes, as published | loose: one M2 x 20 right through |
 | Tube height | sprung against the nozzle | as published: axis 0.8 below the slot's closed end, 10.75 out | the spring takes a millimetre either way |
 | Spring's give | published: "initially quite strong", softens after a few prints, 150 hours in PETG; no number | legs 1.45 thick, as published | too stiff: the reserve spring; a reprint |

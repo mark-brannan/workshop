@@ -4,6 +4,10 @@
 // Installed: X along the lip and the tube, +Y the chute side, Z up, Z 0 the slot's closed end. Printed on its end, X up.
 // parts: nozzle-wiper
 /* [Mount] */
+screw_slot_w = 3.45;   // the mount screws' pills, across: the stock K2 Plus wiper's slots (parts.md)
+screw_travel = 2.0;    // up and down the lip the part may slide on its screws, centred on the published holes
+screw_tap_w = 2.8;     // the front jaw's self-tapped holes, as published, drawn out the same
+screw_cs_d = 6.5;      // countersink, as published
 slot_w = 4.0;        // slot over the lip (published 3.0 was too narrow)
 /* [Brush: head 40 long, 10.5 wide, 7.4 thick; bristles 32 long, 8 wide, 14 tall (owner, 2026-11-30)] */
 // The head lies along the wipe and slides in from the open end; it is left uncut and stands out past the channel.
@@ -78,6 +82,16 @@ module published() { core(); ears(); if (with_props) props(); }
 module installed() translate([ref_len, -ref_front, -ref_top]) rotate([0, 0, 180]) rotate([90, 0, 0]) children();   // a turn, never a mirror
 
 module tear(d) hull() { circle(d = d); translate([d / 2 * 1.414 - 0.01, 0]) square(0.01); }   // point toward +X, up in print
+// The mount screws run in vertical pills, as on the stock wiper, not round holes. Published frame: the screw along Z, the pill
+// along Y (installed Z).
+screw_at = [[5, 17.75], [15, 17.75]];   // from the published mesh
+cs_face = ref_back - grow;              // the back jaw's outer face, moved with it
+module pill(w) hull() for (s = [-1, 1]) translate([0, s * screw_travel / 2]) circle(d = w);
+module screw_slots() for (p = screw_at) translate([p[0], p[1], 0]) {
+    translate([0, 0, cs_face - 0.1]) linear_extrude(cut - cs_face + 0.1) pill(screw_slot_w);   // through the back jaw
+    translate([0, 0, cut - 0.01]) linear_extrude(ref_front + 4.4 - cut) pill(screw_tap_w);       // into the front jaw, through its face at 4.2
+    hull() for (s = [-1, 1]) translate([0, s * screw_travel / 2, cs_face - 0.1]) cylinder(d1 = screw_cs_d + 0.2, d2 = 0, h = (screw_cs_d + 0.2) / 2, $fn = 40);
+}   // 40 facets: at 96 the cone lies almost on the published countersink's facets and the union does not close
 jaw_t = -ref_back - ref_slot + ref_front;   // the back jaw, 3.8
 box_z0 = floor_z - base_t;
 slot_x = (ref_len - head_slot[0]) / 2;
@@ -104,7 +118,7 @@ trim_to = 4.25;      // installed Y: the tall end wall reaches 4.0; the spring a
 module deck() translate([0, back_y, -0.01]) cube([ref_len, -back_y + 2.0, deck_top + 0.01]);   // into the front jaw's flat top, past its rounded edge
 module above_deck() translate([-1, -50, deck_top]) cube([ref_len + 2, 50 + trim_to, 10]);
 
-module wiper() difference() { union() { installed() published(); trough(); deck(); } above_deck(); }
+module wiper() difference() { union() { installed() published(); trough(); deck(); } above_deck(); installed() screw_slots(); }
 
 // Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) in its channel, bristles up.
 module tube_standin() installed() translate([ear_t, ref_tube[0], ref_tube[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
