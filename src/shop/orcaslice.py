@@ -35,7 +35,7 @@ from . import orcacheck
 SETTINGS = "Metadata/project_settings.config"
 ITEM = re.compile(r"<item\b[^>]*>")
 CHECK = ("printer_settings_id", "print_settings_id", "filament_settings_id", "filament_type",
-         "curr_bed_type", "layer_height", "nozzle_temperature =", "total filament used [g]")
+         "curr_bed_type", "brim_type", "brim_width", "layer_height", "nozzle_temperature =", "total filament used [g]")
 
 
 def read_settings(threemf: Path) -> dict:
