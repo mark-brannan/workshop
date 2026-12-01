@@ -32,12 +32,25 @@ floor_z = ref_tube[0] - ref_top + tube_d / 2 + tips_over_tube - 14 - 7.4;   // h
 module big(z0, z1) translate([-1, -50, z0]) cube([ref_len + 2, 100, z1 - z0]);
 module ref_mount() import("ref_mount.stl", convexity = 10);
 
-module published() {   // in the published frame, the slot widened by moving the back jaw
+module core() {   // in the published frame, the slot widened by moving the back jaw
     import("ref_spring.stl", convexity = 10);
     intersection() { ref_mount(); big(cut, 50); }
     translate([0, 0, cut]) scale([1, 1, (grow + 0.02) / 0.5]) translate([0, 0, -cut]) intersection() { ref_mount(); big(cut - 0.5, cut); }   // the end walls, drawn out across the wider slot
     translate([0, 0, -grow]) intersection() { ref_mount(); big(ref_back, cut); }
 }
+// The published part's inner spring loops, tube ears and end walls exist only at each end, so on its end the upper ones would start
+// in mid-air. Each gets a thin hollow prop standing on its twin below, stopping one layer short of it: snap at the top, cut at the foot.
+prop_gap = 0.2;
+module at(x) projection(cut = true) translate([0, 0, x]) rotate([0, 90, 0]) core();   // the outline at one station along the tube
+module outer2d() offset(delta = 0.25) offset(delta = -0.55) children();   // 0.3 clear of everything beside it; nothing under one line survives
+module shell2d() difference() { outer2d() children(); offset(delta = -0.9) outer2d() children(); }
+module prop(x0, x1) translate([x1 + 0.05, 0, 0]) rotate([0, -90, 0]) linear_extrude(x1 + 0.05 - x0 - prop_gap) shell2d() children();   // print Z is the far end of X: fused at x1, the gap at x0
+module props() {
+    prop(1.3, ref_len - 1.3) difference() { at(0.6); at(1.6); }   // end walls
+    prop(2.0, ref_len - 2.0) difference() { at(1.6); at(2.5); }   // tube ears
+    prop(3.0, ref_len - 3.0) difference() { at(2.5); at(ref_len / 2); }   // inner spring loops
+}
+module published() { core(); props(); }
 module installed() translate([ref_len, -ref_front, -ref_top]) rotate([0, 0, 180]) rotate([90, 0, 0]) children();   // a turn, never a mirror
 
 module tear(d) hull() { circle(d = d); translate([d / 2 * 1.414 - 0.01, 0]) square(0.01); }   // point toward +X, up in print
