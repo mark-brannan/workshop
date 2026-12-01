@@ -59,6 +59,43 @@ The lines below are the owner's unless marked.
 - Whether the chute goes to the side (agent, from the meshes): the chute hole spans x 18 to 64 and a 101 mm
   dome over the right port starts at x 54.4, so a straight drop meets the dome by about 10 mm; 1503481's cover
   jogs to x 0 to 48.5 for that. The risers (x 73.5 to 136.5) are clear of a straight drop.
+- 2026-11-30, on concept 2: "B is preferred. I dont want dome-like structures. Keep in mind that we want to
+  print...flat? On at least one side right? It would seem like a simple design if this was all one piece that
+  could print flat on its back. There might be other alternatives however."
+- Concept 3 (`out/rear-exhaust-concept-3.png`, agent's drawings, neither chosen): shape B with no domes, 56 deep.
+  B1 prints with its outer face on the bed and its open side up, so the shell has no ceiling: a flat face, a
+  stadium outline with a bump over the chute hole, magnet pockets open on the rim, and the chute as two ribs
+  the printer's panel closes. B2 prints with the seal face on the bed, so the outer face is a 45 degree roof.
+  In both, an outlet lying flat on the bed would need a ceiling, so each outlet is its own sleeve printed on
+  end, carrying the lid, dropped into a notch from the open side; the chute's round collar likewise.
+- Pencil (agent): the panel is solid between the two fan grilles. If it is open there, B1's chute needs a flat
+  cover plate of its own: one more part, no reprint of the shell.
+- 2026-11-30, on concept 3: the shell prints with the flat face of B1 on the bed ("what I was calling back I
+  meant what we see when facing the back, i.e. the flat face of B1"). "I would still consider printing it as
+  one piece and using snap off fin supports or something simple for the rectangular overhang. There may be
+  alternatives, it's a minor point right now and we could defer to later design session."
+- 2026-11-30: "for now I would assume the panel is solid between the fan grills (or, indeed, even if there are
+  any holes there I expect that they open into the same chamber/space as the other fans)"; the owner will
+  double check.
+- 2026-11-30, asked: "Could we design a mechanism to easily switch between chute open and chute/chamber closed?
+  Or a small area at the bottom of the pill shape where waste material from a few print jobs at a time can
+  collect, with a trap door or sliding door closed to retain heat?"
+- Drawn in answer (`out/rear-exhaust-concept-3-door.png`, agent's proposal, not accepted yet): one flat door
+  at the chute's foot, slid in through the flat face on grooves in the two chute ribs. In, the foot is a closed
+  pocket of about 200 cm3 (46 x 53 x 81, from the mesh numbers); pulled, the chute runs through to the collar.
+  Its grooves stand upright in the print, so they need no support. Waste per job is unmeasured.
+- 2026-11-30: "Yes, slide door, but I see the need for a slight depression before waste meets the door."
+  The owner's sketch:
+
+  ```
+  ____    ____ ( bottom of pill)
+      \  /       (small recess, rounded? smoothed?)
+      ----        (door)
+  ```
+
+  Read as (agent): the door sits a little below the pill's bottom line, at the foot of a short recess that
+  narrows to it. Drawn first with smoothed 45 degree sides (agent's default). With the flat face on the bed
+  the recess's sides stand upright in the print, so any slope prints without support.
 
 Read from the 1503481 meshes this session (agent): the parts sit in assembly coordinates. Each duct spans
 z 23 to 79 and y -50.6 to 80; the chute cover runs from y 74 down the body's face to y -50.6. So in the model
