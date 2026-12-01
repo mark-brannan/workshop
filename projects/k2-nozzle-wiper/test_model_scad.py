@@ -98,7 +98,7 @@ def in_recess(p):   # published frame: within the ears, drawn out to a 6.7 disc 
 
 
 # What starts in mid-air on end, in print x, y: the probe, the height its underside starts at, the prop's gap below it.
-BARE = 7298   # mm3, the part as used, round screw holes (was 5153: +545 the filled recesses, boxed trough and seam fill; +383 the full-disc ears and full-length hairpin; +151 the deck; +1671 the brush channel along the wipe with its full-height wall, for the boxed trough; +313 the wall up to the deck and the far wall, for the rail; -200 the keeper bar sunk into the jaw as a pocket; -783 the spring raised 3.8 and the channel 3.3 with it, so a shorter tall wall and back jaw carry-down, the ears capped, the far wall sloped, the published tap holes closed at the chute face; +37 the jaw's pocket filled, the brush's end butting the jaw's face)
+BARE = 7248   # mm3, the part as used, round screw holes (was 5153: +545 the filled recesses, boxed trough and seam fill; +383 the full-disc ears and full-length hairpin; +151 the deck; +1671 the brush channel along the wipe with its full-height wall, for the boxed trough; +313 the wall up to the deck and the far wall, for the rail; -200 the keeper bar sunk into the jaw as a pocket; -783 the spring raised 3.8 and the channel 3.3 with it, so a shorter tall wall and back jaw carry-down, the ears capped, the far wall sloped, the published tap holes closed at the chute face; +37 the jaw's pocket filled, the brush's end butting the jaw's face; -50 the channel floor raised 0.4 for the thinner head reading, 7.0)
 UPPER = {
     "tube ear": (10.6, 12.0, 18.0, 0.2),   # installed Z 1.6, below the M2 hole (published Y 21.8, raised 3.8)
 }
@@ -157,22 +157,22 @@ def test_the_channel_has_a_deck_high_wall_on_the_bed_a_low_far_wall_and_the_back
     m = trimesh.load(built["stl"])
     # print x is installed Z + 9, print y installed Y + 1.3, print z 20 - installed X. The floor is at x -8.7, the head's top at -1.3.
     y = -20.0   # clear of the screw
-    # the floor is at x -5.4 (installed Z -14.4: bristle tips 7.0, 2.0 over the tube's top 5.0), the head's slot up to 2.4
+    # the floor is at x -5.0 (installed Z -14.0: a 7.0 head's bristle tips 7.0, 2.0 over the tube's top 5.0), the head's slot up to 2.8
     assert solid_at(m, -0.7, y, 2.0)                                           # the wall, on the bed
     assert solid_at(m, 10.0, y, 2.0) and not solid_at(m, 10.6, y, 2.0)       # as tall as the deck, installed Z 1.3, and no taller
     assert not any(solid_at(m, -0.7, y, z) for z in (5.0, 10.0, 15.0))          # the head's slot
-    assert solid_at(m, 3.4, y, 5.0) and not solid_at(m, 3.4, y, 6.0)         # the lip over the head's shoulder, 1.0
+    assert solid_at(m, 3.8, y, 5.0) and not solid_at(m, 3.8, y, 6.0)         # the lip over the head's shoulder, 1.0
     # the far wall, its inner face a 45° slope from the slot's edge (installed X 4.45 at the floor) to 4.0 up at X 0.45
-    assert solid_at(m, -3.7, y, 17.5) and not solid_at(m, -3.2, y, 17.5)       # installed X 2.5: 1.95 up
-    assert solid_at(m, -1.6, y, 19.75) and not solid_at(m, -1.2, y, 19.75)     # out to the part's end, 4.0 up from the floor
-    assert not solid_at(m, -5.2, y, 15.8)                                      # installed X 4.2: the slope's foot, clear of the head
+    assert solid_at(m, -3.3, y, 17.5) and not solid_at(m, -2.8, y, 17.5)       # installed X 2.5: 1.95 up
+    assert solid_at(m, -1.2, y, 19.75) and not solid_at(m, -0.8, y, 19.75)     # out to the part's end, 4.0 up from the floor
+    assert not solid_at(m, -4.8, y, 15.8)                                      # installed X 4.2: the slope's foot, clear of the head
     # no pocket: the head's end butts the back jaw's flat face (installed Y -7.8), clear of the screw heads
     assert solid_at(m, 1.3, -6.0, 10.0)                                        # the jaw is solid where the pocket was, between the screws
     assert not any(solid_at(m, x, -8.0, 10.0) for x in (3.9, 2.8))             # no bar proud of the jaw's face
     assert solid_at(m, -2.9, -16.5, 2.0)                                       # no screw through the wall: the head is not pinched
-    # the back jaw and the channel's base are one, down to the base (installed Z -16.9), on both faces, clear of the countersink
+    # the back jaw and the channel's base are one, down to the base (installed Z -16.5), on both faces, clear of the countersink
     for y in (-6.0, -3.2):
-        assert all(solid_at(m, x, y, 19.5) for x in (-5.6, -6.5, -7.2, -7.7))
+        assert all(solid_at(m, x, y, 19.5) for x in (-5.2, -6.1, -6.8, -7.3))
 
 
 def test_3mf_holds_one_named_object(built):
