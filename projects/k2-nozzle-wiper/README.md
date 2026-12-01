@@ -13,7 +13,7 @@ screws, the brush where the silicone was.
 One PETG piece: [Printables 1739044](https://www.printables.com/model/1739044-k2-standard-filament-wiper-mod)
 (Paul Dryden, CC BY-NC 4.0, for the standard K2) with its spring and tube holder as published. The tube sits between two
 ears on a W spring, an M2 into its bore at each end. What differs from the published part: the slot over the lip is
-7.0, and closed over its whole length by one flat deck at the front jaw's top (the published jaws were tied only by an end wall
+4.0, and closed over its whole length by one flat deck at the front jaw's top (the published jaws were tied only by an end wall
 at each end, one 2 tall and one 4, with the slot open to the top between them); the shelf behind the back jaw gives way to a brush channel; the ears' screw-head recesses are filled, so the M2 heads
 sit proud and the bed side is flat. The brush lies along the wipe, uncut, on a floor the head's whole length (40.4), its near end butting the back jaw's flat
 face. The first 20 from the jaw is floor only: each mount screw sits on a top corner of the head's end, so the screws go in before
@@ -32,7 +32,7 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
-| Slot over the lip | loose; the screws clamp the back jaw to the wall's face, the slot's spare stays open on the chute side | 7.0, pencil: the wall is a "thicker, reinforced section" on newer chutes, thickness unread; published 3.0 was too narrow | too wide: nothing. Too narrow: a reprint, and the wall gauge says by how much |
+| Slot over the lip | slip; the screws clamp the back jaw to the wall's face, the slot's spare stays open on the chute side | 4.0, pen (owner, 2026-12-01): the comb's 4.0 slot is a slip fit over the wall and the 3.5 splays; dial calipers "a little over 3.5"; 7.0 was "too wide, by far", published 3.0 too narrow | too wide: nothing. Too narrow: a reprint, and the wall gauge says by how much |
 | Mount screws | vertical pills, 3.8 across, countersunk; axes from 4.0 to 11.5 below the slot's closed end (7.5 of travel); a millimetre scale between them on the head face, grooves at 4 to 11, wider at 5 and 10. The front jaw's self-tapped 2.8 pills are kept for a chute without inserts | 10 apart (stock slots ~10.05, owner); holes guessed 6.1 ± 0.7 below the edge, 7.0 ± 0.9 below the slot's closed end with the tube on the nozzle | the travel covers 3 below the guess and 4.5 above |
 | Tube between its ears | held by an M2 in the bore at each end | 16.0 bay, 2.05 holes, as published | loose: one M2 x 20 right through |
 | Tube height | sprung against the nozzle, set by touch | top 5.0 resting on the lip (`nozzle_z` 4.5 + `tube_press` 0.5), the published 1.2 raised 3.8; 6.0 more up the screws' pills | the travel and the spring take it |
@@ -46,7 +46,7 @@ The brush head keeps its 40 length: 20 in the channel, 20 standing out. The wipe
 
 ## Still to do on the printer, after the part fits
 
-The wipe has to reach from the tube to the brush, about 25 across the lip. Which `box.cfg` line that is, and which end
+The wipe has to reach from the tube to the brush, about 22 across the lip. Which `box.cfg` line that is, and which end
 moves, is unread: the two wipe lines are listed below.
 
 Pinning the wipe to the part (owner, 2026-12-01): when the stock wiper comes off for the test print's fit check, park the
@@ -133,6 +133,12 @@ how much, is not said yet: the comb felt 4.0 and the slot is 7.0.
 
 Tried: the part on the lip, the brush in its channel, the two together. Not tried: the screws, the driver's reach, the
 tube, the nozzle against either.
+
+The slot (owner, later the same day): "too wide, by far." The comb, again: "the third size (starting from smallest) fit
+the best (slip fit), with the 2nd being close but not quite and probably splaying the gauge slightly. Part of that width
+is possible heat insert screw threads. My dial calipers give me a little over 3.5 mm there." Pen: the wall where the part
+pinches it is a little over 3.5, and a printed 4.0 slot slips over it. For reference, not used by this design: "The chute
+wall to the side of that is 2.5mm and the forward chute wall is ~3 to 3.5mm (hard to measure)".
 
 On the brush's hold: "the brush friction fit feels pretty good, but the fins are adding friction as much as the actual
 measurement/width (a guess)". Pencil, a feel: the 11.0 x 7.8 channel is not proven by this hold.
@@ -229,19 +235,19 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
 
 ## Print
 
-- Sliced 2026-12-01 in ASA with the saved K2 Plus settings (0.20 Strength, borrowed from k2-spool-holder-mount): 54 min, 11.1 g, wiper and wall gauge together. The published part was run in PETG at 100 % infill.
+- Sliced 2026-12-01 in ASA with the saved K2 Plus settings (0.20 Strength, borrowed from k2-spool-holder-mount): 52 min, 10.8 g, wiper and wall gauge together (the 7.0 slot's part, as printed: 54 min, 11.1 g). The published part was run in PETG at 100 % infill.
 - Stands on its end, the tube's axis up, the end that faces the back of the chamber on the bed: the spring bends within its layers, not across them.
 - Overhangs: the published part's tube ears exist only at each end, so the upper one starts in mid-air (the W spring's inner
-  hairpin and the deck over the slot run the full length here, so they need none). It has a breakaway support modelled in
-  (`with_props`), standing on its twin below and stopping one layer short: snap at the top, cut at the foot. Under the upper
-  tube ear, a full disc here, seven fins across it, tied by a spine, each
-  head widening at 45° to the ear's outline. The fins' feet cross the lower ear's M2 hole (a 2 mm bridge); the screw clears it.
+  hairpin and the deck over the slot run the full length here, so they need none). It prints bare, with no support under it
+  (owner, 2026-12-01, in The test fit on the chute): a flat shelf 2.0 thick, about 3.4 out from the wall behind the tube and
+  7.2 across, 19 mm2 with nothing under it. Drips and defects there are expected. `shop build` flags it: 3.2 and 2.8
+  unsupported, one end free.
 - The cradle's bed-side wall lies on the bed. The front-side wall and its lip are uppermost: a flat overhang 7.8 out over the head's slot, on five breakaway fins one line (0.5) thick, 4 apart, that join the two walls; each stands on the bed-side wall and stops 0.2 under the upper one and 0.2 off the floor (owner: squared, symmetric, thin fins; file or sand after). `shop build` flags the spans between fins; Orca says "floating regions" of them.
 - Left: `shop build` flags the two self-tapped pills, 6 long now: each has a flat ceiling 3 out in print. A roof there would
   take away the face the screw bites; raised with the owner. Orca said "floating cantilever" of the props before the deck (not re-sliced
   since). Fins unproven in print.
 - Hardware: two M3 countersunk machine screws for the chute's inserts, x 6 (x 8 if the inserts run deep); the stock button heads would stand proud under the brush. Two M2 x 8 self-tapping or one M2 x 20 for the tube.
-- 7.2 cm3, of which 0.21 is fins; the part as used 7.0 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
+- 8.0 cm3, of which 0.22 is fins; the part as used 7.8 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
 
 ## Files
 

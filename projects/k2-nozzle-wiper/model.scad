@@ -14,7 +14,7 @@ pill_up = 2.25;        // the pills run this far above the published holes
 screw_tap_w = 2.8;     // the front jaw's self-tapped holes, as published, drawn out the same
 screw_cs_d = 6.5;      // countersink, as published
 tap_wall = 0.9;        // two lines left between the self-tapped pills' ends and the front jaw's chute face
-slot_w = 7.0;        // slot over the lip: the wall is a thicker, reinforced section on newer chutes, thickness unread (README); the screws clamp the back jaw to its outer face, so spare width costs nothing
+slot_w = 4.0;        // slot over the lip. Pen (owner, 2026-12-01): the wall is "a little over 3.5 mm" by dial calipers and the wall gauge's 4.0 slot slips over it; 7.0 was "too wide, by far". The screws clamp the back jaw to the wall's outer face
 /* [Brush: head 40 long, 10.5 wide, 7.4 thick; bristles 32 long, 8 wide, 14 tall (owner, 2026-11-30). Head again, 2026-12-01: width 10.5, "varies by ~.3mm at least"; thickness ~7] */
 // The head lies along the wipe, uncut, in a cradle (brush-head-holder session, owner 2026-12-01): floor, a wall each long side with a
 // lip over the head's top edges, the far end open so the head slides in; its near end butts the back jaw's face. Held by friction.
@@ -30,7 +30,7 @@ keeper_inset = 0;    // no pocket: the head's end butts the back jaw's flat face
 base_t = 2.5;
 tips_over_tube = 2.0;   // bristle tips above the tube's top: at least 2 (owner)
 /* [Print] */
-with_props = true;   // breakaway props under the upper tube ear; false shows the part as it is used
+with_props = true;   // the breakaway fins across the brush cradle; false shows the part as it is used
 part = "print";      // [print, assembly] assembly: as installed, with the tube and the brush it holds
 /* [Read from the published mesh, in its own frame] */
 ref_len = 20;        // along the tube
@@ -72,35 +72,16 @@ module core() {   // in the published frame, the slot widened by moving the back
     translate([0, 0, -grow]) intersection() { ref_mount(); big(ref_back, cut); }
     for (p = screw_at) translate([p[0], p[1], ref_front + jaw_front - tap_wall - 0.1]) cylinder(d = screw_tap_w + 0.2, h = tap_wall + 0.1, $fn = 40);   // the published tap holes closed at the chute face
 }
-// The published tube ears exist only at each end, so on its end the upper one starts in mid-air: it gets breakaway fins.
-prop_t = 0.9;        // two lines
-prop_fuse = 0.05;    // into the twin it stands on
+// The published tube ears exist only at each end, so on its end the upper one starts in mid-air. It prints bare, with no
+// support under it (owner, 2026-12-01: the fins there could not be got out without damaging the part).
 recess = [23.25, 11.13];  // the ears' M2 hole, from the published mesh
 ear_r = 3.35;        // the ears drawn out to a full disc
 ear_t = 2.0;         // as published
-cap_pub = ear_top - rise + ref_top;   // the ears' cap, in the published frame before the lift
-module props() {
-    fins(ref_len - 2.0, 2.0, 0.2, [[8.2, 21.95, 24.55], [8.9, 21.3, 25.2], [10.05, 20.6, 25.9], [11.2, 20.4, 26.1], [12.35, 20.65, 25.85], [13.5, 21.45, 25.05], [14.0, 21.85, 24.65]], 22.4, 24.75, 23.6);   // tube ear: seven fins and a spine
-}
-// Breakaway fins: each [z, ya, yb] is a fin across Y at z, its head spanning ya..yb just inside the feature's underside; it narrows
-// at 45° to its foot (y0..y1, inside the twin it stands on) and stops a layer short of the feature. A spine at ys ties them.
-// It runs from under toward foot, either way along X.
-module fins(under, foot, gap, fs, y0, y1, ys) {
-    s = sign(foot - under);
-    run = abs(foot - under) - gap + prop_fuse;
-    translate([under + s * gap, 0, 0]) rotate([90, 0, 90]) {
-        for (f0 = fs) let (f = [f0[0], f0[1], min(f0[2], cap_pub - 0.5)], a = max(y0, f[1]), b = min(y1, f[2]), d = max(a - f[1], f[2] - b, 0.01)) {
-            hull() { translate([f[1], f[0] - prop_t / 2, s > 0 ? 0 : -0.01]) cube([f[2] - f[1], prop_t, 0.01]); translate([a, f[0] - prop_t / 2, s > 0 ? d : -d - 0.01]) cube([b - a, prop_t, 0.01]); }
-            translate([a, f[0] - prop_t / 2, s > 0 ? d : -run]) cube([b - a, prop_t, run - d]);
-        }
-        translate([ys - prop_t / 2, fs[0][0], s > 0 ? 1.2 : -run]) cube([prop_t, fs[len(fs) - 1][0] - fs[0][0], run - 1.2]);
-    }
-}
 // The published ears are flat-topped, with a 1.0 deep screw-head recess at each end. Here each is a full disc round the M2 hole,
 // for strength, with no recess: the heads sit proud and the bed side is flat. Each is capped flat 0.2 under the tube's top
 // (ear_cap()), 0.7 over the M2 hole.
 module ears() for (x = [0, ref_len - ear_t + 0.02]) translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(ear_t - 0.02) translate(recess) difference() { circle(r = ear_r, $fn = 64); circle(d = 2.05, $fn = 48); }
-module published() { core(); lift() ears(); if (with_props) lift() props(); }
+module published() { core(); lift() ears(); }
 module installed() translate([ref_len, -ref_front, -ref_top]) rotate([0, 0, 180]) rotate([90, 0, 0]) children();   // a turn, never a mirror
 
 // The mount screws run in vertical pills, as on the stock wiper, not round holes. Published frame: the screw along Z, the pill
