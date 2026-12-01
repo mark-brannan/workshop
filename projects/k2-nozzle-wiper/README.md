@@ -8,28 +8,31 @@ This variant drops the silicone. A variant that keeps the silicone beside the br
 Along the wipe, as the stock wiper is laid out (owner): the chute, the tube where the metal blade was, the lip with its two
 screws, the brush where the silicone was.
 
-One ASA piece. A slot sits over the lip and two screws clamp it. On the chute side the tube lies along the lip in a clip
-on the end of a leaf spring, so what the nozzle sheds falls in the chute: the nozzle glances over the tube's round top and the
-spring takes up the height. The spring is one leaf, 0.9 thick and 25 wide, with a single 6 radius bend. Past the lip the
-brush head stands upright in an open trough against the back jaw, pinched by one M3 screw; it lifts out from above, and
-with it out the mount screws are reachable.
+One PETG piece: [Printables 1739044](https://www.printables.com/model/1739044-k2-standard-filament-wiper-mod)
+(Paul Dryden, CC BY-NC 4.0, for the standard K2) with its spring and tube holder as published. The tube sits between two
+ears on a W spring, an M2 into its bore at each end. Two things differ from the published part: the slot over the lip is
+4.0, and the shelf behind the back jaw gives way to a brush trough. The brush head stands upright in the trough, pinched
+by one M3 screw; it lifts out from above, and with it out the mount screws are reachable.
 
-Mount and tube position are pencil, from a published part for the K2,
-[Printables 1739044](https://www.printables.com/model/1739044-k2-standard-filament-wiper-mod) (Paul Dryden, CC BY-NC 4.0;
-`ref_k2_filament_wiper.stl`), with the slot widened. This print is the first fit test (owner's call): no gauge.
+This print is the test and the gauge (owner, 2026-11-30). Held in reserve: a spring more like Bambu's, a different slot
+width, different hole spacing.
+
+Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wiper.stl`; its two shells are
+`ref_mount.stl` and `ref_spring.stl`).
 
 ## Fits, and what a millimetre of error does
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
 | Slot over the lip | slip, loose; the screws close it | 4.0, pencil (published 3.0 was too narrow) | too wide: nothing. Too narrow: a reprint |
-| Mount screws | through 3.6, self-tapped 2.8 | 10 apart, 6.2 below the lip's top, pencil | no slack in the tapped holes: a reprint |
-| Tube in its clip | light snap; one M2 pins the bore | 4.0 tube, pencil | loose: the M2 holds it. Tight: open `clip_open` |
-| Tube height | sprung against the nozzle | axis 0.3 below the lip's top, 11 out, pencil | the spring takes a millimetre either way |
-| Spring's give | about 6 N per mm pressed down, 1 along the wipe, at 2 GPa (PETG, ASA); 0.6 % strain per mm down (curved-beam estimate, not a test) | leaf 0.9 thick, pencil | too stiff or too soft: `spring_t`, the leaf's width, `spring_r`; a reprint |
+| Mount screws | through 3.25 countersunk, self-tapped 2.8, as published | 10 apart, 6.2 below the lip's top, pencil | no slack in the tapped holes: a reprint |
+| Tube between its ears | held by an M2 in the bore at each end | 16.0 bay, 2.05 holes, as published | loose: one M2 x 20 right through |
+| Tube height | sprung against the nozzle | as published: axis 0.8 below the slot's closed end, 10.75 out | the spring takes a millimetre either way |
+| Spring's give | published: "initially quite strong", softens after a few prints, 150 hours in PETG; no number | legs 1.45 thick, as published | too stiff: the reserve spring; a reprint |
 | Brush head in its trough | slip, pinched | trough 11.0 for a 10.5 head (owner) | the pinch screw takes it up |
 | Bristle tips | 0.7 above the tube's top | head 7.4 + bristles 14 (owner, both ~) | low: shim under the head. High: trim the bristles |
-| Room past the lip | "there is depth" (owner) | trough floor 19 below the lip's top, 17 back from it | less than that: a reprint with a shallower trough and cut bristles |
+| Front jaw's top edge | published; stands 1.3 above the slot's closed end, 0.1 above the tube's top | on the wipe line between tube and brush | the nozzle rubs it: file it down |
+| Room past the lip | "there is depth" (owner) | trough floor 19.5 below the slot's closed end, 20.8 back from the lip's front face | less than that: a reprint with a shallower trough and cut bristles |
 
 The brush head is cut to 25 or less along its 40 length, the easy direction (owner).
 
@@ -71,12 +74,13 @@ moves, is unread: the two wipe lines are listed below.
 
 ## Print
 
-- Plain ASA; the fit test prints in it (owner, 2026-11-30). The part lives in a 50 °C chamber, and ASA-CF makes the leaf about twice as stiff and snaps near 2 % strain (typical figures, no datasheet read).
-- Sliced as Generic ASA, 0.20 Strength, High Temp Plate, bed 90, nozzle 260, chamber 50: 7.25 g, 38 min, on the printer as `k2-nozzle-wiper_ASA_38m.gcode`.
-- Stands on its end: every wall is an extrusion along the print's Z, and the spring bends within its layers, not across them.
-- Overhangs: none flat. The screw holes are point-up; the far rest closes over the slot as a 45° roof.
-- Hardware: two mount screws (M3 self-tapping, length unproven), one M2 x 8 self-tapping for the tube, one M3 for the brush.
-- 7.1 cm3.
+- PETG, 100 % infill, as the published part was run. The 3MF's saved slicer settings are still the ASA ones: not re-sliced.
+- Stands on its end, the tube's axis up: the spring bends within its layers, not across them.
+- Overhangs, not yet held: the published part's inner spring loop and far tube ear exist only at each end, so the upper
+  ones start in mid-air; the upper end wall spans the 17.4 pocket. `shop build` flags 4.0 flat spans and Orca a floating
+  cantilever. No support plan yet; not ready to print.
+- Hardware: two mount screws (M3 self-tapping, length unproven), two M2 x 8 self-tapping or one M2 x 20 for the tube, one M3 for the brush.
+- 5.2 cm3 (the published part: 4.3).
 
 ## Files
 
