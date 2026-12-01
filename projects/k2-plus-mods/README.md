@@ -23,6 +23,36 @@ Machine facts (fan map, tach channels, addresses): [printer-notes.md](printer-no
 | 6 | Moonraker into Home Assistant | printer entities show in HA | remove the integration | two-way |
 | 7 | Full Rcpilot33 install, then the Cartographer probe | — | factory reset | **one-way: needs a factory reset, 1.1.7.0 untested upstream. Stop and confer.** |
 
+## Access: getting into the printer
+
+The printer is `root@192.168.0.190`. SSH takes keys only (password login off since 2026-11-30); adbd is off.
+The root password is for the touchscreen or a console, not SSH. It is in sops, in `~/home-automation/printer.sops.yaml`
+under `k2plus_root_password`. Read it: `cd ~/home-automation && sops -d --extract '["k2plus_root_password"]' printer.sops.yaml`.
+Change it: `ssh -t root@192.168.0.190 passwd`, then `cd ~/home-automation && sops printer.sops.yaml`, edit the line, commit.
+A second printer gets its own key in that file (`<name>_root_password`).
+
+**Add a box (laptop, Mac mini, a Pi).** A new box cannot add itself; a box that already has a key does it.
+
+1. On the new box, make a key and print its public half: `ssh-keygen -t ed25519 && cat ~/.ssh/id_ed25519.pub`
+2. On a box that already works (the WSL box or the Mac), append that one line:
+   `ssh root@192.168.0.190 'echo "ssh-ed25519 AAAA... name" >> /etc/dropbear/authorized_keys'`
+3. On the new box: `ssh root@192.168.0.190 true`. No password prompt and no error means it worked.
+
+Keys today (2): the Mac and the WSL box. Boxes not yet added (owner, 2026-11-30, no way in right now): the other Mac mini, the laptop, the Home Assistant Pi.
+
+**Lost every key.** Password SSH is off, so there is no way in over the network. Undo needs the touchscreen's own
+root shell or a console, which is untried here. Keep one box with a key.
+
+**After a firmware update,** check: `patches/apply.sh --check` (Klipper patches), `grep Auth /etc/config/dropbear`
+on the printer (both `off`), `nc -z 192.168.0.190 5037` (should be refused). The update of 18 Nov reset the stock config files.
+
+## Klipper patches
+
+Three patched files on the printer (`heaters.py` bed-first rule off, `heater_fan.py` live `SET_PTC_FAN_SPEED`,
+`verify_heater.py` chamber re-arm), kept as diffs against `/rom` in `patches/`. A firmware update overwrites them:
+`patches/apply.sh --check` says whether they are in place, `patches/apply.sh` re-applies, then restart Klipper.
+The macro and cfg edits (`gcode_macro.cfg`, `sensorless.cfg`, `chamber_soak.cfg`, `bed_view.cfg`) are not in this set.
+
 ## Step 3 settings
 
 | Material | Chamber target | Soak cap | Source |
@@ -60,3 +90,5 @@ Reference only: `macros/start_print` in Rcpilot33/k2-improvements. No full insta
 - 2026-11-29: why the chamber heater waits for the bed, read on the printer: stock `/usr/share/klipper/klippy/extras/heaters.py` (identical to the `/rom` copy), `ControlBangBang.temperature_update`, sets the chamber heater's power to 0 whenever `heater_bed_state == 1` (bed heating); its comment says the bed comes first and the chamber heater starts once the bed is done. Creality's rule; the reason given is priority, and a power budget for an 800 W bed beside the chamber heater is a guess. On this unit the bed makes 226 W, so both at once is about 615 W at the wall (33.5 idle + 226 + 355). In the 16 Nov cold start that rule held the chamber heater at 0 for 49 min of an ~88 min heat-up. Heat-up time for ASA and ABS is the owner's biggest pain point (owner, 2026-11-29).
 - 2026-11-29 01:20: bed-first rule patched out on the owner's yes: `heaters.py` line 280 `if is_chamber_heater and heater_bed_state == 1:` → `if False and ...` (snapshot `~/k2-backups/2026-11-29-0120-config.tar.gz` on the WSL box, 30 files). Undo: copy the file back from `/rom/usr/share/klipper/klippy/extras/heaters.py`, restart Klipper; a firmware update likely restores it. After `/etc/init.d/klipper restart` the first gcode failed `key798` (motor connection); a `FIRMWARE_RESTART` cleared it.
 - 2026-11-29 01:24–02:38: cold-start soak with the patch (`out/2026-11-29-patched-heatup.csv`, chamber-heater sensor): bed 19→90 °C (target 90, not 100), chamber 15→49.4 °C, epoxy plate, vents closing during the run (owner), both heaters at 100% from the start. Soak PASS at 74 min, then the heater-fan-mount box (ASA-CF, spool) started. Against the 16 Nov cold start (bed target 100, room ~12 °C, so not like for like): bed 90 at 30.7 min (35.2), chamber 40 at 33.8 (64.6), 45 at 45.5 (75.1), 48 at 63.8 (83.8). About 30 min saved to 45 °C. The last few degrees are now the slow part: chamber heater at 100% from 45.5 to 74 min for 45→49.4 °C with the bed already holding at ~0.6 power, so the chamber heater against chamber losses sets the pace, not the bed.
+- 2026-11-30: the three Python patches saved as `patches/*.patch` with `apply.sh`; `--check` found all three in place. Config snapshot `~/k2-backups/2026-11-30-1957-config.tar.gz`.
+- 2026-11-30 20:05: step 2 applied on the owner's order, minus the root password (the owner's `passwd`, not done). `/etc/config/dropbear` `PasswordAuth` and `RootPasswordAuth` set to off (original `dropbear.bak-20261130` beside it), dropbear restarted; key login re-checked from a second connection. adbd stopped and disabled at boot; port 5037 refused, Moonraker 7125 still up. Undo: over a key session restore the dropbear backup and restart it; `/etc/init.d/adbd enable && /etc/init.d/adbd start`. A firmware update may reset both: re-check.
