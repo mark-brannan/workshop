@@ -35,8 +35,14 @@ floor_z = ref_tube[0] - ref_top + tube_d / 2 + tips_over_tube - 14 - 7.4;   // h
 module big(z0, z1) translate([-1, -50, z0]) cube([ref_len + 2, 100, z1 - z0]);
 module ref_mount() import("ref_mount.stl", convexity = 10);
 
+module spring_section(x) projection(cut = true) translate([0, 0, -x]) rotate([-90, 0, 0]) rotate([0, 0, -90]) import("ref_spring.stl", convexity = 10);   // (Y, Z) at X = x
+// The published W's inner hairpin exists only in the 3 at each end; here the middle is the end's section drawn through, one solid W.
+module spring() {
+    difference() { import("ref_spring.stl", convexity = 10); translate([2.5, -50, -50]) cube([ref_len - 5, 100, 100]); }
+    translate([2.45, 0, 0]) rotate([90, 0, 90]) linear_extrude(ref_len - 4.9) offset(delta = 0.01) spring_section(2.5);   // 0.01 proud, so no face is shared and the union closes
+}
 module core() {   // in the published frame, the slot widened by moving the back jaw
-    import("ref_spring.stl", convexity = 10);
+    spring();
     intersection() { ref_mount(); big(cut, 50); }
     translate([0, 0, cut]) scale([1, 1, (grow + 0.02) / 0.5]) translate([0, 0, -cut]) intersection() { ref_mount(); big(cut - 0.5, cut); }   // the end walls, drawn out across the wider slot
     translate([0, 0, -grow]) intersection() { ref_mount(); big(ref_back, cut); }
@@ -47,7 +53,6 @@ module core() {   // in the published frame, the slot widened by moving the back
 prop_t = 0.9;        // two lines
 prop_layer = 0.2;
 prop_fuse = 0.05;    // into the twin it stands on
-loop_path = [[10.575, 14.2], [10.575, 8.3], [10.85, 7.6], [11.45, 7.22], [12.15, 7.12], [12.85, 7.22], [13.42, 7.6], [13.72, 8.3], [13.72, 14.2]];   // down the middle of the 1.45 loop
 wall_path = [[24.75, -6.75], [25.35, -5.2], [24.75, -3.65], [25.35, -2.1], [24.75, -0.55], [25.35, 0.5]];   // a zigzag on the lower end wall, which is 1.8 wide where the upper is 4
 wall_top = [[24.3, -7.2], [27.7, -7.2], [27.7, 2.3], [27.3, 3.3], [26.4, 3.9], [25.6, 3.9], [25.6, 0.95], [24.3, 0.95]];   // the upper end wall's underside past the jaws, 0.3 in
 recess = [23.25, 11.13];  // the ears' M2 hole, from the published mesh
@@ -64,8 +69,7 @@ module prop(under, foot, gap, path, top = [], reach = 0) {
 }
 module props() {
     prop(1.3, ref_len - 1.3, 0.25, wall_path, wall_top, 3.2);   // end wall: its underside is mid-layer at print Z 18.7, so the gap is a layer and a bit
-    fins(2.0, ref_len - 2.0, 0.2, [[8.9, 21.3, 25.2], [10.05, 20.6, 25.9], [11.2, 20.4, 26.1], [12.35, 20.65, 25.85], [13.5, 21.45, 25.05]], 22.4, 24.75, 23.6);   // tube ear: five fins and a spine
-    prop(3.0, ref_len - 3.0, 0.2, loop_path);                  // inner spring loop
+    fins(2.0, ref_len - 2.0, 0.2, [[8.2, 21.95, 24.55], [8.9, 21.3, 25.2], [10.05, 20.6, 25.9], [11.2, 20.4, 26.1], [12.35, 20.65, 25.85], [13.5, 21.45, 25.05], [14.0, 21.85, 24.65]], 22.4, 24.75, 23.6);   // tube ear: seven fins and a spine
 }
 // Breakaway fins: each [z, ya, yb] is a fin across Y at z, its head spanning ya..yb just inside the feature's underside; it narrows
 // at 45° to its foot (y0..y1, inside the twin it stands on) and stops a layer short of the feature. A spine at ys ties them.

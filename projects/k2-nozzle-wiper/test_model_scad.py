@@ -69,13 +69,13 @@ def test_the_spring_and_tube_holder_are_the_published_ones(built, bare):
     m = trimesh.load(bare["stl"])
     v = m.vertices[m.vertices[:, 1] > 5.2 + 0.5]
     back = np.column_stack([20 - v[:, 2], 15 - v[:, 0], v[:, 1] - 1.0])
-    back = back[~in_recess(back)]   # the ears are full discs, their screw-head recesses filled
-    assert len(np.unique(back.round(3), axis=0)) > 1850   # 1946, the full-disc ears taken out
+    back = back[~in_recess(back) & ~((back[:, 0] > 2.4) & (back[:, 0] < 17.6))]   # the ears are full discs; the spring's middle is its end section drawn through
+    assert len(np.unique(back.round(3), axis=0)) > 900   # the ears and the drawn-through middle taken out
     assert all(np.abs(r - p).sum(axis=1).min() < 0.01 for p in back)
     # with them: the published spring and holder are still all there (a few vertices go where a prop joins)
     m = trimesh.load(built["stl"])
     back = np.column_stack([20 - m.vertices[:, 2], 15 - m.vertices[:, 0], m.vertices[:, 1] - 1.0])
-    r = r[~in_recess(r)]
+    r = r[~in_recess(r) & ~((r[:, 0] > 2.4) & (r[:, 0] < 17.6))]
     r = r[~((np.abs(r[:, 0] - 18) < 0.01) & (np.hypot(r[:, 1] - 23.2, r[:, 2] - 11.05) < 1.1))]   # the lower hole's rim, where the fins cross it
     found = [np.abs(back - p).sum(axis=1).min() < 0.01 for p in r]
     assert np.mean(found) > 0.98   # 99.9 %: 5 of 3396 are gone
@@ -87,11 +87,10 @@ def in_recess(p):   # published frame: within the ears, drawn out to a 6.7 disc 
 
 
 # What starts in mid-air on end, in print x, y: the probe, the height its underside starts at, the prop's gap below it.
-BARE = 5698   # mm3, the part as used (was 5153: +545 from the filled recesses, the boxed trough and the seam fill)
+BARE = 6081   # mm3, the part as used (was 5153: +545 the filled recesses, boxed trough and seam fill; +383 the full-disc ears and full-length hairpin)
 UPPER = {
     "end wall": (-12.0, 4.0, 18.7, 0.25),   # its underside is mid-layer, so the gap is a layer and a bit
     "tube ear": (-9.9, 12.0, 18.0, 0.2),
-    "spring loop": (4.425, 12.0, 17.0, 0.2),
 }
 
 
@@ -109,7 +108,7 @@ def test_each_upper_end_feature_has_a_prop_one_layer_under_it(built, bare, name)
 def test_the_props_are_thin_and_leave_no_flat_overhang_but_the_trough_lid(built, bare):
     m, b = trimesh.load(built["stl"]), trimesh.load(bare["stl"])
     assert b.volume == pytest.approx(BARE, abs=30)         # the part as used
-    assert 400 < m.volume - b.volume < 650                 # mm3 of fins and props
+    assert 300 < m.volume - b.volume < 650                 # mm3 of fins and props (374; the spring loop needs none now)
     # the one flat span left is the trough's upper end wall, an 11 x 7 bridge held on three sides; the props leave no other
     assert [round(s["span"]) for s in flat_spans(m)] == [11]
     # the lower ear's screw-head face is flat on the bed: no recess, no puck
@@ -121,12 +120,12 @@ def test_the_props_are_thin_and_leave_no_flat_overhang_but_the_trough_lid(built,
         assert now.difference(was.buffer(0.25)).area == pytest.approx(now.area - was.area, abs=0.05)
 
 
-def test_the_tube_ear_fins_stand_on_the_lower_ear_and_are_five(built, bare):
+def test_the_tube_ear_fins_stand_on_the_lower_ear_and_are_seven(built, bare):
     m, b = trimesh.load(built["stl"]), trimesh.load(bare["stl"])
     added = section(m, 10.0).difference(section(b, 10.0).buffer(0.01))
     ear = [g for g in getattr(added, "geoms", [added]) if g.centroid.y > 5 and g.centroid.x < -7]
-    assert len(ear) == 1                                    # five fins tied by a spine: one piece
-    assert ear[0].area == pytest.approx(5 * 0.9 * 2.3, rel=0.25)
+    assert len(ear) == 1                                    # seven fins tied by a spine: one piece
+    assert ear[0].area == pytest.approx(7 * 0.9 * 2.3, rel=0.25)
 
 
 def test_the_brush_trough_is_behind_the_back_jaw(built):

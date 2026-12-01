@@ -93,9 +93,10 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
 
 - PETG, 100 % infill, as the published part was run. The 3MF's saved slicer settings are still the ASA ones: not re-sliced.
 - Stands on its end, the tube's axis up: the spring bends within its layers, not across them.
-- Overhangs: the published part's inner spring loop, tube ear and end wall exist only at each end, so the upper ones start
-  in mid-air. Each has a breakaway support modelled in (`with_props`), two lines thick, standing on its twin below and stopping
-  one layer short: snap at the top, cut at the foot. Under the upper tube ear, five fins across it, tied by a spine, each
+- Overhangs: the published part's tube ear and end wall exist only at each end, so the upper ones start in mid-air (the W
+  spring's inner hairpin runs the full length here, so it needs none). Each has a breakaway support modelled in (`with_props`),
+  two lines thick, standing on its twin below and stopping one layer short: snap at the top, cut at the foot. Under the upper
+  tube ear, a full disc here, seven fins across it, tied by a spine, each
   head widening at 45° to the ear's outline. The fins' feet cross the lower ear's M2 hole (a 2 mm bridge); the screw clears it.
 - The trough's upper end wall is a flat bridge in print, 11 across, 7 deep, held on three sides (back jaw, floor, far
   wall), open on the fourth. Kept as the stronger shape; to be settled with the owner: bridge it, or a breakaway comb inside.
