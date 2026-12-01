@@ -11,14 +11,17 @@ screw_tap_w = 2.8;     // the front jaw's self-tapped holes, as published, drawn
 screw_cs_d = 6.5;      // countersink, as published
 slot_w = 4.0;        // slot over the lip (published 3.0 was too narrow)
 /* [Brush: head 40 long, 10.5 wide, 7.4 thick; bristles 32 long, 8 wide, 14 tall (owner, 2026-11-30)] */
-// The head lies along the wipe and slides in from the open end; it is left uncut and stands out past the channel.
+// The head lies along the wipe, uncut, in a cradle: floor, both long sides and the far end, with a lip over its top edges all
+// round, and its near end sunk into the back jaw as deep as the jaw allows.
 brush_head = [40, 10.5, 7.4];
 bristles = [32, 8, 14];
-chan = 20;           // channel length
 head_slot = [11.0, 7.8];   // across the head, and its thickness
-lip = 1.0;           // over the head's shoulder, on the tall wall only
-keeper_inset = 1.0;  // the head's end tucks this far into the back jaw, under the jaw's face: nothing stands proud of it
-far_wall = 4.0;      // front side, where the nozzle comes in: a low wall square against the head's side; the back wall stands as tall as the deck
+side_wall = 2.0;     // the long sides: ~2 of room there (owner, 2026-12-01)
+end_wall = 3.0;      // the far end: ~3 of room there (owner, 2026-12-01)
+lip_t = 0.8;         // the lip over the head's top edges
+lip_in = 1.0;        // over the long shoulders (1.25 each): 0.25 short of the bristles
+end_lip_in = 3.0;    // over the far shoulder (4.0): 1.0 short of the bristles
+jaw_skin = 1.0;      // left between the jaw's pocket and the slot's face
 base_t = 2.5;
 tips_over_tube = 2.5;   // bristle tips above the tube's top: at least 2 (owner)
 /* [Print] */
@@ -97,22 +100,22 @@ module screw_slots() for (p = screw_at) translate([p[0], p[1], 0]) {
     hull() for (s = [-1, 1]) translate([0, s * screw_travel / 2, cs_face - 0.1]) cylinder(d1 = screw_cs_d + 0.2, d2 = 0, h = (screw_cs_d + 0.2) / 2, $fn = 40);
 }   // 40 facets: at 96 the cone lies almost on the published countersink's facets and the union does not close
 jaw_t = -ref_back - ref_slot + ref_front;   // the back jaw, 3.8
+keeper_inset = jaw_t - jaw_skin;            // the head's end, this far into the back jaw: 2.8
+chan = brush_head[0] + 0.4 - keeper_inset;  // the head's slot in front of the jaw's face; 0.4 end play
 box_z0 = floor_z - base_t;
 slot_x = (ref_len - head_slot[0]) / 2;
-// The tall wall, as tall as the deck for its whole length, is on the back side and lies on the bed in print (owner). The low wall is on
-// the front side, under the nozzle's way in; it is uppermost in print and starts in mid-air over the head's slot. The head's end tucks
-// into a pocket in the back jaw, which keeps its top edge down. Nothing else holds the head yet.
+cradle_top = floor_z + head_slot[1] + lip_t;
+// The cradle: floor, a wall each long side, a wall across the far end, a lip over the head's top edges on all three, and the
+// head's near end in a pocket in the back jaw, whose roof is the fourth lip.
 module trough() difference() {
     union() {
         // the back jaw carried down to the floor, and up 2 past the published jaw's rounded foot so no seam is left across it
         translate([0, back_y, box_z0]) cube([ref_len, jaw_t, ref_foot - ref_top - box_z0 + 2]);
-        translate([0, back_y - chan, box_z0]) cube([ref_len, chan + 0.5, base_t]);
-        translate([ref_len - slot_x - lip, 0, 0]) rotate([90, 0, 90]) linear_extrude(slot_x + lip) polygon([[back_y + 0.3, box_z0 + 0.5], [back_y - chan + 0.02, box_z0 + 0.5], [back_y - chan + 0.02, deck_top + 1], [back_y + 0.3, deck_top + 1]]);   // above_deck() trims it level   // 0.02 short of the floor's end, so no face is shared
-        translate([0, back_y + 0.3, 0]) rotate([90, 0, 0]) linear_extrude(chan + 0.28) polygon([[0, box_z0 + 0.5], [slot_x + 1, box_z0 + 0.5], [slot_x + 1, floor_z + far_wall], [0, floor_z + far_wall]]);   // the head's slot cuts its inner face
+        translate([slot_x - side_wall, back_y - chan - end_wall, box_z0]) cube([head_slot[0] + 2 * side_wall, chan + end_wall + 0.3, cradle_top - box_z0]);
     }
-    translate([slot_x, back_y - chan - 1, floor_z]) cube([head_slot[0], chan + 1, head_slot[1]]);
+    translate([slot_x, back_y - chan, floor_z]) cube([head_slot[0], chan + 0.5, head_slot[1]]);   // the head
+    translate([slot_x + lip_in, back_y - chan + end_lip_in, floor_z]) cube([head_slot[0] - 2 * lip_in, chan - end_lip_in + 0.01, 20]);   // the bristles' way out, between the lips
 }
-
 // The published jaws are tied only by an end wall at each end, one 2 tall and one 4, with the slot open to the top between them.
 // Here one flat deck closes the slot over its whole length at the front jaw's published top, and nothing of the mount stands above
 // it: on its end every layer of the mount stands on the one below, and the nozzle crosses one flat face.
@@ -120,7 +123,7 @@ deck_top = 1.3;      // the front jaw's top, as published: 0.1 above the tube's 
 trim_to = 4.25;      // installed Y: the tall end wall reaches 4.0; the spring and ears lie past 4.3
 module deck() translate([0, back_y, -0.01]) cube([ref_len, -back_y + 2.0, deck_top + 0.01]);   // into the front jaw's flat top, past its rounded edge
 // The head's slot carried into the back jaw's face; its roof is the keeper, between the mount screws' countersinks.
-module keeper_pocket() translate([slot_x, back_y - 0.1, floor_z]) cube([head_slot[0], keeper_inset + 0.1, head_slot[1]]);
+module keeper_pocket() translate([slot_x, back_y - 0.1, floor_z]) cube([head_slot[0], keeper_inset + 0.1, head_slot[1]]);   // its roof is the fourth lip
 module above_deck() translate([-1, -50, deck_top]) cube([ref_len + 2, 50 + trim_to, 10]);
 
 module wiper() difference() { union() { installed() published(); trough(); deck(); } above_deck(); keeper_pocket(); installed() screw_slots(); }
