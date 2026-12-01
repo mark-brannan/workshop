@@ -333,3 +333,12 @@ def test_a_timeout_is_reported_as_a_timeout_not_as_unreachable(monkeypatch, caps
     assert pw.main(["upload", "x.gcode"]) == 1
     out = capsys.readouterr().out
     assert "timed out" in out and "cannot reach" not in out
+
+
+def test_api_default_timeout_outlasts_a_slow_moonraker_answer():
+    """Moonraker answered a plain status query in 5.6 s on 2026-12-01; the default must not give up there."""
+    import inspect
+
+    from shop import printer
+
+    assert inspect.signature(printer.api).parameters["timeout"].default >= 15

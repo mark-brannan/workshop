@@ -13,7 +13,7 @@ from shop.testing import ray_hits, seated_overlap
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
-D, CX, Y_B, Y_DOOR, Y_END = 56.0, 40.5, -50.6, -60.6, -75.2
+D, CX, Y_B, Y_DOOR, Y_END = 56.0, 40.5, -50.6, -70.6, -85.2
 EARS = [(15.0, 67.1), (66.0, 67.1)]
 
 
@@ -62,7 +62,7 @@ def test_door_shuts_the_throat_and_clears_it(built):
     for x in (CX - 19, CX, CX + 19):
         for z in (3, 28, 50):
             shut = [h[1] for h in ray_hits(built["fit"], (x, 0, z), (0, -1, 0))]
-            assert shut and shut[0] == pytest.approx(Y_DOOR - 0.3, abs=0.01), (x, z)   # the door, 10 below the pill's line
+            assert shut and shut[0] == pytest.approx(Y_DOOR - 0.3, abs=0.01), (x, z)   # the door, 20 below the pill's line
             assert ray_hits(built["pulled"], (x, 0, z), (0, -1, 0)) == [], (x, z)
 
 
@@ -75,13 +75,21 @@ def test_chute_is_on_the_ears_side_not_its_mirror(built):
     assert len(ray_hits(s, (CX, 40, 100), (0, 0, -1))) == 2               # and nothing but the face: open to the panel
 
 
-def test_ribs_are_open_but_for_three_thin_slats(built):
-    s, xi, rib_y, pitch, tv, run = built["fit"], CX - 22.38, Y_B + 2.4 + 61.7, 22.0, 1.3, 8.0
-    for i in range(3):                                                # each slat: two lines thick, leaning down into the chute
-        y = rib_y - i * pitch
-        for dx, dy in ((4, 4), (7, 7)):                               # clear of the rib the top slat stands on
-            ys = [h[1] for h in ray_hits(s, (xi - dx, y + dy + 5, 28), (0, -1, 0)) if h[1] > y + dy - 1]
-            assert ys[0] - ys[1] == pytest.approx(tv, abs=0.01), (i, dx)
-    for i in range(2):                                                # between slats, straight across: open to the plenum
-        hit = ray_hits(s, (CX, rib_y - i * pitch - 6, 28), (-1, 0, 0))
-        assert all(h[0] < xi - 40 for h in hit), (i, hit[:1])
+def test_recess_shoulders_slope_from_a_wide_mouth_to_the_throat(built):
+    s, floor = built["pulled"], Y_B + 2.4
+    for sx in (-1, 1):
+        drop = lambda off: ray_hits(s, (CX + sx * off, floor + 15, 28), (0, -1, 0))[0][1]   # from under the fin
+        assert drop(44) == pytest.approx(floor, abs=0.01)             # outside the mouth: the pill's floor
+        a, b, c = drop(34), drop(29), drop(24)                        # inside it: a slope, falling toward the throat
+        assert floor - 2 > a > b > c > Y_DOOR, (sx, a, b, c)
+        assert 0.8 < (a - b) / 5 < 1.5 and 0.8 < (b - c) / 5 < 1.5    # about 45 degrees or steeper, and straight
+        assert abs(ray_hits(s, (CX, Y_DOOR + 1, 28), (sx, 0, 0))[0][0] - CX) == pytest.approx(21, abs=0.01)   # the 42 throat
+
+
+def test_each_rib_is_open_but_for_one_thin_fin(built):
+    s, xi, y, tv, run = built["fit"], CX - 22.38, Y_B + 2.4 + 22, 1.3, 14.0
+    for dx in (4, 13):                                                # two lines thick, leaning down into the chute
+        ys = [h[1] for h in ray_hits(s, (xi - dx, y + dx + 5, 28), (0, -1, 0))]
+        assert ys[0] - ys[1] == pytest.approx(tv, abs=0.01), dx
+    for yy in (y - 6, y + run + 8):                                   # below and above it, straight across: open to the plenum
+        assert all(h[0] < xi - 40 for h in ray_hits(s, (CX, yy, 28), (-1, 0, 0))), yy
