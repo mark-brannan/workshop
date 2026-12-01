@@ -125,6 +125,27 @@ pretty close too...just not quite." The comb's slots run 3.0, 3.5, 4.0 ... 7.5 f
 and the 2nd 3.5. Pencil, a feel: the wall is a little over 3.5 and about 4.0, and the 7.0 slot has about 3 spare, which the
 screws take up. The agent's read, not the owner's number: about 3.8.
 
+## The test fit on the chute (owner, 2026-12-01)
+
+"I've done some test fits of the part and the brush and chute. I did not test fit the screw holes because I dropped a
+screw, and our width is far off on the chute wall thickness." The stock wiper is off. Which way the width is off, and by
+how much, is not said yet: the comb felt 4.0 and the slot is 7.0.
+
+Tried: the part on the lip, the brush in its channel, the two together. Not tried: the screws, the driver's reach, the
+tube, the nozzle against either.
+
+The agent's read of the owner's photos (`photos/2026-12-01-testfit-01` to `-11`), pencil:
+
+| Photo | Reads |
+|---|---|
+| [01](photos/2026-12-01-testfit-01-brush-in-channel.jpg) | the uncut head sits in the channel, handle still on |
+| [02](photos/2026-12-01-testfit-02-on-lip-side.jpg), 03 | the head's end meets the back jaw; the bristle tips stand highest, over the tube ears |
+| 02, 03 | bristles 14 long set the scale; the tips then read 5 to 6 over the deck (model 5.7) |
+| 02, 03, [11](photos/2026-12-01-testfit-11-no-brush-side.jpg) | a slot with a metal pin in the back panel, just under the channel's floor: unread |
+| 04, 05 | nothing in view stops the uncut brush along the wipe; the handle hangs free |
+| [08](photos/2026-12-01-testfit-08-screw-pills.jpg), 07, 09 | brass shows through both screw pills at once, the part resting on the lip |
+| all | the wall's thickness can't be read: the lip is hidden inside the slot |
+
 ## The datum (owner, 2026-12-01)
 
 "the front, right edge of the chute, at the same vertical height as the main edge of both edges of the chute (i.e. not the
