@@ -17,9 +17,11 @@ PATH_CSV = HERE.parent / "k2-plus-mods" / "out" / "2026-12-01-box-nozzle-clean.c
 
 # Pencil, from the owner's photos with the nozzle parked at printer (158.5, 374), 2026-12-01: the tip "looks very close to
 # the chute edge", over the stock comb's chute end ("that silicone comb starts just before the chute edge"). The chute edge
-# is the slot's chute-side face, model Y 0; across, the tip is taken as centred between the screws, model X 10.
-ANCHOR_PRINTER = (158.5, 374.0)
-ANCHOR_MODEL = (10.0, 0.0)
+# is the slot's chute-side face, model Y 0.
+# Along the lip, pencil, 2026-12-01 datum session: with the head at printer Y366.8 the nozzle's axis stood 5.1 before the
+# first insert's centre in the owner's photo (scaled on the 10.05 insert spacing); the screws are at model X 5 and 15.
+ANCHOR_PRINTER = (158.5, 366.8)
+ANCHOR_MODEL = (-0.1, 0.0)
 # Heights are above the datum: the chute's main top edge (README, The datum). Model Z 0 sits on it unless the lip is cut down there.
 NOZZLE_Z = float(re.search(r"^nozzle_z = ([\d.]+);", (HERE / "model.scad").read_text(), re.M)[1])
 TIP_Z = NOZZLE_Z        # where the path is drawn: the tip against the part at its lowest setting, the tube's top 0.5 over it
