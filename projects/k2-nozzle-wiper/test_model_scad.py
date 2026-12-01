@@ -57,10 +57,10 @@ def test_one_closed_body_standing_on_its_end(built):
     assert whole.is_watertight and len(whole.split()) == 2   # the wiper and the wall gauge
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [23.81, 63.55, 29.0], atol=0.1)   # 20 and the front gusset's 9
+    assert np.allclose(m.extents, [23.81, 63.55, 32.9], atol=0.1)   # 20, the forward wall's slot 4.0 and the wrap's 8.9
     assert m.bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the ears' discs stand highest of the part, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
-    assert 8800 < m.volume < 9150  # mm3: the wiper alone, with the cradle's fins, the deck at the main edge, the front end and nothing under the tube ear (8975)
+    assert 9350 < m.volume < 9700  # mm3: the wiper alone, with the cradle's fins, the deck at the main edge, the front end's wrap and nothing under the tube ear (9518)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -119,9 +119,11 @@ def test_one_flat_deck_closes_the_slot_its_whole_length_and_nothing_stands_on_it
         assert z > 18 or not solid_at(b, 12.3, -0.7, z)       # nothing of the mount above it but the mound's ramp, in the last 1.9 at the front end: the published end walls stood 2 and 4
 
 
-def test_the_front_end_is_a_slotted_rectangular_deck_under_a_mound(built):
+def test_the_front_end_wraps_the_chutes_corner_under_a_mound(built):
     # print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X. The deck's top is installed Z 3.1, its
-    # edges Y -7.8 and 2.0; the forward wall's slot X -4.0 to 0; the mound's crown Z 4.4, 0.3 over the wall's top
+    # edges Y -7.8 and 3.9, the front jaw's chute face; the forward wall's slot X -4.0 to 0; the mound's crown Z 4.4, 0.3 over the
+    # wall's top. Past the slot the screw wall turns the corner: a wrap 6 deep like it, grown at 45° across from the screw wall
+    # (lip face Y -4.0) and down from the mound, whole to the front jaw's face from X -11.9 to its end, X -12.9
     m = wiper_of(built["stl"])
     for z in (20.5, 22.0, 23.5):   # the slot: the screw wall outside the lip's line, the mound over it, nothing between
         assert solid_at(m, 10.0, -4.5, z)
@@ -129,9 +131,14 @@ def test_the_front_end_is_a_slotted_rectangular_deck_under_a_mound(built):
         assert not solid_at(m, 12.25, -1.0, z) and solid_at(m, 13.0, -1.0, z) and not solid_at(m, 13.6, -1.0, z)
     for z in (27.5, 28.7):         # past the slot: a rectangle to both edges, flat on top
         assert all(solid_at(m, 11.9, y, z) for y in (-6.2, -1.0, 3.0)) and not solid_at(m, 12.3, -1.0, z)
-        assert not solid_at(m, 11.9, 3.5, z)
-    assert solid_at(m, 6.5, -1.5, 28.7) and not solid_at(m, 6.5, 1.5, 28.7)   # the gusset under it, against the screw wall
-    assert solid_at(m, 4.5, -4.5, 28.7)    # the screw wall, as deep as the gusset
+        assert solid_at(m, 11.9, 5.0, z) and not solid_at(m, 11.9, 5.5, z)   # to the front jaw's chute face, no further
+    assert solid_at(m, 13.0, 5.0, 22.0) and solid_at(m, 11.9, 5.0, 10.0)   # the mound and the deck reach that face the part's length too
+    # the wrap, 4.7 past the slot: 4.7 across from the screw wall and 4.7 down from the deck's top, the rest still to grow
+    assert solid_at(m, 6.5, -1.5, 28.7) and solid_at(m, 6.5, 1.5, 28.7) and solid_at(m, 8.5, 3.8, 28.7) and not solid_at(m, 6.5, 3.8, 28.7)
+    for x in (3.5, 6.5, 11.9):     # at its end: whole, the screw wall's height, from the screw wall to the front jaw's face
+        assert all(solid_at(m, x, y, 32.5) for y in (-6.2, -2.4, 1.0, 5.0)) and not solid_at(m, x, 5.5, 32.5)
+    assert not any(solid_at(m, 2.5, y, 32.5) for y in (-5.0, 1.0))   # and no deeper: 6 below the cut-out's floor
+    assert solid_at(m, 4.5, -4.5, 28.7)    # the screw wall beside it
 
 
 def test_the_tube_ears_are_whole_discs(built):
