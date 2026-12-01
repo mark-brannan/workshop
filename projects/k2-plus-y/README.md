@@ -37,7 +37,12 @@ Tell them apart by the V-rings round the outlet: one is printed bore, two is PTF
 | PTFE 4 mm OD in pocket | slip | 4.3 | loose: harmless; tight: sand or drill 4.3 |
 
 - Assumed, not checked: the PTFE passes through the fittings. If a fitting stops the tube, `y-printed-bore` has a
-  3 mm gap under it and `y-ptfe-deep` can't work. Check one fitting when they arrive.
+  3 mm gap under it and `y-ptfe-deep` can't work. Check one fitting when they arrive. The fittings bought
+  (2026-12-01) are listed as "Thread 10mm, core diameter 4mm" and sold for E3D-V6 Bowden, where the tube does
+  pass through: pencil, but it points the right way.
+- Hex clearance: the inlet mouths sit 19.8 mm apart, centre to centre, and lean apart, so the hexes clear up to
+  about 17 mm across flats. A fitting thread longer than 8 mm bottoms on the PTFE step and stands its hex proud:
+  harmless.
 - No gauge: the owner chose to print the full Ys straight off (2026-12-01).
 
 ## Print
