@@ -60,6 +60,25 @@ moves, is unread: the two wipe lines are listed below.
 - How the brush sits at 3: "Upright, there is depth"; and "I want to also consider a variant of the design that keeps BOTH the brass brush and the silicon piece, vs a variant that drops the silicone piece entirely in favor of the brass brush".
 - Next is a design of our own: a PTFE tube with a brass brush, the silicone optional. Widening the wipe move in `box.cfg` is allowed. All numbers pencil; the full part is the first fit test, no gauge and no caliper ask (owner's call).
 
+## What stands highest (owner, 2026-12-01)
+
+"The lip over the chute must NOT be higher than the ptfe tube or the brush bristles. That is the whole function of this
+part: the top most 'sticky-outy' bits are the bits that do the wiping --the ptfe tube, the brush."
+
+The model does not meet this yet. Heights above the slot's closed end (the chute lip's top):
+
+| | mm |
+|---|---|
+| Tube ears' tops | 2.6 |
+| Bristle tips | 1.9 |
+| Deck over the lip | 1.3 |
+| Tube's top | 1.2 |
+| Brush channel's wall | -3.1 |
+
+On the brush channel: "I do want a full height wall on the bed side (square/rectangular) for strength"; and of the side
+that prints uppermost, "we might need a little bit of a squared corner on the top printed side of the brush, but can wait
+to see and maybe do a test fit. It might be just a small lip or overhang anyway".
+
 ## The stock K2 Plus wiper (owner, caliper, 2026-11-30)
 
 In [parts.md](../../parts.md). Its chute screw slots read 6.6 inside to inside and "~13.5" outside to outside: ~10.05
