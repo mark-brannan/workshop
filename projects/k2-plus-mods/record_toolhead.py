@@ -39,9 +39,11 @@ def record(path, seconds=3600.0):
     """Every planned move, exact: start point, direction, speed, accel."""
     with open(path, "w", newline="") as f:
         f.write(",".join(COLS) + "\n")
-        cmd = ["timeout", str(int(seconds)), "ssh", "-o", "BatchMode=yes", PRINTER, "python3", "-c", REMOTE]
+        cmd = ["timeout", str(int(seconds)), "ssh", "-o", "BatchMode=yes", PRINTER, "python3", "-"]
         try:
-            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+            proc.stdin.write(REMOTE)
+            proc.stdin.close()
             for line in proc.stdout:
                 f.write(",".join(line.split()) + "\n")
                 f.flush()
