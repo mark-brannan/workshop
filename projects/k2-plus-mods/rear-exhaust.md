@@ -59,6 +59,17 @@ The lines below are the owner's unless marked.
 - Whether the chute goes to the side (agent, from the meshes): the chute hole spans x 18 to 64 and a 101 mm
   dome over the right port starts at x 54.4, so a straight drop meets the dome by about 10 mm; 1503481's cover
   jogs to x 0 to 48.5 for that. The risers (x 73.5 to 136.5) are clear of a straight drop.
+- 2026-11-30, on concept 2: "B is preferred. I dont want dome-like structures. Keep in mind that we want to
+  print...flat? On at least one side right? It would seem like a simple design if this was all one piece that
+  could print flat on its back. There might be other alternatives however."
+- Concept 3 (`out/rear-exhaust-concept-3.png`, agent's drawings, neither chosen): shape B with no domes, 56 deep.
+  B1 prints with its outer face on the bed and its open side up, so the shell has no ceiling: a flat face, a
+  stadium outline with a bump over the chute hole, magnet pockets open on the rim, and the chute as two ribs
+  the printer's panel closes. B2 prints with the seal face on the bed, so the outer face is a 45 degree roof.
+  In both, an outlet lying flat on the bed would need a ceiling, so each outlet is its own sleeve printed on
+  end, carrying the lid, dropped into a notch from the open side; the chute's round collar likewise.
+- Pencil (agent): the panel is solid between the two fan grilles. If it is open there, B1's chute needs a flat
+  cover plate of its own: one more part, no reprint of the shell.
 
 Read from the 1503481 meshes this session (agent): the parts sit in assembly coordinates. Each duct spans
 z 23 to 79 and y -50.6 to 80; the chute cover runs from y 74 down the body's face to y -50.6. So in the model

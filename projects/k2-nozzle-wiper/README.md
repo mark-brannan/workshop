@@ -26,7 +26,7 @@ Mount and tube position are pencil, from a published part for the K2,
 | Mount screws | through 3.6, self-tapped 2.8 | 10 apart, 6.2 below the lip's top, pencil | no slack in the tapped holes: a reprint |
 | Tube in its clip | light snap; one M2 pins the bore | 4.0 tube, pencil | loose: the M2 holds it. Tight: open `clip_open` |
 | Tube height | sprung against the nozzle | axis 0.3 below the lip's top, 11 out, pencil | the spring takes a millimetre either way |
-| Spring's give | about 0.4 N per mm (beam estimate, not a test) | leaf 0.9 thick, pencil | too stiff or too soft: `spring_t`, a reprint |
+| Spring's give | about 6 N per mm pressed down, 1 along the wipe, at 2 GPa (PETG, ASA); 0.6 % strain per mm down (curved-beam estimate, not a test) | leaf 0.9 thick, pencil | too stiff or too soft: `spring_t`, the leaf's width, `spring_r`; a reprint |
 | Brush head in its trough | slip, pinched | trough 11.0 for a 10.5 head (owner) | the pinch screw takes it up |
 | Bristle tips | 0.7 above the tube's top | head 7.4 + bristles 14 (owner, both ~) | low: shim under the head. High: trim the bristles |
 | Room past the lip | "there is depth" (owner) | trough floor 19 below the lip's top, 17 back from it | less than that: a reprint with a shallower trough and cut bristles |
