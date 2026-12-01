@@ -17,8 +17,8 @@ ears on a W spring, an M2 into its bore at each end. What differs from the publi
 at each end, one 2 tall and one 4, with the slot open to the top between them); the shelf behind the back jaw gives way to a brush channel; the ears' screw-head recesses are filled, so the M2 heads
 sit proud and the bed side is flat. The brush lies along the wipe, uncut,
 and slides in from the open end of a 20 long channel. The wall on the side that prints on the bed is as tall as the deck
-for its whole length (owner), 2.4 below the bristle tips, with a 1.0 lip over the head's shoulder. On the other side a low wall, 4.0 up from the floor, stands square against the head's side (owner: "a nominal side wall on the other side of the brush to hold it square and true in the channel"); a
-bar crosses the head's top at the jaw; one M3 through the bed-side wall pinches the head against the far wall. The head stands 20 out
+for its whole length (owner), 2.4 below the bristle tips, with a 1.0 lip over the head's shoulder. On the other side a low wall, 4.0 up from the floor, stands square against the head's side (owner: "a nominal side wall on the other side of the brush to hold it square and true in the channel");
+the head's end tucks 1.0 into a pocket in the back jaw's face, whose roof keeps its top edge down; one M3 through the bed-side wall pinches the head against the far wall. The head stands 20 out
 past the channel. The back jaw is solid from the slot's closed end to the channel floor, no seam where the published jaw ended.
 
 This print is the test and the gauge (owner, 2026-11-30). Held in reserve: a spring more like Bambu's, a different slot
@@ -122,13 +122,13 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
   (`with_props`), standing on its twin below and stopping one layer short: snap at the top, cut at the foot. Under the upper
   tube ear, a full disc here, seven fins across it, tied by a spine, each
   head widening at 45° to the ear's outline. The fins' feet cross the lower ear's M2 hole (a 2 mm bridge); the screw clears it.
-- The brush channel's bed-side wall lies on the bed; the lip stands on it and the keeper bar is a column. The far wall is
-  uppermost and starts in mid-air over the head's slot: a flat overhang 20 long, 4 out from the floor. Not held yet (owner:
+- The brush channel's bed-side wall lies on the bed; the lip stands on it. The far wall is
+  uppermost and starts in mid-air over the head's slot: a flat overhang 20 long, 4 out from the floor, and 1.0 on as the roof of the jaw's pocket. Not held yet (owner:
   "Model the part first and then we'll deal with the print mechanics later").
 - Left: `shop build` flags that one flat overhang; Orca said "floating cantilever" of the props before the deck (not re-sliced
   since). Fins unproven in print.
 - Hardware: two mount screws (M3 self-tapping, length unproven), two M2 x 8 self-tapping or one M2 x 20 for the tube, one M3 for the brush.
-- 8.4 cm3, of which 0.23 is fins; the part as used 8.2 (7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
+- 8.1 cm3, of which 0.23 is fins; the part as used 7.9 (8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
 
 ## Files
 

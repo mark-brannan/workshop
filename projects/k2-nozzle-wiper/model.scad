@@ -16,6 +16,7 @@ bristles = [32, 8, 14];
 chan = 20;           // channel length
 head_slot = [11.0, 7.8];   // across the head, and its thickness
 lip = 1.0;           // over the head's shoulder, bed side only
+keeper_inset = 1.0;  // the head's end tucks this far into the back jaw, under the jaw's face: nothing stands proud of it
 far_wall = 4.0;      // far side: a low wall square against the head's side; the bed-side wall stands as tall as the deck
 base_t = 2.5;
 tips_over_tube = 2.5;   // bristle tips above the tube's top: at least 2 (owner)
@@ -96,7 +97,8 @@ jaw_t = -ref_back - ref_slot + ref_front;   // the back jaw, 3.8
 box_z0 = floor_z - base_t;
 slot_x = (ref_len - head_slot[0]) / 2;
 // On its end the bed-side wall lies on the bed, as tall as the deck for its whole length (owner). The far wall is uppermost in print
-// and starts in mid-air over the head's slot. A keeper bar crosses the head's top at the jaw; the M3 pinches the head against the far wall.
+// and starts in mid-air over the head's slot. The head's end tucks into a pocket in the back jaw, which keeps its top edge down; the M3
+// pinches the head against the far wall.
 module trough() difference() {
     union() {
         // the back jaw carried down to the floor, and up 2 past the published jaw's rounded foot so no seam is left across it
@@ -104,7 +106,6 @@ module trough() difference() {
         translate([0, back_y - chan, box_z0]) cube([ref_len, chan + 0.5, base_t]);
         rotate([90, 0, 90]) linear_extrude(slot_x + lip) polygon([[back_y + 0.3, box_z0 + 0.5], [back_y - chan + 0.02, box_z0 + 0.5], [back_y - chan + 0.02, deck_top + 1], [back_y + 0.3, deck_top + 1]]);   // above_deck() trims it level   // 0.02 short of the floor's end, so no face is shared
         translate([0, back_y + 0.3, 0]) rotate([90, 0, 0]) linear_extrude(chan + 0.28) polygon([[ref_len - slot_x - 1, box_z0 + 0.5], [ref_len, box_z0 + 0.5], [ref_len, floor_z + far_wall], [ref_len - slot_x - 1, floor_z + far_wall]]);   // the head's slot cuts its inner face
-        translate([0, back_y - 3, floor_z + head_slot[1]]) cube([ref_len - slot_x + 1, 3.5, 3]);
     }
     translate([slot_x, back_y - chan - 1, floor_z]) cube([head_slot[0], chan + 1, head_slot[1]]);
     translate([-1, back_y - chan / 2, floor_z + 2.5]) rotate([0, 90, 0]) cylinder(d = pinch_tap, h = slot_x + 2, $fn = 32);
@@ -116,9 +117,11 @@ module trough() difference() {
 deck_top = 1.3;      // the front jaw's top, as published: 0.1 above the tube's top
 trim_to = 4.25;      // installed Y: the tall end wall reaches 4.0; the spring and ears lie past 4.3
 module deck() translate([0, back_y, -0.01]) cube([ref_len, -back_y + 2.0, deck_top + 0.01]);   // into the front jaw's flat top, past its rounded edge
+// The head's slot carried into the back jaw's face; its roof is the keeper, between the mount screws' countersinks.
+module keeper_pocket() translate([slot_x, back_y - 0.1, floor_z]) cube([head_slot[0], keeper_inset + 0.1, head_slot[1]]);
 module above_deck() translate([-1, -50, deck_top]) cube([ref_len + 2, 50 + trim_to, 10]);
 
-module wiper() difference() { union() { installed() published(); trough(); deck(); } above_deck(); installed() screw_slots(); }
+module wiper() difference() { union() { installed() published(); trough(); deck(); } above_deck(); keeper_pocket(); installed() screw_slots(); }
 
 // Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) in its channel, bristles up.
 module tube_standin() installed() translate([ear_t, ref_tube[0], ref_tube[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
@@ -126,7 +129,7 @@ module brush_standin(l = brush_head[0]) {   // on its back, its length along X f
     color("#33373d") translate([0, -brush_head[1] / 2, 0]) cube([l, brush_head[1], brush_head[2]]);
     color("#c9a227") translate([max(0, (l - bristles[0]) / 2), -bristles[1] / 2, brush_head[2]]) cube([min(l, bristles[0]), bristles[1], bristles[2]]);
 }
-module brush_seated() translate([ref_len / 2, back_y - 0.25, floor_z + 0.2]) rotate([0, 0, -90]) brush_standin();
+module brush_seated() translate([ref_len / 2, back_y + keeper_inset - 0.25, floor_z + 0.2]) rotate([0, 0, -90]) brush_standin();
 
 // Print pose: X goes up.
 if (part == "assembly") { color("#b9a8e0") wiper(); color("#f2f2f2") tube_standin(); brush_seated(); }

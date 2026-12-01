@@ -52,7 +52,7 @@ def test_one_closed_body_standing_on_its_end(built):
     assert m.is_watertight and len(m.split()) == 1
     assert np.allclose(m.extents, [22.8, 43.17, 20.0], atol=0.1)  # 20 up, as published; 22.8 from the channel's base to the tube ears' tops; 43.17 from the brush channel's end to the spring
     assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
-    assert 8200 < m.volume < 8700  # mm3: 8445, of which the fins and props are a share (test below)
+    assert 7900 < m.volume < 8400  # mm3: 8135, of which the fins and props are a share (test below)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -87,7 +87,7 @@ def in_recess(p):   # published frame: within the ears, drawn out to a 6.7 disc 
 
 
 # What starts in mid-air on end, in print x, y: the probe, the height its underside starts at, the prop's gap below it.
-BARE = 8216   # mm3, the part as used (was 5153: +545 the filled recesses, boxed trough and seam fill; +383 the full-disc ears and full-length hairpin; +151 the deck; +1671 the brush channel along the wipe with its full-height wall, for the boxed trough; +313 the wall up to the deck and the far wall, for the rail)
+BARE = 8016   # mm3, the part as used (was 5153: +545 the filled recesses, boxed trough and seam fill; +383 the full-disc ears and full-length hairpin; +151 the deck; +1671 the brush channel along the wipe with its full-height wall, for the boxed trough; +313 the wall up to the deck and the far wall, for the rail; -200 the keeper bar sunk into the jaw as a pocket)
 UPPER = {
     "tube ear": (-9.9, 12.0, 18.0, 0.2),
 }
@@ -116,8 +116,8 @@ def test_the_props_are_thin_and_leave_no_flat_overhang(built, bare):
     m, b = trimesh.load(built["stl"]), trimesh.load(bare["stl"])
     assert b.volume == pytest.approx(BARE - SLOTS, abs=30)  # the part as used
     assert 150 < m.volume - b.volume < 350                 # mm3 of fins (229; the spring loop and the end wall need none now)
-    spans = flat_spans(m)   # one, left for now (owner): the far wall of the brush channel starts in mid-air over the head's slot
-    assert [(round(f["z"], 1), round(f["span"])) for f in spans] == [(15.5, 20)]
+    spans = flat_spans(m)   # one, left for now (owner): the far wall of the brush channel starts in mid-air over the head's slot, and the jaw's pocket 1.0 on
+    assert [(round(f["z"], 1), round(f["span"])) for f in spans] == [(15.5, 21)]
     # the lower ear's screw-head face is flat on the bed: no recess, no puck
     assert all(solid_at(m, -8.2, 13.6, z) for z in (0.1, 0.5, 0.9, 1.1))
     # along the mid span the props cross nothing: the bare part's outline is all still there, and what is added stays 0.25 clear of it
@@ -150,11 +150,15 @@ def test_the_channel_has_a_deck_high_wall_on_the_bed_a_low_far_wall_and_the_back
     assert solid_at(m, -0.1, y, 5.0) and not solid_at(m, -0.1, y, 6.0)         # the lip over the head's shoulder, 1.0
     assert all(solid_at(m, x, y, 15.8) for x in (5.2, 7.0, 8.4))               # the far wall, square against the head's side
     assert solid_at(m, 7.0, y, 19.5) and not solid_at(m, 4.2, y, 18.0)         # out to the part's end, and 4.0 up from the floor
-    assert solid_at(m, -0.6, -8.0, 10.0) and not solid_at(m, -0.6, -8.0, 17.5) # the keeper bar across the head's top, at the jaw
+    # the head's end tucks 1.0 into the back jaw (installed Y -7.8 to -6.8), under the jaw's face, and nothing stands proud of it
+    assert not any(solid_at(m, x, -6.0, z) for x in (2.0, 6.0) for z in (6.0, 10.0, 14.0))   # the pocket, the head's outline
+    assert solid_at(m, 2.0, -5.2, 10.0)                                        # its back, 1.0 in
+    assert solid_at(m, 0.5, -6.0, 10.0) and solid_at(m, 0.5, -5.2, 10.0)       # its roof, the keeper: installed Z -9.5, over the head's top
+    assert not any(solid_at(m, x, -8.0, 10.0) for x in (-0.6, 0.5))            # no bar proud of the jaw's face
     assert not solid_at(m, 6.2, -16.5, 2.0)                                    # the pinch screw's hole through the wall, mid channel
     # the back jaw is solid through the published jaw's rounded foot (installed Z -17), on both faces
     for y in (-6.0, -3.2):
-        assert all(solid_at(m, x, y, 10.0) for x in (7.0, 7.6, 8.0, 8.4, 9.0))
+        assert all(solid_at(m, x, y, 17.5) for x in (7.0, 7.6, 8.0, 8.4, 9.0))   # beside the head's pocket
 
 
 def test_3mf_holds_one_named_object(built):
