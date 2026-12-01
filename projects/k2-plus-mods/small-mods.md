@@ -14,7 +14,9 @@ jobs have run from the spool since.
 - Wanted (owner): a PTFE tube, Bambu style, with a brass brush; no metal plate. On hand: cheap plastic-handled
   brass brushes to cut up, plenty of PTFE tube, one spare new Creality wiper assembly.
 - The printer's wipe move, read from `box.cfg`: X160 to X170 at Y374 (`clean_pos_left_x`, `clean_pos_right_x`,
-  `clean_pos_middle_y`). Nozzle height during the wipe: unread.
+  `clean_pos_middle_y`). Recorded 2026-12-01 (`BOX_NOZZLE_CLEAN`, `record_toolhead.py`): two radius-4 circles, centred
+  X167 then X163 at Y374 (X159–171, Y370–378), at 200 mm/s; then three swings X160→133 at Y378 over the chute; Z 10.2 throughout
+  (`out/2026-12-01-box-nozzle-clean.png`).
 - Stock pad interface, measured from the holder mesh in Printables 1790982 ("Creality K2 silicone wiper"; whether
   the Plus pad is the same is unverified): recess 18.4 x 12.7 x 1.0, two 4.5 holes 5.55 apart, an 11.5 x 6.0
   stadium pocket between.
