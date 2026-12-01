@@ -163,6 +163,19 @@ The agent's read of the owner's photos (`photos/2026-12-01-testfit-01` to `-11`)
 | [08](photos/2026-12-01-testfit-08-screw-pills.jpg), 07, 09 | brass shows through both screw pills at once, the part resting on the lip |
 | all | the wall's thickness can't be read: the lip is hidden inside the slot |
 
+## The front end, past the chute's forward wall (owner, 2026-12-01, open)
+
+The part sits in a recess in the lip, below the lip on both sides: "the assembly sits just below the datum". Asked for:
+
+- The deck "simply a rectangle", flat on top, with "some change to account for the wall below it as well as the recess".
+- A gusset between the deck and the screw wall, on the chute's outside face, "as wide and tall as both walls allow".
+- The screw wall carried "past the corner and perhaps even wrap around with the gusset depending on the space and how it meets the deck".
+- The gap for the forward wall: its width, ~3 to 3.5 (owner, 2026-11-30, "hard to measure"), plus slip.
+- A reference, "not something to fully mimic": b7662e9, with a beam over the slot at the front end only.
+- Next: model the chute from what is known (lip, recess, forward wall) and seat the part on it before changing the front end.
+
+The model on main still has the interim front end: the screw wall alone over the forward wall, then a deck grown at 45° and a 3 x 3 gusset.
+
 ## The datum (owner, 2026-12-01)
 
 "the front, right edge of the chute, at the same vertical height as the main edge of both edges of the chute (i.e. not the
