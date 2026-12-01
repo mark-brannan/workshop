@@ -75,9 +75,25 @@ changes these; the outside fan's label would firm up the one wide range.
 | Does the chamber heater make more heat with its fan above 30%? | wall meter at 30% and at 100%, heater alone, printer idle; one step per ask, the printer showing the heater steady at full power first, the owner answering with one number in their own time | whether a config change beats any printed part for heat-up |
 | What do the chute and seams leak? | one 20 min chamber-heater-alone run with them taped shut, against 15 Nov's 16.1 to 31.4 C | whether sealing is for fumes only or for heat too |
 | What is the outside fan? | read its label | firms up its pull; a manometer reading is worth it only if the fan must stay on all the time |
-| Can a job's end g-code switch a mains plug from this printer? | read the printer's Moonraker config for a power device | how the purge is triggered |
-| Rear port centres, centre-screw and chute-ear positions | read from 1503481's main body mesh, which fits this printer; no calipers (owner, 2026-11-29) | the new cover's outline |
-| Riser socket | read from 1232105's `pipe_straight` file, not yet downloaded | where the risers drop on |
+| How does a job's end g-code switch the outside fan? | Moonraker has no power device (2026-11-30: `/machine/device_power/devices` 404, no `[power]` section). Either a relay on a free Klipper `output_pin` (free pin unchecked) or a networked plug the end macro calls (untested) | how the purge is triggered |
+| Which way does the chute's +y point on the printer, and does the mesh match the printer? | one look at the back of the printer, no calipers (owner, 2026-11-29) | whether the mesh numbers below can be used as they stand |
+| What the risers slide over | two upward rectangular openings on the back assembly; the risers have an enlarged outer edge for the last inch or two and no clip: the 4 in tube carries part of their weight by suspension and the risers and Y rest on the square vent brackets (owner, 2026-11-30). In 1503481's `exhaust-lh-duct.3mf` the outlet is a rectangle 59.3 x 44.3 inside and 63.0 x 48.0 outside (1.85 wall), at x = -105, straight for at least 16 mm; the printed one may differ. The riser's inside size is pencil (owner, 2026-11-30: "no need to get hung up on that point"); the design keeps the printed outlet's outside size, so the risers that slide over it today still do. Still open: what the square vent brackets are | the outlets the new back cover must keep or reproduce, and whether the cover must reach the brackets |
+
+## Read from 1503481's main body mesh (2026-11-30)
+
+From `exhaust-main-body.3mf`, sliced; these are the model's numbers, not the printer's (the owner doubts the fit).
+Mesh frame: x across, y toward the chute, z through the body (z -2 is probably the seal face; unconfirmed).
+
+| Feature | Value (mm) |
+|---|---|
+| Overall | 311.2 x 137.2 x 29 (z -2 to 27) |
+| Opening to the fans | stadium 300 x 90 |
+| Port centres | (+-105, 0): 210 apart, 90 across each |
+| Centre screws | 4.1 hole in an 11.2 boss, at each port centre |
+| Seal groove | 2.5 wide, a ring around the opening, z -2 to 2.5 |
+| Chute opening | 46 x 42, centre near x 41; y 64 at one face to 54 at the other (it tapers) |
+| Chute screw ears | 3.6 at (15.0, 67.1) and (66.0, 67.1): 51.0 apart, centred on x 40.5 |
+| Top rim | four 36 x 30 tabs around each port at z 26.5, probably the gate rails |
 
 ## Read so far (2026-11-29)
 
