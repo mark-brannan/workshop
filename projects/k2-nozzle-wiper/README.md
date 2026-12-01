@@ -38,7 +38,7 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 | Tube height | sprung against the nozzle, set by touch | top 5.0 resting on the lip (`nozzle_z` 4.5 + `tube_press` 0.5), the published 1.2 raised 3.8; 6.0 more up the screws' pills | the travel and the spring take it |
 | Spring's give | published: "initially quite strong", softens after a few prints, 150 hours in PETG; no number | legs 1.45 thick, as published | too stiff: the reserve spring; a reprint |
 | Brush head in its channel | slip today; to be held by friction (owner), not designed yet | slot 11.0 x 7.8 for a 10.5 x 7.4 head (owner): 0.25 a side, 0.4 over, pencil | loose: a shim or adhesive. Tight: a reprint |
-| Bristle tips | 2.0 above the tube's top, 5.7 above the deck (owner: "at LEAST 2mm higher" than the tube's top); they ride up with the part | head 7.4 + bristles 14 (owner, both ~) | low: shim under the head. High: trim the bristles |
+| Bristle tips | 2.0 above the tube's top, 3.9 above the deck (owner: "at LEAST 2mm higher" than the tube's top); they ride up with the part | head 7.4 + bristles 14 (owner, both ~) | low: shim under the head. High: trim the bristles |
 | Front jaw's top edge | published; stands 1.3 above the slot's closed end, 3.7 under the tube's top | on the wipe line between tube and brush | nothing: the nozzle clears it |
 | Room past the lip | "there is depth" (owner) | channel floor 14.4 below the slot's closed end; the channel ends 27.8 back from the lip's front face, the uncut brush 48; room back along the wipe unmeasured | under 48: cut the head, the easy cut. Under 28: a reprint with a shorter channel |
 
@@ -174,7 +174,20 @@ The part sits in a recess in the lip, below the lip on both sides: "the assembly
 - A reference, "not something to fully mimic": b7662e9, with a beam over the slot at the front end only.
 - Next: model the chute from what is known (lip, recess, forward wall) and seat the part on it before changing the front end.
 
-The model on main still has the interim front end: the screw wall alone over the forward wall, then a deck grown at 45° and a 3 x 3 gusset.
+Built, 2026-12-01 (owner: "The deck should raise to the height of the wall. The deck should be slotted near the chute lip that cuts through it. Optionally, me might have a mounded portion of the deck that arches up, a little like a mountain pushed up by a fault line, at the part of the deck going over that front wall."):
+
+| | Built | Whose |
+|---|---|---|
+| Deck | one flat rectangle, its top at the chute's main edge, 3.1 over the cut-out's floor (was 2.0); 29 x 9.8 | owner; 3.1 is the photo read |
+| Slot for the forward wall | 4.0 wide at the front end, through the deck, open to the chute side | owner; 4.0 is the wall's 3.5 and 0.5 slip, pencil |
+| Mound | a ridge over the slot the deck's whole width, crown 4.4: 0.3 clear of the wall's top, 1.0 thick, ramped at 45° both ways | owner's option, built; the numbers the agent's, pencil |
+| Deck past the slot | 5 long; tied to the rest by the mound and the screw wall | agent, pencil: room past the forward wall is unread |
+| Gusset | under the deck past the slot, against the screw wall, on the forward wall's outside face: 5 x 5, all a 45° growth over 5 allows | agent, pencil |
+| Screw wall | carried 9 past the front end outside the lip's line, 6 deep | agent, pencil |
+
+In print the deck past the slot hangs from the mound at 45° (the cut is on its underside; the top stays a rectangle) and the gusset grows from the screw wall at 45°. With `with_mound=false` the deck past the slot can only grow from the screw wall, its corner cut away. `shop build` flags nothing new.
+
+The mound's crown, 4.4, is 0.6 under the tube's top and 2.0 under the ears' tops; it lies past the tube's end, 7 from the nearer recorded wipe line (model X 7.1). Flagged: the nozzle's diagonal into the wipe is unread against it.
 
 ## The chute stand-in (agent, 2026-12-01, every number pencil)
 
@@ -192,12 +205,12 @@ The model on main still has the interim front end: the screw wall alone over the
 
 Not drawn, unknown: the lip's corner radii, anything outside the chute past the forward wall, the chute's other walls, the slit in the lip, the slot with the metal pin.
 
-What seating the interim part on it shows (agent's read):
+What seating the part on it shows (agent's read):
 
 | | |
 |---|---|
-| Forward wall | clears: 0.2 to the part's front end, 0.3 to the deck past it, the screw wall passing outside it |
-| Deck against the main edge | the deck's top is 2.0, the main edge 3.1: the deck lies 1.1 below the edge at both ends, the forward wall standing 1.1 over it |
+| Forward wall | clears: 0.2 to the part's front end, 0.3 to the deck past it and to the mound over it, the screw wall passing outside it |
+| Deck against the main edge | interim part: the deck's top was 2.0, the main edge 3.1. Now the deck's top is at the main edge |
 | Slot's closed end | the published fillet on the back jaw's side (0.3 across, 0.5 down) meets a lip drawn square-cornered: the part rides up to 0.5 high, or 0.3 off the jaw, unless the lip's corner is rounded. Flagged |
 | Screws | an M3 at each insert passes its pill with the part on the floor, at the pill's top end: the travel left is upward only, which is the way the part slides. Along the lip the inserts read 0.4 off the pills' centres, all of the pill's 0.4 side play |
 
@@ -222,7 +235,8 @@ Heights above the chute lip's top, the part resting on it (its lowest setting):
 | Bristle tips | 7.0 |
 | Tube ears' tops, full discs | 6.4 |
 | Tube's top | 5.0 |
-| Deck over the lip | 2.0 |
+| The mound over the forward wall's slot, past the tube's end | 4.4 |
+| Deck over the lip, at the chute's main edge | 3.1 |
 | The brush channel's bed-side wall | 1.3 |
 | The spring's root on the front jaw's chute face | -7.2 |
 | Brush channel's far wall | -10.4 |
@@ -292,7 +306,7 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
   take away the face the screw bites; raised with the owner. Orca said "floating cantilever" of the props before the deck (not re-sliced
   since). Fins unproven in print.
 - Hardware: two M3 countersunk machine screws for the chute's inserts, x 6 (x 8 if the inserts run deep); the stock button heads would stand proud under the brush. Two M2 x 8 self-tapping or one M2 x 20 for the tube.
-- 8.5 cm3 with the full ear discs, the 2.0 deck and the front gusset (8.0 before), fins included; the part as used 7.8 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
+- 9.0 cm3 with the deck at the main edge, the slotted front end and its mound (8.5 with the 2.0 deck and the 3 x 3 gusset; 8.0 before that), fins included; the part as used 7.8 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
 
 ## Files
 

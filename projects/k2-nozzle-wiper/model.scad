@@ -147,36 +147,47 @@ module wall_gauge() difference() {
 // The published jaws are tied only by an end wall at each end, one 2 tall and one 4, with the slot open to the top between them.
 // Here one flat deck closes the slot over its whole length at the front jaw's published top, and nothing of the mount stands above
 // it: on its end every layer of the mount stands on the one below, and the nozzle crosses one flat face.
-deck_top = 2.0;      // the deck's top over the slot: the published front jaw's 1.3, thickened (owner, 2026-12-01: "a little thicker"); 3.0 under the tube's top
+deck_top = recess_depth;   // the deck's top: the chute's main edge, the forward wall's height (owner, 2026-12-01: "raise to the height of the wall"); was 2.0. 1.9 under the tube's top
 trim_to = 4.25;      // installed Y: the tall end wall reaches 4.0; the spring and ears lie past 4.3
-module deck() translate([0, back_y, -0.01]) cube([ref_len, -back_y + 2.0, deck_top + 0.01]);   // into the front jaw's flat top, past its rounded edge
+module deck() translate([0, back_y, -0.01]) cube([ref_len, deck_y1 - back_y, deck_top + 0.01]);   // into the front jaw's flat top, past its rounded edge
 // The head's slot carried into the back jaw's face; its roof is the keeper, between the mount screws' countersinks.
 module keeper_pocket() translate([slot_x, back_y - 0.1, floor_z]) cube([head_slot[0], keeper_inset + 0.1, head_slot[1]]);
-module above_deck() translate([-1, -50, deck_top]) cube([ref_len + 2, 50 + trim_to, 10]);
+module above_deck() translate([-front_wall_gap - gusset_run - 1, -50, deck_top]) cube([ref_len + front_wall_gap + gusset_run + 2, 50 + trim_to, 10]);
 
-// Past the front end (installed X 0), outside the chute: the screw wall carried forward beside the chute's forward wall,
-// then the deck and a corner gusset between them only, on the chute's exterior face (owner, 2026-12-01). It grows from both walls at 45° in
-// print, so no layer starts in mid-air.
+// The front end (owner, 2026-12-01). The deck is one flat rectangle at the chute's main edge, the forward wall's own height, so the
+// wall cuts through it: a slot the wall's width at installed X 0, open to the chute side. Past the slot the deck runs on, tied
+// to the rest by the screw wall, carried on outside the lip's line, and by a mound: a ridge over the slot, ramped at 45° both
+// ways, clear of the wall's top. Under the deck past the wall, a gusset against the screw wall, on the forward wall's outside face.
+// In print (X down) the deck past the slot hangs from the mound and the gusset grows from the screw wall, both at 45°: the cut
+// is on the underside, the top stays a rectangle.
 front_wall_t = 3.5;   // the chute's forward wall. Pencil (owner, 2026-11-30): "~3 to 3.5mm (hard to measure)"
-front_wall_gap = front_wall_t + 0.5;   // slip, as the slot over the lip
-gusset = 3.0;         // its legs, down the screw wall and along the deck
-gusset_run = 5.0;     // along X: the deck grows 4 at 45°, the gusset 3; both full for the last 1
-module front_gusset() let (x1 = -front_wall_gap, x2 = x1 - gusset_run, yi = back_y + jaw_t) {
-    // the part sits in a recess in the lip, below the lip on both sides (owner, 2026-12-01; ~3.1 deep, a photo read): over the
-    // forward wall only the screw wall runs on, outside the lip's line; the deck resumes past it
-    hull() {   // the deck, past the forward wall: grown from the screw wall at 45° in print, full width for the last 1
-        translate([x1 - 0.01, back_y, -0.01]) cube([0.01, jaw_t, deck_top + 0.01]);
-        translate([x2, back_y, -0.01]) cube([gusset_run - (-back_y - jaw_t), -back_y, deck_top + 0.01]);
+front_wall_gap = front_wall_t + 0.5;   // the slot: slip, as the slot over the lip
+gusset_run = 5.0;     // the deck and screw wall past the slot, along X; and the gusset's legs, all a 45° growth over that run allows
+with_mound = true;    // false: no ridge; the deck past the slot then grows from the screw wall alone, its corner cut at 45°
+mound_slip = 0.3;     // over the forward wall's top
+mound_t = 1.0;        // the ridge's thickness over the slot
+deck_y1 = 2.0;        // the deck's chute-side edge
+module yz(x, pts) translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(0.01) polygon(pts);   // a 0.01 slice at X = x, drawn in (Y, Z)
+module front_end() let (x1 = -front_wall_gap, x2 = x1 - gusset_run, yi = back_y + jaw_t, g = gusset_run) {
+    translate([x2, back_y, -g - 1]) cube([-x2 + 0.01, jaw_t, g + 1 + deck_top + 1]);    // the screw wall; like all here, 1 over the deck's top, trimmed with it
+    hull() {   // the gusset and the deck over it, grown from the screw wall
+        yz(x1 - 0.01, [[yi - 0.01, -g], [yi, -g], [yi, deck_top + 1], [yi - 0.01, deck_top + 1]]);
+        yz(x2, [[yi - 0.01, -g], [yi + g, 0], [yi + g, deck_top + 1], [yi - 0.01, deck_top + 1]]);
     }
-    translate([x1 - 0.01, back_y, -0.01]) cube([-x1 + 0.02, jaw_t, deck_top + 0.01]);   // over the gap: the screw wall's width only
-    translate([x2, back_y, -gusset - 1]) cube([-x2 + 0.01, jaw_t, gusset + 1]);    // the screw wall
-    hull() for (x = [x1 + 0.01, x1 - gusset, x2]) translate([x - 0.01, 0, 0]) rotate([90, 0, 90]) linear_extrude(0.01)
-        let (g = x == x1 + 0.01 ? 0.05 : gusset) polygon([[yi - 0.01, 0.01], [yi + g, 0.01], [yi - 0.01, -g]]);
+    if (with_mound) hull() {   // the rest of the rectangle, hung from the mound
+        yz(x1 - 0.01, [[back_y, deck_top - 0.02], [deck_y1, deck_top - 0.02], [deck_y1, deck_top + 1], [back_y, deck_top + 1]]);
+        translate([x2, back_y, -0.01]) cube([x1 - deck_top - x2, deck_y1 - back_y, deck_top + 1.01]);
+    }
 }
+mound_top = deck_top + mound_slip + mound_t;
+module mound() let (x1 = -front_wall_gap, r = mound_top - deck_top, z0 = deck_top - 0.5)   // 0.5 into the deck, so no face is shared
+    translate([0, deck_y1, 0]) rotate([90, 0, 0]) linear_extrude(deck_y1 - back_y)
+        polygon([[0.1 + r + 0.5, z0], [0.1, mound_top], [x1 - 0.1, mound_top], [x1 - 0.1 - r - 0.5, z0], [x1, z0], [x1, deck_top + mound_slip], [0, deck_top + mound_slip], [0, z0]]);
 module ear_cap() translate([-1, trim_to, ear_top]) cube([ref_len + 2, 50, 20]);
 module wiper() union() {
-    difference() { union() { installed() core(); trough(); deck(); front_gusset(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); }
+    difference() { union() { installed() core(); trough(); deck(); front_end(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); }
     installed() lift() ears();   // after the cap, so the rings stay whole
+    if (with_mound) mound();     // after the deck's trim: it stands over the deck
 }
 
 // Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) in its channel, bristles up.
