@@ -76,7 +76,7 @@ module fins(under, foot, gap, fs, y0, y1, ys) {
 // for strength, with no recess: the heads sit proud and the bed side is flat. The ears stand above the tube; the spring lets the
 // nozzle ride over them.
 module ears() for (x = [0, ref_len - ear_t + 0.02]) translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(ear_t - 0.02) translate(recess) difference() { circle(r = ear_r, $fn = 64); circle(d = 2.05, $fn = 48); }
-module published() { difference() { union() { core(); ears(); } screw_slots(); } if (with_props) props(); }
+module published() { core(); ears(); if (with_props) props(); }
 module installed() translate([ref_len, -ref_front, -ref_top]) rotate([0, 0, 180]) rotate([90, 0, 0]) children();   // a turn, never a mirror
 
 module tear(d) hull() { circle(d = d); translate([d / 2 * 1.414 - 0.01, 0]) square(0.01); }   // point toward +X, up in print
@@ -115,7 +115,7 @@ trim_to = 4.25;      // installed Y: the tall end wall reaches 4.0; the spring a
 module deck() translate([0, back_y, -0.01]) cube([ref_len, -back_y + 2.0, deck_top + 0.01]);   // into the front jaw's flat top, past its rounded edge
 module above_deck() translate([-1, -50, deck_top]) cube([ref_len + 2, 50 + trim_to, 10]);
 
-module wiper() difference() { union() { installed() published(); trough(); deck(); } above_deck(); }
+module wiper() difference() { union() { installed() published(); trough(); deck(); } above_deck(); installed() screw_slots(); }
 
 // Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) cut to fit the trough, bristles up.
 brush_head = [40, 10.5, 7.4];
