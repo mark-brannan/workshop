@@ -47,8 +47,13 @@ Tell them apart by the V-rings round the outlet: one is printed bore, two is PTF
 
 ## Print
 
-Lying flat, as printed, ASA. Every tube section is round on top and leans in to a 3 mm keel, so nothing overhangs
-flatter than the tube's curve. The threads and bores print sideways, as on 1109060.
+Lying flat, as printed, ASA, epoxy plate, 5 mm outer brim (`out/k2-plus-y_scad.gcode`, 1 h 38, 30.9 g). Every
+tube section is round on top and leans in to an 8 mm foot at 45° or steeper; the bosses' undersides lean in at 47°.
+The threads and bores print sideways, as on 1109060.
+
+First print, 2026-12-01, on the `k2-wiper-y-asa` plate: both Ys let go between layers 42 and 50 and one was knocked
+over. They stood 16 mm tall on a 3 mm keel (about 520 mm² on the bed each) with brim ears only at the tips. Now an
+8 mm foot (about 1120 mm², +1.4 cm³ each) and a full outer brim.
 
 `shop build` warnings, read:
 - flat overhang at z 10.13: the top facet of the deep variant's horizontal 4.3 pocket. That is a round hole's roof.

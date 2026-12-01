@@ -30,7 +30,8 @@ seat     = 3;      // PTFE pocket below each socket (printed-bore variant): tube
 tube_w   = 10;     // tube diameter away from the sockets
 boss_w   = 16;     // around an M10 socket (3 mm wall)
 zc       = 8;      // bore height above the bed: half the boss
-keel     = 1.5;    // half-width of the foot under each tube
+foot     = 4;      // half-width of the foot under each tube: 8 mm on the bed, and the boss's underside leans in at 47°
+                   // (3 mm, 2026-12-01, let the Ys be knocked over at layer ~45)
 web_h    = 2;      // the web between the legs
 crowd    = 5.1;    // deep PTFE pockets stop where the legs' centres are this close (4.3 + 0.8 wall)
 gap      = 6;      // between the two variants on the plate
@@ -57,11 +58,11 @@ arc_steps = [for (i = [0:24]) arc_pt(theta * i / 24)];
 
 module stroke(pts, w) { for (i = [0:len(pts) - 2]) hull() { translate(pts[i]) circle(d = w); translate(pts[i + 1]) circle(d = w); } }
 
-// A station is [x, y, r]: a ball of radius r on the bore axis, with a keel to the bed under it, so every
-// section is round on top and leans in to a 3 mm foot: nothing hangs out flatter than the ball's own curve.
+// A station is [x, y, r]: a ball of radius r on the bore axis, with a foot on the bed under it, so every
+// section is round on top and leans in to an 8 mm foot at 45° or steeper.
 module station(s) {
   translate([s[0], s[1], zc]) sphere(r = s[2], $fn = 48);
-  translate([s[0], s[1], 0]) cylinder(r = keel, h = 0.5, $fn = 16);
+  translate([s[0], s[1], 0]) cylinder(r = foot, h = 0.5, $fn = 32);
 }
 module sweep(ss) { for (i = [0:len(ss) - 2]) hull() { station(ss[i]); station(ss[i + 1]); } }
 function at(p, r) = [p[0], p[1], r];
@@ -85,8 +86,8 @@ module body() {
   sweep(concat([for (i = [0:24]) at(arc_steps[i], rt)], leg_end(lead_end, dir_c)));
   // a thin web fills the crotch between the legs, as 1166317's does
   linear_extrude(web_h) offset(r = -4) offset(r = 4) {
-    stroke([[x_in, 0], [x_out, 0]], 2 * keel - 0.4);
-    stroke(concat(arc_steps, [lead_end]), 2 * keel - 0.4);
+    stroke([[x_in, 0], [x_out, 0]], 2 * foot - 0.4);
+    stroke(concat(arc_steps, [lead_end]), 2 * foot - 0.4);
   }
 }
 
