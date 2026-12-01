@@ -2,6 +2,7 @@
 
 out/assembly.png  as installed, props off, with the PTFE tube (white) and the brass brush (dark head, brass bristles)
 out/seated.png    the same, seated on the chute stand-in (grey; the inserts brass)
+out/k2-nozzle-wiper_3d.html  rotatable: the wiper, tube and brush on the chute stand-in, each toggled and see-through
 """
 
 import tempfile
@@ -10,6 +11,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 from shop.scad import OpenSCAD
+from shop.viewer import scad_body, write_viewer
 
 HERE = Path(__file__).parent
 AT = "10,-18,-9"   # the middle of the part, as installed
@@ -58,4 +60,12 @@ if __name__ == "__main__":
     osc = OpenSCAD()
     sheet(osc, HERE / "out" / "assembly.png")
     sheet(osc, HERE / "out" / "seated.png", ("with_chute=true",), SEATED)
+    scad = HERE / "model.scad"
+    with ThreadPoolExecutor(4) as pool:   # (name, part, colour)
+        bodies = list(pool.map(lambda b: scad_body(b[0], scad, [f'part="{b[1]}"', "with_props=false"], b[2]), [
+            ("wiper", "wiper", "#b9a8e0"), ("PTFE tube", "tube", "#f2f2f2"),
+            ("brush", "brush", "#b08d3c"), ("chute stand-in", "chute", "#7d858f")]))
+    print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_3d.html", "k2-nozzle-wiper on the chute stand-in", bodies,
+                                    note="as installed · X along the lip, Y to the chute, Z up",
+                                    views={"datum corner": ((-2, -2, 0), (-35, -30, 28))}, start="datum corner")))
     osc.cleanup()

@@ -32,7 +32,7 @@ cradle_wall_t = 2.0; // the cradle's long walls, outside the head's slot (owner,
 tips_over_tube = 2.0;   // bristle tips above the tube's top: at least 2 (owner)
 /* [Print] */
 with_props = true;   // the breakaway fins across the brush cradle; false shows the part as it is used
-part = "print";      // [print, assembly, chute] assembly: as installed, with the tube and the brush it holds; chute: the stand-in alone
+part = "print";      // [print, assembly, chute, wiper, tube, brush] assembly: as installed, with the tube and the brush it holds; chute: the stand-in alone; wiper, tube, brush: each alone as installed, for the 3D view
 with_chute = false;  // assembly: seated on the chute stand-in
 /* [Chute stand-in: every number pencil, README "The chute stand-in"] */
 chute_lip_t = 3.6;      // the wall the part pinches: "a little over 3.5 mm" (owner, dial calipers, 2026-12-01)
@@ -220,4 +220,7 @@ module chute_standin() {
 // Print pose: the back-facing end on the bed, X pointing down. A turn, never a mirror.
 if (part == "assembly") { color("#b9a8e0") wiper(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
 else if (part == "chute") chute_standin();
+else if (part == "wiper") wiper();
+else if (part == "tube") tube_standin();
+else if (part == "brush") brush_seated();
 else if (part == "print") { translate([9, 1.3, ref_len]) rotate([0, 90, 0]) wiper(); translate([37, -60, 0]) rotate([0, 0, 90]) wall_gauge(); }

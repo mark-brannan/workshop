@@ -1,0 +1,34 @@
+import base64
+import json
+import re
+
+import numpy as np
+import trimesh
+
+from shop.viewer import Body, plate_viewer, write_viewer
+
+
+def _data(html: str) -> dict:
+    return json.loads(re.search(r"const D = (\{.*?\});\n", html).group(1))
+
+
+def test_meshes_round_trip_through_the_page(tmp_path):
+    box, ball = trimesh.creation.box((10, 20, 30)), trimesh.creation.icosphere()
+    out = write_viewer(tmp_path / "v.html", "t", [Body("box", box), Body("ball", ball, "#123456", ghost=True)],
+                       views={"close": ((0, 0, 0), (5, 5, 5))})
+    d = _data(out.read_text())
+    v = np.frombuffer(base64.b64decode(d["bodies"][0]["v"]), "<f4").reshape(-1, 3)
+    f = np.frombuffer(base64.b64decode(d["bodies"][0]["f"]), "<u4").reshape(-1, 3)
+    assert np.allclose(v, box.vertices) and (f == box.faces).all()
+    assert d["bodies"][1]["ghost"] and d["bodies"][1]["color"] == "#123456"
+    assert d["views"]["close"] == [[0, 0, 0], [5, 5, 5]]
+
+
+def test_plate_view_names_each_body_from_the_parts_line(tmp_path):
+    scad = tmp_path / "model.scad"
+    scad.write_text("// parts: front, back\n")
+    stl = tmp_path / "m.stl"
+    trimesh.util.concatenate([trimesh.creation.box((5, 5, 5)),
+                              trimesh.creation.box((5, 5, 5)).apply_translation((0, 20, 0))]).export(stl)
+    d = _data(plate_viewer(stl, scad, tmp_path / "v.html", "t").read_text())
+    assert [b["name"] for b in d["bodies"]] == ["front", "back"]

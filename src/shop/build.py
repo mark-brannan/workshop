@@ -8,7 +8,8 @@
 ``mode = "2d"`` at top level is a 2D model and also gets a DXF. Each
 ``part-<name>.scad`` beside it is a further printed part, built to ``out/<slug>_<name>.*``. Without
 OpenSCAD the .scad models are skipped, not failed (CI has none). An ``assembly.py`` beside them runs
-last, so its views are redrawn from the meshes just built. Each fresh 3MF that carries saved Orca
+last, so its views are redrawn from the meshes just built; then `out/<slug>_3d.html`, a rotatable view
+(``shop.viewer``), unless `assembly.py` wrote its own. Each fresh 3MF that carries saved Orca
 settings is then sliced headless and Orca's warnings printed (``shop.orcacheck``); never a failure.
 """
 
@@ -19,7 +20,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import footing, orcacheck, overhang, solid, thinwall
+from . import footing, orcacheck, overhang, solid, thinwall, viewer
 from .scad import build_scad, find_openscad, has_mode_variable
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -57,6 +58,7 @@ def build_project(proj: Path) -> int:
     if asm.exists() and find_openscad() is not None and rc == 0:
         print(f"== {asm}")
         rc |= subprocess.run([sys.executable, str(asm)], cwd=proj).returncode
+    _default_viewer(proj, name, started)
     for stl in sorted((proj / "out").glob("*.stl")):
         if stl.stat().st_mtime >= started - 1:
             for w in solid.warnings(stl) + footing.warnings(stl) + overhang.warnings(stl) + thinwall.warnings(stl):
@@ -66,6 +68,22 @@ def build_project(proj: Path) -> int:
             for w in orcacheck.warnings(tmf):
                 print(f"   WARNING {tmf.name}: {w}")
     return rc
+
+
+def _default_viewer(proj: Path, name: str, started: float) -> None:
+    """out/<slug>_3d.html from the fresh model mesh, unless assembly.py wrote its own this build."""
+    html = proj / "out" / f"{name}_3d.html"
+    if html.exists() and html.stat().st_mtime >= started - 1:
+        print(f"   {html}")
+        return
+    scad = proj / "model.scad"
+    if scad.exists() and has_mode_variable(scad):
+        return
+    stl = proj / "out" / f"{name}_scad.stl"
+    fresh = [stl] if stl.exists() else sorted((proj / "out").glob("*.stl"))
+    fresh = [s for s in fresh if s.stat().st_mtime >= started - 1]
+    if fresh:
+        print(f"   {viewer.plate_viewer(fresh[0], scad if scad.exists() else None, html, name)}")
 
 
 def _scad_edited(proj: Path) -> bool:
