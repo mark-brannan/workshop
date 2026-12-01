@@ -19,13 +19,15 @@ PATH_CSV = HERE.parent / "k2-plus-mods" / "out" / "2026-12-01-box-nozzle-clean.c
 # is the slot's chute-side face, model Y 0; across, the tip is taken as centred between the screws, model X 10.
 ANCHOR_PRINTER = (158.5, 374.0)
 ANCHOR_MODEL = (10.0, 0.0)
-TIP_Z = 1.2   # pencil: the nozzle tip grazes the tube's top
+# Heights are above the datum: the chute's main top edge (README, The datum). Model Z 0 sits on it unless the lip is cut down there.
+TIP_BAND = (4.0, 7.0)   # pencil: the nozzle tip, read off the photos of the stock wiper (README, What stands highest)
+TIP_Z = 5.5             # pencil: where the path is drawn, mid band
 # Phases of the recording, seconds from its start: what each colour is
 PHASES = [(2.14, 2.37, "#9e9e9e"), (2.37, 2.90, "#ff1744"), (2.90, 3.98, "#ffd600")]
 # (label, eye, centre, orthographic)
 VIEWS = [("From above, chute at top. Grey approach, red circles, yellow chute swings", "10,-22,260", "10,-22,0", True),
-         ("Side elevation, looking along the tube. Path drawn at the tip's height", "-200,-18,-6", "10,-18,-6", True),
-         ("From the bed side, above", "-90,-60,70", "10,-10,0", False)]
+         ("From the front. White: chute's top edge. Blue: nozzle tip, 4 to 7 up (pencil)", "-200,-18,-6", "10,-18,-6", True),
+         ("From the front of the chamber, above", "-90,-60,70", "10,-10,0", False)]
 SIZE = (900, 820)
 
 
@@ -56,6 +58,9 @@ def scad_source():
                      f"hull() for (q = [s[i], s[i + 1]]) translate([q[0], q[1], {TIP_Z}]) sphere(d = 0.4, $fn = 8);")
     cx, cy = to_model(163, 374)   # where the circles begin
     lines.append(f'color("#4fc3f7", 0.35) translate([{cx:.2f}, {cy:.2f}, {TIP_Z}]) cylinder(d1 = 0.4, d2 = 4, h = 6);')
+    lo, hi = TIP_BAND   # two plates in front of the part: an edge from above, a line and a band from the front
+    lines.append(f'color("#ffffff") translate([-6, -48, -0.06]) cube([0.2, 64, 0.12]);')
+    lines.append(f'color("#4fc3f7", 0.3) translate([-6, -48, {lo}]) cube([0.2, 64, {hi - lo}]);')
     return "\n".join(lines)
 
 
