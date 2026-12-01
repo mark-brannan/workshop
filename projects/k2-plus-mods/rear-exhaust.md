@@ -70,6 +70,20 @@ The lines below are the owner's unless marked.
   end, carrying the lid, dropped into a notch from the open side; the chute's round collar likewise.
 - Pencil (agent): the panel is solid between the two fan grilles. If it is open there, B1's chute needs a flat
   cover plate of its own: one more part, no reprint of the shell.
+- 2026-11-30, on concept 3: the shell prints with the flat face of B1 on the bed ("what I was calling back I
+  meant what we see when facing the back, i.e. the flat face of B1"). "I would still consider printing it as
+  one piece and using snap off fin supports or something simple for the rectangular overhang. There may be
+  alternatives, it's a minor point right now and we could defer to later design session."
+- 2026-11-30: "for now I would assume the panel is solid between the fan grills (or, indeed, even if there are
+  any holes there I expect that they open into the same chamber/space as the other fans)"; the owner will
+  double check.
+- 2026-11-30, asked: "Could we design a mechanism to easily switch between chute open and chute/chamber closed?
+  Or a small area at the bottom of the pill shape where waste material from a few print jobs at a time can
+  collect, with a trap door or sliding door closed to retain heat?"
+- Drawn in answer (`out/rear-exhaust-concept-3-door.png`, agent's proposal, not accepted yet): one flat door
+  at the chute's foot, slid in through the flat face on grooves in the two chute ribs. In, the foot is a closed
+  pocket of about 200 cm3 (46 x 53 x 81, from the mesh numbers); pulled, the chute runs through to the collar.
+  Its grooves stand upright in the print, so they need no support. Waste per job is unmeasured.
 
 Read from the 1503481 meshes this session (agent): the parts sit in assembly coordinates. Each duct spans
 z 23 to 79 and y -50.6 to 80; the chute cover runs from y 74 down the body's face to y -50.6. So in the model
