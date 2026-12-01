@@ -23,6 +23,29 @@ Machine facts (fan map, tach channels, addresses): [printer-notes.md](printer-no
 | 6 | Moonraker into Home Assistant | printer entities show in HA | remove the integration | two-way |
 | 7 | Full Rcpilot33 install, then the Cartographer probe | — | factory reset | **one-way: needs a factory reset, 1.1.7.0 untested upstream. Stop and confer.** |
 
+## Access: getting into the printer
+
+The printer is `root@192.168.0.190`. SSH takes keys only (password login off since 2026-11-30); adbd is off.
+The root password is for the touchscreen or a console, not SSH. It is in sops, in `~/home-automation/printer.sops.yaml`
+under `k2plus_root_password`. Read it: `cd ~/home-automation && sops -d --extract '["k2plus_root_password"]' printer.sops.yaml`.
+Change it: `ssh -t root@192.168.0.190 passwd`, then `cd ~/home-automation && sops printer.sops.yaml`, edit the line, commit.
+A second printer gets its own key in that file (`<name>_root_password`).
+
+**Add a box (laptop, Mac mini, a Pi).** A new box cannot add itself; a box that already has a key does it.
+
+1. On the new box, make a key and print its public half: `ssh-keygen -t ed25519 && cat ~/.ssh/id_ed25519.pub`
+2. On a box that already works (the WSL box or the Mac), append that one line:
+   `ssh root@192.168.0.190 'echo "ssh-ed25519 AAAA... name" >> /etc/dropbear/authorized_keys'`
+3. On the new box: `ssh root@192.168.0.190 true`. No password prompt and no error means it worked.
+
+Keys today (2): the Mac and the WSL box. Boxes not yet added (owner, 2026-11-30, no way in right now): the other Mac mini, the laptop, the Home Assistant Pi.
+
+**Lost every key.** Password SSH is off, so there is no way in over the network. Undo needs the touchscreen's own
+root shell or a console, which is untried here. Keep one box with a key.
+
+**After a firmware update,** check: `patches/apply.sh --check` (Klipper patches), `grep Auth /etc/config/dropbear`
+on the printer (both `off`), `nc -z 192.168.0.190 5037` (should be refused). The update of 18 Nov reset the stock config files.
+
 ## Klipper patches
 
 Three patched files on the printer (`heaters.py` bed-first rule off, `heater_fan.py` live `SET_PTC_FAN_SPEED`,
