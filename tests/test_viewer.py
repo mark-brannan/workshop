@@ -5,7 +5,7 @@ import re
 import numpy as np
 import trimesh
 
-from shop.viewer import Body, plate_viewer, write_viewer
+from shop.viewer import Body, browser_url, plate_viewer, write_viewer
 
 
 def _data(html: str) -> dict:
@@ -32,3 +32,11 @@ def test_plate_view_names_each_body_from_the_parts_line(tmp_path):
                               trimesh.creation.box((5, 5, 5)).apply_translation((0, 20, 0))]).export(stl)
     d = _data(plate_viewer(stl, scad, tmp_path / "v.html", "t").read_text())
     assert [b["name"] for b in d["bodies"]] == ["front", "back"]
+
+
+def test_browser_url_is_the_windows_form_under_wsl(tmp_path, monkeypatch):
+    f = tmp_path / "a b.html"
+    monkeypatch.setenv("WSL_DISTRO_NAME", "Ubuntu")
+    assert browser_url(f) == "file://wsl.localhost/Ubuntu" + str(f.resolve()).replace(" ", "%20")
+    monkeypatch.delenv("WSL_DISTRO_NAME")
+    assert browser_url(f) == f.resolve().as_uri()

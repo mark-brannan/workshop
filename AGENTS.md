@@ -99,6 +99,14 @@ What the user says in words is kept in those words: "close, probably slightly le
 
 Build, `uv run pytest -q`, read the PNG, then report with the picture.
 
+### Showing a design
+
+The rotatable 3D view is the picture that is always there. `shop build` writes `out/<slug>_3d.html` for every model: the parts as assembled where the project has an `assembly.py`, as they lie on the plate otherwise.
+
+While a design is being talked over and changed in small steps, each report puts the fresh view in front of the user: shown inline where the app can render it, and always the bare browser address `shop build` prints, which opens as given. It is generated, never committed, so it is built before it is shown.
+
+A quick 2D drawing is sometimes enough, or better: one section, one dimension, one before-and-after. It goes in place of the view or beside it. The PNG stays the agent's own check; the agent cannot turn the view.
+
 ### Asymmetric mating features
 
 A set of mating features is asymmetric here when its mirror image is a different set: a diagonal pair of holes, an offset corner, three corners of four, a snap finger or key toward one end, a pocket on one side. Holes, fingers, ridges, keys and pockets all count. Test: flip it left to right; if a feature lands somewhere new, this section applies.

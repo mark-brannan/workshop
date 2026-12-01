@@ -74,7 +74,7 @@ def _default_viewer(proj: Path, name: str, started: float) -> None:
     """out/<slug>_3d.html from the fresh model mesh, unless assembly.py wrote its own this build."""
     html = proj / "out" / f"{name}_3d.html"
     if html.exists() and html.stat().st_mtime >= started - 1:
-        print(f"   {html}")
+        print(f"   open in a browser: {viewer.browser_url(html)}")
         return
     scad = proj / "model.scad"
     if scad.exists() and has_mode_variable(scad):
@@ -83,7 +83,7 @@ def _default_viewer(proj: Path, name: str, started: float) -> None:
     fresh = [stl] if stl.exists() else sorted((proj / "out").glob("*.stl"))
     fresh = [s for s in fresh if s.stat().st_mtime >= started - 1]
     if fresh:
-        print(f"   {viewer.plate_viewer(fresh[0], scad if scad.exists() else None, html, name)}")
+        print(f"   open in a browser: {viewer.browser_url(viewer.plate_viewer(fresh[0], scad if scad.exists() else None, html, name))}")
 
 
 def _scad_edited(proj: Path) -> bool:
