@@ -22,9 +22,11 @@ ANCHOR_MODEL = (10.0, 0.0)
 TIP_Z = 1.2   # pencil: the nozzle tip grazes the tube's top
 # Phases of the recording, seconds from its start: what each colour is
 PHASES = [(2.14, 2.37, "#9e9e9e"), (2.37, 2.90, "#ff1744"), (2.90, 3.98, "#ffd600")]
-VIEWS = [("From above, chute at top. Grey approach, red circles, yellow chute swings", "10,-10,170", "10,-10,0"),
-         ("From the bed side, above", "-90,-60,70", "10,-10,0")]
-SIZE = (1100, 820)
+# (label, eye, centre, orthographic)
+VIEWS = [("From above, chute at top. Grey approach, red circles, yellow chute swings", "10,-22,260", "10,-22,0", True),
+         ("Side elevation, looking along the tube. Path drawn at the tip's height", "-200,-18,-6", "10,-18,-6", True),
+         ("From the bed side, above", "-90,-60,70", "10,-10,0", False)]
+SIZE = (900, 820)
 
 
 def to_model(x, y):
@@ -59,16 +61,16 @@ def scad_source():
 
 if __name__ == "__main__":
     osc = OpenSCAD()
-    font = ImageFont.load_default(24)
+    font = ImageFont.load_default(20)
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "overlay.scad"
         src.write_text(scad_source())
         img = Image.new("RGB", (SIZE[0] * len(VIEWS), SIZE[1] + 40), (29, 31, 33))
         draw = ImageDraw.Draw(img)
-        for i, (label, eye, at) in enumerate(VIEWS):
+        for i, (label, eye, at, ortho) in enumerate(VIEWS):
             png = Path(tmp) / f"{i}.png"
             osc.run(src, png, "--preview", f"--imgsize={SIZE[0]},{SIZE[1]}", "--colorscheme=Tomorrow Night",
-                    f"--camera={eye},{at}", "-D", 'part="assembly"', "-D", "with_props=false")
+                    f"--camera={eye},{at}", f"--projection={'o' if ortho else 'p'}", "-D", 'part="assembly"', "-D", "with_props=false")
             img.paste(Image.open(png).convert("RGB"), (i * SIZE[0], 40))
             draw.text((i * SIZE[0] + 12, 8), label, fill=(240, 240, 240), font=font)
         out = HERE / "out" / "wipe_overlay.png"
