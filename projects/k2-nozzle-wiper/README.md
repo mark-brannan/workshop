@@ -17,8 +17,8 @@ ears on a W spring, an M2 into its bore at each end. What differs from the publi
 at each end, one 2 tall and one 4, with the slot open to the top between them); the shelf behind the back jaw gives way to a brush channel; the ears' screw-head recesses are filled, so the M2 heads
 sit proud and the bed side is flat. The brush lies along the wipe, uncut, on a floor the head's whole length (40.4), its near end butting the back jaw's flat
 face. The first 20 from the jaw is floor only: each mount screw sits on a top corner of the head's end, so the screws go in before
-the brush, with a clear way in for screw and driver. Over the far 20 a wall each long side, the same on both, with a 0.8 lip 1.0 over the head's
-shoulder (owner, 2026-12-01: no 45°; solid, squared, symmetric overhangs, joined with thin fins; sanding or filing cleans it up). The far end is open so
+the brush, with a clear way in for screw and driver. Over the far 20 a wall each long side, the same on both, with a lip 1.25 over the head's
+shoulder, as thick as the walls, 2.0 (owner, 2026-12-01: lips to wall thickness, overhang "increase just a little bit", was 0.8 thick and 1.0 over; no 45°, squared, symmetric; fins removed). The far end is open so
 the head slides in; friction holds it: no screw, no pocket. The head is sized for the thinner reading, 7.0, so the bristle tips
 stand 2.0 over the tube's top (2.4 if it is 7.4).
 
@@ -180,7 +180,7 @@ Built, 2026-12-01 (owner: "The deck should raise to the height of the wall. The 
 |---|---|---|
 | Deck | one flat rectangle, its top at the chute's main edge, 3.1 over the cut-out's floor (was 2.0); 32.9 x 11.7, its chute-side edge at the front jaw's chute face (was 2.0 in from the slot) | owner; 3.1 is the photo read; the edge at the jaw's face the agent's, pencil, so the mound lands on deck all the way across |
 | Slot for the forward wall | 4.0 wide at the front end, through the deck, open to the chute side | owner; 4.0 is the wall's 3.5 and 0.5 slip, pencil |
-| Mound | a ridge over the slot the deck's whole width, to the front jaw's chute face (owner), crown 4.4: 0.3 clear of the wall's top, 1.0 thick, ramped at 45° both ways | owner's option, built; the numbers the agent's, pencil |
+| Mound | a ridge over the slot the deck's whole width, to the front jaw's chute face (owner), crown 4.4: 0.3 clear of the wall's top, 1.0 thick, ramped at 45° both ways, and at 45° down over the screw wall from the lip's line (owner, 2026-12-01: "stop where the screw wall begins, or taper down ... to match the other sides"; taper chosen) | owner's option, built; the numbers the agent's, pencil |
 | Gusset | upright against the screw wall, on the forward wall's outside face, across the lip's line (the orientation of 1dccb77): a triangle, its long edge from the deck's top at the chute-side edge (the front jaw's chute face) down to the screw wall's bottom; 7.9 across, 19.1 tall, 2.0 along the lip (owner, 2026-12-01: thin everything for consistency; was 3.8 like the screw wall); its face whole against the forward wall's outside face, no cut-back (owner: "There should be no gap between any surface of the chute, near the datum and the part") | owner: "Locate the point on the top of the deck, at the furthest forward edge (closest to ptfe tube in X) ... trace an edge down to the bottom of the screw wall". The flat plate (7ecb605) and the 6-deep wall (33c3c37) were misreadings |
 | Screw wall | carried 6.0 past the front end outside the lip's line (owner: "past the datum, past the vertical corner's edge"), its whole height, 16.0 below the floor | whole height the agent's reading of "the bottom of the screw wall", pencil; was 6 |
 
@@ -304,12 +304,12 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
   (owner, 2026-12-01, in The test fit on the chute): a flat shelf 2.0 thick, about 3.4 out from the wall behind the tube and
   7.2 across, 19 mm2 with nothing under it. Drips and defects there are expected. `shop build` flags it: 3.2 and 2.8
   unsupported, one end free.
-- The cradle's bed-side wall lies on the bed. The front-side wall and its lip are uppermost: a flat overhang 7.8 out over the head's slot, on five breakaway fins one line (0.5) thick, 4 apart, that join the two walls, and one more the walls' length between the two lips, propping the upper lip's free edge (owner, 2026-12-01); each stands on the bed-side wall and stops 0.2 under the upper one and 0.2 off the floor (owner: squared, symmetric, thin fins; file or sand after). `shop build` flags the spans between fins; Orca says "floating regions" of them.
+- The cradle's front-side wall and its lip are uppermost in the current print pose: a flat overhang over the head's slot with nothing under it. The fins are gone (owner, 2026-12-01); how the cradle prints waits on the print orientation.
 - Left: `shop build` flags the two self-tapped pills, 6 long now: each has a flat ceiling 3 out in print. A roof there would
   take away the face the screw bites; raised with the owner. Orca said "floating cantilever" of the props before the deck (not re-sliced
-  since). Fins unproven in print.
+  since).
 - Hardware: two M3 countersunk machine screws for the chute's inserts, x 6 (x 8 if the inserts run deep); the stock button heads would stand proud under the brush. Two M2 x 8 self-tapping or one M2 x 20 for the tube.
-- 7.5 cm3 with the cradle's walls, its floor and the gusset all 2.0 (owner, 2026-12-01: thin everything for consistency; were 4.5, 2.5 and 3.8). The cradle is now 15.0 wide, centred on the head's slot, so in print its bed-side wall stands 2.5 off the bed on the back jaw: `shop build` flags a 40.4 flat overhang there, left while the print orientation is reworked (owner). 9.5 cm3 with the gusset from the deck's edge to the screw wall's bottom (9.0 with the deck at the main edge, the slotted front end and its mound; 8.5 with the 2.0 deck and the 3 x 3 gusset; 8.0 before that), fins included; the part as used 7.8 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
+- 7.4 cm3 with the lips 2.0 thick and 1.25 over, the fins gone and the mound tapered over the screw wall (owner, 2026-12-01). 7.5 cm3 with the cradle's walls, its floor and the gusset all 2.0 (owner, 2026-12-01: thin everything for consistency; were 4.5, 2.5 and 3.8). The cradle is now 15.0 wide, centred on the head's slot, so in print its bed-side wall stands 2.5 off the bed on the back jaw: `shop build` flags a 40.4 flat overhang there, left while the print orientation is reworked (owner). 9.5 cm3 with the gusset from the deck's edge to the screw wall's bottom (9.0 with the deck at the main edge, the slotted front end and its mound; 8.5 with the 2.0 deck and the 3 x 3 gusset; 8.0 before that), fins included; the part as used 7.8 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
 
 ## Files
 

@@ -22,16 +22,13 @@ brush_head = [40, 10.5, 7.0];   // thickness: the thinner reading, so the tips s
 bristles = [32, 8, 14];
 head_slot = [11.0, 7.8];   // across the head, and its thickness: room for the 7.4 reading. Width: part-gauge-brush.scad tries three
 clear_run = 20;      // from the jaw's face: floor only, so each mount screw and its driver have a clear way in; the walls hold the head's far 20
-fin_t = 0.5;         // breakaway fins joining the two walls across the head's slot: one line thick (owner: thin)
-fin_gap = 0.2;       // under the upper wall and its lip, and off the floor: the fins stand on the bed-side wall
-lip_t = 0.8;         // the lip over the head's top edges
-lip_in = 1.0;        // over each long shoulder (1.25): 0.25 short of the bristles
+lip_t = 2.0;         // the lip over the head's top edges: the walls' thickness (owner, 2026-12-01; was 0.8)
+lip_in = 1.25;       // over each long shoulder (owner, 2026-12-01: "increase just a little bit"; was 1.0): 0.25 short of the bristles in the 11.0 slot
 keeper_inset = 0;    // no pocket: the head's end butts the back jaw's flat face, clear of the screw heads; friction holds it (owner, 2026-12-01)
 base_t = 2.0;        // the cradle's floor (owner, 2026-12-01: thin everything for consistency; was 2.5)
 cradle_wall_t = 2.0; // the cradle's long walls, outside the head's slot (owner, 2026-12-01; were 4.5, out to the part's ends)
 tips_over_tube = 2.0;   // bristle tips above the tube's top: at least 2 (owner)
 /* [Print] */
-with_props = true;   // the breakaway fins across the brush cradle; false shows the part as it is used
 part = "print";      // [print, assembly, chute, wiper, tube, brush] assembly: as installed, with the tube and the brush it holds; chute: the stand-in alone; wiper, tube, brush: each alone as installed, for the 3D view
 with_chute = false;  // assembly: seated on the chute stand-in
 /* [Chute stand-in: every number pencil, README "The chute stand-in"] */
@@ -113,9 +110,9 @@ slot_x = slot_x_of(head_slot[0]);
 chan = brush_head[0] + 0.4;   // the cradle, the head's whole length and 0.4 end play, from the back jaw's face
 cradle_top = floor_z + head_slot[1] + lip_t;
 // The cradle: a floor the head's whole length; over its far part a wall each long side, the same on both, with a lip over the head's
-// shoulder. The first clear_run from the jaw is floor only: the mount screws sit at the head's top corners. In print the front-side
-// wall and its lip are a flat overhang over the head's slot, held on thin breakaway fins that join the two walls.
-module trough(w = head_slot[0]) let (slot_x = slot_x_of(w), y1 = back_y - chan, yw = back_y - clear_run, x0 = slot_x, x1 = slot_x + w, zt = floor_z + head_slot[1]) {
+// shoulder. The first clear_run from the jaw is floor only: the mount screws sit at the head's top corners. No fins (owner,
+// 2026-12-01): how the cradle prints waits on the print orientation.
+module trough(w = head_slot[0]) let (slot_x = slot_x_of(w), y1 = back_y - chan, x0 = slot_x, x1 = slot_x + w) {
     difference() {
         union() {
             // the back jaw carried down to the floor, and up 2 past the published jaw's rounded foot so no seam is left across it
@@ -126,13 +123,6 @@ module trough(w = head_slot[0]) let (slot_x = slot_x_of(w), y1 = back_y - chan, 
         translate([x0, y1 - 1, floor_z]) cube([w, chan + 1, head_slot[1]]);   // the head, run out the far end
         translate([x0 + lip_in, y1 - 1, floor_z]) cube([w - 2 * lip_in, chan + 1, 20]);   // the bristles' way out, between the lips
     }
-    // the fins stop 0.1 under the walls' tops, so no face is shared
-    // one fin the walls' length between the two lips, centred in their thickness: it stands on the bed-side lip and props the
-    // upper lip's free edge, the cradle's longest cantilever (owner, 2026-12-01)
-    if (with_props) translate([x0 + lip_in + fin_gap, y1 + 0.02, zt + (lip_t - fin_t) / 2]) cube([w - 2 * lip_in - fin_gap + 0.05, chan - clear_run - 0.02, fin_t]);
-    if (with_props) for (dy = [2 : 4 : chan - clear_run - 1]) translate([0, yw - dy + fin_t / 2, 0]) rotate([90, 0, 0]) linear_extrude(fin_t)
-        polygon([[x0 + fin_gap, floor_z + fin_gap], [x1 + 0.05, floor_z + fin_gap], [x1 + 0.05, zt - fin_gap], [x1 - lip_in + 0.05, zt - fin_gap], [x1 - lip_in + 0.05, cradle_top - 0.1],
-                 [x0 + lip_in + fin_gap, cradle_top - 0.1], [x0 + lip_in + fin_gap, zt - fin_gap], [x0 + fin_gap, zt - fin_gap]]);
 }
 // A millimetre scale between the pills on the face the screw heads rest on: grooves from 4 to 11 below the slot's closed end, wider at 5 and 10.
 module ticks() for (z = [-11 : 1 : -4]) let (wd = (z % 5 == 0) ? 3 : 2) translate([ref_len / 2 - wd / 2, back_y - 0.01, z - 0.25]) cube([wd, 0.51, 0.5]);
@@ -179,9 +169,15 @@ module front_end() let (x1 = -front_wall_gap, x2 = x1 - gusset_run, yi = back_y 
     translate([x2, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x2) polygon([[yi - 0.01, zb], [deck_y1, deck_top], [deck_y1, zt], [yi - 0.01, zt]]);   // the gusset, in (Y, Z)
 }
 mound_top = deck_top + mound_slip + mound_t;
-module mound() let (x1 = -front_wall_gap, r = mound_top - deck_top, z0 = deck_top - 0.5)   // 0.5 into the deck, so no face is shared
-    translate([0, deck_y1 - 0.02, 0]) rotate([90, 0, 0]) linear_extrude(deck_y1 - 0.02 - back_y)   // 0.02 short of the deck's edge, so no face is shared
-        polygon([[0.1 + r + 0.5, z0], [0.1, mound_top], [x1 - 0.1, mound_top], [x1 - 0.1 - r - 0.5, z0], [x1, z0], [x1, deck_top + mound_slip], [0, deck_top + mound_slip], [0, z0]]);
+// Over the screw wall it tapers at 45° from the lip's line down to the deck, as its two ends do (owner, 2026-12-01: stop where the
+// screw wall begins, or taper there to match the other sides).
+module mound() let (x1 = -front_wall_gap, r = mound_top - deck_top, z0 = deck_top - 0.5, yi = back_y + jaw_t)   // 0.5 into the deck, so no face is shared
+    intersection() {
+        translate([0, deck_y1 - 0.02, 0]) rotate([90, 0, 0]) linear_extrude(deck_y1 - 0.02 - back_y)   // 0.02 short of the deck's edge, so no face is shared
+            polygon([[0.1 + r + 0.5, z0], [0.1, mound_top], [x1 - 0.1, mound_top], [x1 - 0.1 - r - 0.5, z0], [x1, z0], [x1, deck_top + mound_slip], [0, deck_top + mound_slip], [0, z0]]);
+        translate([-20, 0, 0]) rotate([90, 0, 90]) linear_extrude(30)   // the taper, in (Y, Z)
+            polygon([[back_y - 1, -20], [deck_y1 + 1, -20], [deck_y1 + 1, mound_top + 1], [yi + 1, mound_top + 1], [back_y - 1, mound_top - (yi - back_y + 1)]]);
+    }
 module ear_cap() translate([-1, trim_to, ear_top]) cube([ref_len + 2, 50, 20]);
 module wiper() union() {
     difference() { union() { installed() core(); trough(); deck(); front_end(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); }

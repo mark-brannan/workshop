@@ -22,18 +22,9 @@ def built(tmp_path_factory):
     return built_from(d)
 
 
-@pytest.fixture(scope="module")
-def bare(tmp_path_factory):
-    return built_from(tmp_path_factory.mktemp("wiper-bare"), props=False)
-
-
-def built_from(d, props=True):
+def built_from(d):
     for f in ("model.scad", "ref_mount.stl", "ref_spring.stl"):
         (d / f).write_bytes((HERE / f).read_bytes())
-    if not props:
-        scad = (d / "model.scad").read_text()
-        assert "with_props = true;" in scad
-        (d / "model.scad").write_text(scad.replace("with_props = true;", "with_props = false;"))
     return build_scad(d / "model.scad", d, "wiper", render=False, threemf=True)
 
 
@@ -60,7 +51,7 @@ def test_one_closed_body_standing_on_its_end(built):
     assert np.allclose(m.extents, [23.81, 63.55, 26.0], atol=0.1)   # 20, the forward wall's slot 4.0 and the gusset's 2.0
     assert m.bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the ears' discs stand highest of the part, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
-    assert 7382 < m.volume < 7682  # mm3: the wiper alone, with the cradle's fins, the deck at the main edge, the front end's gusset and nothing under the tube ear; cradle walls, floor and gusset 2.0 (7532)
+    assert 7232 < m.volume < 7532  # mm3: the wiper alone, no fins, lips 2.0 and 1.25 in, the mound tapered over the screw wall, the deck at the main edge, the front end's gusset and nothing under the tube ear; cradle walls, floor and gusset 2.0 (7382)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -79,11 +70,11 @@ def test_the_upper_tube_ear_prints_bare(built):
     assert all(section(m, z).intersection(bay).area == pytest.approx(0, abs=0.01) for z in (2.2, 6.0, 10.0, 14.0, 17.8))
 
 
-def test_the_spring_and_tube_holder_are_the_published_ones(built, bare):
+def test_the_spring_and_tube_holder_are_the_published_ones(built):
     ref = trimesh.load(HERE / "ref_spring.stl")
     r = ref.vertices[ref.vertices[:, 2] > 4.2 + 0.4]
-    # without its props: every vertex past the front jaw's chute face, turned back into the published frame, is a published vertex
-    m = wiper_of(bare["stl"])
+    # every vertex past the front jaw's chute face, turned back into the published frame, is a published vertex
+    m = wiper_of(built["stl"])
     v = m.vertices[m.vertices[:, 1] > 5.2 + 0.5]
     back = unlift(v)
     back = back[~in_recess(back) & ~((back[:, 0] > 2.4) & (back[:, 0] < 17.6)) & (back[:, 1] < CAP - 0.01)]   # the ears are full discs; the spring's middle is its end section drawn through; the cap is new
@@ -111,9 +102,9 @@ def in_recess(p):   # published frame: within the ears, drawn out to a 6.7 disc 
     return near & ((p[:, 0] < 2.05) | (p[:, 0] > 17.95))
 
 
-def test_one_flat_deck_closes_the_slot_its_whole_length_and_nothing_stands_on_it(bare):
+def test_one_flat_deck_closes_the_slot_its_whole_length_and_nothing_stands_on_it(built):
     # print x = installed Z + 9, print y = installed Y + 1.3: the deck is installed Z 0 to 3.1, the chute's main edge; the slot's middle installed Y -2
-    b = wiper_of(bare["stl"])
+    b = wiper_of(built["stl"])
     for z in (0.3, 5.0, 10.0, 15.0, 19.7):
         assert solid_at(b, 9.65, -0.7, z) and solid_at(b, 11.9, -0.7, z)   # the deck, over the slot, 3.1 thick
         assert z > 18 or not solid_at(b, 12.3, -0.7, z)       # nothing of the mount above it but the mound's ramp, in the last 1.9 at the front end: the published end walls stood 2 and 4
@@ -129,6 +120,7 @@ def test_the_front_end_hugs_the_chutes_corner_with_a_gusset_under_a_mound(built)
         assert solid_at(m, 10.0, -4.5, z)
         assert not any(solid_at(m, x, y, z) for x in (5.0, 9.5, 12.0) for y in (-2.4, 1.0, 3.0))
         assert not solid_at(m, 12.25, -1.0, z) and solid_at(m, 13.0, -1.0, z) and not solid_at(m, 13.6, -1.0, z)
+    assert solid_at(m, 12.6, -3.0, 22.0) and not solid_at(m, 13.0, -3.0, 22.0)   # over the screw wall the mound tapers at 45° to its top
     assert solid_at(m, 13.0, 5.0, 22.0) and solid_at(m, 11.9, 5.0, 10.0)   # the mound and the deck reach the front jaw's chute face
     # past the slot, the gusset: a plain wall 2.0 thick, whole from its face on the forward wall (X -4.0) to its end; its long edge
     # from the deck's top at the front jaw's chute face (Y 3.9, Z 3.1) to the screw wall's bottom (Y -4.0, Z -16.0)
@@ -152,24 +144,23 @@ def test_the_tube_ears_are_whole_discs(built):
 # The brush in its cradle. Print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X. The head's slot runs
 # installed X 4.5 to 15.5 (print z 4.5 to 15.5), floor installed Z -14.0 (x -5.0) to -6.2 (x 2.8). The cradle is 40.4 long from the
 # back jaw's face (installed Y -7.8, print y -6.5): floor only for the first 20, then a tall wall with a lip on the bed side and a
-# wall with a lip each long side, the same on both, joined in print by five thin fins across the head's slot.
-def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built, bare):
+# wall with a lip each long side, the same on both: lips as thick as the walls, 2.0, and 1.25 over each shoulder. No fins.
+def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
     m = wiper_of(built["stl"])
     assert m.bounds[0][1] == pytest.approx(-7.8 - 40.4 + 1.3, abs=0.05)   # the head's 40 and 0.4 of play
     for y in (-32.0, -42.0):
         assert all(solid_at(m, 0.0, y, z) for z in (3.5, 16.5))           # a wall each long side, the same on both
         assert not any(solid_at(m, 0.0, y, z) for z in (5.0, 10.0, 15.0))  # the head's slot
-        assert solid_at(m, 3.2, y, 5.0) and solid_at(m, 3.2, y, 15.0)     # the lips over its shoulders, 1.0 in
-        assert solid_at(m, 3.2, y, 10.0)    # in print, one breakaway fin between the lips, the walls' length, props the upper one
+        for x in (3.0, 4.6):   # the lips, 2.0 thick, 1.25 over its shoulders
+            assert solid_at(m, x, y, 5.6) and solid_at(m, x, y, 14.4)
+            assert not any(solid_at(m, x, y, z) for z in (6.0, 10.0, 14.0))   # the bristles' way out between the lips
+        assert not solid_at(m, 5.0, y, 5.6)
         assert solid_at(m, -6.0, y, 10.0) and not solid_at(m, -4.0, y, 10.0)   # the floor under it
     # the clear run in front of the mount screws: floor only, nothing at any height a screw or its driver passes
     assert solid_at(m, -6.0, -15.0, 10.0)
     assert not any(solid_at(m, x, -15.0, z) for x in (-4.5, 0.0, 3.2, 6.0) for z in (1.0, 3.5, 5.0, 15.0, 16.5, 19.0))
     assert not solid_at(m, 0.0, -46.6, 10.0)   # the far end open: the head slides in there
-    fins = [y for y in np.arange(-46.0, -26.5, 0.25) if solid_at(m, -3.0, y, 10.0)]
-    assert len(fins) == 5 and np.allclose(np.diff(fins), 4.0)   # one line thick, 4 apart, joining the walls
-    bare_m = wiper_of(bare["stl"])
-    assert not any(solid_at(bare_m, 3.2, y, 10.0) for y in (-32.0, -42.0))   # as used: the bristles' way out between the lips
+    assert not any(solid_at(m, -3.0, y, 10.0) for y in np.arange(-46.0, -26.5, 0.25))   # no fins across the head's slot
     assert solid_at(m, 0.5, -6.0, 10.0)        # its near end butts the back jaw's face, between two grooves of the scale: no pocket
     for y in (-6.0, -3.2):   # the back jaw and the cradle's base are one, down to the base (installed Z -16.0)
         assert all(solid_at(m, x, y, 19.5) for x in (-5.2, -6.1, -6.8, -7.3))
@@ -227,9 +218,9 @@ def test_the_countersink_runs_the_pills_length(built, z):
         assert solid_at(m, MID + s * 6.75, -4.5, z)       # past its depth, the jaw
 
 
-def test_the_raised_spring_grows_from_the_front_jaws_chute_face_and_hangs_clear_below(bare):
+def test_the_raised_spring_grows_from_the_front_jaws_chute_face_and_hangs_clear_below(built):
     # print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X
-    b = wiper_of(bare["stl"])
+    b = wiper_of(built["stl"])
     for z in (1.0, 10.0, 19.0):
         # the W's root, raised 3.8 (published -17.4 to -11 at the face, now -13.6 to -7.2, its fillet -8.6 at 0.2 out), one solid with the jaw across the face
         assert all(solid_at(b, x, 4.1 + 1.3, z) for x in (-4.4, -3.0, -1.0))   # 0.2 past the face
