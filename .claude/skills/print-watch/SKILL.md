@@ -41,6 +41,17 @@ the printer, and says which.
    line on what it shows (brim down or lifting, part on the bed or moved,
    spaghetti). Run `next` again. `DONE` ends it.
 
+## When the frame shows a failure
+
+Act, then tell. The print is unattended; a question waits while the mess grows.
+
+- One object failed, the rest good: drop it. Names from
+  `curl -s 'http://192.168.0.190:4408/printer/objects/query?exclude_object'`, then
+  `curl -s -X POST 'http://192.168.0.190:4408/printer/gcode/script?script=EXCLUDE_OBJECT%20NAME=<name>'`.
+- Nothing good left, or filament balling at the nozzle: cancel,
+  `curl -s -X POST http://192.168.0.190:4408/printer/print/cancel`.
+- Then send the frame and say what you did.
+
 ## When a part fails
 
 Its message is a lead, not a verdict. Look at the printer yourself before
@@ -59,8 +70,6 @@ curl -s -m 5 -o /dev/null -w '%{http_code} %{time_total}s\n' http://192.168.0.19
 
 ## Never yours
 
-- **Cancel a print.** Only on the user's word, however bad the frame looks.
-  Send the frame and say what you see.
 - **Restart mid-print.** `next` restarts Klipper and the job itself, only before
   layer 1 and only on `key22`, `key798`, `key559` or `key852`, at most twice.
   Any `FAULT` line goes to the user verbatim; touch nothing.
