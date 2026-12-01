@@ -80,6 +80,27 @@ That turns the overlay's anchor (`wipe_overlay.py`, now pencil from photos) into
 - Blade crest above the top of the thin black metal plate the comb is fixed to: "between ~4 or 4.5 mm", chained: rubber pad ~2.9 thick (blade bedding), blade ~1.4 above it; the plate "appears to be 0.5mm thick, so that's 4.5 to 5mm above our datum, minus the depth of the hypothetical cut out that the assembly rests on".
 - Against the model (agent's reading): measured from the same resting surface, the stock blade's crest stands 4.5 to 5.0 and this tube's top 5.0 at its lowest setting, so the tube starts level with the blade it replaces and slides up from there. The 10 mm offset is not yet compared with the tube's place: which face "in front" counts from is unread.
 
+## What still comes from the standard K2 (2026-12-01)
+
+Heights are above the chute's main top edge. K2 Plus evidence is the owner's calipers (parts.md) and the front photo
+(`photos/2026-12-01-nozzle-at-158.5-374-front.jpg`), read by the agent, pencil.
+
+| In the model, from the published mesh | K2 Plus evidence |
+|---|---|
+| Screw holes 6.25 below the lip's top | photo, scaled on the 10.05 spacing: 6.7 as it reads, about 6.1 with the camera's upward look taken off. 6.4 ± 0.8 |
+| Screw spacing 10.0 | 10.05, owner caliper |
+| Countersunk self-tappers through the lip into the front jaw | stock: hex button heads; a copper-coloured knurled ring shows in each slot above the head, which reads as a brass threaded insert in the lip. Unconfirmed |
+| The slot's closed end rests on the lip's top | unproven: the 3.0 slot never went on; the cut-out is unmeasured |
+| The tube's place across the lip | blade crest "about 10mm in front" of the screw-head face; not compared |
+
+The photo looks up from below: the comb's short teeth to a slot's top end read 9.4 on it against the caliper's 8. Heights
+read off it for anything behind the bracket's face run high by up to about 1: the nozzle tip is 5.0 to 6.0, not 6.0, and
+the short teeth's tips 4.9 to 5.5 (caliper: 11.6 above the screw axis, the screws at their slots' bottom ends in the photo).
+
+Screws against the brush head: the head's top is 11.5 below the nozzle tip (0.5 + 2.0 - 14), so -6.5 to -5.5; the screw
+axes are at -6.4 ± 0.8. Across, the axes are 5.0 either side of centre and the head's sides 5.25. Each screw sits on a top
+corner of the head's end; for the head to pass under the screw heads it would have to drop 3 to 5.
+
 ## The datum (owner, 2026-12-01)
 
 "the front, right edge of the chute, at the same vertical height as the main edge of both edges of the chute (i.e. not the
