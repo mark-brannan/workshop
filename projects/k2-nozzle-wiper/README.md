@@ -182,14 +182,18 @@ Heights above the chute lip's top, the part resting on it (its lowest setting):
 | | mm |
 |---|---|
 | Bristle tips | 7.0 |
+| Tube ears' tops, full discs | 6.4 |
 | Tube's top | 5.0 |
-| Tube ears' tops, capped flat | 4.8 |
-| Deck over the lip, and the brush channel's bed-side wall | 1.3 |
+| Deck over the lip | 2.0 |
+| The brush channel's bed-side wall | 1.3 |
 | The spring's root on the front jaw's chute face | -7.2 |
 | Brush channel's far wall | -10.4 |
 
 The spring, its ears and the tube are the published ones raised 3.8 up the front jaw's chute face; the W's section is
-unchanged, its root grows from the same face. The ears are capped 0.2 under the tube's top, 0.7 over the M2 hole.
+unchanged, its root grows from the same face. The ears are full 6.7 discs, 2.3 round the M2 hole, standing 1.4 over the tube's top (owner, 2026-12-01: full rings).
+Agent's estimate, pencil: the nozzle passes 3 or more from either ear on every recorded wipe line; the toolhead's
+silicone boot likely brushes the ear tops (boot underside 1.7 over the tip, a photo read, against the ears' 1.4).
+The reading that settles it: how far the tip stands below the boot. 2.4 or more clears; 1.9 or less rubs.
 
 The nozzle height, 2026-12-01: a photo read, pencil, scaled on the 10.05 screw spacing at the wipe spot. The tip stands
 about 6.0 above the lip's top, the stock comb's teeth tips 6.4, the toolhead's silicone boot underside 7.7. It can't be
@@ -245,12 +249,12 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
   (owner, 2026-12-01, in The test fit on the chute): a flat shelf 2.0 thick, about 3.4 out from the wall behind the tube and
   7.2 across, 19 mm2 with nothing under it. Drips and defects there are expected. `shop build` flags it: 3.2 and 2.8
   unsupported, one end free.
-- The cradle's bed-side wall lies on the bed. The front-side wall and its lip are uppermost: a flat overhang 7.8 out over the head's slot, on five breakaway fins one line (0.5) thick, 4 apart, that join the two walls; each stands on the bed-side wall and stops 0.2 under the upper one and 0.2 off the floor (owner: squared, symmetric, thin fins; file or sand after). `shop build` flags the spans between fins; Orca says "floating regions" of them.
+- The cradle's bed-side wall lies on the bed. The front-side wall and its lip are uppermost: a flat overhang 7.8 out over the head's slot, on five breakaway fins one line (0.5) thick, 4 apart, that join the two walls, and one more the walls' length between the two lips, propping the upper lip's free edge (owner, 2026-12-01); each stands on the bed-side wall and stops 0.2 under the upper one and 0.2 off the floor (owner: squared, symmetric, thin fins; file or sand after). `shop build` flags the spans between fins; Orca says "floating regions" of them.
 - Left: `shop build` flags the two self-tapped pills, 6 long now: each has a flat ceiling 3 out in print. A roof there would
   take away the face the screw bites; raised with the owner. Orca said "floating cantilever" of the props before the deck (not re-sliced
   since). Fins unproven in print.
 - Hardware: two M3 countersunk machine screws for the chute's inserts, x 6 (x 8 if the inserts run deep); the stock button heads would stand proud under the brush. Two M2 x 8 self-tapping or one M2 x 20 for the tube.
-- 8.0 cm3, of which 0.22 is fins; the part as used 7.8 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
+- 8.3 cm3 with the full ear discs and the 2.0 deck (8.0 before), fins included; the part as used 7.8 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
 
 ## Files
 

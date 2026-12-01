@@ -54,12 +54,12 @@ def test_one_closed_body_standing_on_its_end(built):
     m = wiper_of(built["stl"])
     whole = trimesh.load(built["stl"])
     assert whole.is_watertight and len(whole.split()) == 2   # the wiper and the wall gauge
-    # 20 up, as published; 22.21 from the front jaw's foot (installed Z -17.41) to the ears' caps (4.8, the tube's top 5.0 less 0.2);
-    # 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [22.21, 63.55, 20.0], atol=0.1)
-    assert m.bounds[1][0] - 9 == pytest.approx(4.8, abs=0.01)   # nothing of the part above the ears' caps: the tube stands highest
+    # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
+    # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
+    assert np.allclose(m.extents, [23.81, 63.55, 20.0], atol=0.1)
+    assert m.bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the ears' discs stand highest of the part, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
-    assert 7900 < m.volume < 8150  # mm3: the wiper alone, with the cradle's fins and nothing under the tube ear (8032)
+    assert 8150 < m.volume < 8400  # mm3: the wiper alone, with the cradle's fins and nothing under the tube ear (8276)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -114,22 +114,31 @@ def test_one_flat_deck_closes_the_slot_its_whole_length_and_nothing_stands_on_it
     # print x = installed Z + 9, print y = installed Y + 1.3: the deck is installed Z 0 to 1.3, the slot's middle installed Y -2
     b = wiper_of(bare["stl"])
     for z in (0.3, 5.0, 10.0, 15.0, 19.7):
-        assert solid_at(b, 9.65, -0.7, z)           # the deck, over the slot
-        assert not solid_at(b, 10.6, -0.7, z)       # nothing of the mount above it: the published end walls stood 2 and 4
+        assert solid_at(b, 9.65, -0.7, z) and solid_at(b, 10.8, -0.7, z)   # the deck, over the slot, 2.0 thick
+        assert not solid_at(b, 11.2, -0.7, z)       # nothing of the mount above it: the published end walls stood 2 and 4
+
+
+def test_the_tube_ears_are_whole_discs(built):
+    # print x = installed Z + 9, print y = installed Y + 1.3; the M2 hole's axis at installed (Y 10.81, Z 3.05)
+    m = wiper_of(built["stl"])
+    for z in (1.0, 19.0):   # each ear, 2.0 thick at either end
+        assert all(solid_at(m, 12.05 + 2.6 * np.cos(a), 12.11 + 2.6 * np.sin(a), z) for a in np.linspace(0, 2 * np.pi, 12, endpoint=False))
+        assert not solid_at(m, 12.05, 12.11, z)   # the hole
+    assert not solid_at(m, 14.65, 12.11, 10.0)   # the tube's bay between them
 
 
 # The brush in its cradle. Print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X. The head's slot runs
 # installed X 4.5 to 15.5 (print z 4.5 to 15.5), floor installed Z -14.0 (x -5.0) to -6.2 (x 2.8). The cradle is 40.4 long from the
 # back jaw's face (installed Y -7.8, print y -6.5): floor only for the first 20, then a tall wall with a lip on the bed side and a
 # wall with a lip each long side, the same on both, joined in print by five thin fins across the head's slot.
-def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
+def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built, bare):
     m = wiper_of(built["stl"])
     assert m.bounds[0][1] == pytest.approx(-7.8 - 40.4 + 1.3, abs=0.05)   # the head's 40 and 0.4 of play
     for y in (-32.0, -42.0):
         assert all(solid_at(m, 0.0, y, z) for z in (3.5, 16.5))           # a wall each long side, the same on both
         assert not any(solid_at(m, 0.0, y, z) for z in (5.0, 10.0, 15.0))  # the head's slot
         assert solid_at(m, 3.2, y, 5.0) and solid_at(m, 3.2, y, 15.0)     # the lips over its shoulders, 1.0 in
-        assert not solid_at(m, 3.2, y, 10.0)                                # the bristles' way out between them
+        assert solid_at(m, 3.2, y, 10.0)    # in print, one breakaway fin between the lips, the walls' length, props the upper one
         assert solid_at(m, -6.0, y, 10.0) and not solid_at(m, -4.0, y, 10.0)   # the floor under it
     # the clear run in front of the mount screws: floor only, nothing at any height a screw or its driver passes
     assert solid_at(m, -6.0, -15.0, 10.0)
@@ -137,6 +146,8 @@ def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
     assert not solid_at(m, 0.0, -46.6, 10.0)   # the far end open: the head slides in there
     fins = [y for y in np.arange(-46.0, -26.5, 0.25) if solid_at(m, -3.0, y, 10.0)]
     assert len(fins) == 5 and np.allclose(np.diff(fins), 4.0)   # one line thick, 4 apart, joining the walls
+    bare_m = wiper_of(bare["stl"])
+    assert not any(solid_at(bare_m, 3.2, y, 10.0) for y in (-32.0, -42.0))   # as used: the bristles' way out between the lips
     assert solid_at(m, 0.5, -6.0, 10.0)        # its near end butts the back jaw's face, between two grooves of the scale: no pocket
     for y in (-6.0, -3.2):   # the back jaw and the cradle's base are one, down to the base (installed Z -16.5)
         assert all(solid_at(m, x, y, 19.5) for x in (-5.2, -6.1, -6.8, -7.3))

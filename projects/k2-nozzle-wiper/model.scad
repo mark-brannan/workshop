@@ -48,7 +48,7 @@ cut = ref_front - ref_slot / 2;   // mid slot: the back jaw moves away from here
 back_y = -(ref_front - ref_back) - grow;   // installed: the back jaw's outer face, the trough's near wall
 tube_top = nozzle_z + tube_press;
 rise = tube_top - (ref_tube[0] - ref_top + tube_d / 2);   // the spring, ears and tube, raised off the published 1.2
-ear_top = tube_top - 0.2;    // the ears are capped flat here: nothing but the tube and the bristles stands highest
+ear_top = tube_top - 0.2;    // the spring is capped flat here; the ears are not
 floor_z = tube_top + tips_over_tube - bristles[2] - brush_head[2];   // head and bristles stand on it
 lift_in = 0.02;      // the raised spring sits this far into the front jaw's face, so no face is shared
 module lift() translate([0, rise, -lift_in]) children();   // published frame: +Y is installed up
@@ -78,10 +78,9 @@ recess = [23.25, 11.13];  // the ears' M2 hole, from the published mesh
 ear_r = 3.35;        // the ears drawn out to a full disc
 ear_t = 2.0;         // as published
 // The published ears are flat-topped, with a 1.0 deep screw-head recess at each end. Here each is a full disc round the M2 hole,
-// for strength, with no recess: the heads sit proud and the bed side is flat. Each is capped flat 0.2 under the tube's top
-// (ear_cap()), 0.7 over the M2 hole.
+// for strength, with no recess: the heads sit proud and the bed side is flat. Never capped: the disc stands 1.35 over the
+// tube's top, at the tube's ends, off the nozzle's line across the tube (owner, 2026-12-01: full rings).
 module ears() for (x = [0, ref_len - ear_t + 0.02]) translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(ear_t - 0.02) translate(recess) difference() { circle(r = ear_r, $fn = 64); circle(d = 2.05, $fn = 48); }
-module published() { core(); lift() ears(); }
 module installed() translate([ref_len, -ref_front, -ref_top]) rotate([0, 0, 180]) rotate([90, 0, 0]) children();   // a turn, never a mirror
 
 // The mount screws run in vertical pills, as on the stock wiper, not round holes. Published frame: the screw along Z, the pill
@@ -116,6 +115,9 @@ module trough(w = head_slot[0]) let (slot_x = slot_x_of(w), y1 = back_y - chan, 
         translate([x0 + lip_in, y1 - 1, floor_z]) cube([w - 2 * lip_in, chan + 1, 20]);   // the bristles' way out, between the lips
     }
     // the fins stop 0.1 under the walls' tops, so no face is shared
+    // one fin the walls' length between the two lips, centred in their thickness: it stands on the bed-side lip and props the
+    // upper lip's free edge, the cradle's longest cantilever (owner, 2026-12-01)
+    if (with_props) translate([x0 + lip_in + fin_gap, y1 + 0.02, zt + (lip_t - fin_t) / 2]) cube([w - 2 * lip_in - fin_gap + 0.05, chan - clear_run - 0.02, fin_t]);
     if (with_props) for (dy = [2 : 4 : chan - clear_run - 1]) translate([0, yw - dy + fin_t / 2, 0]) rotate([90, 0, 0]) linear_extrude(fin_t)
         polygon([[x0 + fin_gap, floor_z + fin_gap], [x1 + 0.05, floor_z + fin_gap], [x1 + 0.05, zt - fin_gap], [x1 - lip_in + 0.05, zt - fin_gap], [x1 - lip_in + 0.05, cradle_top - 0.1],
                  [x0 + lip_in + fin_gap, cradle_top - 0.1], [x0 + lip_in + fin_gap, zt - fin_gap], [x0 + fin_gap, zt - fin_gap]]);
@@ -134,7 +136,7 @@ module wall_gauge() difference() {
 // The published jaws are tied only by an end wall at each end, one 2 tall and one 4, with the slot open to the top between them.
 // Here one flat deck closes the slot over its whole length at the front jaw's published top, and nothing of the mount stands above
 // it: on its end every layer of the mount stands on the one below, and the nozzle crosses one flat face.
-deck_top = 1.3;      // the front jaw's top, as published: 0.1 above the tube's top
+deck_top = 2.0;      // the deck's top over the slot: the published front jaw's 1.3, thickened (owner, 2026-12-01: "a little thicker"); 3.0 under the tube's top
 trim_to = 4.25;      // installed Y: the tall end wall reaches 4.0; the spring and ears lie past 4.3
 module deck() translate([0, back_y, -0.01]) cube([ref_len, -back_y + 2.0, deck_top + 0.01]);   // into the front jaw's flat top, past its rounded edge
 // The head's slot carried into the back jaw's face; its roof is the keeper, between the mount screws' countersinks.
@@ -142,7 +144,10 @@ module keeper_pocket() translate([slot_x, back_y - 0.1, floor_z]) cube([head_slo
 module above_deck() translate([-1, -50, deck_top]) cube([ref_len + 2, 50 + trim_to, 10]);
 
 module ear_cap() translate([-1, trim_to, ear_top]) cube([ref_len + 2, 50, 20]);
-module wiper() difference() { union() { installed() published(); trough(); deck(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); }
+module wiper() union() {
+    difference() { union() { installed() core(); trough(); deck(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); }
+    installed() lift() ears();   // after the cap, so the rings stay whole
+}
 
 // Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) in its channel, bristles up.
 module tube_standin() installed() lift() translate([ear_t, ref_tube[0], ref_tube[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
