@@ -1,0 +1,134 @@
+// K2 Plus rear exhaust shell, shape B1, to scale. What was asked and what is measured: ../k2-plus-mods/rear-exhaust.md
+// Frame as mounted: x across (seen from behind the printer), y up, z out from the back panel (z = 0).
+//   shell: prints with its flat face (z = D) on the bed and its open side up; the printer's panel closes it.
+//   door:  a flat plate slid in through the flat face on grooves below the recess at the chute's foot.
+//   assembly (this file's default): both on a stand-in panel, as mounted, for the picture. Not a print.
+// part-shell.scad and part-door.scad select the prints.
+
+part = "assembly"; // [assembly, shell, door, fit, section]
+door_pull = 0;     // mm the door is drawn out through the flat face
+panel = true;      // the stand-in back panel and outlet sleeves
+
+/* [Shell, mm: 1503481's mesh, unchecked on the printer] */
+D = 56;            // depth, panel to flat face
+W = 2.4;           // walls and face
+port_x = 105;      // port centres
+pill_d = 101.2;    // stadium's height
+bump = [10.5, 70.5, 72]; // x from, x to, top: the cover over the chute hole and its screw ears
+ear = [[15, 67.1], [66, 67.1]];
+screw_d = 3.6;
+boss_d = 8.6;      // stays inside the bump's wall, which stops 3 short of the riser
+
+/* [Chute, mm] */
+chute_w = 44.76;   // between the ribs: the inside of the chute cover that is on the printer today
+throat = 42;       // at the door: the printer's own chute opening is 46 x 42
+recess = 10;       // the pill's bottom line down to the door
+smooth = 3;        // radius where rib meets slope and slope meets throat
+
+/* [Door, mm: clearances are pencil] */
+door_t = 2;
+door_gap = 0.3;    // each face and each edge
+groove = 2;        // how far the door runs into each side wall
+foot_wall = 4.4;   // side walls at the door: groove plus one wall
+stub = 12;         // U-section left below the door for whatever hangs there
+lip = [22, 6, 3];  // the door's pull, which also stops it against the face
+
+/* [Magnets, mm: pencil] */
+mag_d = 8.2;
+mag_h = 3.2;
+mag_boss = 13;
+
+/* [Hidden] */
+$fn = 96;
+e = 0.01;
+cx = (ear[0][0] + ear[1][0]) / 2;            // chute centre: midway between the screws
+y_b = -pill_d / 2;                           // the pill's bottom line
+y_door = y_b - recess;                       // the slot's upper face
+slot_t = door_t + 2 * door_gap;
+y_end = y_door - slot_t - stub;
+top = bump[2] - W;
+MAGS = [[-pill_d/2 - port_x + 7, 0], [pill_d/2 + port_x - 7, 0], [-40, pill_d/2 - 7], [-40, -pill_d/2 + 7]];
+SAND = "#d9c08a"; TEAL = "#7fd1c7"; GREY = "#8b95a5"; DARK = "#3a3f47"; INK = "#f2f2f2";
+
+module outline2d() offset(r = -2) offset(r = 2) union() {            // stadium plus the bump, inside corner filleted
+    hull() for (s = [-1, 1]) translate([s * port_x, 0]) circle(d = pill_d);
+    translate([bump[0] + 6, 0]) offset(r = 6) square([bump[1] - bump[0] - 12, bump[2] - 6]);
+}
+module void2d() offset(r = smooth) offset(r = -2 * smooth) offset(r = smooth) polygon([   // the waste's path
+    [cx - chute_w/2, top], [cx + chute_w/2, top], [cx + chute_w/2, y_b],
+    [cx + throat/2, y_b - (chute_w - throat)/2], [cx + throat/2, y_end - 20],
+    [cx - throat/2, y_end - 20], [cx - throat/2, y_b - (chute_w - throat)/2], [cx - chute_w/2, y_b]]);
+module foot2d() intersection() {
+    offset(delta = foot_wall) void2d();
+    translate([cx - 60, y_end]) square([120, y_b + W - y_end]);
+}
+module footprint2d() { outline2d(); foot2d(); }
+module walls2d() difference() {
+    union() {
+        difference() { outline2d(); offset(delta = -W) outline2d(); }
+        for (s = [-1, 1]) translate([cx + s * (chute_w/2 + W/2) - W/2, y_b]) square([W, top - y_b + e]);   // chute ribs
+        foot2d();
+        for (p = ear) translate(p) circle(d = boss_d);
+        for (p = MAGS) translate(p) circle(d = mag_boss);
+    }
+    void2d();
+}
+
+module shell() color(SAND) difference() {
+    union() {
+        linear_extrude(D) walls2d();
+        translate([0, 0, D - W]) linear_extrude(W) footprint2d();
+    }
+    translate([cx - throat/2 - groove, y_door - slot_t, -1]) cube([throat + 2 * groove, slot_t, D + 2]);   // door slot and grooves
+    for (p = ear) translate([p[0], p[1], -1]) cylinder(d = screw_d, h = D + 2);
+    for (p = MAGS) translate([p[0], p[1], -e]) cylinder(d = mag_d, h = mag_h);
+    for (s = [-1, 1]) translate([s * port_x - 31.7, 30, -1]) cube([63.4, 30, 53.2]);                       // outlet notches, open to the rim
+}
+
+module door() color(TEAL) translate([0, 0, door_pull]) {
+    w = throat + 2 * (groove - door_gap);
+    translate([cx - w/2, y_door - slot_t + door_gap, 0.5]) cube([w, door_t, D + door_gap + lip[2] - 0.5]);
+    translate([cx - lip[0]/2, y_door - door_gap - door_t - lip[1], D + door_gap]) cube([lip[0], lip[1] + door_t, lip[2]]);
+}
+
+// Stand-ins, for the picture only: the back panel with its two ports and chute hole, and the two outlet sleeves
+// (63.0 x 48.0 outside, as on the printer today; how they join the shell is not drawn yet).
+module standins() {
+    color(DARK) translate([0, 0, -3]) linear_extrude(3) difference() {
+        translate([-200, -140]) square([400, 290]);
+        for (s = [-1, 1]) translate([s * port_x, 0]) circle(d = 90);
+        translate([18, 22]) square([46, 42]);
+    }
+    color(GREY) for (s = [-1, 1]) translate([s * port_x, 80, 28]) rotate([90, 0, 0]) linear_extrude(46) difference() {
+        offset(r = 4) square([55, 40], center = true);
+        offset(r = 2.5) square([54.3, 39.3], center = true);
+    }
+}
+
+// Section through the foot at mid depth, seen from behind, with its dimensions.
+module dim(a, b, off, txt) {
+    v = b - a; n = [-v[1], v[0]] / norm(v); up = abs(v[1]) > abs(v[0]);
+    for (p = [a, b]) hull() { translate(p + n * (off - 1.5)) circle(0.12); translate(p + n * (off + 1.5)) circle(0.12); }
+    hull() { translate(a + n * off) circle(0.15); translate(b + n * off) circle(0.15); }
+    translate((a + b) / 2 + n * off + (up ? [2, 0] : [0, 2.6]))
+        text(txt, size = 2.8, halign = up ? "left" : "center", valign = "center", font = "DejaVu Sans:style=Bold");
+}
+module section() {
+    color(SAND) linear_extrude(0.5) projection(cut = true) translate([0, 0, -D/2]) shell();
+    color(TEAL) linear_extrude(0.7) projection(cut = true) translate([0, 0, -D/2]) door();
+    color(INK) translate([0, 0, 1]) linear_extrude(0.2) {
+        dim([cx - chute_w/2, -34], [cx + chute_w/2, -34], 0, str(chute_w, " between ribs"));
+        dim([cx - throat/2, y_door + 3], [cx + throat/2, y_door + 3], 0, str(throat, " throat"));
+        dim([cx + 32, y_door], [cx + 32, y_b], 0, str(recess, " recess: pill line to door"));
+        dim([cx + 32, y_end], [cx + 32, y_door - slot_t], 0, str(stub, " stub"));
+        dim([cx - foot_wall - throat/2, y_end - 4], [cx + foot_wall + throat/2, y_end - 4], 0, str(throat + 2 * foot_wall, " outside"));
+        translate([cx - 30, y_door - slot_t/2]) text(str("door ", door_t, " in a ", slot_t, " slot, ", groove, " into each wall"), size = 2.8, halign = "right", valign = "center", font = "DejaVu Sans:style=Bold");
+        translate([cx - 30, y_b + 5]) text("pill's bottom line", size = 2.8, halign = "right", font = "DejaVu Sans:style=Bold");
+    }
+}
+
+if (part == "assembly") rotate([90, 0, 0]) { shell(); door(); if (panel) standins(); }
+if (part == "fit") { shell(); door(); }
+if (part == "shell") translate([0, 0, D]) rotate([180, 0, 0]) shell();                // flat face on the bed, a turn about x
+if (part == "door") translate([-cx, D/2, y_door - door_gap]) rotate([-90, 0, 0]) door();  // waste side on the bed, lip up
+if (part == "section") section();

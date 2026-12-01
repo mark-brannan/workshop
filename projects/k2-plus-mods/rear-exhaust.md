@@ -96,6 +96,10 @@ The lines below are the owner's unless marked.
   Read as (agent): the door sits a little below the pill's bottom line, at the foot of a short recess that
   narrows to it. Drawn first with smoothed 45 degree sides (agent's default). With the flat face on the bed
   the recess's sides stand upright in the print, so any slope prints without support.
+- 2026-11-30, drawn to scale (agent, not accepted yet): `../k2-rear-exhaust/`, shell B1 with the door 10 below the
+  pill's bottom line and the recess narrowing 1.4 a side to a 42 throat. Found while drawing: with the ribs
+  straight down from the chute hole, the right rib stands 2.9 to 5.3 inside the right port's edge, if that
+  opening is the mesh's 90 circle.
 
 Read from the 1503481 meshes this session (agent): the parts sit in assembly coordinates. Each duct spans
 z 23 to 79 and y -50.6 to 80; the chute cover runs from y 74 down the body's face to y -50.6. So in the model
