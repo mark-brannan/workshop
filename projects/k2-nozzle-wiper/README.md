@@ -118,6 +118,13 @@ and its video give 2 x M3 with a 2.0 hex key, and set height by bringing the noz
 [MakerWorld 1325172](https://makerworld.com/en/models/1325172-creality-k2-plus-replacement-nozzle-wiper-updated) is a remix
 "to fit the thicker wall" that reuses the original screws. No source states the wall's thickness or the holes' depth.
 
+## The wall gauge, felt (owner, 2026-12-01)
+
+"I can feel that the width of the chute wall where the assembly attaches is closest to the 3rd slot, but the 2nd slot is
+pretty close too...just not quite." The comb's slots run 3.0, 3.5, 4.0 ... 7.5 from the cut-corner end, so the 3rd is 4.0
+and the 2nd 3.5. Pencil, a feel: the wall is a little over 3.5 and about 4.0, and the 7.0 slot has about 3 spare, which the
+screws take up. The agent's read, not the owner's number: about 3.8.
+
 ## The datum (owner, 2026-12-01)
 
 "the front, right edge of the chute, at the same vertical height as the main edge of both edges of the chute (i.e. not the
