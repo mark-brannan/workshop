@@ -102,3 +102,15 @@ Researched 2026-11-23 from vendor pages and forums; nothing here is measured on 
 - In OrcaSlicer the plate type only picks which bed temperature the filament profile uses; it does not know what plate is on the bed.
 - Sources: <https://store.creality.com/products/k2-plus-pei-frosted-build-plate>, <https://store.creality.com/ca/products/epoxy-resin-build-plate-370-370mm>, <https://www.gmcrafts.co.uk/product/creality-k2-plus-pet-kaleidoscope-build-plate/>, <https://p3d.mx/blogs/how-to-3d-print/what-is-pei-peo-pey-pex-pet-build-plates>, <https://help.prusa3d.com/article/petg_2059>, <https://forum.creality.com/t/epoxy-resin-plate-any-help/27327>, <https://wiki.polymaker.com/the-basics/3d-printers/diagram-of-a-3d-printer/build-plates>, <https://github.com/CrealityOfficial/CrealityPrint/tree/master/resources/profiles/Creality/filament>
 - `key565` bed fault, 2026-12-01 01:16 (klippy.log, read-only survey): bed peaked 88.3 °C toward 90, then the ASA job's start block `M106 P2 S255` / `M191 S50` / `M106 P2 S0` ran the side fan at full through a long chamber wait (chamber 25 °C); the bed fell 88 → 78 °C at pwm 1.000 and the hold-mode error sum passed `max_error` 120. Not power (pwm saturated; heats as on 28–29 Nov), not the 29 Nov `heaters.py` patch. 32 ABS/ASA files on the printer carry that block; earlier jobs survived because the chamber was already ~48–50 °C. Fix candidates: drop or soften `M106 P2 S255` before `M191` in the slicer start gcode (owner's call); soak the chamber first; `max_error` only as a backstop.
+- Side fan against the bed, measured 2026-12-01 (`out/2026-12-01-side-fan-steps.csv`, `out/2026-12-01-side-fan-off-then-min.csv`): idle printer, bed held at 90, chamber target 50 with its heater at 100%, vents closed (owner, as found), room temperature unknown, only `M106 P2` changed. `M106 P2` rescales: S1 → 39% duty, S77 → 58%, S128 → 70%, S255 → 100%; there is no setting between off and 39%.
+
+  | Side fan | Chamber °C | Bed heater | Bed °C | Chamber rise, °C/min |
+  |---|---|---|---|---|
+  | S255, 5 min | 39.7 → 42.0 | 100%, pinned | 90.2 → 88.4, still falling | 0.46 |
+  | S77, 5 min | 42.4 → 44.6 | 97% | dips to 89.3, holds | 0.42 |
+  | S128, 5 min | 44.7 → 46.1 | 91% | dips to 89.4, holds | 0.30 |
+  | off, 15 min | 46.0 → 46.3 | 55% | holds 90 | 0.02 |
+  | S1, 10 min | 46.3 → 49.9 | 65% | dips to 89.5, holds 90 | 0.35 |
+  | off, 5 min | 49.9, heater 4% | 58% | holds 90 | 0 |
+
+  Full fan pins the bed heater and the bed falls: the `key565` mechanism, reproduced at a chamber 15 °C warmer than at the fault. With the side fan off the chamber reading stalled at 46 °C for 15 min with its heater at 100%, so a start block with no side fan would sit in `M191 S50`. S1 took the chamber to 50 at +10 points of bed power. Unmeasured: S1 from a cold chamber (25 °C at the fault), where the bed has less to spare. The chamber heater read 100% while the bed was pinned at 100%, against the 2026-11-15 "waits for the bed" row above.
