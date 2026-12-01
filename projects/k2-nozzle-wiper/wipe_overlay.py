@@ -5,6 +5,7 @@ model X = printer Y - Y0 + mx0, model Y = -(printer X - X0) + my0. The chute is 
 """
 
 import csv
+import re
 import tempfile
 from pathlib import Path
 
@@ -20,13 +21,14 @@ PATH_CSV = HERE.parent / "k2-plus-mods" / "out" / "2026-12-01-box-nozzle-clean.c
 ANCHOR_PRINTER = (158.5, 374.0)
 ANCHOR_MODEL = (10.0, 0.0)
 # Heights are above the datum: the chute's main top edge (README, The datum). Model Z 0 sits on it unless the lip is cut down there.
-TIP_BAND = (4.0, 7.0)   # pencil: the nozzle tip, read off the photos of the stock wiper (README, What stands highest)
-TIP_Z = 5.5             # pencil: where the path is drawn, mid band
+NOZZLE_Z = float(re.search(r"^nozzle_z = ([\d.]+);", (HERE / "model.scad").read_text(), re.M)[1])
+TIP_Z = NOZZLE_Z        # where the path is drawn: the tip against the part at its lowest setting, the tube's top 0.5 over it
+TIP_BAND = (NOZZLE_Z, 6.0)   # the tip: from the lowest setting to the photo read of 2026-12-01 (pencil); the part slides up to meet it
 # Phases of the recording, seconds from its start: what each colour is
 PHASES = [(2.14, 2.37, "#9e9e9e"), (2.37, 2.90, "#ff1744"), (2.90, 3.98, "#ffd600")]
 # (label, eye, centre, orthographic)
 VIEWS = [("From above, chute at top. Grey approach, red circles, yellow chute swings", "10,-22,260", "10,-22,0", True),
-         ("From the front. White: chute's top edge. Blue: nozzle tip, 4 to 7 up (pencil)", "-200,-18,-6", "10,-18,-6", True),
+         (f"From the front. White: chute's top edge. Blue: nozzle tip, {TIP_BAND[0]} to {TIP_BAND[1]} up (pencil)", "-200,-18,-6", "10,-18,-6", True),
          ("From the front of the chamber, above", "-90,-60,70", "10,-10,0", False)]
 SIZE = (900, 820)
 
