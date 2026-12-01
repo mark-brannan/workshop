@@ -17,7 +17,7 @@ ears on a W spring, an M2 into its bore at each end. What differs from the publi
 at each end, one 2 tall and one 4, with the slot open to the top between them); the shelf behind the back jaw gives way to a brush channel; the ears' screw-head recesses are filled, so the M2 heads
 sit proud and the bed side is flat. The brush lies along the wipe, uncut,
 and slides in from the open end of a 20 long channel. The wall toward the back of the chamber, the side that prints on the bed, is as tall as the deck
-for its whole length (owner), 2.4 below the bristle tips, with a 1.0 lip over the head's shoulder. On the front side, where the nozzle comes in on its diagonal, a low wall, 4.0 up from the floor, stands square against the head's side (owner: "a nominal side wall on the other side of the brush to hold it square and true in the channel");
+for its whole length (owner), 5.7 below the bristle tips, with a 1.0 lip over the head's shoulder. On the front side, where the nozzle comes in on its diagonal, a low wall, 4.0 up from the floor, stands against the head's side, its inner face a 45° slope up from the floor so it prints without a ceiling: it meets the head's lower edge, not its whole side (owner: "a nominal side wall on the other side of the brush to hold it square and true in the channel");
 the head's end tucks 1.0 into a pocket in the back jaw's face, whose roof keeps its top edge down. Nothing else holds the head yet: no screw. The head stands 20 out
 past the channel. The back jaw is solid from the slot's closed end to the channel floor, no seam where the published jaw ended.
 
@@ -32,14 +32,14 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
 | Slot over the lip | slip, loose; the screws close it | 4.0, pencil (published 3.0 was too narrow) | too wide: nothing. Too narrow: a reprint |
-| Mount screws | vertical pills as on the stock wiper: through 3.45 countersunk, self-tapped 2.8, 2.0 of travel | 10 apart (stock K2 Plus wiper's slots: ~10.05, owner), 6.2 below the lip's top, pencil | too short: the part sits where the published holes put it |
+| Mount screws | vertical pills as on the stock wiper: through 3.45 countersunk, self-tapped 2.8 and blind, 0.9 short of the chute face; 6.0 of travel, upward only | 10 apart (stock K2 Plus wiper's slots: ~10.05, owner), 6.2 below the lip's top, pencil. M3 x 10 countersunk at most: a longer screw runs into the spring's root | the travel takes a nozzle 4.5 to 10.5 over the lip |
 | Tube between its ears | held by an M2 in the bore at each end | 16.0 bay, 2.05 holes, as published | loose: one M2 x 20 right through |
-| Tube height | sprung against the nozzle | as published: axis 0.8 below the slot's closed end, 10.75 out | the spring takes a millimetre either way |
+| Tube height | sprung against the nozzle, set by touch | top 5.0 resting on the lip (`nozzle_z` 4.5 + `tube_press` 0.5), the published 1.2 raised 3.8; 6.0 more up the screws' pills | the travel and the spring take it |
 | Spring's give | published: "initially quite strong", softens after a few prints, 150 hours in PETG; no number | legs 1.45 thick, as published | too stiff: the reserve spring; a reprint |
 | Brush head in its channel | slip today; to be held by friction (owner), not designed yet | slot 11.0 x 7.8 for a 10.5 x 7.4 head (owner): 0.25 a side, 0.4 over, pencil | loose: a shim or adhesive. Tight: a reprint |
-| Bristle tips | 2.5 above the tube's top, 2.4 above the deck (owner: "at LEAST 2mm higher" than the tube's top) | head 7.4 + bristles 14 (owner, both ~) | low: shim under the head. High: trim the bristles |
-| Front jaw's top edge | published; stands 1.3 above the slot's closed end, 0.1 above the tube's top | on the wipe line between tube and brush | the nozzle rubs it: file it down |
-| Room past the lip | "there is depth" (owner) | channel floor 17.7 below the slot's closed end; the channel ends 27.8 back from the lip's front face, the uncut brush 48; room back along the wipe unmeasured | under 48: cut the head, the easy cut. Under 28: a reprint with a shorter channel |
+| Bristle tips | 2.0 above the tube's top, 5.7 above the deck (owner: "at LEAST 2mm higher" than the tube's top); they ride up with the part | head 7.4 + bristles 14 (owner, both ~) | low: shim under the head. High: trim the bristles |
+| Front jaw's top edge | published; stands 1.3 above the slot's closed end, 3.7 under the tube's top | on the wipe line between tube and brush | nothing: the nozzle clears it |
+| Room past the lip | "there is depth" (owner) | channel floor 14.4 below the slot's closed end; the channel ends 27.8 back from the lip's front face, the uncut brush 48; room back along the wipe unmeasured | under 48: cut the head, the easy cut. Under 28: a reprint with a shorter channel |
 
 The brush head keeps its 40 length: 20 in the channel, 20 standing out. The wipe runs along the 32 long bristle strip.
 
@@ -87,20 +87,26 @@ that edge. `out/wipe_overlay.png` draws the edge as a white line and the tip as 
 "The lip over the chute must NOT be higher than the ptfe tube or the brush bristles. That is the whole function of this
 part: the top most 'sticky-outy' bits are the bits that do the wiping --the ptfe tube, the brush."
 
-The brush meets this; the tube does not yet. Heights above the slot's closed end (the chute lip's top):
+Heights above the chute lip's top, the part resting on it (its lowest setting):
 
 | | mm |
 |---|---|
-| Bristle tips | 3.7 |
-| Tube ears' tops | 2.6 |
+| Bristle tips | 7.0 |
+| Tube's top | 5.0 |
+| Tube ears' tops, capped flat | 4.8 |
 | Deck over the lip, and the brush channel's bed-side wall | 1.3 |
-| Tube's top | 1.2 |
-| Brush channel's far wall | -13.7 |
+| The spring's root on the front jaw's chute face | -7.2 |
+| Brush channel's far wall | -10.4 |
 
-Where the nozzle tip stands against these is unmeasured; the overlay assumes 1.2, the tube's top. Pencil, read off the two
-photos of the stock wiper on the chute and scaled on its 10.05 screw spacing (2026-12-01): the stock comb's tooth tips
-stand 5.5 to 7.5 above the lip's top, which puts the tip about 4 to 7 up, above the bristle tips. One reading settles it:
-lip top to nozzle tip, taken with the anchor reading below.
+The spring, its ears and the tube are the published ones raised 3.8 up the front jaw's chute face; the W's section is
+unchanged, its root grows from the same face. The ears are capped 0.2 under the tube's top, 0.7 over the M2 hole.
+
+The nozzle height, 2026-12-01: a photo read, pencil, scaled on the 10.05 screw spacing at the wipe spot. The tip stands
+about 6.0 above the lip's top, the stock comb's teeth tips 6.4, the toolhead's silicone boot underside 7.7. It can't be
+measured, so the part sets it by touch, as Creality's stock wiper does: it rests on the lip at the lowest setting (tube top
+5.0), slides up to 6 mm by touch until the tube rubs the cold nozzle lightly, then the screws are tightened. At the photo
+read, expect about 1 mm up. The bristles ride up with it: at the photo read the part stands 1.5 up, tips at 8.5, about 0.8
+over the boot's underside at 7.7. The bristles will brush the boot; flagged for the owner.
 
 On the brush channel: "I do want a full height wall on the bed side (square/rectangular) for strength"; and of the side
 that prints uppermost, "we might need a little bit of a squared corner on the top printed side of the brush, but can wait
@@ -150,12 +156,12 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
   tube ear, a full disc here, seven fins across it, tied by a spine, each
   head widening at 45° to the ear's outline. The fins' feet cross the lower ear's M2 hole (a 2 mm bridge); the screw clears it.
 - The brush channel's bed-side wall lies on the bed; the lip stands on it. The far wall is
-  uppermost and starts in mid-air over the head's slot: a flat overhang 20 long, 4 out from the floor, and 1.0 on as the roof of the jaw's pocket. Not held yet (owner:
-  "Model the part first and then we'll deal with the print mechanics later").
-- Left: `shop build` flags that one flat overhang; Orca said "floating cantilever" of the props before the deck (not re-sliced
+  uppermost; its inner face slopes at 45° up from the floor, so it holds itself up over the head's slot.
+- Left: `shop build` flags the two self-tapped pills, 6 long now: each has a flat ceiling 3 out in print. A roof there would
+  take away the face the screw bites; raised with the owner. Orca said "floating cantilever" of the props before the deck (not re-sliced
   since). Fins unproven in print.
-- Hardware: two mount screws (M3 self-tapping, length unproven), two M2 x 8 self-tapping or one M2 x 20 for the tube.
-- 8.2 cm3, of which 0.23 is fins; the part as used 7.9 (8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
+- Hardware: two mount screws (M3 self-tapping countersunk, 10 at most), two M2 x 8 self-tapping or one M2 x 20 for the tube.
+- 7.2 cm3, of which 0.21 is fins; the part as used 7.0 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
 
 ## Files
 
