@@ -33,7 +33,7 @@ BG = (29, 31, 33)
 
 
 def shoot(osc, out, eye, defines=()):
-    d = [a for x in ('part="assembly"', "with_props=false", *defines) for a in ("-D", x)]
+    d = [a for x in ('part="assembly"', *defines) for a in ("-D", x)]
     osc.run(HERE / "model.scad", out, "--preview", f"--imgsize={SIZE[0]},{SIZE[1]}", "--colorscheme=Tomorrow Night",
             f"--camera={eye},{AT}", "--viewall", *d)
 
@@ -62,7 +62,7 @@ if __name__ == "__main__":
     sheet(osc, HERE / "out" / "seated.png", ("with_chute=true",), SEATED)
     scad = HERE / "model.scad"
     with ThreadPoolExecutor(4) as pool:   # (name, part, colour)
-        bodies = list(pool.map(lambda b: scad_body(b[0], scad, [f'part="{b[1]}"', "with_props=false"], b[2]), [
+        bodies = list(pool.map(lambda b: scad_body(b[0], scad, [f'part="{b[1]}"'], b[2]), [
             ("wiper", "wiper", "#b9a8e0"), ("PTFE tube", "tube", "#f2f2f2"),
             ("brush", "brush", "#b08d3c"), ("chute stand-in", "chute", "#7d858f")]))
     print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_3d.html", "k2-nozzle-wiper on the chute stand-in", bodies,
