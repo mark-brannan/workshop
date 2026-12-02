@@ -314,7 +314,8 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
 
 ## Files
 
-- `out/k2-nozzle-wiper_scad.3mf`: two objects, `nozzle-wiper` and `wall-gauge`.
+- `out/k2-nozzle-wiper_scad.3mf`: two objects, `nozzle-wiper` and `spring-cartridge`.
+- `out/k2-nozzle-wiper_gauge-wall.3mf`: the wall gauge alone, from `part-gauge-wall.scad` (owner, 2026-12-01: its own model, off the main part's views).
 
 ## Datum session, 2026-12-01 (in progress)
 
