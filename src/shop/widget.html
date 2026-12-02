@@ -1,0 +1,28 @@
+<div id="v" style="width:100%;height:440px;background:#1e2228;border-radius:8px;position:relative;touch-action:none"><div id="s" style="position:absolute;top:8px;left:10px;color:#d8dbe0;font:13px system-ui;pointer-events:none">loading __TITLE__…</div><div style="position:absolute;bottom:8px;left:10px;color:#9aa3ad;font:12px system-ui;pointer-events:none">drag: rotate · wheel: zoom · axes: red X, green Y, blue Z up</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+<script>
+const s=document.getElementById('s'),el=document.getElementById('v'),H=440,U='__URL__';
+const stl=b=>{const t=new TextDecoder().decode(b.slice(0,80)),n=new DataView(b).getUint32(80,true),v=[];
+ if(t.startsWith('solid')&&84+50*n!==b.byteLength){const re=/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g,a=new TextDecoder().decode(b);let m;while((m=re.exec(a)))v.push(+m[1],+m[2],+m[3]);}
+ else{const d=new DataView(b);for(let i=0;i<n;i++)for(let k=0;k<3;k++)for(let j=0;j<3;j++)v.push(d.getFloat32(84+i*50+12+k*12+j*4,true));}
+ return v;};
+fetch(U).then(async r=>{if(!r.ok)throw new Error(`${r.status} from ${U}`);return stl(await r.arrayBuffer());}).then(v=>{
+ if(!v.length)throw new Error('no triangles in '+U);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();g.computeBoundingBox();
+ const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(devicePixelRatio);r.setSize(el.clientWidth,H);el.appendChild(r.domElement);
+ const sc=new THREE.Scene();sc.background=new THREE.Color('#1e2228');
+ const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#b9a8e0',roughness:.75,flatShading:true,side:THREE.DoubleSide}));sc.add(mesh);
+ mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,25),new THREE.LineBasicMaterial({color:'#15181d'})));
+ sc.add(new THREE.HemisphereLight(0xffffff,0x30343c,1.5));const d=new THREE.DirectionalLight(0xffffff,1.2);d.position.set(-40,-60,80);sc.add(d);const d2=new THREE.DirectionalLight(0xffffff,.5);d2.position.set(50,60,-30);sc.add(d2);
+ const c=new THREE.Vector3();g.boundingBox.getCenter(c);const R=g.boundingBox.getSize(new THREE.Vector3()).length();
+ const ax=new THREE.AxesHelper(R/6);ax.position.copy(g.boundingBox.min);sc.add(ax);
+ const cam=new THREE.PerspectiveCamera(35,el.clientWidth/H,.1,5000);cam.up.set(0,0,1);
+ let th=-2.2,ph=1.0,dist=R*1.6;const place=()=>{cam.position.set(c.x+dist*Math.sin(ph)*Math.cos(th),c.y+dist*Math.sin(ph)*Math.sin(th),c.z+dist*Math.cos(ph));cam.lookAt(c);};place();
+ let drag=null;r.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];r.domElement.setPointerCapture(e.pointerId);});
+ r.domElement.addEventListener('pointermove',e=>{if(!drag)return;th-=(e.clientX-drag[0])*.01;ph=Math.min(3.1,Math.max(.05,ph-(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];place();});
+ r.domElement.addEventListener('pointerup',()=>drag=null);
+ r.domElement.addEventListener('wheel',e=>{e.preventDefault();dist*=Math.exp(e.deltaY*.001);place();},{passive:false});
+ s.textContent=`__TITLE__ · ${v.length/9} triangles · main @ __SHORT__`;
+ (function L(){requestAnimationFrame(L);r.render(sc,cam);})();
+}).catch(e=>s.textContent='failed: '+e.message);
+</script>
