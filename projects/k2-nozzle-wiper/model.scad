@@ -2,13 +2,13 @@
 // with its spring and tube holder as published, the slot over the lip widened, and a brass brush channel behind the back jaw.
 // The published mesh is two shells: ref_spring.stl (spring, tube ears, the front jaw's chute half) and ref_mount.stl (the rest).
 // Installed: X along the lip and the tube, toward the back of the chamber; +Y the chute side; Z up, Z 0 the slot's closed end.
-// Printed on its end, the back-facing end (X 20) on the bed.
+// Printed tilted 45° about X: the cradle's open end on the bed, the chute end up (owner, 2026-12-02).
 // parts: wall-gauge, spring-cartridge, nozzle-wiper
 /* [Nozzle] */
 nozzle_z = 4.5;      // the nozzle tip above the lip's top at the lowest setting, the part resting on the lip. Pencil: the photo read of 2026-12-01 at the wipe spot puts it at 6.0 (stock comb teeth tips 6.4, boot underside 7.7); the part slides up to it
 tube_press = 0.5;    // tube top = nozzle_z + tube_press: the spring takes it
 /* [Mount] */
-screw_slot_w = 3.8;    // the mount screws' pills, across: the stock K2 Plus wiper's slots are 3.45 (parts.md); 0.35 more for a flat ceiling's sag in print
+screw_slot_w = 3.8;    // the mount screws' pills, across: the stock K2 Plus wiper's slots are 3.45 (parts.md); 0.35 more, as printed holes run small
 screw_travel = 5.0;    // the pills' length of travel: screw axes from 4.0 to 9.0 below the slot's closed end (owner, 2026-12-02: shortened from 7.5, top end kept). Best guess with the tube on the nozzle: 7.0 ± 0.9 (README)
 pill_up = 2.25;        // the pills run this far above the published holes
 screw_tap_w = 2.8;     // the front jaw's self-tapped holes, as published, drawn out the same
@@ -21,17 +21,21 @@ slot_w = 4.0;        // slot over the lip. Pen (owner, 2026-12-01): the wall is 
 brush_head = [40, 10.5, 7.0];   // thickness: the thinner reading, so the tips stand at least 2 over the tube either way (7.4: 2.4)
 bristles = [32, 8, 14];
 head_slot = [11.0, 7.8];   // across the head, and its thickness: room for the 7.4 reading. Width: part-gauge-brush.scad tries three
-clear_run = 20;      // from the jaw's face: floor only, so each mount screw and its driver have a clear way in; the walls hold the head's far 20
 lip_t = 2.0;         // the lip over the head's top edges: the walls' thickness (owner, 2026-12-01; was 0.8)
-corbel_t = 0.5;      // breakaway corbels under each lip, in the head's slot: one line thick, at 45°, as deep as the lip is over (owner, 2026-12-01: "teeny tiny", scraped away before the head goes in)
-corbel_gap = 4.0;    // between corbels along the cradle
 lip_in = 1.25;       // over each long shoulder (owner, 2026-12-01: "increase just a little bit"; was 1.0): 0.25 short of the bristles in the 11.0 slot
 keeper_inset = 0;    // no pocket: the head's end butts the back jaw's flat face, clear of the screw heads; friction holds it (owner, 2026-12-01)
 base_t = 2.0;        // the cradle's floor (owner, 2026-12-01: thin everything for consistency; was 2.5)
 cradle_wall_t = 2.0; // the cradle's long walls, outside the head's slot (owner, 2026-12-01; were 4.5, out to the part's ends)
 tips_over_tube = 2.0;   // bristle tips above the tube's top: at least 2 (owner)
 /* [Print] */
-with_corbels = true; // the breakaway corbels under the brush cradle's lips; false shows the part as it is used
+// The wiper prints tilted 45° about X, the cradle's open end on the bed and the chute end up: every face of it leans 45° or
+// stands, so the lips need nothing under them. The cradle's ends are cut level with the bed: at the open end through the head's
+// far bottom corner, the lips running on to the bed past it; at the jaw end from the floor at the back jaw's face (owner,
+// 2026-12-02: "bring the wall end up all the way, close to the jaws").
+stand_t = 1.2;       // the two fins under the chute end: three lines
+stand_back = 8;      // how far each fin's foot runs back along the bed toward the cradle, past the point under its top
+stand_neck = [0.6, 0.5];   // where each fin meets the part: this thick, this tall; the fin breaks there
+edge_r = 1.0;        // the round on the hard outside edges a hand meets
 part = "print";      // [print, assembly, chute, wiper, cartridge, tube, brush] assembly: as installed, with the tube and the brush it holds; chute: the stand-in alone; wiper, cartridge, tube, brush: each alone as installed, for the 3D view
 with_chute = false;  // assembly: seated on the chute stand-in
 /* [Chute stand-in: every number pencil, README "The chute stand-in"] */
@@ -111,26 +115,25 @@ function slot_x_of(w) = (ref_len - w) / 2;
 slot_x = slot_x_of(head_slot[0]);
 chan = brush_head[0] + 0.4;   // the cradle, the head's whole length and 0.4 end play, from the back jaw's face
 cradle_top = floor_z + head_slot[1] + lip_t;
-// The cradle: a floor the head's whole length; over its far part a wall each long side, the same on both, with a lip over the head's
-// shoulder. The first clear_run from the jaw is floor only: the mount screws sit at the head's top corners. Under each lip a few
-// teeny corbels at 45° (owner, 2026-12-01), standing in the head's slot and scraped out before the head slides in.
+// The cradle: a floor the head's whole length; a wall each long side, the same on both, with a lip over the head's shoulder. The
+// walls' ends are level with the bed in print: at the jaw end from the floor at the back jaw's face, leaning away from it.
+c_far = back_y - chan + floor_z + 0.05;   // the bed, as Y + Z: through the head's far bottom corner (0.05 in, so no edge is shared)
+c_wall = back_y + floor_z + 0.05;         // the walls' jaw end, as Y + Z: the floor at the back jaw's face (0.05 past it)
+module level_band(c0, c1) translate([-20, 0, 0]) rotate([90, 0, 90]) linear_extrude(60) polygon([[c0 + 60, -60], [c1 + 60, -60], [c1 - 40, 40], [c0 - 40, 40]]);   // c0 <= Y + Z <= c1
 module trough(w = head_slot[0]) let (slot_x = slot_x_of(w), y1 = back_y - chan, x0 = slot_x, x1 = slot_x + w) {
     difference() {
         union() {
             // the back jaw carried down to the floor, and up 2 past the published jaw's rounded foot so no seam is left across it
             translate([0, back_y, box_z0]) cube([ref_len, jaw_t, ref_foot - ref_top - box_z0 + 2]);
             translate([x0 - cradle_wall_t, y1, box_z0]) cube([w + 2 * cradle_wall_t, chan + 0.3, base_t]);
-            for (x = [x0 - cradle_wall_t, x1 - lip_in]) translate([x, y1 + 0.02, box_z0 + 0.5]) cube([cradle_wall_t + lip_in, chan - clear_run - 0.02, cradle_top - box_z0 - 0.5]);
+            intersection() {   // the walls, both ends cut level with the bed
+                for (x = [x0 - cradle_wall_t, x1 - lip_in]) translate([x, y1 - 30, box_z0 + 0.5]) cube([cradle_wall_t + lip_in, chan + 30, cradle_top - box_z0 - 0.5]);
+                level_band(c_far, c_wall);
+            }
         }
-        translate([x0, y1 - 1, floor_z]) cube([w, chan + 1, head_slot[1]]);   // the head, run out the far end
-        translate([x0 + lip_in, y1 - 1, floor_z]) cube([w - 2 * lip_in, chan + 1, 20]);   // the bristles' way out, between the lips
+        translate([x0, y1 - 30, floor_z]) cube([w, chan + 30, head_slot[1]]);   // the head, run out the far end
+        translate([x0 + lip_in, y1 - 30, floor_z]) cube([w - 2 * lip_in, chan + 30, 20]);   // the bristles' way out, between the lips
     }
-    // each corbel: a right triangle, its 45° face from the wall's inner face up to the lip's free edge, 0.02 into the wall and the lip so no face is shared
-    if (with_corbels) let (zl = floor_z + head_slot[1], yw = back_y - clear_run, wd = lip_in)
-        for (dy = [2 : corbel_gap : chan - clear_run - 1], side = [0, 1])
-            translate([0, yw - dy + corbel_t / 2, 0]) rotate([90, 0, 0]) linear_extrude(corbel_t)
-                polygon(side == 0 ? [[x0 - 0.02, zl + 0.02], [x0 - 0.02, zl - wd], [x0 + wd, zl + 0.02]]
-                                  : [[x1 + 0.02, zl + 0.02], [x1 + 0.02, zl - wd], [x1 - wd, zl + 0.02]]);
 }
 // A millimetre scale between the pills on the face the screw heads rest on: grooves from 4 to 11 below the slot's closed end, wider at 5 and 10.
 module ticks() for (z = [-9 : 1 : -4]) let (wd = (z == -5) ? 3 : 2) translate([ref_len / 2 - wd / 2, back_y - 0.01, z - 0.25]) cube([wd, 0.51, 0.5]);
@@ -221,9 +224,7 @@ cart_screw_d = 2.2;   // M2 clearance through the plate. Pencil: printed holes u
 cart_tap_d = 1.6;     // M2 self-tapping pilot in the jaw
 cart_tap_depth = 3.0; // blind, 0.9 short of the slot face
 module cart_pins() for (x = pin_x) translate([x, face_y - 0.1, cart_z]) rotate([-90, 0, 0]) cylinder(d = pin_d, h = pin_len + 0.1, $fn = 32);
-// A hole along Y prints on its side, so it is a teardrop, its point up (installed +Z is up in the print), 45° each side.
-module teardrop2d(d) hull() { circle(d = d, $fn = 24); translate([0, d / 2 * sqrt(2)]) square(0.01, center = true); }
-module cart_tap() translate([cart_screw_x, face_y + 0.01, cart_z]) rotate([90, 0, 0]) linear_extrude(cart_tap_depth + 0.01) teardrop2d(cart_tap_d);
+module cart_tap() translate([cart_screw_x, face_y + 0.01, cart_z]) rotate([90, 0, 0]) cylinder(d = cart_tap_d, h = cart_tap_depth + 0.01, $fn = 24);
 module cartridge() difference() {
     union() {
         intersection() {   // the spring as on the one-piece part, cut at the chute face
@@ -240,19 +241,37 @@ module cartridge() difference() {
 }
 module below_seat() translate([-50, -80, box_z0 - 50]) cube([100, 160, 50]);   // the jaws' bottoms flush with the cradle's: the published front jaw's foot, 1 low, is cut here
 module ear_cap() translate([-1, trim_to, ear_top]) cube([ref_len + 2, 50, 20]);
-// Break-away fins under the lips (owner, 2026-12-02): printed with the bottom on the bed, each lip is a ceiling over the head's slot.
-// Teeny triangular corbels (owner, 2026-12-02: not full-height fins): each a 45° triangle on the wall's inner face, 0.2 short of the
-// lip's underside, its short edge the lip's width. Broken out before the brush goes in; the gap under the lip is the weak side.
-fin_n = 4;       // per lip
-fin_t = 0.8;     // along the wipe: two lines
-fin_gap = 0.2;   // under the lip: the slicer's usual support gap
-module fins(w = head_slot[0]) let (x0 = slot_x_of(w), x1 = slot_x_of(w) + w, y1 = back_y - chan, run = chan - clear_run, zt = floor_z + head_slot[1] - fin_gap)
-    for (k = [0 : fin_n - 1]) let (y = y1 + 1.5 + k * (run - 3 - fin_t) / (fin_n - 1))
-        for (s = [[x0 - 0.01, 1], [x1 + 0.01, -1]]) translate([0, y + fin_t, 0]) rotate([90, 0, 0]) linear_extrude(fin_t)
-            polygon([[s[0], zt], [s[0] + s[1] * (lip_in + 0.01), zt], [s[0], zt - lip_in - 0.01]]);
+// Two fins hold the chute end up in print, under the jaws' outer ends: each stands from the bed to the jaws' bottom, its foot
+// running back toward the cradle, its middle cut out, necked where it meets the part. Print only; they break off.
+function bed_under(p) = let (t = (p[0] + p[1] - c_far) / 2) [p[0] - t, p[1] - t];   // straight down in print, to the bed
+module stands() let (p1 = [back_y + 0.5, box_z0 - stand_neck[1]], p2 = [jaw_front - 0.5, box_z0 - stand_neck[1]],
+        f2 = bed_under(p2), f1 = bed_under(p1) + [-stand_back, stand_back] / sqrt(2), pts = [p1, p2, f2, f1])
+    for (x = [0.5, ref_len - 0.5 - stand_t]) {
+        translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(stand_t) difference() { polygon(pts); offset(delta = -2.5) polygon(pts); }
+        translate([x + (stand_t - stand_neck[0]) / 2, 0, 0]) rotate([90, 0, 90]) linear_extrude(stand_neck[0])
+            polygon([p1 - [0, 0.01], p2 - [0, 0.01], [p2[0], box_z0 + 0.01], [p1[0], box_z0 + 0.01]]);
+    }
+// A round on an outside edge: the edge at p, the solid lying toward (sa, sb) in the plane across the edge.
+module mask2(r, sa, sb) scale([sa, sb]) difference() { translate([-0.01, -0.01]) square(r + 0.01); translate([r, r]) circle(r, $fn = 32); }
+module round_y(x, z, y0, y1, sx, sz, r = edge_r) translate([x, y0, z]) rotate([-90, 0, 0]) linear_extrude(y1 - y0) mask2(r, sx, -sz);
+module round_z(x, y, z0, z1, sx, sy, r = edge_r) translate([x, y, z0]) linear_extrude(z1 - z0) mask2(r, sx, sy);
+module round_x(y, z, x0, x1, sy, sz, r = edge_r) translate([x0, y, z]) rotate([90, 0, 90]) linear_extrude(x1 - x0) mask2(r, sy, sz);
+module edge_rounds() let (xa = slot_x - cradle_wall_t, xb = slot_x + head_slot[0] + cradle_wall_t, ya = c_far - cradle_top - 1, xf = -front_wall_gap - gusset_run) {
+    for (s = [[xa, 1], [xb, -1]]) {   // the cradle's long outside edges, top and bottom, and the lips' inner top edges
+        round_y(s[0], box_z0, ya, back_y - 0.01, s[1], 1);
+        round_y(s[0], cradle_top, ya, back_y - 0.01, s[1], -1);
+    }
+    round_y(slot_x + lip_in, cradle_top, ya, back_y - 0.01, -1, -1, 0.6);
+    round_y(slot_x + head_slot[0] - lip_in, cradle_top, ya, back_y - 0.01, 1, -1, 0.6);
+    round_z(ref_len, back_y, box_z0 - 1, deck_top + 1, -1, 1, 1.5);   // the screw wall's outer corners
+    round_z(xf, back_y, box_z0 - 1, deck_top + 1, 1, 1, 1.5);
+    round_x(back_y, deck_top, xf - 1, ref_len + 1, 1, -1);           // the deck's long top edges, the nozzle's way across
+    round_x(deck_y1, deck_top, xf - 1, ref_len + 1, -1, -1);
+    round_y(ref_len, deck_top, back_y - 1, deck_y1 + 1, -1, -1);     // its top edge at the X 20 end
+}
+module far_cut() level_band(c_far - 100, c_far);   // below the bed
 module wiper() union() {
-    difference() { union() { installed() core(); trough(); deck(); front_end(); cart_pins(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); cart_tap(); below_seat(); }
-    fins();
+    difference() { union() { installed() core(); trough(); deck(); front_end(); cart_pins(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); cart_tap(); below_seat(); edge_rounds(); far_cut(); }
     if (with_mound) mound();     // after the deck's trim: it stands over the deck
 }
 
@@ -284,12 +303,12 @@ module chute_standin() {
     }
 }
 
-// Print pose: the wiper on its bottom face, the cradle's floor and both jaws flush on the bed. The cartridge on its end beside it.
+// Print pose: the wiper tilted 45° about X, the cradle's open end on the bed, on its two fins. The cartridge on its end beside it.
 if (part == "assembly") { color("#b9a8e0") wiper(); color("#e0a050") cartridge(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
 else if (part == "chute") chute_standin();
 else if (part == "wiper") wiper();
 else if (part == "cartridge") cartridge();
 else if (part == "tube") tube_standin();
 else if (part == "brush") brush_seated();
-else if (part == "print") { translate([0, 0, -box_z0]) wiper(); translate([50, -30, 0]) rotate([0, -90, 0]) cartridge(); translate([40, -60, 0]) rotate([0, 0, 90]) wall_gauge(); }
+else if (part == "print") { translate([0, 0, -c_far / sqrt(2)]) rotate([45, 0, 0]) union() { wiper(); stands(); } translate([50, -30, 0]) rotate([0, -90, 0]) cartridge(); translate([40, -60, 0]) rotate([0, 0, 90]) wall_gauge(); }
 // the cartridge on its end, the X 0 end on the bed: the spring's whole section in every layer

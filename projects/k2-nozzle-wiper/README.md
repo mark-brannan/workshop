@@ -298,13 +298,13 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
 ## Print
 
 - Sliced 2026-12-01 in ASA with the saved K2 Plus settings (0.20 Strength, borrowed from k2-spool-holder-mount): 52 min, 10.8 g, wiper and wall gauge together (the 7.0 slot's part, as printed: 54 min, 11.1 g). The published part was run in PETG at 100 % infill.
-- Stands on its end, the tube's axis up, the end that faces the back of the chamber on the bed: the spring bends within its layers, not across them.
+- The wiper prints tilted 45° about the lip's line, the cradle's open end on the bed and the chute end up (owner, 2026-12-02), on two breakaway fins under the jaws' outer ends: thin, three lines, cut out in the middle, necked 0.6 where they meet the jaws' bottom. Every face of the wiper then leans 45° or better, so nothing else is held up. Tall on a narrow foot (49.5 on 141 mm²): a full outer brim. The cradle's ends are cut level with the bed: at the open end through the head's far bottom corner, the lips running on past it to the bed; at the jaw end from the floor at the back jaw's face (owner: "bring the wall end up all the way, close to the jaws"). The walls then stand in the mount screws' line from 5 mm off the back jaw's face at the pills' low end (10 at the high end): the screws go in before the brush, with a short driver. The spring cartridge still prints on its end.
 - Overhangs: the published part's tube ears exist only at each end, so the upper one starts in mid-air (the W spring's inner
   hairpin and the deck over the slot run the full length here, so they need none). It prints bare, with no support under it
   (owner, 2026-12-01, in The test fit on the chute): a flat shelf 2.0 thick, about 3.4 out from the wall behind the tube and
   7.2 across, 19 mm2 with nothing under it. Drips and defects there are expected. `shop build` flags it: 3.2 and 2.8
   unsupported, one end free.
-- The cradle's front-side wall and its lip are uppermost in the current print pose: a flat overhang over the head's slot with nothing under it. The long fins are gone (owner, 2026-12-01); under each lip stand five teeny corbels (0.5 thick, 1.25 deep at 45°, every 4.0 along the walls, in the head's slot), scraped out before the head goes in. How the cradle's slab prints waits on the print orientation.
+- The cradle's lips lean 45° in the tilted pose: no corbels or fins under them (removed 2026-12-02). The cartridge's M2 pilot is round again (was a teardrop). Hard outside edges are rounded 1.0: the cradle's long edges, the screw wall's outer corners, the deck's top edges; the lips' inner top edges 0.6.
 - Left: `shop build` flags the two self-tapped pills, 6 long now: each has a flat ceiling 3 out in print. A roof there would
   take away the face the screw bites; raised with the owner. Orca said "floating cantilever" of the props before the deck (not re-sliced
   since).
