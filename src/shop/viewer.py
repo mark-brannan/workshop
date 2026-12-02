@@ -6,7 +6,7 @@ parts mate shows them assembled instead, from its ``assembly.py``, a few lines:
 
     from shop.viewer import Body, scad_body, write_viewer
     write_viewer(HERE / "out" / "k2-nozzle-wiper_3d.html", "wiper on the chute stand-in", [
-        scad_body("wiper", HERE / "model.scad", ['part="assembly"', "with_props=false"], "#b9a8e0"),
+        scad_body("wiper", HERE / "model.scad", ['part="assembly"', "with_corbels=false"], "#b9a8e0"),
         scad_body("chute stand-in", HERE / "model.scad", ['part="chute"'], "#7d858f"),
     ], views={"datum corner": ((-2, -2, 0), (-35, -30, 28))})
 

@@ -5,6 +5,7 @@
     shop plate plates/<name>.plate     many parts' STLs packed onto one K2 Plus plate (3MF)
     shop slice <settings.3mf> <model.3mf> <outdir>   graft a saved Orca project's settings onto a model, slice, keep both
     shop views <file.scad> <view> [out.png] [-D k=v ...]   six labelled views of one model view, montaged
+    shop widget projects/<slug> [file.stl]   an inline 3D view of the pushed STL, as HTML for the chat's widget
     shop doctor                        which shop tools this box has
     shop printer                       K2 Plus status (read-only)
     shop watch preflight|upload|soak|start|next <file>   K2 Plus job preflight, upload, heat soak, start, watch
@@ -59,6 +60,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import views
 
         return views.main(rest)
+    if cmd == "widget":
+        from . import widget
+
+        return widget.main(rest)
     if cmd == "doctor":
         return doctor()
     if cmd == "printer":

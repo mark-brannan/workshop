@@ -23,12 +23,15 @@ bristles = [32, 8, 14];
 head_slot = [11.0, 7.8];   // across the head, and its thickness: room for the 7.4 reading. Width: part-gauge-brush.scad tries three
 clear_run = 20;      // from the jaw's face: floor only, so each mount screw and its driver have a clear way in; the walls hold the head's far 20
 lip_t = 2.0;         // the lip over the head's top edges: the walls' thickness (owner, 2026-12-01; was 0.8)
+corbel_t = 0.5;      // breakaway corbels under each lip, in the head's slot: one line thick, at 45°, as deep as the lip is over (owner, 2026-12-01: "teeny tiny", scraped away before the head goes in)
+corbel_gap = 4.0;    // between corbels along the cradle
 lip_in = 1.25;       // over each long shoulder (owner, 2026-12-01: "increase just a little bit"; was 1.0): 0.25 short of the bristles in the 11.0 slot
 keeper_inset = 0;    // no pocket: the head's end butts the back jaw's flat face, clear of the screw heads; friction holds it (owner, 2026-12-01)
 base_t = 2.0;        // the cradle's floor (owner, 2026-12-01: thin everything for consistency; was 2.5)
 cradle_wall_t = 2.0; // the cradle's long walls, outside the head's slot (owner, 2026-12-01; were 4.5, out to the part's ends)
 tips_over_tube = 2.0;   // bristle tips above the tube's top: at least 2 (owner)
 /* [Print] */
+with_corbels = true; // the breakaway corbels under the brush cradle's lips; false shows the part as it is used
 part = "print";      // [print, assembly, chute, wiper, cartridge, tube, brush] assembly: as installed, with the tube and the brush it holds; chute: the stand-in alone; wiper, cartridge, tube, brush: each alone as installed, for the 3D view
 with_chute = false;  // assembly: seated on the chute stand-in
 /* [Chute stand-in: every number pencil, README "The chute stand-in"] */
@@ -109,8 +112,8 @@ slot_x = slot_x_of(head_slot[0]);
 chan = brush_head[0] + 0.4;   // the cradle, the head's whole length and 0.4 end play, from the back jaw's face
 cradle_top = floor_z + head_slot[1] + lip_t;
 // The cradle: a floor the head's whole length; over its far part a wall each long side, the same on both, with a lip over the head's
-// shoulder. The first clear_run from the jaw is floor only: the mount screws sit at the head's top corners. No fins (owner,
-// 2026-12-01): how the cradle prints waits on the print orientation.
+// shoulder. The first clear_run from the jaw is floor only: the mount screws sit at the head's top corners. Under each lip a few
+// teeny corbels at 45° (owner, 2026-12-01), standing in the head's slot and scraped out before the head slides in.
 module trough(w = head_slot[0]) let (slot_x = slot_x_of(w), y1 = back_y - chan, x0 = slot_x, x1 = slot_x + w) {
     difference() {
         union() {
@@ -122,6 +125,12 @@ module trough(w = head_slot[0]) let (slot_x = slot_x_of(w), y1 = back_y - chan, 
         translate([x0, y1 - 1, floor_z]) cube([w, chan + 1, head_slot[1]]);   // the head, run out the far end
         translate([x0 + lip_in, y1 - 1, floor_z]) cube([w - 2 * lip_in, chan + 1, 20]);   // the bristles' way out, between the lips
     }
+    // each corbel: a right triangle, its 45° face from the wall's inner face up to the lip's free edge, 0.02 into the wall and the lip so no face is shared
+    if (with_corbels) let (zl = floor_z + head_slot[1], yw = back_y - clear_run, wd = lip_in)
+        for (dy = [2 : corbel_gap : chan - clear_run - 1], side = [0, 1])
+            translate([0, yw - dy + corbel_t / 2, 0]) rotate([90, 0, 0]) linear_extrude(corbel_t)
+                polygon(side == 0 ? [[x0 - 0.02, zl + 0.02], [x0 - 0.02, zl - wd], [x0 + wd, zl + 0.02]]
+                                  : [[x1 + 0.02, zl + 0.02], [x1 + 0.02, zl - wd], [x1 - wd, zl + 0.02]]);
 }
 // A millimetre scale between the pills on the face the screw heads rest on: grooves from 4 to 11 below the slot's closed end, wider at 5 and 10.
 module ticks() for (z = [-9 : 1 : -4]) let (wd = (z == -5) ? 3 : 2) translate([ref_len / 2 - wd / 2, back_y - 0.01, z - 0.25]) cube([wd, 0.51, 0.5]);
