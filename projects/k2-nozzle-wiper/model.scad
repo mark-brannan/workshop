@@ -32,9 +32,11 @@ tips_over_tube = 2.0;   // bristle tips above the tube's top: at least 2 (owner)
 // stands, so the lips need nothing under them. The cradle's ends are cut level with the bed: at the open end through the head's
 // far bottom corner, the lips running on to the bed past it; at the jaw end from the floor at the back jaw's face (owner,
 // 2026-12-02: "bring the wall end up all the way, close to the jaws").
-stand_t = 1.2;       // the two fins under the chute end: three lines
-stand_back = 8;      // how far each fin's foot runs back along the bed toward the cradle, past the point under its top
-stand_neck = [0.6, 0.5];   // where each fin meets the part: this thick, this tall; the fin breaks there
+stand_t = 1.2;       // the two fins under the body: three lines
+stand_x = [3.7, 15.1];   // each fin's near side: under the floor, inside its 1.0 outer rounds
+stand_gap = 0.45;    // between a fin's top and the body's underside: the break-away gap
+stand_tab = [1.0, 0.6];  // each touch point: along the fin, and across (thinner than the fin, so it breaks there)
+stand_touch = [-36, -28, -20, -12, -6, 2];   // installed Y of the touch points: along the floor, then one on each jaw (the lip's slot between, Y -4 to 0, gets none)
 edge_r = 1.0;        // the round on the hard outside edges a hand meets
 part = "print";      // [print, assembly, chute, wiper, cartridge, tube, brush] assembly: as installed, with the tube and the brush it holds; chute: the stand-in alone; wiper, cartridge, tube, brush: each alone as installed, for the 3D view
 with_chute = false;  // assembly: seated on the chute stand-in
@@ -241,15 +243,14 @@ module cartridge() difference() {
 }
 module below_seat() translate([-50, -80, box_z0 - 50]) cube([100, 160, 50]);   // the jaws' bottoms flush with the cradle's: the published front jaw's foot, 1 low, is cut here
 module ear_cap() translate([-1, trim_to, ear_top]) cube([ref_len + 2, 50, 20]);
-// Two fins hold the chute end up in print, under the jaws' outer ends: each stands from the bed to the jaws' bottom, its foot
-// running back toward the cradle, its middle cut out, necked where it meets the part. Print only; they break off.
-function bed_under(p) = let (t = (p[0] + p[1] - c_far) / 2) [p[0] - t, p[1] - t];   // straight down in print, to the bed
-module stands() let (p1 = [back_y + 0.5, box_z0 - stand_neck[1]], p2 = [jaw_front - 0.5, box_z0 - stand_neck[1]],
-        f2 = bed_under(p2), f1 = bed_under(p1) + [-stand_back, stand_back] / sqrt(2), pts = [p1, p2, f2, f1])
-    for (x = [0.5, ref_len - 0.5 - stand_t]) {
-        translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(stand_t) difference() { polygon(pts); offset(delta = -2.5) polygon(pts); }
-        translate([x + (stand_t - stand_neck[0]) / 2, 0, 0]) rotate([90, 0, 90]) linear_extrude(stand_neck[0])
-            polygon([p1 - [0, 0.01], p2 - [0, 0.01], [p2[0], box_z0 + 0.01], [p1[0], box_z0 + 0.01]]);
+// Two fins under the body in print, the full length of its underside: each a solid triangle standing on the bed, its top a
+// break-away gap under the floor and the jaws' bottom, touching only at a few narrow tabs. They break off.
+module stands() let (zt = box_z0 - stand_gap, y_end = jaw_front - 0.5, h0 = 1.5,   // start where the fin is 1.5 tall: no point on the bed
+        ya = c_far - zt + h0 * sqrt(2), ta = (ya + zt - c_far) / 2, tb = (y_end + zt - c_far) / 2,
+        pts = [[ya, zt], [y_end, zt], [y_end - tb, zt - tb], [ya - ta, zt - ta]])
+    for (x = stand_x) {
+        translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(stand_t) polygon(pts);
+        for (y = stand_touch) translate([x + (stand_t - stand_tab[1]) / 2, y - stand_tab[0] / 2, zt - 0.01]) cube([stand_tab[1], stand_tab[0], stand_gap + 0.02]);
     }
 // A round on an outside edge: the edge at p, the solid lying toward (sa, sb) in the plane across the edge.
 module mask2(r, sa, sb) scale([sa, sb]) difference() { translate([-0.01, -0.01]) square(r + 0.01); translate([r, r]) circle(r, $fn = 32); }
