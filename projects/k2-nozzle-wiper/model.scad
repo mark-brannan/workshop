@@ -3,7 +3,7 @@
 // The published mesh is two shells: ref_spring.stl (spring, tube ears, the front jaw's chute half) and ref_mount.stl (the rest).
 // Installed: X along the lip and the tube, toward the back of the chamber; +Y the chute side; Z up, Z 0 the slot's closed end.
 // Printed on its end, the back-facing end (X 20) on the bed.
-// parts: wall-gauge, nozzle-wiper
+// parts: wall-gauge, spring-cartridge, nozzle-wiper
 /* [Nozzle] */
 nozzle_z = 4.5;      // the nozzle tip above the lip's top at the lowest setting, the part resting on the lip. Pencil: the photo read of 2026-12-01 at the wipe spot puts it at 6.0 (stock comb teeth tips 6.4, boot underside 7.7); the part slides up to it
 tube_press = 0.5;    // tube top = nozzle_z + tube_press: the spring takes it
@@ -29,7 +29,7 @@ base_t = 2.0;        // the cradle's floor (owner, 2026-12-01: thin everything f
 cradle_wall_t = 2.0; // the cradle's long walls, outside the head's slot (owner, 2026-12-01; were 4.5, out to the part's ends)
 tips_over_tube = 2.0;   // bristle tips above the tube's top: at least 2 (owner)
 /* [Print] */
-part = "print";      // [print, assembly, chute, wiper, tube, brush] assembly: as installed, with the tube and the brush it holds; chute: the stand-in alone; wiper, tube, brush: each alone as installed, for the 3D view
+part = "print";      // [print, assembly, chute, wiper, cartridge, tube, brush] assembly: as installed, with the tube and the brush it holds; chute: the stand-in alone; wiper, cartridge, tube, brush: each alone as installed, for the 3D view
 with_chute = false;  // assembly: seated on the chute stand-in
 /* [Chute stand-in: every number pencil, README "The chute stand-in"] */
 chute_lip_t = 3.6;      // the wall the part pinches: "a little over 3.5 mm" (owner, dial calipers, 2026-12-01)
@@ -73,9 +73,8 @@ module spring() {
 }
 // The W slides up the front jaw's chute face by `rise`: its root still grows from that face, as published, and its section is
 // unchanged. The jaw's half of the spring shell (published Z under 4.2, the chute face) stays where it was.
-module core() {   // in the published frame, the slot widened by moving the back jaw
+module core() {   // in the published frame, the slot widened by moving the back jaw; the raised spring is the cartridge's
     intersection() { spring(); translate([-1, -50, -50]) cube([ref_len + 2, 100, 50 + ref_front + jaw_front + 0.001]); }   // 0.001 past the chute face: a cut on the face itself leaves loose faces
-    lift() intersection() { spring(); translate([-1, -50, ref_front + jaw_front - 0.1]) cube([ref_len + 2, 100, 50]); }
     intersection() { ref_mount(); big(cut, 50); }
     translate([0, 0, cut]) scale([1, 1, (grow + 0.02) / 0.5]) translate([0, 0, -cut]) intersection() { ref_mount(); big(cut - 0.5, cut); }   // the end walls, drawn out across the wider slot
     translate([0, 0, -grow]) intersection() { ref_mount(); big(ref_back, cut); }
@@ -178,10 +177,43 @@ module mound() let (x1 = -front_wall_gap, r = mound_top - deck_top, z0 = deck_to
         translate([-20, 0, 0]) rotate([90, 0, 90]) linear_extrude(30)   // the taper, in (Y, Z)
             polygon([[back_y - 1, -20], [deck_y1 + 1, -20], [deck_y1 + 1, mound_top + 1], [yi + 1, mound_top + 1], [back_y - 1, mound_top - (yi - back_y + 1)]]);
     }
+// The spring cartridge (owner, 2026-12-01: the spring and tube holder a separate part, printed in its own orientation; a plate,
+// two pins and one screw, after the Bambu stock spring). The spring, its ears and the tube where they were on the one-piece part
+// (tag k2-nozzle-wiper-one-piece); a plate under the spring's root, against the front jaw's chute face, below the mount screws'
+// pills. Two pins on the jaw's face locate it; one M2 self-tapping screw through the plate into the jaw clamps it.
+face_y = jaw_front;   // installed Y of the front jaw's chute face: 3.9
+plate_t = 2.5;        // across, from the chute face. Pencil
+plate_z = [-16.5, -12.0];   // installed Z: from near the jaw's foot (-17) up into the spring's root bar (-13.6 to -12.0). Pencil
+step_t = 1.3;         // the step over the spring root's fillet: 0.3 to 0.8 clear of the first loop
+step_h = 2.0;         // from the plate's top, to installed Z -10
+cart_z = -14.5;       // the pins' and screw's axis: under the pills (they reach -12.9)
+pin_x = [3, 17];      // the pins, clear of the screw at X 10
+pin_d = 2.0;          // pins on the jaw's face. Pencil
+pin_len = 1.8;        // into the plate, 0.7 short of its far face
+pin_clear = 0.4;      // the plate's holes over the pins: slip, generous (printed holes run small). Pencil
+cart_screw_x = 10;    // between the pills (X 5 and 15)
+cart_screw_d = 2.2;   // M2 clearance through the plate. Pencil: printed holes undersize, the test print says
+cart_tap_d = 1.6;     // M2 self-tapping pilot in the jaw
+cart_tap_depth = 3.0; // blind, 0.9 short of the slot face
+module cart_pins() for (x = pin_x) translate([x, face_y - 0.1, cart_z]) rotate([-90, 0, 0]) cylinder(d = pin_d, h = pin_len + 0.1, $fn = 32);
+module cart_tap() translate([cart_screw_x, face_y + 0.01, cart_z]) rotate([90, 0, 0]) cylinder(d = cart_tap_d, h = cart_tap_depth + 0.01, $fn = 24);
+module cartridge() difference() {
+    union() {
+        intersection() {   // the spring as on the one-piece part, cut at the chute face
+            difference() { installed() lift() intersection() { spring(); translate([-1, -50, ref_front + jaw_front - 0.1]) cube([ref_len + 2, 100, 50]); } translate([-1, face_y - 0.1, deck_top]) cube([ref_len + 2, trim_to - face_y + 0.1, 10]); ear_cap(); }   // the deck's trim, on this side of the face only
+            translate([-1, face_y, -50]) cube([ref_len + 2, 50, 100]);
+        }
+        installed() lift() ears();
+        translate([0, face_y, plate_z[0]]) cube([ref_len, plate_t, plate_z[1] - plate_z[0]]);
+        translate([0, face_y, plate_z[1] - 0.01]) cube([ref_len, step_t, step_h + 0.01]);   // a step over the root's fillet, clear of the first loop
+    }
+    translate([-1, face_y - 1, plate_z[1] + step_h]) cube([ref_len + 2, 1 + step_t, 4]);   // the fillet's tip above the step: cut at the chute face it was a sliver
+    for (x = pin_x) translate([x, face_y - 0.1, cart_z]) rotate([-90, 0, 0]) cylinder(d = pin_d + pin_clear, h = pin_len + 0.3, $fn = 32);
+    translate([cart_screw_x, face_y - 0.1, cart_z]) rotate([-90, 0, 0]) cylinder(d = cart_screw_d, h = plate_t + 0.2, $fn = 24);
+}
 module ear_cap() translate([-1, trim_to, ear_top]) cube([ref_len + 2, 50, 20]);
 module wiper() union() {
-    difference() { union() { installed() core(); trough(); deck(); front_end(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); }
-    installed() lift() ears();   // after the cap, so the rings stay whole
+    difference() { union() { installed() core(); trough(); deck(); front_end(); cart_pins(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); cart_tap(); }
     if (with_mound) mound();     // after the deck's trim: it stands over the deck
 }
 
@@ -214,9 +246,11 @@ module chute_standin() {
 }
 
 // Print pose: the back-facing end on the bed, X pointing down. A turn, never a mirror.
-if (part == "assembly") { color("#b9a8e0") wiper(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
+if (part == "assembly") { color("#b9a8e0") wiper(); color("#e0a050") cartridge(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
 else if (part == "chute") chute_standin();
 else if (part == "wiper") wiper();
+else if (part == "cartridge") cartridge();
 else if (part == "tube") tube_standin();
 else if (part == "brush") brush_seated();
-else if (part == "print") { translate([9, 1.3, ref_len]) rotate([0, 90, 0]) wiper(); translate([37, -60, 0]) rotate([0, 0, 90]) wall_gauge(); }
+else if (part == "print") { translate([9, 1.3, ref_len]) rotate([0, 90, 0]) wiper(); translate([50, -30, 0]) rotate([0, -90, 0]) cartridge(); translate([37, -60, 0]) rotate([0, 0, 90]) wall_gauge(); }
+// the cartridge on its end, the X 0 end on the bed: the spring's whole section in every layer
