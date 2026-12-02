@@ -3,7 +3,7 @@
 // The published mesh is two shells: ref_spring.stl (spring, tube ears, the front jaw's chute half) and ref_mount.stl (the rest).
 // Installed: X along the lip and the tube, toward the back of the chamber; +Y the chute side; Z up, Z 0 the slot's closed end.
 // Printed tilted 45° about X: the cradle's open end on the bed, the chute end up (owner, 2026-12-02).
-// parts: wall-gauge, spring-cartridge, nozzle-wiper
+// parts: spring-cartridge, nozzle-wiper
 /* [Nozzle] */
 nozzle_z = 4.5;      // the nozzle tip above the lip's top at the lowest setting, the part resting on the lip. Pencil: the photo read of 2026-12-01 at the wipe spot puts it at 6.0 (stock comb teeth tips 6.4, boot underside 7.7); the part slides up to it
 tube_press = 0.5;    // tube top = nozzle_z + tube_press: the spring takes it
@@ -137,14 +137,7 @@ module trough(w = head_slot[0]) let (slot_x = slot_x_of(w), y1 = back_y - chan, 
 }
 // A millimetre scale between the pills on the face the screw heads rest on: grooves from 4 to 11 below the slot's closed end, wider at 5 and 10.
 module ticks() for (z = [-9 : 1 : -4]) let (wd = (z == -5) ? 3 : 2) translate([ref_len / 2 - wd / 2, back_y - 0.01, z - 0.25]) cube([wd, 0.51, 0.5]);
-// A comb for the chute wall, printed flat beside the part: slots 3.0 to 7.5 wide in steps of 0.5, 12 deep; the cut corner marks the 3.0 end.
-gauge_w = [3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5];
-function gauge_x(i) = i == 0 ? 3 : gauge_x(i - 1) + gauge_w[i - 1] + 3;
-module wall_gauge() difference() {
-    cube([gauge_x(9) + gauge_w[9] + 3, 17, 3]);
-    for (i = [0 : 9]) translate([gauge_x(i), 5, -1]) cube([gauge_w[i], 13, 5]);
-    translate([0, 0, -1]) linear_extrude(5) polygon([[-1, -1], [4, -1], [-1, 4]]);
-}
+// The wall gauge, a comb for the chute wall, is its own print: part-gauge-wall.scad.
 
 // The published jaws are tied only by an end wall at each end, one 2 tall and one 4, with the slot open to the top between them.
 // Here one flat deck closes the slot over its whole length at the front jaw's published top, and nothing of the mount stands above
@@ -310,5 +303,5 @@ else if (part == "wiper") wiper();
 else if (part == "cartridge") cartridge();
 else if (part == "tube") tube_standin();
 else if (part == "brush") brush_seated();
-else if (part == "print") { translate([0, 0, -c_far / sqrt(2)]) rotate([45, 0, 0]) union() { wiper(); stands(); } translate([50, -30, 0]) rotate([0, -90, 0]) cartridge(); translate([40, -60, 0]) rotate([0, 0, 90]) wall_gauge(); }
+else if (part == "print") { translate([0, 0, -c_far / sqrt(2)]) rotate([45, 0, 0]) union() { wiper(); stands(); } translate([50, -30, 0]) rotate([0, -90, 0]) cartridge(); }
 // the cartridge on its end, the X 0 end on the bed: the spring's whole section in every layer

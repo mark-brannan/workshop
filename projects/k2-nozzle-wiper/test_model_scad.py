@@ -28,17 +28,19 @@ def built_from(d):
     return build_scad(d / "model.scad", d, "wiper", render=False, threemf=True)
 
 
-def wiper_of(path):   # the wiper alone: the spring cartridge and the wall gauge print beside it
+def wiper_of(path):   # the wiper alone: the spring cartridge prints beside it
     return max(trimesh.load(path).split(), key=lambda b: b.volume)
 
 
-def cartridge_of(path):   # on its end, beside the gauge: print x past 43
+def cartridge_of(path):   # on its end, beside the wiper: print x past 43
     return next(b for b in trimesh.load(path).split() if b.centroid[0] > 43)
 
 
-def gauge_of(path):
-    w, c = wiper_of(path), cartridge_of(path)
-    return next(b for b in trimesh.load(path).split() if b.volume not in (w.volume, c.volume))
+@pytest.fixture(scope="module")
+def gauge_built(tmp_path_factory):   # the wall gauge is its own print: part-gauge-wall.scad
+    d = tmp_path_factory.mktemp("gauge")
+    (d / "part-gauge-wall.scad").write_bytes((HERE / "part-gauge-wall.scad").read_bytes())
+    return build_scad(d / "part-gauge-wall.scad", d, "gauge-wall", render=False, threemf=True)
 
 
 def assembled(path):   # the cartridge turned from its print pose into the wiper's, on its pins: (59 - x, y + 31.3, 20 - z)
@@ -61,7 +63,7 @@ def crossings(m, z, x0):
 def test_one_closed_body_standing_on_its_end(built):
     m = wiper_of(built["stl"])
     whole = trimesh.load(built["stl"])
-    assert whole.is_watertight and len(whole.split()) == 3   # the wiper, the spring cartridge and the wall gauge
+    assert whole.is_watertight and len(whole.split()) == 2   # the wiper and the spring cartridge; the wall gauge prints on its own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
     assert np.allclose(m.extents, [21.81, 53.9, 26.0], atol=0.1)   # the spring and ears are the cartridge's now   # 20, the forward wall's slot 4.0 and the gusset's 2.0
@@ -196,8 +198,9 @@ def test_a_millimetre_scale_stands_between_the_pills(built):
 
 
 # The wall gauge: a comb printed flat, slots 3.0 to 7.5 wide for the chute wall.
-def test_the_wall_gauge_is_a_comb_of_ten_slots(built):
-    g = gauge_of(built["stl"])
+def test_the_wall_gauge_is_a_comb_of_ten_slots(gauge_built):
+    g = trimesh.load(gauge_built["stl"])
+    assert g.is_watertight and len(g.split()) == 1
     assert np.allclose(g.extents, [17.0, 85.5, 3.0], atol=0.05) and g.bounds[0][2] == pytest.approx(0, abs=1e-6)
     x = g.bounds[0][0] + 5.0   # across the teeth, 7 from the spine
     segs = trimesh.intersections.mesh_plane(g, [0, 0, 1], [0, 0, 1.5])
@@ -205,10 +208,16 @@ def test_the_wall_gauge_is_a_comb_of_ten_slots(built):
     assert np.allclose(np.diff(ys)[1::2], [3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5], atol=0.02)
 
 
-def test_3mf_holds_three_named_objects(built):
+def test_3mf_holds_two_named_objects(built):
     model = zipfile.ZipFile(built["3mf"]).read("3D/3dmodel.model").decode()
-    assert model.count("<object ") == 3
-    assert all(f'name="{n}"' in model for n in ("nozzle-wiper", "spring-cartridge", "wall-gauge"))
+    assert model.count("<object ") == 2
+    assert all(f'name="{n}"' in model for n in ("nozzle-wiper", "spring-cartridge"))
+    assert 'name="wall-gauge"' not in model
+
+
+def test_gauge_3mf_is_one_named_object(gauge_built):
+    model = zipfile.ZipFile(gauge_built["3mf"]).read("3D/3dmodel.model").decode()
+    assert model.count("<object ") == 1 and 'name="wall-gauge"' in model
 
 
 # The mount screws run in vertical pills as on the stock K2 Plus wiper (parts.md): 3.8 across, 7.5 of travel, countersunk; the
