@@ -18,9 +18,11 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import quote
 
 import numpy as np
 
@@ -68,6 +70,13 @@ def write_viewer(out: Path, title: str, bodies: list[Body], *, note: str = "", v
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html)
     return out
+
+
+def browser_url(path: Path) -> str:
+    """The address a desktop browser opens ``path`` at; from WSL, the form a Windows browser reaches."""
+    p = Path(path).resolve()
+    distro = os.environ.get("WSL_DISTRO_NAME")
+    return f"file://wsl.localhost/{distro}{quote(p.as_posix())}" if distro else p.as_uri()
 
 
 def plate_viewer(stl: Path, scad: Path | None, out: Path, title: str) -> Path:
