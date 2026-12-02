@@ -178,6 +178,11 @@ def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
     assert not any(solid_at(m, x, -15.0, z) for x in (-4.5, 0.0, 3.2, 6.0) for z in (1.0, 3.5, 5.0, 15.0, 16.5, 19.0))
     assert not solid_at(m, 0.0, -46.6, 10.0)   # the far end open: the head slides in there
     assert not any(solid_at(m, -3.0, y, 10.0) for y in np.arange(-46.0, -26.5, 0.25))   # no fins across the head's slot
+    # teeny corbels under each lip, in the slot: five a side, 0.5 thick, every 4.0, 45° (1.25 deep under a lip 1.25 over)
+    for z in (4.8, 15.2):
+        hits = [y for y in np.arange(-47.0, -26.0, 0.25) if solid_at(m, 2.6, y, z)]
+        assert len(hits) == 5 and all(abs(h - e) < 0.3 for h, e in zip(hits, (-44.5, -40.5, -36.5, -32.5, -28.5)))
+    assert not solid_at(m, 2.2, -42.5, 15.0) and solid_at(m, 3.0, -44.5, 14.6)   # 45°: gone between, whole on a corbel
     assert solid_at(m, 0.5, -6.0, 10.0)        # its near end butts the back jaw's face, between two grooves of the scale: no pocket
     for y in (-6.0, -3.2):   # the back jaw and the cradle's base are one, down to the base (installed Z -16.0)
         assert all(solid_at(m, x, y, 19.5) for x in (-5.2, -6.1, -6.8, -7.3))

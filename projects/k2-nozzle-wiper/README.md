@@ -18,7 +18,7 @@ at each end, one 2 tall and one 4, with the slot open to the top between them); 
 sit proud and the bed side is flat. The brush lies along the wipe, uncut, on a floor the head's whole length (40.4), its near end butting the back jaw's flat
 face. The first 20 from the jaw is floor only: each mount screw sits on a top corner of the head's end, so the screws go in before
 the brush, with a clear way in for screw and driver. Over the far 20 a wall each long side, the same on both, with a lip 1.25 over the head's
-shoulder, as thick as the walls, 2.0 (owner, 2026-12-01: lips to wall thickness, overhang "increase just a little bit", was 0.8 thick and 1.0 over; no 45°, squared, symmetric; fins removed). The far end is open so
+shoulder, as thick as the walls, 2.0 (owner, 2026-12-01: lips to wall thickness, overhang "increase just a little bit", was 0.8 thick and 1.0 over; squared, symmetric; the long fins removed, then teeny breakaway corbels at 45° under each lip, owner 2026-12-01: "less for me to scrape away and less surface area that risks getting scarred"). The far end is open so
 the head slides in; friction holds it: no screw, no pocket. The head is sized for the thinner reading, 7.0, so the bristle tips
 stand 2.0 over the tube's top (2.4 if it is 7.4).
 
@@ -304,7 +304,7 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
   (owner, 2026-12-01, in The test fit on the chute): a flat shelf 2.0 thick, about 3.4 out from the wall behind the tube and
   7.2 across, 19 mm2 with nothing under it. Drips and defects there are expected. `shop build` flags it: 3.2 and 2.8
   unsupported, one end free.
-- The cradle's front-side wall and its lip are uppermost in the current print pose: a flat overhang over the head's slot with nothing under it. The fins are gone (owner, 2026-12-01); how the cradle prints waits on the print orientation.
+- The cradle's front-side wall and its lip are uppermost in the current print pose: a flat overhang over the head's slot with nothing under it. The long fins are gone (owner, 2026-12-01); under each lip stand five teeny corbels (0.5 thick, 1.25 deep at 45°, every 4.0 along the walls, in the head's slot), scraped out before the head goes in. How the cradle's slab prints waits on the print orientation.
 - Left: `shop build` flags the two self-tapped pills, 6 long now: each has a flat ceiling 3 out in print. A roof there would
   take away the face the screw bites; raised with the owner. Orca said "floating cantilever" of the props before the deck (not re-sliced
   since).
