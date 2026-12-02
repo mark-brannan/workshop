@@ -216,14 +216,15 @@ module cartridge() difference() {
 module below_seat() translate([-50, -80, box_z0 - 50]) cube([100, 160, 50]);   // the jaws' bottoms flush with the cradle's: the published front jaw's foot, 1 low, is cut here
 module ear_cap() translate([-1, trim_to, ear_top]) cube([ref_len + 2, 50, 20]);
 // Break-away fins under the lips (owner, 2026-12-02): printed with the bottom on the bed, each lip is a ceiling over the head's slot.
-// A few thin square ribs stand on the floor against the wall's inner face, under the lip, 0.2 short of its underside, and are broken
-// out before the brush goes in. They stand where they grow (floor and wall, full width); the gap under the lip is the weak side.
+// Teeny triangular corbels (owner, 2026-12-02: not full-height fins): each a 45° triangle on the wall's inner face, 0.2 short of the
+// lip's underside, its short edge the lip's width. Broken out before the brush goes in; the gap under the lip is the weak side.
 fin_n = 4;       // per lip
 fin_t = 0.8;     // along the wipe: two lines
 fin_gap = 0.2;   // under the lip: the slicer's usual support gap
-module fins(w = head_slot[0]) let (x0 = slot_x_of(w), x1 = slot_x_of(w) + w, y1 = back_y - chan, run = chan - clear_run)
+module fins(w = head_slot[0]) let (x0 = slot_x_of(w), x1 = slot_x_of(w) + w, y1 = back_y - chan, run = chan - clear_run, zt = floor_z + head_slot[1] - fin_gap)
     for (k = [0 : fin_n - 1]) let (y = y1 + 1.5 + k * (run - 3 - fin_t) / (fin_n - 1))
-        for (x = [x0 - 0.01, x1 - lip_in]) translate([x, y, floor_z - 0.01]) cube([lip_in + 0.01, fin_t, head_slot[1] - fin_gap + 0.01]);
+        for (s = [[x0 - 0.01, 1], [x1 + 0.01, -1]]) translate([0, y + fin_t, 0]) rotate([90, 0, 0]) linear_extrude(fin_t)
+            polygon([[s[0], zt], [s[0] + s[1] * (lip_in + 0.01), zt], [s[0], zt - lip_in - 0.01]]);
 module wiper() union() {
     difference() { union() { installed() core(); trough(); deck(); front_end(); cart_pins(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); cart_tap(); below_seat(); }
     fins();
