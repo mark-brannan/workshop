@@ -98,7 +98,7 @@ module installed() translate([ref_len, -ref_front, -ref_top]) rotate([0, 0, 180]
 // along Y (installed Z).
 screw_at = [[5, 17.75], [15, 17.75]];   // from the published mesh
 cs_face = ref_back - grow;              // the back jaw's outer face, moved with it
-module pill(w) hull() for (t = [pill_up, pill_up - screw_travel]) translate([0, t]) circle(d = w);
+module pill(w) hull() { translate([0, pill_up - screw_travel]) circle(d = w); translate([0, pill_up]) teardrop2d(w); }   // the top end a 45° point, not a round roof: installed Z is up in the print
 module screw_slots() for (p = screw_at) translate([p[0], p[1], 0]) {
     translate([0, 0, cs_face - 0.1]) linear_extrude(cut - cs_face + 0.1) pill(screw_slot_w);   // through the back jaw
     translate([0, 0, cut - 0.01]) linear_extrude(ref_front + jaw_front - tap_wall - cut + 0.01) pill(screw_tap_w);   // into the front jaw, blind: the spring's root stands on its chute face
@@ -165,7 +165,8 @@ front_wall_gap = front_wall_t + 0.5;   // the slot: slip, as the slot over the l
 wrap_drop = -box_z0;  // the screw wall past the front end, below the cut-out's floor: its whole height, to the cradle's base. Pencil (was 6.0)
 with_mound = true;    // false: no ridge; nothing then joins the gusset to the front jaw
 mound_slip = 0.3;     // over the forward wall's top
-mound_t = 1.0;        // the ridge's thickness over the slot
+mound_t = 1.0;        // the ridge's thickness over the slot, straight up from its roof
+mound_gable = 2.0;    // the ridge's roof over the forward wall's 4.0 slot is a 45° gable this high, so it is no flat bridge; 0 draws the old flat roof
 deck_y1 = jaw_front + 0.01;  // the deck's chute-side edge: the front jaw's chute face, 0.01 past it so no face is shared (was 2.0, short of the jaw's rounded edge)
 wrap_reach = deck_y1 - (back_y + jaw_t);   // across, from the screw wall's lip face to the front jaw's chute face
 gusset_h = deck_top + wrap_drop;           // the deck's top to the screw wall's bottom
@@ -176,13 +177,17 @@ module front_end() let (x1 = -front_wall_gap, x2 = x1 - gusset_run, yi = back_y 
     translate([x2, back_y, zb]) cube([-x2 + 0.01, jaw_t, zt - zb]);    // the screw wall
     translate([x2, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x2) polygon([[yi - 0.01, zb], [deck_y1, deck_top], [deck_y1, zt], [yi - 0.01, zt]]);   // the gusset, in (Y, Z)
 }
-mound_top = deck_top + mound_slip + mound_t;
+mound_top = deck_top + mound_slip + mound_gable + mound_t;   // the gable's crown
+module mound_xz() let (x1 = -front_wall_gap, xc = -front_wall_gap / 2, z0 = deck_top - 0.5, zs = deck_top + mound_slip)   // in (X, Z); z0 is 0.5 into the deck, so no face is shared
+    difference() {
+        polygon([[xc - (mound_top - z0), z0], [xc, mound_top], [xc + (mound_top - z0), z0]]);   // the outside: a 45° gable
+        polygon([[x1, z0 - 1], [0, z0 - 1], [0, zs], [xc, zs + mound_gable], [x1, zs]]);        // the slip over the wall's top, then the slot's 45° roof
+    }
 // Over the screw wall it tapers at 45° from the lip's line down to the deck, as its two ends do (owner, 2026-12-01: stop where the
 // screw wall begins, or taper there to match the other sides).
-module mound() let (x1 = -front_wall_gap, r = mound_top - deck_top, z0 = deck_top - 0.5, yi = back_y + jaw_t)   // 0.5 into the deck, so no face is shared
+module mound() let (yi = back_y + jaw_t)
     intersection() {
-        translate([0, deck_y1 - 0.02, 0]) rotate([90, 0, 0]) linear_extrude(deck_y1 - 0.02 - back_y)   // 0.02 short of the deck's edge, so no face is shared
-            polygon([[0.1 + r + 0.5, z0], [0.1, mound_top], [x1 - 0.1, mound_top], [x1 - 0.1 - r - 0.5, z0], [x1, z0], [x1, deck_top + mound_slip], [0, deck_top + mound_slip], [0, z0]]);
+        translate([0, deck_y1 - 0.02, 0]) rotate([90, 0, 0]) linear_extrude(deck_y1 - 0.02 - back_y) mound_xz();   // 0.02 short of the deck's edge, so no face is shared
         translate([-20, 0, 0]) rotate([90, 0, 90]) linear_extrude(30)   // the taper, in (Y, Z)
             polygon([[back_y - 1, -20], [deck_y1 + 1, -20], [deck_y1 + 1, mound_top + 1], [yi + 1, mound_top + 1], [back_y - 1, mound_top - (yi - back_y + 1)]]);
     }
@@ -195,7 +200,7 @@ plate_t = 2.5;        // across, from the chute face. Pencil
 plate_z = [box_z0, -12.0];   // installed Z: from near the jaw's foot (-17) up into the spring's root bar (-13.6 to -12.0). Pencil
 step_t = 1.3;         // the step over the spring root's fillet: 0.3 to 0.8 clear of the first loop
 step_h = 2.0;         // from the plate's top, to installed Z -10
-cart_z = -14.5;       // the pins' and screw's axis: under the pills (they reach -12.9)
+cart_z = -14.2;       // the pins' and screw's axis: under the pills (they reach -12.9); 0.3 up from -14.5 so the plate's foot (-16.0) keeps 0.6 under the 2.4 pin holes, no sliver
 pin_x = [3, 17];      // the pins, clear of the screw at X 10
 pin_d = 2.0;          // pins on the jaw's face. Pencil
 pin_len = 1.8;        // into the plate, 0.7 short of its far face
@@ -219,7 +224,7 @@ module cartridge() difference() {
         translate([0, face_y, plate_z[1] - 0.01]) cube([ref_len, step_t, step_h + 0.01]);   // a step over the root's fillet, clear of the first loop
     }
     translate([-1, face_y - 1, plate_z[1] + step_h]) cube([ref_len + 2, 1 + step_t, 4]);   // the fillet's tip above the step: cut at the chute face it was a sliver
-    for (x = pin_x) translate([x, face_y - 0.1, cart_z]) rotate([-90, 0, 0]) cylinder(d = pin_d + pin_clear, h = pin_len + 0.3, $fn = 32);
+    for (x = pin_x) translate([x, face_y - 0.1, cart_z]) rotate([-90, 0, 0]) cylinder(d = pin_d + pin_clear, h = pin_len + 0.2, $fn = 32);   // 1.9 deep: 0.6 of skin left over its blind end, more than a line
     translate([cart_screw_x, face_y - 0.1, cart_z]) rotate([-90, 0, 0]) cylinder(d = cart_screw_d, h = plate_t + 0.2, $fn = 24);
 }
 module below_seat() translate([-50, -80, box_z0 - 50]) cube([100, 160, 50]);   // the jaws' bottoms flush with the cradle's: the published front jaw's foot, 1 low, is cut here
@@ -234,8 +239,12 @@ module fins(w = head_slot[0]) let (x0 = slot_x_of(w), x1 = slot_x_of(w) + w, y1 
     for (k = [0 : fin_n - 1]) let (y = y1 + 1.5 + k * (run - 3 - fin_t) / (fin_n - 1))
         for (s = [[x0 - 0.01, 1], [x1 + 0.01, -1]]) translate([0, y + fin_t, 0]) rotate([90, 0, 0]) linear_extrude(fin_t)
             polygon([[s[0], zt], [s[0] + s[1] * (lip_in + 0.01), zt], [s[0], zt - lip_in - 0.01]]);
+// The slot's closed end is a 45° gable, not a flat ceiling: printed on its bottom face the slot opens down onto the bed, and a flat
+// 4.0 roof over it is a bridge. The lip's top, clamped to the back jaw, stops on the gable's foot at Z 0 on that jaw's side.
+module slot_roof() translate([-1, 0, 0]) rotate([90, 0, 90]) linear_extrude(ref_len + 2)   // polygon in (Y, Z)
+    polygon([[back_y + jaw_t, -1], [back_y + jaw_t, 0], [back_y + jaw_t + slot_w / 2, slot_w / 2], [back_y + jaw_t + slot_w, 0], [back_y + jaw_t + slot_w, -1]]);
 module wiper() union() {
-    difference() { union() { installed() core(); trough(); deck(); front_end(); cart_pins(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); cart_tap(); below_seat(); }
+    difference() { union() { installed() core(); trough(); deck(); front_end(); cart_pins(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); cart_tap(); below_seat(); slot_roof(); }
     fins();
     if (with_mound) mound();     // after the deck's trim: it stands over the deck
 }
