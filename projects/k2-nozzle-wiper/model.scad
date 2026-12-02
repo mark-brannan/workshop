@@ -157,15 +157,17 @@ module above_deck() translate([-front_wall_gap - gusset_run - 1, -50, deck_top])
 // The deck is one flat rectangle at the chute's main edge, the forward wall's own height, so the wall cuts through it: a slot the
 // wall's width at installed X 0, open to the chute side. The screw wall is carried on past the corner outside the lip's line, its
 // whole height. Past the slot a gusset stands against it, on the forward wall's outside face: upright, across the lip's line, a
-// triangle whose long edge runs from the deck's top at its chute-side edge down to the screw wall's bottom. A mound, a ridge over
-// the slot ramped at 45° both ways and clear of the wall's top, joins it to the deck and the front jaw inside the chute.
+// triangle whose long edge runs from the deck's top at its chute-side edge down to the screw wall's bottom. A mound, a smooth ridge
+// over the slot, its ceiling flush with the wall's top, joins it to the deck and the front jaw inside the chute.
 // Its face lies whole against the forward wall, as the screw wall's lies against the lip: no cut-back, only the slot's slip.
 front_wall_t = 3.5;   // the chute's forward wall. Pencil (owner, 2026-11-30): "~3 to 3.5mm (hard to measure)"
 front_wall_gap = front_wall_t + 0.5;   // the slot: slip, as the slot over the lip
 wrap_drop = -box_z0;  // the screw wall past the front end, below the cut-out's floor: its whole height, to the cradle's base. Pencil (was 6.0)
 with_mound = true;    // false: no ridge; nothing then joins the gusset to the front jaw
-mound_slip = 0.3;     // over the forward wall's top
-mound_t = 1.0;        // the ridge's thickness over the slot
+mound_t = 1.3;        // the ridge's crown over the datum: its ceiling over the slot is the forward wall's top, Z deck_top, no slip (owner, 2026-12-02)
+mound_run = 2.5;      // the ridge's smooth shoulder onto the deck, past the slot's face at X 0
+mound_back = 2.5;     // its smooth fall onto the screw wall's top, back from the lip's line
+mound_round = 0.6;    // the round on its top edge at the chute face
 deck_y1 = jaw_front + 0.01;  // the deck's chute-side edge: the front jaw's chute face, 0.01 past it so no face is shared (was 2.0, short of the jaw's rounded edge)
 wrap_reach = deck_y1 - (back_y + jaw_t);   // across, from the screw wall's lip face to the front jaw's chute face
 gusset_h = deck_top + wrap_drop;           // the deck's top to the screw wall's bottom
@@ -176,15 +178,29 @@ module front_end() let (x1 = -front_wall_gap, x2 = x1 - gusset_run, yi = back_y 
     translate([x2, back_y, zb]) cube([-x2 + 0.01, jaw_t, zt - zb]);    // the screw wall
     translate([x2, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x2) polygon([[yi - 0.01, zb], [deck_y1, deck_top], [deck_y1, zt], [yi - 0.01, zt]]);   // the gusset, in (Y, Z)
 }
-mound_top = deck_top + mound_slip + mound_t;
-// Over the screw wall it tapers at 45° from the lip's line down to the deck, as its two ends do (owner, 2026-12-01: stop where the
-// screw wall begins, or taper there to match the other sides).
-module mound() let (x1 = -front_wall_gap, r = mound_top - deck_top, z0 = deck_top - 0.5, yi = back_y + jaw_t)   // 0.5 into the deck, so no face is shared
-    intersection() {
-        translate([0, deck_y1 - 0.02, 0]) rotate([90, 0, 0]) linear_extrude(deck_y1 - 0.02 - back_y)   // 0.02 short of the deck's edge, so no face is shared
-            polygon([[0.1 + r + 0.5, z0], [0.1, mound_top], [x1 - 0.1, mound_top], [x1 - 0.1 - r - 0.5, z0], [x1, z0], [x1, deck_top + mound_slip], [0, deck_top + mound_slip], [0, z0]]);
-        translate([-20, 0, 0]) rotate([90, 0, 90]) linear_extrude(30)   // the taper, in (Y, Z)
-            polygon([[back_y - 1, -20], [deck_y1 + 1, -20], [deck_y1 + 1, mound_top + 1], [yi + 1, mound_top + 1], [back_y - 1, mound_top - (yi - back_y + 1)]]);
+// The mound joins the three walls for strength (owner, 2026-12-02): the front jaw and deck inside the chute, the screw wall, the
+// gusset. It sits straight on them, its ceiling over the slot flush with the datum (the forward wall's top, the lip's top edge), and
+// its top is one smooth hump: full height over the slot, easing to the deck past X 0, onto the gusset's outer face, and down onto
+// the screw wall behind the lip's line; its edge at the chute face rounded. Drawn as a height field, the same mesh every run.
+mound_top = deck_top + mound_t;
+function ease(t) = let (u = min(1, max(0, t))) 0.5 - 0.5 * cos(180 * u);   // 0 to 1, flat at both ends
+module mound() let (x1 = -front_wall_gap, x2 = x1 - gusset_run + 0.01, xe = mound_run, yi = back_y + jaw_t, yb = yi - mound_back, ye = deck_y1 - 0.02,
+        zb = deck_top - 0.5, nx = 48, ny = 32, r = mound_round,
+        xs = [for (i = [0 : nx]) x2 + (xe - x2) * i / nx], ys = [for (j = [0 : ny]) yb + (ye - yb) * j / ny],
+        fx = function (x) x < x1 ? ease((x - x2) / (x1 - x2)) : x <= 0 ? 1 : ease((xe - x) / xe),
+        fy = function (y) ease((y - yb) / (yi - yb)),
+        rd = function (y) y > ye - r ? r - sqrt(max(0, r * r - pow(y - (ye - r), 2))) : 0,
+        h = function (x, y) deck_top + max(0.01, mound_t * fx(x) * fy(y) - rd(y)),
+        m = ny + 1, n = (nx + 1) * m, T = function (i, j) i * m + j, B = function (i, j) n + i * m + j)
+    difference() {
+        polyhedron(concat([for (x = xs, y = ys) [x, y, h(x, y)]], [for (x = xs, y = ys) [x, y, zb]]),
+            concat([for (i = [0 : nx - 1], j = [0 : ny - 1]) [T(i, j), T(i, j + 1), T(i + 1, j + 1), T(i + 1, j)]],
+                   [for (i = [0 : nx - 1], j = [0 : ny - 1]) [B(i, j), B(i + 1, j), B(i + 1, j + 1), B(i, j + 1)]],
+                   [for (j = [0 : ny - 1]) [T(0, j), B(0, j), B(0, j + 1), T(0, j + 1)]],
+                   [for (j = [0 : ny - 1]) [T(nx, j), T(nx, j + 1), B(nx, j + 1), B(nx, j)]],
+                   [for (i = [0 : nx - 1]) [T(i, 0), T(i + 1, 0), B(i + 1, 0), B(i, 0)]],
+                   [for (i = [0 : nx - 1]) [T(i, ny), B(i, ny), B(i + 1, ny), T(i + 1, ny)]]));
+        translate([x1, yi, zb - 1]) cube([-x1, deck_y1 + 1 - yi, deck_top - zb + 1]);   // the slot under it, up to the datum
     }
 // The spring cartridge (owner, 2026-12-01: the spring and tube holder a separate part, printed in its own orientation; a plate,
 // two pins and one screw, after the Bambu stock spring). The spring, its ears and the tube where they were on the one-piece part
