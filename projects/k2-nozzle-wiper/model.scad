@@ -265,5 +265,5 @@ else if (part == "wiper") wiper();
 else if (part == "cartridge") cartridge();
 else if (part == "tube") tube_standin();
 else if (part == "brush") brush_seated();
-else if (part == "print") { translate([0, 0, -box_z0]) wiper(); translate([50, -30, 0]) rotate([0, -90, 0]) cartridge(); translate([37, -60, 0]) rotate([0, 0, 90]) wall_gauge(); }
+else if (part == "print") { translate([0, 0, -box_z0]) wiper(); translate([50, -30, 0]) rotate([0, -90, 0]) cartridge(); translate([40, -60, 0]) rotate([0, 0, 90]) wall_gauge(); }
 // the cartridge on its end, the X 0 end on the bed: the spring's whole section in every layer
