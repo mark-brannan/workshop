@@ -38,16 +38,15 @@ SVG is an intermediate only; never the deliverable handed to the user.
 - A plate of several parts is one 3MF holding one object per part, never one merged object, so each can be moved in the slicer. `shop build` writes a model's separate bodies as separate objects; `shop plate` does the same.
 - Every object in a 3MF has a descriptive name for the part it is (`enclosure`, `lid`, `gauge-m3-boss`), never a tool default such as "OpenSCAD Model" or a bare index. A model names its bodies on a `// parts: a, b, c` line (front to back, then left to right); `shop build` warns when the count is off.
 - Parts that go together and print together (an enclosure and its lid) share one 3MF, one object each. A part that prints on its own, at a different time (a gauge), gets its own 3MF; a related set of gauges may share one.
-- Supports are designed, not left to the slicer. Every overhang and ceiling in print orientation holds itself up by shape, for example:
-  - a wall or slope at 45° or steeper, or the part reoriented so the overhang becomes a wall
-  - a point-up (teardrop) or small hexagonal hole
-  - a 45° roof or arch over a wider opening, or the opening run out to the rim
-  - a gusset under a ledge, shelf or boss; a stepped 45° corbel where a gusset won't fit
-  - a 45° chamfer on a downward-facing edge, since a fillet goes flat at its foot; fillets on vertical and upward edges
-  - a downward-facing counterbore printed over two sacrificial bridge layers laid at 90°
-  - a split into flat prints
+- The model comes first; supports come last. A part is modelled as the object it is. Nothing is added or changed for the printer (slope, teardrop, gusset, support) until the user opens the print stage. Until then `shop build`'s overhang warnings are notes, not work.
+- At the print stage each overhang gets the least that prints it, in this order:
+  1. Nothing. A short span, a small round hole, or a face nobody sees or mates against prints bare, and a rough underside is accepted.
+  2. The part turned, where another pose prints it.
+  3. A small breakaway support: a corbel or stub under the points that need holding, as few and as small as will hold, necked where it touches the part. Never a fin or wall the length of the feature.
+  4. A change to the part's own shape for the printer's sake (45° roof, hexagonal hole, split). It changes the design, so it needs the user's yes.
 
-  Where shape can't do it, model a breakaway support into the part. Flat overhangs and bridges tend to print badly even when short; avoid them where a shape will do, and raise any that remain with the user. The README says how each overhang is held. `shop build` warns on a flat overhang with its unsupported span; it never fails.
+  The README lists each overhang and its rung. Supports are modelled, not left to the slicer. `shop build` warns on a flat overhang with its unsupported span; it never fails.
+- Soft edges are offered for the part's own sake: strength, the hand, the look. While modelling, the agent looks for reasonable places for a fillet, a rounded edge, a chamfer or 45° in an inside corner, and now and then a gusset, and offers them, shown on the part. The easy ones are offered without waiting to be asked; none is added unasked, and holding up an overhang is never the only reason for one. A downward-facing edge takes a 45° chamfer, since a fillet goes flat at its foot; vertical and upward edges take fillets.
 - Every feature grows from the layer below it by at least one line width (~0.45 mm), never from a sliver, an edge or a point: a lip or hook stands on its rib's full width and leans out at 45°. The slicer drops what is narrower than a line, and the layer above it floats. A feature may end in an edge or a point; it may not start from one. A breakaway support obeys this too: it is weak where it touches the part, never where it stands. `shop build` prints OrcaSlicer's own warnings for each 3MF that carries saved Orca settings.
 - A part stands on its foot: no taller than about 2.5 times its foot's mean width (bed contact over its length), or it gets a wider foot, and a full outer brim on a round or narrow foot; brim ears only where it has sharp corners. `shop build` warns on a part that may tip; `shop slice` prints the brim before upload.
 - Inside corners get a fillet where the mating object allows; square only where it must be. Inside a rounded outside corner the inside radius is the outside radius less the wall. `shop build` warns where a wall narrows under one line.
