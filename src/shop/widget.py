@@ -98,6 +98,9 @@ def main(argv: list[str]) -> int:
         print(__doc__.strip(), file=sys.stderr)
         return 2
     proj = (build.ROOT / argv[0]).resolve()
+    if proj.parent != (build.ROOT / "projects").resolve():
+        print(f"not a project: {argv[0]} (want projects/<slug>)", file=sys.stderr)
+        return 2
     page = proj / "out" / f"{proj.name}_3d.html"
     if not page.exists():
         print(f"no {page.relative_to(build.ROOT)}: run shop build {argv[0]} first", file=sys.stderr)
