@@ -21,3 +21,23 @@ def test_widget_loads_the_stl_pinned_to_the_commit():
     html = widget_html(url, "p", sha)
     assert f"'https://cdn.jsdelivr.net/gh/o/r@{sha}/projects/p/out/p.stl'" in html
     assert "__" not in html
+
+
+def test_view_data_is_what_the_page_draws(tmp_path):
+    import trimesh
+
+    from shop.viewer import Body, write_viewer
+    from shop.widget import view_data
+
+    page = write_viewer(tmp_path / "v.html", "t", [Body("box", trimesh.creation.box((1, 2, 3)), "#123456")],
+                        note="as installed", views={"close": ((0, 0, 0), (5, 5, 5))})
+    d = view_data(page.read_text())
+    assert [b["name"] for b in d["bodies"]] == ["box"] and d["note"] == "as installed"
+    assert d["views"]["close"] == [[0, 0, 0], [5, 5, 5]]
+
+
+def test_views_branch_is_one_flat_name_per_session_branch():
+    from shop.widget import views_branch
+
+    assert views_branch("claude/inline-3d-model-render-e0c4db") == "views/inline-3d-model-render-e0c4db"
+    assert views_branch("feat/a/b") == "views/feat-a-b"

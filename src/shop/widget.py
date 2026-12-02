@@ -1,22 +1,28 @@
-"""``shop widget projects/<slug> [file.stl]``: an inline 3D view for the chat, as HTML for the widget tool.
+"""``shop widget projects/<slug>``: the project's 3D view inline in the chat, as HTML for the widget tool.
 
-The desktop app's inline widget runs three.js but may not read local files or raw GitHub; it may
-fetch from jsDelivr. So the view loads the project's STL as committed on ``origin/main``, pinned to
-that commit (``@main`` is cached for hours). An STL not yet pushed is refused: push, then ask again.
-The agent passes stdout to the widget tool whole; it costs about 1.5k tokens a view.
+The desktop app's inline widget runs three.js but may fetch neither local files nor raw GitHub; it
+may fetch jsDelivr. So the view data ``shop build`` wrote into ``out/<slug>_3d.html`` (assembled
+where the project has an ``assembly.py``) is pushed as ``<slug>.json`` to a throwaway branch
+``views/<this branch>``, never to main, and the widget loads it at that commit. Each run deletes
+``views/*`` branches whose tip is over a day old; ``shop widget --drop`` deletes this branch's own.
+The agent passes stdout to the widget tool whole; it costs about 2k tokens a view.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
+import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
 from . import build
 
 TEMPLATE = Path(__file__).with_name("widget.html")
+PRUNE_AFTER = 24 * 3600
 
 
 def github_repo(remote: str) -> str:
@@ -31,32 +37,75 @@ def jsdelivr_url(repo: str, sha: str, path: str) -> str:
     return f"https://cdn.jsdelivr.net/gh/{repo}@{sha}/{path}"
 
 
+def view_data(page: str) -> dict:
+    """The data a ``write_viewer`` page draws: bodies, views, start, note."""
+    return json.loads(re.search(r"const D = (\{.*?\});\n", page).group(1))
+
+
+def views_branch(branch: str) -> str:
+    return "views/" + branch.removeprefix("claude/").replace("/", "-")
+
+
 def widget_html(url: str, title: str, sha: str) -> str:
     return TEMPLATE.read_text().replace("__URL__", url).replace("__TITLE__", title).replace("__SHORT__", sha[:7])
 
 
-def _git(*args: str) -> str:
-    return subprocess.run(["git", "-C", str(build.ROOT), *args], check=True, capture_output=True, text=True).stdout.strip()
+def _git(*args: str, cwd: Path = build.ROOT) -> str:
+    return subprocess.run(["git", "-C", str(cwd), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+
+def _remote_views() -> list[str]:
+    out = _git("ls-remote", "--heads", "origin", "views/*")
+    return [line.split("\t")[1].removeprefix("refs/heads/") for line in out.splitlines() if "\t" in line]
+
+
+def _prune(keep: str) -> None:
+    for b in _remote_views():
+        if b == keep:
+            continue
+        _git("fetch", "-q", "origin", f"refs/heads/{b}")
+        if time.time() - int(_git("log", "-1", "--format=%ct", "FETCH_HEAD")) > PRUNE_AFTER:
+            _git("push", "-q", "origin", "--delete", b)
+
+
+def _publish(branch: str, name: str, data: dict) -> str:
+    """Commit ``name`` to ``branch`` on top of its tip (earlier views stay reachable), push, return the sha."""
+    with tempfile.TemporaryDirectory() as d:
+        wt = Path(d) / "wt"
+        if branch in _remote_views():
+            _git("fetch", "-q", "origin", f"refs/heads/{branch}")
+            _git("worktree", "add", "-q", "--detach", str(wt), "FETCH_HEAD")
+        else:
+            _git("worktree", "add", "-q", "--orphan", "-b", branch, str(wt))
+        try:
+            (wt / name).write_text(json.dumps(data))
+            _git("add", name, cwd=wt)
+            _git("commit", "-q", "-m", f"view: {name}", cwd=wt)
+            _git("push", "-q", "origin", f"HEAD:refs/heads/{branch}", cwd=wt)
+            return _git("rev-parse", "HEAD", cwd=wt)
+        finally:
+            _git("worktree", "remove", "--force", str(wt))
+            subprocess.run(["git", "-C", str(build.ROOT), "branch", "-q", "-D", branch], capture_output=True)
 
 
 def main(argv: list[str]) -> int:
-    if not argv:
+    branch = views_branch(_git("branch", "--show-current") or "detached")
+    if argv == ["--drop"]:
+        if branch in _remote_views():
+            _git("push", "-q", "origin", "--delete", branch)
+        return 0
+    if len(argv) != 1:
         print(__doc__.strip(), file=sys.stderr)
         return 2
     proj = (build.ROOT / argv[0]).resolve()
-    stls = [proj / "out" / argv[1]] if len(argv) > 1 else sorted((proj / "out").glob("*.stl"))
-    if len(stls) != 1 or not stls[0].exists():
-        print(f"name one STL under {proj / 'out'}: {[p.name for p in stls] or 'none found'}", file=sys.stderr)
-        return 2
-    stl = stls[0]
-    rel = stl.relative_to(build.ROOT).as_posix()
-    _git("fetch", "-q", "origin", "main")
-    sha = _git("rev-parse", "origin/main")
-    pushed = _git("ls-tree", "origin/main", rel).split()
-    if not pushed or pushed[2] != _git("hash-object", str(stl)):
-        print(f"{rel} differs from origin/main: push it first", file=sys.stderr)
+    page = proj / "out" / f"{proj.name}_3d.html"
+    if not page.exists():
+        print(f"no {page.relative_to(build.ROOT)}: run shop build {argv[0]} first", file=sys.stderr)
         return 1
-    url = jsdelivr_url(github_repo(_git("remote", "get-url", "origin")), sha, rel)
+    _prune(branch)
+    name = f"{proj.name}.json"
+    sha = _publish(branch, name, view_data(page.read_text()))
+    url = jsdelivr_url(github_repo(_git("remote", "get-url", "origin")), sha, name)
     try:  # jsDelivr's first answer for a file it has never cached can be wrong; ask once to warm it
         urllib.request.urlopen(url, timeout=30).read()
     except OSError as e:

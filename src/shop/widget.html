@@ -1,28 +1,52 @@
-<div id="v" style="width:100%;height:440px;background:#1e2228;border-radius:8px;position:relative;touch-action:none"><div id="s" style="position:absolute;top:8px;left:10px;color:#d8dbe0;font:13px system-ui;pointer-events:none">loading __TITLE__…</div><div style="position:absolute;bottom:8px;left:10px;color:#9aa3ad;font:12px system-ui;pointer-events:none">drag: rotate · wheel: zoom · axes: red X, green Y, blue Z up</div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+<style>
+#w3{position:relative;width:100%;height:480px;background:#1e2228;border-radius:8px;overflow:hidden;color:#d8dbe0;font:13px system-ui,sans-serif}
+#w3 .ui{position:absolute;top:8px;left:8px;background:#2b3038e0;padding:8px 10px;border-radius:8px;line-height:1.6;max-width:340px}
+#w3 b{color:#e6e8eb} #w3 .c{color:#9aa3ad} #w3 .sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#w3 table{border-collapse:collapse} #w3 td{padding:0 8px 0 0}
+#w3 button{background:#3a414c;color:#d8dbe0;border:0;border-radius:5px;padding:3px 8px;margin:2px 4px 0 0;cursor:pointer}
+</style>
+<div id="w3"><div class="ui"><b>__TITLE__</b> <span class="c">· __SHORT__</span><br><span class="c" id="note">loading…</span>
+<table id="bodies"><tr class="c"><td></td><td>shown</td><td>see-through</td></tr></table>
+<div id="views"></div><span class="c">drag: rotate · right-drag: pan · wheel: zoom · axes: red X, green Y, blue Z up</span></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script>
 <script>
-const s=document.getElementById('s'),el=document.getElementById('v'),H=440,U='__URL__';
-const stl=b=>{const t=new TextDecoder().decode(b.slice(0,80)),n=new DataView(b).getUint32(80,true),v=[];
- if(t.startsWith('solid')&&84+50*n!==b.byteLength){const re=/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g,a=new TextDecoder().decode(b);let m;while((m=re.exec(a)))v.push(+m[1],+m[2],+m[3]);}
- else{const d=new DataView(b);for(let i=0;i<n;i++)for(let k=0;k<3;k++)for(let j=0;j<3;j++)v.push(d.getFloat32(84+i*50+12+k*12+j*4,true));}
- return v;};
-fetch(U).then(async r=>{if(!r.ok)throw new Error(`${r.status} from ${U}`);return stl(await r.arrayBuffer());}).then(v=>{
- if(!v.length)throw new Error('no triangles in '+U);
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();g.computeBoundingBox();
- const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(devicePixelRatio);r.setSize(el.clientWidth,H);el.appendChild(r.domElement);
- const sc=new THREE.Scene();sc.background=new THREE.Color('#1e2228');
- const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#b9a8e0',roughness:.75,flatShading:true,side:THREE.DoubleSide}));sc.add(mesh);
- mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,25),new THREE.LineBasicMaterial({color:'#15181d'})));
- sc.add(new THREE.HemisphereLight(0xffffff,0x30343c,1.5));const d=new THREE.DirectionalLight(0xffffff,1.2);d.position.set(-40,-60,80);sc.add(d);const d2=new THREE.DirectionalLight(0xffffff,.5);d2.position.set(50,60,-30);sc.add(d2);
- const c=new THREE.Vector3();g.boundingBox.getCenter(c);const R=g.boundingBox.getSize(new THREE.Vector3()).length();
- const ax=new THREE.AxesHelper(R/6);ax.position.copy(g.boundingBox.min);sc.add(ax);
- const cam=new THREE.PerspectiveCamera(35,el.clientWidth/H,.1,5000);cam.up.set(0,0,1);
- let th=-2.2,ph=1.0,dist=R*1.6;const place=()=>{cam.position.set(c.x+dist*Math.sin(ph)*Math.cos(th),c.y+dist*Math.sin(ph)*Math.sin(th),c.z+dist*Math.cos(ph));cam.lookAt(c);};place();
- let drag=null;r.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];r.domElement.setPointerCapture(e.pointerId);});
- r.domElement.addEventListener('pointermove',e=>{if(!drag)return;th-=(e.clientX-drag[0])*.01;ph=Math.min(3.1,Math.max(.05,ph-(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];place();});
- r.domElement.addEventListener('pointerup',()=>drag=null);
- r.domElement.addEventListener('wheel',e=>{e.preventDefault();dist*=Math.exp(e.deltaY*.001);place();},{passive:false});
- s.textContent=`__TITLE__ · ${v.length/9} triangles · main @ __SHORT__`;
- (function L(){requestAnimationFrame(L);r.render(sc,cam);})();
-}).catch(e=>s.textContent='failed: '+e.message);
+const U='__URL__',el=document.getElementById('w3'),H=480,note=document.getElementById('note');
+fetch(U).then(r=>{if(!r.ok)throw new Error(`${r.status} from ${U}`);return r.json();}).then(D=>{
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(devicePixelRatio);r.setSize(el.clientWidth,H);el.prepend(r.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#1e2228');
+const cam=new THREE.PerspectiveCamera(35,el.clientWidth/H,0.1,5000);cam.up.set(0,0,1);
+scene.add(new THREE.HemisphereLight('#ffffff','#30343c',1.6));
+const dl=new THREE.DirectionalLight('#ffffff',1.4);dl.position.set(-40,-60,80);scene.add(dl);
+const dl2=new THREE.DirectionalLight('#ffffff',0.6);dl2.position.set(50,60,-30);scene.add(dl2);
+const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+const box=new THREE.Box3(),rows=document.getElementById('bodies');
+const ghost=(M,on)=>{M.material.transparent=on;M.material.opacity=on?0.35:1;M.material.depthWrite=!on;M.material.needsUpdate=true;};
+for(const b of D.bodies){
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(raw(b.v)),3));
+ g.setIndex(new THREE.BufferAttribute(new Uint32Array(raw(b.f)),1));
+ const ng=g.toNonIndexed();ng.computeVertexNormals();
+ const m=new THREE.Mesh(ng,new THREE.MeshStandardMaterial({color:b.color,roughness:0.75,metalness:0,side:THREE.DoubleSide,flatShading:true}));
+ m.add(new THREE.LineSegments(new THREE.EdgesGeometry(ng,25),new THREE.LineBasicMaterial({color:'#15181d'})));
+ scene.add(m);box.expandByObject(m);
+ const tr=rows.insertRow();
+ tr.innerHTML=`<td><span class="sw" style="background:${b.color}"></span>${b.name}</td><td><input type="checkbox" checked></td><td><input type="checkbox"></td>`;
+ const [shown,see]=tr.querySelectorAll('input');
+ shown.onchange=()=>m.visible=shown.checked;see.onchange=()=>ghost(m,see.checked);
+ if(b.ghost){see.checked=true;ghost(m,true);}
+}
+scene.add(new THREE.AxesHelper(Math.max(8,box.getSize(new THREE.Vector3()).length()/8)));
+const ctl=new THREE.OrbitControls(cam,r.domElement);ctl.enableDamping=true;
+const c=box.getCenter(new THREE.Vector3()),R=box.getSize(new THREE.Vector3()).length();
+const views={whole:[[c.x,c.y,c.z],[c.x-R,c.y-1.2*R,c.z+0.8*R]],...D.views};
+const vd=document.getElementById('views');
+for(const [name,[t,p]] of Object.entries(views)){
+ const btn=document.createElement('button');btn.textContent=name;vd.appendChild(btn);
+ btn.onclick=()=>{ctl.target.set(...t);cam.position.set(...p);ctl.update();};
+}
+vd.firstChild.onclick();if(D.start)[...vd.children].find(b=>b.textContent===D.start)?.onclick();
+note.textContent=D.note||'';
+(function loop(){requestAnimationFrame(loop);ctl.update();r.render(scene,cam);})();
+}).catch(e=>note.textContent='failed: '+e.message);
 </script>

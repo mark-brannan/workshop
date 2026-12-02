@@ -64,7 +64,7 @@ def write_viewer(out: Path, title: str, bodies: list[Body], *, note: str = "", v
     ``start``: the view it opens on (default "whole")."""
     data = {"bodies": [{"name": b.name, "color": b.color or PALETTE[i % len(PALETTE)], "ghost": b.ghost, **_pack(b.mesh)}
                        for i, b in enumerate(bodies)],
-            "views": {k: [list(t), list(p)] for k, (t, p) in (views or {}).items()}, "start": start}
+            "views": {k: [list(t), list(p)] for k, (t, p) in (views or {}).items()}, "start": start, "note": note}
     html = TEMPLATE.read_text().replace("__TITLE__", title).replace("__NOTE__", note).replace("__DATA__", json.dumps(data))
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
