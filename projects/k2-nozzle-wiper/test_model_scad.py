@@ -91,7 +91,7 @@ def test_the_printed_wiper_is_the_installed_one_turned(built):
 def test_one_closed_body_standing_on_its_end(built):
     m = wiper_of(built["stl"])
     whole = trimesh.load(built["stl"])
-    assert whole.is_watertight and len(whole.split()) == 5   # the wiper, the spring cartridge and the wiper's three fins; the wall gauge prints on its own
+    assert whole.is_watertight and len(whole.split()) == 6   # the wiper, the spring cartridge, its ear fin and the wiper's three fins; the wall gauge prints on its own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
     assert np.allclose(m.extents, [20.4, 63.65, 26.0], atol=0.1)   # 20.4: cradle base (installed Z -16) to the mound's crown (4.4); 63.65: the lips' far end, cut level with the bed (Y -57.95), to the jaws' foot (7); 26: the forward wall's slot 4.0 and the gusset's 2.0 past the 20
@@ -234,7 +234,7 @@ def test_the_wall_gauge_is_a_comb_of_ten_slots(gauge_built):
 
 def test_3mf_holds_five_named_objects(built):
     model = zipfile.ZipFile(built["3mf"]).read("3D/3dmodel.model").decode()
-    assert model.count("<object ") == 5   # the wiper, the cartridge, and the wiper's three breakaway fins, each a body of its own
+    assert model.count("<object ") == 6   # the wiper, the cartridge, its ear fin and the wiper's three breakaway fins, each a body of its own
     assert all(f'name="{n}"' in model for n in ("nozzle-wiper", "spring-cartridge", "fin-middle", "fin-front-end", "fin-back-end"))
     assert 'name="wall-gauge"' not in model
 
@@ -370,14 +370,14 @@ def test_three_fins_stand_on_feet_as_bodies_of_their_own(built):
     assert 1300 < sum(f.volume for f in fins) < 1500   # mm3: 1408, beside the wiper's 6352
 
 
-def test_the_ear_fin_is_a_one_line_stub_between_the_ears_touching_only_at_its_ribs(built):
+def test_the_ear_fin_is_a_two_line_stub_between_the_ears_touching_only_at_its_ribs(built):
     ear = [b for b in trimesh.load(built["stl"]).split() if b.bounds[0][2] > 1.0]
     assert len(ear) == 1
     f = ear[0]
     assert f.is_watertight and f.bounds[0][2] == pytest.approx(1.98 + 0.2, abs=0.01) and f.bounds[1][2] == pytest.approx(18.02, abs=0.01)
-    assert 20 < f.volume < 30   # mm3: a 0.5 x 3.0 stub
+    assert 40 < f.volume < 50   # mm3: a 1.0 x 3.0 stub, its top narrowed to 0.6
     top = f.section(plane_origin=[0, 0, 17.95], plane_normal=[0, 0, 1]).to_planar()[0]
-    assert len(top.polygons_closed) == 2   # two ribs reach the upper ear; nothing else does
+    assert len(top.polygons_closed) == 3   # three ribs reach the upper ear; nothing else does
 
 
 def test_each_fin_stops_a_layer_short_and_touches_the_wiper_only_at_its_ribs(built):

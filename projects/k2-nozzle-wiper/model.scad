@@ -99,9 +99,8 @@ module core() {   // in the published frame, the slot widened by moving the back
     translate([0, 0, -grow]) intersection() { ref_mount(); big(ref_back, cut); }
     for (p = screw_at) translate([p[0], p[1], ref_front + jaw_front - tap_wall - 0.1]) cylinder(d = screw_tap_w + 0.2, h = tap_wall + 0.1, $fn = 40);   // the published tap holes closed at the chute face
 }
-// The published tube ears exist only at each end, so on its end the upper one starts in mid-air. Under it, one thin
-// breakaway half-ring standing on the lower ear (owner, 2026-12-03: "tiny, unassuming", 1.0 "super thick", tone it down; the
-// thick supports of 2026-12-01 could not be got out, so no tube was fitted). It snaps out before the tube goes in.
+// The published tube ears exist only at each end, so on its end the upper one starts in mid-air. Under it, one small
+// breakaway stub standing on the lower ear (`ear_fin`, below). It snaps out before the tube goes in.
 recess = [23.25, 11.13];  // the ears' M2 hole, from the published mesh
 ear_r = 3.35;        // the ears drawn out to a full disc
 ear_t = 2.0;         // as published
@@ -267,18 +266,23 @@ module fins() {
     for (x = fin_end_x) fin(x, fin_end_y0, fin_end_ribs, fin_foot[0]);
 }
 // The ear fin, as installed (the cartridge's frame): a short straight stub at the ear's free edge, on the far side of the M2
-// axis from the spring, from a gap over the lower ear to a gap under the upper one, touching that only at its ribs. One line
-// thick, under RUNBOOK's two, and as short as the 6-to-1 rule lets it stand (owner, 2026-12-03: a half-ring was still too big).
+// axis from the spring, from a gap over the lower ear to a gap under the upper one, touching that only at its ribs. RUNBOOK's
+// two lines, narrowed to 0.6 at its top, three ribs (owner, 2026-12-03: the one-line 0.5 stub was too thin, "~1mm"; a half-ring
+// was too big). 3.0 long, under RUNBOOK's 7 for a short fin: the ear is 6.7 across, and 15.6 tall is 5.2 times it, inside 6.
 // support-fins puts one 1.0 wall 5.9 long in the same place, 2.2 to 17.8 up.
-ear_fin_t = 0.5;       // one line
-ear_fin_r = ear_r - 0.6;   // outer: 0.6 in from the ear's free edge
-ear_fin_len = 3.0;     // along the edge: 15.6 tall is 5.2 times it
-ear_fin_ribs = [-1.0, 1.0];   // along the stub from its middle
+ear_fin_t = fin_t;         // two lines
+ear_fin_r = ear_r - 0.6;   // outer face: 0.6 in from the ear's free edge; the inner face 0.65 clear of the M2 hole
+ear_fin_len = 3.0;         // along the edge: 15.6 tall is 5.2 times it
+ear_fin_ribs = [-1.0, 0, 1.0];   // along the stub from its middle: three, the fewest RUNBOOK gives a fin
 ear_axis = [recess[1] - lift_in - ref_front, recess[0] + rise - ref_top];   // installed (Y, Z) of the ears' M2 axis
 ear_fin_h = (ref_len - ear_t + 0.02) - (ear_t - 0.02) - 2 * fin_gap;   // between the ears, less a gap at each end
+ear_fin_c = -ear_fin_r + ear_fin_t / 2;   // the stub's mid-thickness, local
 module ear_fin() translate([ear_t - 0.02 + fin_gap, ear_axis[0], ear_axis[1]]) rotate([0, 90, 0]) {   // local -u is installed +Z
-    linear_extrude(ear_fin_h) translate([-ear_fin_r, -ear_fin_len / 2]) square([ear_fin_t, ear_fin_len]);
-    translate([0, 0, ear_fin_h - 0.01]) linear_extrude(fin_gap + 0.01) for (v = ear_fin_ribs) translate([-ear_fin_r, v - fin_rib / 2]) square([ear_fin_t, fin_rib]);   // top on the ear's underside
+    hull() {
+        linear_extrude(ear_fin_h - fin_top[1]) translate([ear_fin_c - ear_fin_t / 2, -ear_fin_len / 2]) square([ear_fin_t, ear_fin_len]);
+        linear_extrude(ear_fin_h) translate([ear_fin_c - fin_top[0] / 2, -ear_fin_len / 2]) square([fin_top[0], ear_fin_len]);
+    }
+    translate([0, 0, ear_fin_h - 0.01]) linear_extrude(fin_gap + 0.01) for (v = ear_fin_ribs) translate([ear_fin_c - fin_top[0] / 2, v - fin_rib / 2]) square([fin_top[0], fin_rib]);   // top on the ear's underside
 }
 // A round on an outside edge: the edge at p, the solid lying toward (sa, sb) in the plane across the edge.
 module mask2(r, sa, sb) scale([sa, sb]) difference() { translate([-0.01, -0.01]) square(r + 0.01); translate([r, r]) circle(r, $fn = 32); }
