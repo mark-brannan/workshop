@@ -63,7 +63,7 @@ def crossings(m, z, x0):
 def test_one_closed_body_standing_on_its_end(built):
     m = wiper_of(built["stl"])
     whole = trimesh.load(built["stl"])
-    assert whole.is_watertight and len(whole.split()) == 2   # the wiper and the spring cartridge; the wall gauge prints on its own
+    assert whole.is_watertight and len(whole.split()) == 5   # the wiper, the spring cartridge and the wiper's three fins; the wall gauge prints on its own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
     assert np.allclose(m.extents, [21.81, 53.9, 26.0], atol=0.1)   # the spring and ears are the cartridge's now   # 20, the forward wall's slot 4.0 and the gusset's 2.0
@@ -208,10 +208,10 @@ def test_the_wall_gauge_is_a_comb_of_ten_slots(gauge_built):
     assert np.allclose(np.diff(ys)[1::2], [3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5], atol=0.02)
 
 
-def test_3mf_holds_two_named_objects(built):
+def test_3mf_holds_five_named_objects(built):
     model = zipfile.ZipFile(built["3mf"]).read("3D/3dmodel.model").decode()
-    assert model.count("<object ") == 2
-    assert all(f'name="{n}"' in model for n in ("nozzle-wiper", "spring-cartridge"))
+    assert model.count("<object ") == 5   # the wiper, the cartridge, and the wiper's three breakaway fins, each a body of its own
+    assert all(f'name="{n}"' in model for n in ("nozzle-wiper", "spring-cartridge", "fin-middle", "fin-front-end", "fin-back-end"))
     assert 'name="wall-gauge"' not in model
 
 
@@ -317,3 +317,47 @@ def test_the_cartridge_seats_on_its_pins_and_nothing_else_overlaps(built):
         assert solid_at(w, -5.5, 5.2 + 0.9, z) and not solid_at(c, -5.5, 5.2 + 0.9, z)   # the pin, in the plate's hole
         assert solid_at(c, -5.5 + 1.4, 5.2 + 0.9, z) and solid_at(c, -5.5, 5.2 + 2.3, z)   # the plate round it, and past its end
     assert not solid_at(c, -5.5, 5.2 + 1.2, 10.0) and not solid_at(w, -5.5, 5.2 - 1.5, 10.0)   # the screw's way through, and its pilot
+
+
+# The print pose: the wiper tilted 45 degrees about X over three breakaway fins (RUNBOOK: Breakaway fins). Print frame: X as
+# installed, Y along the bed, Z up; the wiper's underside is the plane Z = Y + k, and nothing of the wiper lies under it.
+def fins_of(path):   # middle, front end (X 0.6), back end (X 18.4)
+    fins = [b for b in trimesh.load(path).split() if b.volume < 1000 and b.centroid[0] < 43]
+    return sorted(fins, key=lambda b: (-b.volume, b.centroid[0]))
+
+
+def under(m, k):   # each vertex's height over the underside's plane
+    return m.vertices[:, 2] - m.vertices[:, 1] - k
+
+
+def test_three_fins_stand_on_feet_as_bodies_of_their_own(built):
+    w, fins = wiper_of(built["stl"]), fins_of(built["stl"])
+    assert len(trimesh.load(built["stl"]).split()) == 5 and len(fins) == 3
+    assert all(f.is_watertight and f.bounds[0][2] == pytest.approx(0, abs=1e-6) for f in fins)
+    assert [f.bounds[0][0] + 3.0 for f in fins] == pytest.approx([9.5, 0.6, 18.4], abs=0.01)   # each foot 3.0 out either side
+    assert all(f.extents[0] == pytest.approx(7.0, abs=0.01) for f in fins)
+    mid, front, back = fins
+    assert mid.bounds[0][1] < w.center_mass[1] - 10 and mid.bounds[1][1] > w.center_mass[1] + 15   # the prop runs well past the point under the wiper's centre of mass
+    for f in (front, back):   # a short fin: 7 or longer, no taller than 6 times its length; beside the cradle's walls (X 2.5 to 17.5)
+        wall = f.vertices[f.vertices[:, 2] > 1.0]
+        length = np.ptp(wall[:, 1])
+        assert length >= 7 and f.extents[2] <= 6 * length
+        assert wall[:, 0].max() <= 2.5 - 0.35 or wall[:, 0].min() >= 17.5 + 0.35
+    assert 1300 < sum(f.volume for f in fins) < 1500   # mm3: 1408, beside the wiper's 6352
+
+
+def test_each_fin_stops_a_layer_short_and_touches_the_wiper_only_at_its_ribs(built):
+    w, fins = wiper_of(built["stl"]), fins_of(built["stl"])
+    k = (w.vertices[:, 2] - w.vertices[:, 1]).min()
+    for f, ribs in zip(fins, (9, 4, 4)):
+        d = under(f, k)
+        assert d.max() == pytest.approx(0, abs=2e-3)   # never into the wiper
+        tops = f.vertices[np.abs(d) < 2e-3]
+        on_it = (np.abs(under(f, k)[f.faces]) < 2e-3).all(axis=1)
+        assert f.area_faces[on_it].sum() == pytest.approx(ribs * 0.6 * 0.5 * np.sqrt(2), rel=0.02)   # each rib 0.6 across, 0.5 along the bed
+        rest = d[d < -2e-3]
+        assert rest.max() == pytest.approx(-0.2, abs=0.012)   # the fin's top one 0.2 layer down; the ribs fill that layer
+        assert np.ptp(f.vertices[np.abs(d + 0.2) < 2e-3][:, 0]) == pytest.approx(0.6, abs=0.01)   # narrowed to 0.6 at its top
+        assert np.ptp(f.vertices[(d < -1.6) & (f.vertices[:, 2] > 1.0)][:, 0]) == pytest.approx(1.0, abs=0.01)   # two lines below that
+        # the front jaw starts in mid-air from its edge at the slot (installed Y 0, print Y 11.31): a rib stands right under it
+        assert tops[:, 1][tops[:, 1] > 10].min() == pytest.approx(16 / np.sqrt(2) + 0.05, abs=0.03)

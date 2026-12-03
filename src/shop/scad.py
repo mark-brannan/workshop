@@ -193,7 +193,9 @@ def export_apart(osc: OpenSCAD, scad_path: Path, stl: Path, *args: str) -> int:
     finally:
         for value in ("off", "only"):
             stl.with_name(f"{stl.stem}.fins-{value}.stl").unlink(missing_ok=True)
-    trimesh.util.concatenate(halves).export(stl)
+    # ASCII, as OpenSCAD wrote the halves: a binary STL's single precision merges vertices a model keeps a hair apart,
+    # and the reloaded mesh is then open and in pieces
+    trimesh.util.concatenate(halves).export(stl, file_type="stl_ascii")
     return sum(len(h.split(only_watertight=False)) for h in halves)
 
 

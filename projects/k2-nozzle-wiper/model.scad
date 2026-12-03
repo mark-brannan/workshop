@@ -3,7 +3,7 @@
 // The published mesh is two shells: ref_spring.stl (spring, tube ears, the front jaw's chute half) and ref_mount.stl (the rest).
 // Installed: X along the lip and the tube, toward the back of the chamber; +Y the chute side; Z up, Z 0 the slot's closed end.
 // Printed tilted 45° about X: the cradle's open end on the bed, the chute end up (owner, 2026-12-02).
-// parts: spring-cartridge, nozzle-wiper
+// parts: nozzle-wiper, spring-cartridge, fin-middle, fin-front-end, fin-back-end
 /* [Nozzle] */
 nozzle_z = 4.5;      // the nozzle tip above the lip's top at the lowest setting, the part resting on the lip. Pencil: the photo read of 2026-12-01 at the wipe spot puts it at 6.0 (stock comb teeth tips 6.4, boot underside 7.7); the part slides up to it
 tube_press = 0.5;    // tube top = nozzle_z + tube_press: the spring takes it
@@ -32,11 +32,21 @@ tips_over_tube = 2.0;   // bristle tips above the tube's top: at least 2 (owner)
 // stands, so the lips need nothing under them. The cradle's ends are cut level with the bed: at the open end through the head's
 // far bottom corner, the lips running on to the bed past it; at the jaw end from the floor at the back jaw's face (owner,
 // 2026-12-02: "bring the wall end up all the way, close to the jaws").
-stand_t = 1.2;       // the two fins under the body: three lines
-stand_x = [3.7, 15.1];   // each fin's near side: under the floor, inside its 1.0 outer rounds
-stand_gap = 0.45;    // between a fin's top and the body's underside: the break-away gap
-stand_tab = [1.0, 0.6];  // each touch point: along the fin, and across (thinner than the fin, so it breaks there)
-stand_touch = [-36, -28, -20, -12, -6, 2];   // installed Y of the touch points: along the floor, then one on each jaw (the lip's slot between, Y -4 to 0, gets none)
+// Three breakaway fins, by RUNBOOK "Breakaway fins" (its numbers pencil, borrowed, not yet printed here). In this pose the wiper's
+// underside leans at exactly 45°, so nothing under it is an overhang; the fins are there for two other things. The middle one
+// props the lean, from the bed to the front jaw: without it the part's weight passes its foot long before the jaws are reached.
+// The front jaw starts in mid-air, from its bottom edge at the slot, 32.6 up: three fins under that edge's 20, one 0.6 in from
+// each end and the middle one, 7.9 between them. The end two stand beside the cradle, under the two jaws only.
+breakaway_fins = "on";   // [on, off, only] shop build exports the fins apart, so they are bodies of their own that touch the wiper only at their ribs
+fin_t = 1.0;         // two lines
+fin_gap = 0.2;       // up the print, a fin's top to the underside: one layer (ASA; PETG 0.3)
+fin_top = [0.6, 1.5];    // a fin narrows to 0.6 over its last 1.5
+fin_rib = 0.5;       // each rib, along the bed: one layer tall, as wide as the fin's top
+fin_foot = [3.0, 0.6];   // out each side, and high: 0.12 of a fin's height, capped at 3.0
+fin_mid_x = 9.5;     // the middle fin's near side: under the floor's middle
+fin_end_x = [0.6, 18.4];     // the end fins' near sides: 0.6 in from the front jaw's ends, 0.9 clear of the cradle's walls
+fin_mid_ribs = [-42, -38.5, -32, -25, -18, -11, -5.5, 0.07, 2.4];   // installed Y of each rib's low end: about every 5 along the bed, closer at each end; the last two under the front jaw, the first of them at the edge it starts from
+fin_end_ribs = [-7.3, -5.2, 0.07, 2.4];   // two under each jaw, none across the lip's slot (Y -4 to 0)
 edge_r = 1.0;        // the round on the hard outside edges a hand meets
 part = "print";      // [print, assembly, chute, wiper, cartridge, tube, brush] assembly: as installed, with the tube and the brush it holds; chute: the stand-in alone; wiper, cartridge, tube, brush: each alone as installed, for the 3D view
 with_chute = false;  // assembly: seated on the chute stand-in
@@ -236,15 +246,25 @@ module cartridge() difference() {
 }
 module below_seat() translate([-50, -80, box_z0 - 50]) cube([100, 160, 50]);   // the jaws' bottoms flush with the cradle's: the published front jaw's foot, 1 low, is cut here
 module ear_cap() translate([-1, trim_to, ear_top]) cube([ref_len + 2, 50, 20]);
-// Two fins under the body in print, the full length of its underside: each a solid triangle standing on the bed, its top a
-// break-away gap under the floor and the jaws' bottom, touching only at a few narrow tabs. They break off.
-module stands() let (zt = box_z0 - stand_gap, y_end = jaw_front - 0.5, h0 = 1.5,   // start where the fin is 1.5 tall: no point on the bed
-        ya = c_far - zt + h0 * sqrt(2), ta = (ya + zt - c_far) / 2, tb = (y_end + zt - c_far) / 2,
-        pts = [[ya, zt], [y_end, zt], [y_end - tb, zt - tb], [ya - ta, zt - ta]])
-    for (x = stand_x) {
-        translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(stand_t) polygon(pts);
-        for (y = stand_touch) translate([x + (stand_t - stand_tab[1]) / 2, y - stand_tab[0] / 2, zt - 0.01]) cube([stand_tab[1], stand_tab[0], stand_gap + 0.02]);
-    }
+// The fins, drawn in the print's own frame: X as installed, Y along the bed, Z up. Each is an upright wall on a foot, its top a
+// layer under the wiper's underside and narrowed, touching it only at its ribs. They break off.
+fin_k = (2 * box_z0 - c_far) / sqrt(2);        // the underside in print: Z = Y + fin_k
+function fin_y(y) = (y - box_z0) / sqrt(2);    // print Y of the underside at installed Y
+fin_y1 = fin_y(jaw_front) - 0.35;              // every fin's high end: just short of the front jaw's chute face
+fin_mid_y0 = fin_gap + 2.0 - fin_k;            // the middle fin starts where it is 2.0 tall: no point on the bed
+fin_end_y0 = fin_y(back_y) - 1.5;              // the end fins start 1.5 before the back jaw's outer face: 9.4 long, 34.8 tall
+module fin_wall(y0, drop, t) translate([(fin_t - t) / 2, 0, 0]) rotate([90, 0, 90]) linear_extrude(t)
+    polygon([[y0, 0], [fin_y1, 0], [fin_y1, fin_y1 + fin_k - drop], [y0, max(0.01, y0 + fin_k - drop)]]);
+module fin(x, y0, ribs, heel) translate([x, 0, 0]) {   // heel: the foot's run past the low end
+    hull() { fin_wall(y0, fin_gap + fin_top[1], fin_t); fin_wall(y0, fin_gap, fin_top[0]); }
+    translate([-fin_foot[0], y0 - heel, 0]) cube([fin_t + 2 * fin_foot[0], fin_y1 - y0 + heel + fin_foot[0], fin_foot[1]]);
+    for (y = ribs) let (r = fin_y(y), s = r + fin_rib) translate([(fin_t - fin_top[0]) / 2, 0, 0]) rotate([90, 0, 90]) linear_extrude(fin_top[0])
+        polygon([[r, r + fin_k - fin_gap - 0.01], [s, s + fin_k - fin_gap - 0.01], [s, s + fin_k], [r, r + fin_k]]);   // 0.01 into the fin's top; its own top on the underside
+}
+module fins() {
+    fin(fin_mid_x, fin_mid_y0, fin_mid_ribs, 0.2);   // a short heel: the wiper's own foot is 2 away
+    for (x = fin_end_x) fin(x, fin_end_y0, fin_end_ribs, fin_foot[0]);
+}
 // A round on an outside edge: the edge at p, the solid lying toward (sa, sb) in the plane across the edge.
 module mask2(r, sa, sb) scale([sa, sb]) difference() { translate([-0.01, -0.01]) square(r + 0.01); translate([r, r]) circle(r, $fn = 32); }
 module round_y(x, z, y0, y1, sx, sz, r = edge_r) translate([x, y0, z]) rotate([-90, 0, 0]) linear_extrude(y1 - y0) mask2(r, sx, -sz);
@@ -297,12 +317,15 @@ module chute_standin() {
     }
 }
 
-// Print pose: the wiper tilted 45° about X, the cradle's open end on the bed, on its two fins. The cartridge on its end beside it.
+// Print pose: the wiper tilted 45° about X, the cradle's open end on the bed, over its three fins. The cartridge on its end beside it.
 if (part == "assembly") { color("#b9a8e0") wiper(); color("#e0a050") cartridge(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
 else if (part == "chute") chute_standin();
 else if (part == "wiper") wiper();
 else if (part == "cartridge") cartridge();
 else if (part == "tube") tube_standin();
 else if (part == "brush") brush_seated();
-else if (part == "print") { translate([0, 0, -c_far / sqrt(2)]) rotate([45, 0, 0]) union() { wiper(); stands(); } translate([50, -30, 0]) rotate([0, -90, 0]) cartridge(); }
+else if (part == "print") {
+    if (breakaway_fins != "only") { translate([0, 0, -c_far / sqrt(2)]) rotate([45, 0, 0]) wiper(); translate([50, -30, 0]) rotate([0, -90, 0]) cartridge(); }
+    if (breakaway_fins != "off") fins();
+}
 // the cartridge on its end, the X 0 end on the bed: the spring's whole section in every layer
