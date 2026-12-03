@@ -44,6 +44,55 @@ changed, the old one is kept under `out/printed/`.
 A project with a KiCad board (`one-wire-bus-board`) also writes its Gerbers,
 drill file and upload zip on build.
 
+## Breakaway fins
+
+Heuristics for the print stage, not rules; the order of choices is in
+AGENTS.md (Conventions). A fin is a thin upright wall under an overhang, or
+under a part that would tip, that snaps off after the print.
+
+- One fin where one will do. Report the fins' volume beside the part's.
+- A part tilted, or standing on a narrow foot, gets fins that reach to, or
+  just past, the point under its centre of mass. An educated guess is enough.
+- A fin stops a gap short of the part and touches only at small ribs.
+- A fin stands on a foot, or the slicer gives it a brim.
+- The outermost fin sits just inside a free edge; the lip past the last fin
+  curls.
+- Fins and part are separate objects in the 3MF, so the ribs touch the part
+  and never weld to it.
+- Layer height equals the rib height, or a rib slices as a layer and a half.
+
+Numbers, at a 0.4 nozzle and 0.2 layers. All pencil: borrowed from
+[support-fins](https://github.com/gittrahan/support-fins) (MIT), whose
+authors printed them in PLA and PETG; none is yet printed here, and its ASA
+prints ran on the PLA numbers.
+
+| What | Number |
+|---|---|
+| Flat span left bare, printed slow | about 12 mm between supports; a bore of 6 mm or less bridges |
+| What counts as an overhang | steeper than 45°; a face at exactly 45° does not; a patch under 12 mm² is ignored |
+| Fin thickness | 1.0, two lines; a single line slices unreliably |
+| Gap under the part | 0.2; PETG 0.3 |
+| Gap beside the part | 0.35, never under 0.2 |
+| Gap under a fin that stands on the part | 0.2 |
+| Fin top | narrows from 1.0 to 0.6 over its last 1.5, at 55° or steeper |
+| Ribs | one layer tall, 0.5 wide, about every 5 mm, closer near each end; three or more to a fin |
+| Where ribs go | under a sloped underside; a flat one bridges onto the fin top across the gap |
+| Foot | 0.6 high; each side 0.12 of the fin's height, between 1.6 and 3.0 |
+| Free edge | outermost fin 0.6 in from it |
+| Short fin | 7 or longer; no taller than 6 times its length |
+| Tall fin | past about 100 it sways: a pair of buttresses every 30 |
+
+A second opinion on where fins go and how few: run that project's
+command-line tool on the bare part in its print pose, and compare its fins
+with the modelled ones. It needs Node 20.10 or later.
+
+```
+node support-fins.mjs part.stl --fins-only --gap 0.3
+```
+
+It has no rule for tipping: a part with nothing steeper than 45° gets no
+fins from it, however it stands.
+
 ## Slice headless
 
 `orca-slicer` is a native OrcaSlicer, the same version as the user's
