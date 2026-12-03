@@ -344,13 +344,13 @@ def test_the_cartridge_wraps_the_front_jaw_on_two_dovetails_and_a_ledge(built):
     P = lambda X, Y, Z: (Z + 9, Y + 1.3, 20 - X)
     for x, s in ((0, 1), (20, -1)):   # at each end, installed Z -14: the jaw flares toward the slot and the arm wraps it
         X = lambda d: x + s * d
-        assert solid_at(w, *P(X(3.5), 3.7, -14)) and not solid_at(c, *P(X(3.5), 3.7, -14))   # the jaw at the chute face
-        assert solid_at(c, *P(X(1.5), 3.7, -14)) and not solid_at(w, *P(X(1.5), 3.7, -14))   # the arm beside it
-        assert solid_at(w, *P(X(1.8), 0.5, -14)) and not solid_at(c, *P(X(1.8), 0.5, -14))   # the jaw at the slot, wider: the hook
-        assert solid_at(c, *P(X(0.8), 0.5, -14)) and not solid_at(w, *P(X(0.8), 0.5, -14))   # the arm round it
+        # the hold: at one X the jaw lies nearer the chute face and the arm behind it, so the cartridge cannot pull off toward the chute
+        assert solid_at(w, *P(X(2.0), 3.5, -14)) and not solid_at(c, *P(X(2.0), 3.5, -14))   # the jaw at the chute face, wide
+        assert solid_at(c, *P(X(2.0), 0.5, -14)) and not solid_at(w, *P(X(2.0), 0.5, -14))   # the arm behind it, at the slot
+        assert solid_at(c, *P(X(1.0), 3.7, -14))   # the arm's neck at the chute face
     for X in (0.3, 10.0, 19.7):   # the ledge under the jaw's foot, the jaw on it: its body, and each hook
         assert solid_at(c, *P(X, 3.0, -17))
-    assert all(solid_at(w, *P(X, Y, -15.5)) for X, Y in ((10.0, 3.0), (3.5, 3.7), (16.5, 3.7)))
+    assert all(solid_at(w, *P(X, Y, -15.5)) for X, Y in ((10.0, 3.0), (2.0, 3.7), (18.0, 3.7)))
     assert not solid_at(w, *P(10.0, 3.0, -16.5))   # nothing of the wiper below its foot: the ledge is the stop
 
 
@@ -382,6 +382,10 @@ def test_the_brush_cartridge_seats_on_the_screw_wall_one_way_round(built, tmp_pa
     for x in (-5.8, 21.3):   # each arm reaches into its notch, past the wall's face, and stands on the notch's floor
         arm = seated.slice_plane([x - 0.1, 0, 0], [1, 0, 0]).slice_plane([x + 0.1, 0, 0], [-1, 0, 0])
         assert arm.bounds[1][1] == pytest.approx(-7.81 + 3.8 - 0.2, abs=0.05)   # the wall's whole 3.8, less dt_clear
+    for x0, s in ((-6.0, 1), (21.5, -1)):   # the hold: the wall wide at its outer face, the arm behind it; it cannot pull off the face
+        X = x0 + s * 2.0
+        assert solid_at(wiper, X, -7.81 + 0.3, 8.0) and not solid_at(seated, X, -7.81 + 0.3, 8.0)
+        assert solid_at(seated, X, -7.81 + 3.3, 8.0) and not solid_at(wiper, X, -7.81 + 3.3, 8.0)
     arms = seated.slice_plane([0, -7.81, 0], [0, 1, 0])
     assert arms.bounds[0][2] == pytest.approx(2.0, abs=0.01)   # on the notch's floor, 2.0 over the bed
 

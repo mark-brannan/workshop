@@ -235,9 +235,10 @@ plate_t = 2.5;        // across, from the chute face. Pencil
 plate_z = [box_z0, -12.0];   // installed Z: the jaw's foot up into the spring's root bar (-13.6 to -12.0). Pencil
 step_t = 1.3;         // the step over the spring root's fillet: 0.3 to 0.8 clear of the first loop
 step_h = 2.0;         // from the plate's top, to installed Z -10
-dt_face = 2.9;        // the dovetail is the wall's whole end edge (owner, 2026-12-03: "let the bevel be the whole thing, the whole
-dt_root = 1.4;        // edge"): the end set in dt_face at the face the cartridge sits on, flaring to dt_root at the far face over
-                      // the wall's whole thickness; the arm wraps it, 1.2 thick at the far face. 0.7 of front jaw beside the tap pills
+dt_face = 1.4;        // one dovetail, reused on every wall a cartridge wraps: the wall's whole end edge (owner, 2026-12-03: "let the
+dt_root = 2.9;        // bevel be the whole thing, the whole edge"). The end is set in least, dt_face, at the face the cartridge sits
+                      // on and most, dt_root, at the far face, over the wall's whole thickness: the arm necks to 1.2 at the face and
+                      // thickens behind it, so it cannot pull off the face. 0.7 of front jaw beside the tap pills at the slot face
 dt_clear = 0.2;       // slip, on every face of the notch. Pencil: generous, printed faces run fat
 ledge_t = 2.0;        // the ledge under the jaw's foot: the walls' thickness
 arm_top = deck_top - 0.3;   // the arms stop short of the deck's top: the ledge is the one stop
