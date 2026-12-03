@@ -112,9 +112,11 @@ The Y is plumbing only. The screen switches CFS printing back on when idle and a
 
 - The toolhead's own sensor read "filament detected" during an ASA-CF spool job on 2026-11-29 (measured,
   `shop printer`). It read empty once with PETG loaded (2026-11-18, [printer-notes.md](printer-notes.md)).
-- `shop watch` switches that sensor off when it starts a spool job (`src/shop/printwatch.py`,
-  `SET_FILAMENT_SENSOR SENSOR=filament_sensor ENABLE=0`), so a spool that runs out prints air.
+- `shop watch` used to switch that sensor off for a spool job, so a spool that ran out printed air.
+  Since 2026-12-03 it switches it on (`SET_FILAMENT_SENSOR SENSOR=filament_sensor ENABLE=1`, `src/shop/printwatch.py`),
+  explicitly, since an earlier job may have left it off.
 - Untested: whether a runout pauses cleanly with CFS printing off. The risk of leaving it on is a false pause.
+  The test: a short strand from the spool into a small job, watched until the strand runs out.
 
 ## Nozzle camera
 

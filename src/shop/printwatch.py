@@ -268,7 +268,7 @@ def report(checks: list[Check]) -> int:
 
 
 def feed_gcode(cfs: bool) -> str:
-    return "BOX_ENABLE_CFS_PRINT ENABLE=1" if cfs else "BOX_ENABLE_CFS_PRINT ENABLE=0\nSET_FILAMENT_SENSOR SENSOR=filament_sensor ENABLE=0"
+    return "BOX_ENABLE_CFS_PRINT ENABLE=1" if cfs else "BOX_ENABLE_CFS_PRINT ENABLE=0\nSET_FILAMENT_SENSOR SENSOR=filament_sensor ENABLE=1"
 
 
 def preflight(a: argparse.Namespace, fix: bool | None = None) -> int:
