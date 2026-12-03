@@ -6,7 +6,9 @@ import pytest
 from shop import orcacheck, orcaslice, slicer3mf
 
 ROOT = Path(__file__).resolve().parents[1]
-SAVED = ROOT / "projects/k2-nozzle-wiper/out/k2-nozzle-wiper_scad.3mf"  # saved from Orca: K2 Plus, ASA
+# Saved from Orca (K2 Plus, ASA), frozen here: a project's own 3MF loses its
+# Orca settings whenever shop build rewrites it.
+SAVED = ROOT / "tests/fixtures/orca-saved-k2plus-asa.3mf"
 FULL = ["0.20mm Strength @Creality K2 Plus 0.4 nozzle", "", "Creality K2 Plus 0.4 nozzle"]
 CUBE = [(x, y, z) for z in (-5, 5) for y in (-5, 5) for x in (-5, 5)]  # centred on the origin, as OpenSCAD leaves it
 TRIS = [(0, 2, 1), (1, 2, 3), (4, 5, 6), (5, 7, 6), (0, 1, 4), (1, 5, 4),
