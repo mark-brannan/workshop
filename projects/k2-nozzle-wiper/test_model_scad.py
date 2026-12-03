@@ -98,8 +98,8 @@ def test_one_closed_body_standing_on_its_end(built):
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the cartridge's ear discs, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
-    assert 6200 < m.volume < 6500  # mm3: the wiper alone (6352), its spring and ears the cartridge's; the one-piece part was 7382
-    assert 2050 < cartridge_of(built["stl"]).volume < 2250   # the cartridge: spring, ears, plate, step, arms and ledge (2147)
+    assert 5900 < m.volume < 6150  # mm3: the wiper alone (6014, the jaw's ends bevelled as the dovetail), its spring and ears the cartridge's; the one-piece part was 7382
+    assert 2300 < cartridge_of(built["stl"]).volume < 2500   # mm3: 2416, the arms wrapping the jaw's whole ends
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -338,12 +338,15 @@ def test_the_cartridge_wraps_the_front_jaw_on_two_dovetails_and_a_ledge(built):
     for z in (19.5, 18.5, 10.0, 1.5, 0.5):   # through each arm, the middle, and the ears: nothing overlaps
         assert section(w, z).intersection(section(c, z)).area < 0.01
     P = lambda X, Y, Z: (Z + 9, Y + 1.3, 20 - X)
-    for X in (1.5, 18.5):   # at each end, installed Z -14: the jaw's hook at the face, the arm behind it
-        assert solid_at(w, *P(X, 3.7, -14)) and not solid_at(c, *P(X, 3.7, -14))
-        assert solid_at(c, *P(X, 2.5, -14)) and not solid_at(w, *P(X, 2.5, -14))
+    for x, s in ((0, 1), (20, -1)):   # at each end, installed Z -14: the jaw flares toward the slot and the arm wraps it
+        X = lambda d: x + s * d
+        assert solid_at(w, *P(X(3.5), 3.7, -14)) and not solid_at(c, *P(X(3.5), 3.7, -14))   # the jaw at the chute face
+        assert solid_at(c, *P(X(1.5), 3.7, -14)) and not solid_at(w, *P(X(1.5), 3.7, -14))   # the arm beside it
+        assert solid_at(w, *P(X(1.8), 0.5, -14)) and not solid_at(c, *P(X(1.8), 0.5, -14))   # the jaw at the slot, wider: the hook
+        assert solid_at(c, *P(X(0.8), 0.5, -14)) and not solid_at(w, *P(X(0.8), 0.5, -14))   # the arm round it
     for X in (0.3, 10.0, 19.7):   # the ledge under the jaw's foot, the jaw on it: its body, and each hook
         assert solid_at(c, *P(X, 3.0, -17))
-    assert all(solid_at(w, *P(X, Y, -15.5)) for X, Y in ((10.0, 3.0), (1.5, 3.7), (18.5, 3.7)))
+    assert all(solid_at(w, *P(X, Y, -15.5)) for X, Y in ((10.0, 3.0), (3.5, 3.7), (16.5, 3.7)))
     assert not solid_at(w, *P(10.0, 3.0, -16.5))   # nothing of the wiper below its foot: the ledge is the stop
 
 
