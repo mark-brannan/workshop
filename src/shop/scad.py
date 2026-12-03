@@ -174,6 +174,29 @@ def has_mode_variable(scad_path: Path) -> bool:
     return re.search(r'^\s*mode\s*=\s*"', scad_path.read_text(), re.M) is not None
 
 
+def has_breakaway_fins_variable(scad_path: Path) -> bool:
+    """The model has breakaway fins it can leave out or draw alone: a top-level ``breakaway_fins = "on"; // [on, off, only]``."""
+    return re.search(r'^\s*breakaway_fins\s*=\s*"', scad_path.read_text(), re.M) is not None
+
+
+def export_apart(osc: OpenSCAD, scad_path: Path, stl: Path, *args: str) -> int:
+    """Write ``stl`` as the model without its fins plus its fins alone, laid together and not unioned, so a rib that
+    touches the part stays a separate body. Returns the number of bodies the two exports hold."""
+    import trimesh
+
+    halves = []
+    try:
+        for value in ("off", "only"):
+            tmp = stl.with_name(f"{stl.stem}.fins-{value}.stl")
+            osc.run(scad_path, tmp, *args, "-D", f'breakaway_fins="{value}"')
+            halves.append(trimesh.load(tmp, force="mesh"))
+    finally:
+        for value in ("off", "only"):
+            stl.with_name(f"{stl.stem}.fins-{value}.stl").unlink(missing_ok=True)
+    trimesh.util.concatenate(halves).export(stl)
+    return sum(len(h.split(only_watertight=False)) for h in halves)
+
+
 def split_bodies(stl: Path) -> list:
     """The STL's separate bodies, front to back then left to right (stable names across builds)."""
     import trimesh
@@ -218,7 +241,10 @@ def build_scad(scad_path: Path | str, outdir: Path | str, name: str, two_d: bool
     (see ``finish_dxf``).
 
     For a 2D model that exposes ``mode = "2d"`` the STL is the extruded form
-    (``-D mode="3d"``). Returns format -> path, plus ``times`` (seconds) and
+    (``-D mode="3d"``). A model with a top-level ``breakaway_fins = "on"`` is exported twice, ``-D breakaway_fins="off"`` and
+    ``-D breakaway_fins="only"``, and the two laid together without a union: its fins are bodies of their own in the STL
+    and objects of their own in the 3MF, named on the ``// parts:`` line like any body. Returns format -> path,
+    plus ``times`` (seconds) and
     ``version``; render failures are recorded under ``render_error``.
     """
     scad_path, outdir = Path(scad_path), Path(outdir)
@@ -233,22 +259,29 @@ def build_scad(scad_path: Path | str, outdir: Path | str, name: str, two_d: bool
         finish_dxf({"cut": raw}, dxf)
         raw.unlink()
         paths["dxf"] = dxf
+    apart = None  # bodies in a model exported with its fins apart
     if not two_d or three_d:
         stl = outdir / f"{name}.stl"
-        osc.run(scad_path, stl, *three_d)
+        if has_breakaway_fins_variable(scad_path):
+            apart = export_apart(osc, scad_path, stl, *three_d)
+        else:
+            osc.run(scad_path, stl, *three_d)
         paths["stl"] = stl
     if threemf:
         tmf = outdir / f"{name}.3mf"
         prior = slicer3mf.read_prior(tmf)
-        osc.run(scad_path, tmf, *three_d)
+        if apart is None:
+            osc.run(scad_path, tmf, *three_d)
         paths["3mf"] = tmf
         bodies = split_bodies(paths["stl"]) if "stl" in paths else []
         declared = part_names(scad_path)
         base = name.removesuffix("_scad")
-        if len(bodies) > 1:  # a plate: one object per body, so the slicer can move each
+        if apart is not None or len(bodies) > 1:  # a plate: one object per body, so the slicer can move each
             from .plate import Placed, write_3mf
 
             declared, warning = body_names(declared, len(bodies), base)
+            if apart not in (None, len(bodies)):
+                warning = f"{apart} bodies exported but {len(bodies)} in the STL: a fin shares an edge with the part and reads as one body with it"
             if warning:
                 paths["3mf_warning"] = warning
             write_3mf([Placed(n, b) for n, b in zip(declared, bodies)], tmf)
