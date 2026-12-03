@@ -42,7 +42,7 @@ SVG is an intermediate only; never the deliverable handed to the user.
 - At the print stage each overhang gets the least that prints it, in this order:
   1. Nothing. A short span, a small round hole, or a face nobody sees or mates against prints bare, and a rough underside is accepted.
   2. The part turned, where another pose prints it. A 45° tilt on breakaway fins is one such pose: it can add strength, and it settles a choice between two flat faces that would each overhang on the bed.
-  3. A breakaway support: a fin, corbel or stub, as few and as little plastic as will hold. One fin before several. It stands a gap clear of the part and touches it only at small ribs, never along its whole length; it has a foot or a brim.
+  3. A breakaway support: a fin, corbel or stub, as few and as little plastic as will hold. One fin before several. It stands a gap clear of the part and touches it only at small ribs, never along its whole length; it stands on a foot, a brim, or the part below it.
   4. A change to the part's own shape for the printer's sake (45° roof, hexagonal hole, split). It changes the design, so it needs the user's yes.
 
   The rungs are weighed, not climbed blindly: a flat span of 10 to 20 mm may print bare and slow, and a chamfer or a fin is still weighed against it. Spans, gaps and fin sizes are heuristics, in RUNBOOK: Breakaway fins.
