@@ -22,8 +22,8 @@ BIN="$HOME/.local/bin"
 node_hint() {
   case "$(uname -s)" in
     Darwin) echo "  brew install node" ;;
-    *) echo "  sudo apt install nodejs   # Ubuntu 24.04+, Debian 13 / Raspberry Pi OS trixie"
-       echo "  older Debian or Pi OS: https://github.com/nodesource/distributions" ;;
+    *) echo "  sudo apt install nodejs   # Ubuntu 25.04+, Debian 13 / Raspberry Pi OS trixie"
+       echo "  Ubuntu 24.04, older Debian or Pi OS: https://github.com/nodesource/distributions" ;;
   esac
 }
 
@@ -62,6 +62,6 @@ exec node "$OPT/current/support-fins.mjs" "\$@"
 EOF
 chmod +x "$BIN/support-fins"
 
-echo "support-fins $VERSION on node $(node --version)"
 "$BIN/support-fins" --help >/dev/null
+echo "support-fins $VERSION on node $(node --version)"
 case ":$PATH:" in *":$BIN:"*) ;; *) echo "warning: $BIN is not on PATH" >&2 ;; esac
