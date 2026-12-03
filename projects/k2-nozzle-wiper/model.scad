@@ -131,11 +131,10 @@ module back_jaw() {
     translate([ref_len - 0.01, back_y, box_z0]) cube([bt_end + 0.01, jaw_t, deck_top - edge_r - box_z0]);
 }
 // The dovetail at a corner of the screw wall's outer face, the spring's section turned to face out: x0 the wall's end, s inward.
-function dt_back(x0, s, y0 = back_y) = [for (p = [[-1, -dt_depth], [dt_root, -dt_depth], [dt_face, 0], [dt_face - 1, 1], [-1, 1]]) [x0 + s * p[0], y0 - p[1]]];
+function dt_back(x0, s, y0 = back_y, t = jaw_t) = [for (p = [[-dt_clear, -1], [dt_face + (dt_face - dt_root) / t, -1], [dt_root, t + 0.01], [-dt_clear, t + 0.01]]) [x0 + s * p[0], y0 + p[1]]];   // from the slip outside the end, so the arm lies flush with it
 module dt_back_notches() for (e = [[xf, 1], [xg, -1]]) translate([0, 0, box_z0 + notch_floor]) linear_extrude(deck_top + 2 - box_z0 - notch_floor) polygon(dt_back(e[0], e[1]));
 module dt_back_arm(x0, s, y0, z0, z1) translate([0, 0, z0]) linear_extrude(z1 - z0) {
-    intersection() { offset(delta = -dt_clear) polygon(dt_back(x0, s, y0)); translate([min(x0, x0 + 5 * s), y0 - 0.01]) square([5, dt_depth + 0.01]); }
-    translate([min(x0, x0 + (dt_face - dt_clear) * s), y0 - dt_clear - 0.3]) square([dt_face - dt_clear, dt_clear + 0.3 + 0.02]);   // the neck across the gap, its full 0.8, 0.3 into the ear
+    intersection() { offset(delta = -dt_clear) polygon(dt_back(x0, s, y0)); translate([min(x0, x0 + 5 * s), y0 - dt_clear - 0.3]) square([5, jaw_t + dt_clear + 0.3]); }   // across the gap at its full width, 0.3 into the ear
 }
 // The cradle: a floor the head's whole length; a wall each long side, the same on both, with a lip over the head's shoulder and a
 // small chamfer under it; the far end open. Its near end stands dt_clear off the wall's face; the head butts the face itself.
@@ -236,21 +235,21 @@ plate_t = 2.5;        // across, from the chute face. Pencil
 plate_z = [box_z0, -12.0];   // installed Z: the jaw's foot up into the spring's root bar (-13.6 to -12.0). Pencil
 step_t = 1.3;         // the step over the spring root's fillet: 0.3 to 0.8 clear of the first loop
 step_h = 2.0;         // from the plate's top, to installed Z -10
-dt_face = 1.0;        // the notch in each end of the jaw, along X: at the chute face (the arm's neck)
-dt_root = 2.8;        // ... and at its root, dt_depth into the jaw: 45° sides; 0.8 of jaw left beside the tap pills (X 3.6, 16.4)
-dt_depth = 1.8;       // into the jaw from the chute face: its root at Y 2.1, 2.1 of whole jaw behind it at the slot
+dt_face = 2.9;        // the dovetail is the wall's whole end edge (owner, 2026-12-03: "let the bevel be the whole thing, the whole
+dt_root = 1.4;        // edge"): the end set in dt_face at the face the cartridge sits on, flaring to dt_root at the far face over
+                      // the wall's whole thickness; the arm wraps it, 1.2 thick at the far face. 0.7 of front jaw beside the tap pills
 dt_clear = 0.2;       // slip, on every face of the notch. Pencil: generous, printed faces run fat
 ledge_t = 2.0;        // the ledge under the jaw's foot: the walls' thickness
 arm_top = deck_top - 0.3;   // the arms stop short of the deck's top: the ledge is the one stop
-function dt_notch(x0, s) = [for (p = [[-1, face_y - dt_depth], [dt_root, face_y - dt_depth], [dt_face, face_y], [dt_face - 1, face_y + 1], [-1, face_y + 1]]) [x0 + s * p[0], p[1]]];
-module dt_notches() for (e = [[0, 1], [ref_len, -1]]) translate([0, 0, box_z0 - 1]) linear_extrude(deck_top - box_z0 + 2) polygon(dt_notch(e[0], e[1]));
+function dt_notch(x0, s) = [for (p = [[-dt_clear, face_y + 1], [dt_face + (dt_face - dt_root) / face_y, face_y + 1], [dt_root, -0.01], [-dt_clear, -0.01]]) [x0 + s * p[0], p[1]]];   // the front jaw's whole 3.9, chute face to slot
+module dt_notches() for (e = [[0, 1], [ref_len, -1]]) translate([0, 0, box_z0 - 1]) linear_extrude(30) polygon(dt_notch(e[0], e[1]));   // up through the mound: the arms come down from above
 module dt_arm2d() intersection() {
     for (e = [[0, 1], [ref_len, -1]]) offset(delta = -dt_clear) polygon(dt_notch(e[0], e[1]));
     translate([0, -10]) square([ref_len, face_y + 10 + 0.3]);   // 0.3 into the plate, so no face lies near another
 }
 module dt_arms() {   // the arms, and the ledge under the jaw's foot joining them, drawn as one section so their faces are one
-    translate([0, face_y - dt_depth + dt_clear - 0.05, box_z0 - ledge_t]) cube([ref_len, dt_depth - dt_clear + 0.06, ledge_t]);   // the ledge under the foot: 0.05 past the arms' root faces, so none is shared
-    translate([0, 0, box_z0 - 0.01]) linear_extrude(arm_top - box_z0 + 0.01) dt_arm2d();
+    translate([0, dt_clear + 0.05, box_z0 - ledge_t]) cube([ref_len, face_y - dt_clear - 0.04, ledge_t]);   // the ledge under the foot, the arms' depth
+    translate([0, 0, box_z0 - ledge_t]) linear_extrude(arm_top - box_z0 + ledge_t) dt_arm2d();   // down through the ledge, so no face is shared
 }
 module cartridge() difference() {
     union() {

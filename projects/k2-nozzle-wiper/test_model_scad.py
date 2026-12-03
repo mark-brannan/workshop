@@ -100,8 +100,8 @@ def test_one_closed_body_standing_on_its_end(built):
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the cartridge's ear discs, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
-    assert 3200 < m.volume < 3400  # mm3: the mount alone (3295); the cradle is the brush cartridge's, the spring and ears the spring cartridge's; the one-piece part was 7382
-    assert 2050 < cartridge_of(built["stl"]).volume < 2250   # the cartridge: spring, ears, plate, step, arms and ledge (2147)
+    assert 2850 < m.volume < 3050  # mm3: the mount alone (2943, both walls' ends bevelled as the dovetails); the cradle is the brush cartridge's, the spring and ears the spring cartridge's; the one-piece part was 7382
+    assert 2300 < cartridge_of(built["stl"]).volume < 2500   # the cartridge: spring, ears, plate, step, arms wrapping the jaw's whole ends, and ledge (2416)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -342,12 +342,15 @@ def test_the_cartridge_wraps_the_front_jaw_on_two_dovetails_and_a_ledge(built):
     for z in (19.5, 18.5, 10.0, 1.5, 0.5):   # through each arm, the middle, and the ears: nothing overlaps
         assert section(w, z).intersection(section(c, z)).area < 0.01
     P = lambda X, Y, Z: (Z + 9, Y + 1.3, 20 - X)
-    for X in (1.5, 18.5):   # at each end, installed Z -14: the jaw's hook at the face, the arm behind it
-        assert solid_at(w, *P(X, 3.7, -14)) and not solid_at(c, *P(X, 3.7, -14))
-        assert solid_at(c, *P(X, 2.5, -14)) and not solid_at(w, *P(X, 2.5, -14))
+    for x, s in ((0, 1), (20, -1)):   # at each end, installed Z -14: the jaw flares toward the slot and the arm wraps it
+        X = lambda d: x + s * d
+        assert solid_at(w, *P(X(3.5), 3.7, -14)) and not solid_at(c, *P(X(3.5), 3.7, -14))   # the jaw at the chute face
+        assert solid_at(c, *P(X(1.5), 3.7, -14)) and not solid_at(w, *P(X(1.5), 3.7, -14))   # the arm beside it
+        assert solid_at(w, *P(X(1.8), 0.5, -14)) and not solid_at(c, *P(X(1.8), 0.5, -14))   # the jaw at the slot, wider: the hook
+        assert solid_at(c, *P(X(0.8), 0.5, -14)) and not solid_at(w, *P(X(0.8), 0.5, -14))   # the arm round it
     for X in (0.3, 10.0, 19.7):   # the ledge under the jaw's foot, the jaw on it: its body, and each hook
         assert solid_at(c, *P(X, 3.0, -17))
-    assert all(solid_at(w, *P(X, Y, -15.5)) for X, Y in ((10.0, 3.0), (1.5, 3.7), (18.5, 3.7)))
+    assert all(solid_at(w, *P(X, Y, -15.5)) for X, Y in ((10.0, 3.0), (3.5, 3.7), (16.5, 3.7)))
     assert not solid_at(w, *P(10.0, 3.0, -16.5))   # nothing of the wiper below its foot: the ledge is the stop
 
 
@@ -378,7 +381,7 @@ def test_the_brush_cartridge_seats_on_the_screw_wall_one_way_round(built, tmp_pa
     assert (inner[0] + inner[-1]) / 2 == pytest.approx(10.0, abs=0.01)   # the slot's walls centred on X 10, the tube's middle
     for x in (-5.8, 21.3):   # each arm reaches into its notch, past the wall's face, and stands on the notch's floor
         arm = seated.slice_plane([x - 0.1, 0, 0], [1, 0, 0]).slice_plane([x + 0.1, 0, 0], [-1, 0, 0])
-        assert arm.bounds[1][1] == pytest.approx(-7.81 + 1.8 - 0.2, abs=0.05)   # dt_depth less dt_clear
+        assert arm.bounds[1][1] == pytest.approx(-7.81 + 3.8 - 0.2, abs=0.05)   # the wall's whole 3.8, less dt_clear
     arms = seated.slice_plane([0, -7.81, 0], [0, 1, 0])
     assert arms.bounds[0][2] == pytest.approx(2.0, abs=0.01)   # on the notch's floor, 2.0 over the bed
 
