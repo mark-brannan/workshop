@@ -1,5 +1,5 @@
-// The dovetail both cartridges ride on, the brush on the screw wall and the spring on the front jaw: a slice of the wall's end with
-// its notch, and a key, an arm on its ear. Slide the key down into the socket; it should go with a push and not rock. Numbers: model.scad dt_*.
-// parts: dovetail-key, dovetail-socket
+// One gauge for both cartridges: a short wall with the shared dovetail at each end, on a floor, and a band (two arms and the web).
+// Lower the band over the wall from above onto the floor; it should go with a push, not rock, and not pull off the jaw's face. Numbers: model.scad dt_*.
+// parts: wall, band
 use <model.scad>
 dovetail_gauge();

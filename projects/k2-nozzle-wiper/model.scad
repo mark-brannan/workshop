@@ -329,14 +329,18 @@ module chute_standin() {
     }
 }
 
-// The dovetail gauge, one for both cartridges: a slice of the screw wall's end with its notch and floor, and a key, an arm on its
-// ear, both as they print. part-gauge-dovetail.scad.
-gauge_h = 8;
+// The gauge, one for both cartridges: both walls take the same end bevel (dt_*) and the same wrap, so one short wall with that
+// bevel at each end, on a floor, and one band (two arms and the web) that drops over it. The wall is the front jaw's 3.9; the screw
+// wall is 3.8. part-gauge-dovetail.scad.
+gauge_len = 12;
+gauge_h = 6;
+module gauge_wall2d() difference() { square([gauge_len, face_y]); for (e = [[0, 1], [gauge_len, -1]]) polygon(dt_notch(e[0], e[1])); }
 module dovetail_gauge() {
-    difference() { translate([0, 0, 0]) cube([6, jaw_t, gauge_h]); translate([0, 0, notch_floor]) linear_extrude(gauge_h) polygon(dt_back(0, 1, 0)); }   // the socket
-    translate([0, -8, 0]) {   // the key, seated as it would be, 8 toward you
-        translate([0, -dt_clear - 3, 0]) cube([4, 3, gauge_h - notch_floor]);
-        dt_back_arm(0, 1, 0, 0, gauge_h - notch_floor);
+    cube([gauge_len, face_y + dt_clear + web_t, seat_h]);   // the floor the band lands on
+    translate([0, 0, seat_h - 0.01]) linear_extrude(gauge_h + 0.01) gauge_wall2d();
+    translate([0, 12, 0]) linear_extrude(gauge_h) {   // the band, 12 toward you: lift it onto the floor
+        for (e = [[0, 1], [gauge_len, -1]]) intersection() { offset(delta = -dt_clear) polygon(dt_notch(e[0], e[1])); translate([0, -10]) square([gauge_len, face_y + 10 + 0.3]); }
+        translate([0, face_y + dt_clear]) square([gauge_len, web_t]);
     }
 }
 // Print pose: the mount and the brush cartridge as installed, feet on the bed; the spring cartridge on its end beside them.

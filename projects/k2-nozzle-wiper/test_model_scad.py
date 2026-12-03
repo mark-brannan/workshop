@@ -400,13 +400,12 @@ def test_the_brush_cartridge_seats_on_the_screw_wall_one_way_round(built, tmp_pa
     assert arms.bounds[0][2] == pytest.approx(2.0, abs=0.01)   # on the notch's floor, 2.0 over the bed
 
 
-def test_one_dovetail_gauge_for_both_cartridges(tmp_path):
+def test_one_gauge_for_both_cartridges(tmp_path):
     for f in ("model.scad", "ref_mount.stl", "ref_spring.stl", "part-gauge-dovetail.scad"):
         (tmp_path / f).write_bytes((HERE / f).read_bytes())
     paths = build_scad(tmp_path / "part-gauge-dovetail.scad", tmp_path, "gauge-dovetail", render=False, threemf=True)
-    bodies = sorted(trimesh.load(paths["stl"]).split(), key=lambda b: b.bounds[0][1])
-    assert len(bodies) == 2 and all(b.is_watertight for b in bodies)
-    key, socket = bodies
+    jaw, band = sorted(trimesh.load(paths["stl"]).split(), key=lambda b: b.bounds[0][1])
+    assert jaw.is_watertight and band.is_watertight
     from shop.testing import seated_overlap
-    assert seated_overlap(tmp_path, socket, key, "translate([0, 8, 2])") == pytest.approx(0, abs=0.01)   # down onto the floor
-    assert seated_overlap(tmp_path, socket, key, "translate([0, 7, 2])") > 0.1   # pulled 1.0 off the face, the key runs into the wall behind its neck
+    assert seated_overlap(tmp_path, jaw, band, "translate([0, -12, 2.5])") == pytest.approx(0, abs=0.01)   # down onto the seat
+    assert seated_overlap(tmp_path, jaw, band, "translate([0, -11, 2.5])") > 0.1   # pulled 1.0 off the jaw's face, each arm runs into the jaw
