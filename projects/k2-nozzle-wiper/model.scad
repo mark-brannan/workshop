@@ -266,20 +266,19 @@ module fins() {
     fin(fin_mid_x, fin_mid_y0, fin_mid_ribs, 0.2);   // a short heel: the wiper's own foot is 2 away
     for (x = fin_end_x) fin(x, fin_end_y0, fin_end_ribs, fin_foot[0]);
 }
-// The ear fin, as installed (the cartridge's frame): a half-ring round the ears' M2 axis on its far side from the spring,
-// from a gap over the lower ear to a gap under the upper one, touching that only at its ribs. One line thick, under RUNBOOK's
-// two (owner, 2026-12-03); the curve is what stands it up. support-fins puts one 1.0 wall in the same place, 2.2 to 17.8 up.
+// The ear fin, as installed (the cartridge's frame): a short straight stub at the ear's free edge, on the far side of the M2
+// axis from the spring, from a gap over the lower ear to a gap under the upper one, touching that only at its ribs. One line
+// thick, under RUNBOOK's two, and as short as the 6-to-1 rule lets it stand (owner, 2026-12-03: a half-ring was still too big).
+// support-fins puts one 1.0 wall 5.9 long in the same place, 2.2 to 17.8 up.
 ear_fin_t = 0.5;       // one line
 ear_fin_r = ear_r - 0.6;   // outer: 0.6 in from the ear's free edge
-ear_fin_ribs = [135, 180, 225];   // degrees round the axis, 180 the farthest from the spring
+ear_fin_len = 3.0;     // along the edge: 15.6 tall is 5.2 times it
+ear_fin_ribs = [-1.0, 1.0];   // along the stub from its middle
 ear_axis = [recess[1] - lift_in - ref_front, recess[0] + rise - ref_top];   // installed (Y, Z) of the ears' M2 axis
 ear_fin_h = (ref_len - ear_t + 0.02) - (ear_t - 0.02) - 2 * fin_gap;   // between the ears, less a gap at each end
 module ear_fin() translate([ear_t - 0.02 + fin_gap, ear_axis[0], ear_axis[1]]) rotate([0, 90, 0]) {   // local -u is installed +Z
-    linear_extrude(ear_fin_h) intersection() {
-        difference() { circle(r = ear_fin_r, $fn = 64); circle(r = ear_fin_r - ear_fin_t, $fn = 64); }
-        translate([-10, -10]) square([10, 20]);
-    }
-    translate([0, 0, ear_fin_h - 0.01]) linear_extrude(fin_gap + 0.01) for (a = ear_fin_ribs) rotate(a) translate([ear_fin_r - ear_fin_t, -fin_rib / 2]) square([ear_fin_t, fin_rib]);   // top on the ear's underside
+    linear_extrude(ear_fin_h) translate([-ear_fin_r, -ear_fin_len / 2]) square([ear_fin_t, ear_fin_len]);
+    translate([0, 0, ear_fin_h - 0.01]) linear_extrude(fin_gap + 0.01) for (v = ear_fin_ribs) translate([-ear_fin_r, v - fin_rib / 2]) square([ear_fin_t, fin_rib]);   // top on the ear's underside
 }
 // A round on an outside edge: the edge at p, the solid lying toward (sa, sb) in the plane across the edge.
 module mask2(r, sa, sb) scale([sa, sb]) difference() { translate([-0.01, -0.01]) square(r + 0.01); translate([r, r]) circle(r, $fn = 32); }

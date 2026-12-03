@@ -370,14 +370,14 @@ def test_three_fins_stand_on_feet_as_bodies_of_their_own(built):
     assert 1300 < sum(f.volume for f in fins) < 1500   # mm3: 1408, beside the wiper's 6352
 
 
-def test_the_ear_fin_is_one_line_between_the_ears_and_touches_only_at_its_ribs(built):
+def test_the_ear_fin_is_a_one_line_stub_between_the_ears_touching_only_at_its_ribs(built):
     ear = [b for b in trimesh.load(built["stl"]).split() if b.bounds[0][2] > 1.0]
     assert len(ear) == 1
     f = ear[0]
     assert f.is_watertight and f.bounds[0][2] == pytest.approx(1.98 + 0.2, abs=0.01) and f.bounds[1][2] == pytest.approx(18.02, abs=0.01)
-    assert 50 < f.volume < 75   # mm3: 61.5, a 0.5 half-ring
+    assert 20 < f.volume < 30   # mm3: a 0.5 x 3.0 stub
     top = f.section(plane_origin=[0, 0, 17.95], plane_normal=[0, 0, 1]).to_planar()[0]
-    assert len(top.polygons_closed) == 3   # three ribs reach the upper ear; nothing else does
+    assert len(top.polygons_closed) == 2   # two ribs reach the upper ear; nothing else does
 
 
 def test_each_fin_stops_a_layer_short_and_touches_the_wiper_only_at_its_ribs(built):
