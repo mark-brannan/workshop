@@ -8,7 +8,7 @@ import pytest
 import trimesh
 from shapely.geometry import Point, box
 from shop.overhang import flat_spans
-from shop.scad import build_scad, find_openscad
+from shop.scad import OpenSCAD, build_scad, find_openscad
 from shop.testing import seated_overlap
 from shop.thinwall import section
 
@@ -25,11 +25,26 @@ def built(tmp_path_factory):
 def built_from(d):
     for f in ("model.scad", "ref_mount.stl", "ref_spring.stl"):
         (d / f).write_bytes((HERE / f).read_bytes())
-    return build_scad(d / "model.scad", d, "wiper", render=False, threemf=True)
+    paths = build_scad(d / "model.scad", d, "wiper", render=False, threemf=True)
+    OpenSCAD().run(d / "model.scad", d / AS_INSTALLED, "-D", 'part="wiper"', "--export-format", "asciistl")   # the wiper alone, as installed
+    return paths
 
 
-def wiper_of(path):   # the wiper alone: the spring cartridge prints beside it
+AS_INSTALLED = "wiper_installed.stl"
+TILT = np.radians(45)   # the print pose: the wiper turned 45° about X, its cradle's open end on the bed
+
+
+def printed_wiper_of(path):   # the wiper as it lies on the plate, tilted: the spring cartridge and the fins print beside and under it
     return max(trimesh.load(path).split(), key=lambda b: b.volume)
+
+
+def wiper_of(path):
+    # The wiper stood on its end, the frame these tests measure in: x = installed Z + 9, y = installed Y + 1.3, z = 20 - installed X.
+    # A turn of the installed part, never a mirror. test_the_printed_wiper_is_the_installed_one_turned ties it to the printed mesh.
+    m = trimesh.load(Path(path).with_name(AS_INSTALLED))
+    v = m.vertices
+    m.vertices = np.column_stack([v[:, 2] + 9, v[:, 1] + 1.3, 20 - v[:, 0]])
+    return m
 
 
 def cartridge_of(path):   # on its end, beside the wiper: print x past 43
@@ -58,6 +73,19 @@ def crossings(m, z, x0):
     # print pose: the tube's axis stands up; installed Z is print X - 9. Walk across the jaws at one height, print x0.
     segs = trimesh.intersections.mesh_plane(m, [0, 0, 1], [0, 0, z])
     return sorted(a[1] + (b[1] - a[1]) * (x0 - a[0]) / (b[0] - a[0]) for a, b in segs if (a[0] - x0) * (b[0] - x0) < 0)
+
+
+def test_the_printed_wiper_is_the_installed_one_turned(built):
+    p, m = printed_wiper_of(built["stl"]), trimesh.load(built["stl"].with_name(AS_INSTALLED))
+    assert p.is_watertight and m.is_watertight and len(m.split()) == 1
+    assert p.volume == pytest.approx(m.volume, rel=1e-4)
+    c, s = np.cos(TILT), np.sin(TILT)
+    turned = np.column_stack([m.vertices[:, 0], c * m.vertices[:, 1] - s * m.vertices[:, 2], s * m.vertices[:, 1] + c * m.vertices[:, 2]])
+    turned[:, 2] -= turned[:, 2].min()   # down onto the bed
+    assert p.bounds[0][2] == pytest.approx(0, abs=0.01)
+    assert np.allclose(np.sort(p.bounds, axis=0), [turned.min(axis=0), turned.max(axis=0)], atol=0.01)
+    from scipy.spatial import cKDTree
+    assert cKDTree(turned).query(p.vertices)[0].max() < 0.01   # every printed vertex is an installed one, turned
 
 
 def test_one_closed_body_standing_on_its_end(built):
@@ -261,7 +289,7 @@ def test_the_raised_spring_grows_from_the_front_jaws_chute_face_and_hangs_clear_
         assert solid_at(b, MID, 3.45 + 1.3, z) and not solid_at(b, MID, 2.6 + 1.3, z)
 
 
-# print pose back to installed: the turn a hand makes, undone
+# the stood-on-end pose back to installed: the turn a hand makes, undone
 INSTALLED = "rotate([0, -90, 0]) translate([-9, -1.3, -20])"
 
 
@@ -331,7 +359,7 @@ def under(m, k):   # each vertex's height over the underside's plane
 
 
 def test_three_fins_stand_on_feet_as_bodies_of_their_own(built):
-    w, fins = wiper_of(built["stl"]), fins_of(built["stl"])
+    w, fins = printed_wiper_of(built["stl"]), fins_of(built["stl"])
     assert len(trimesh.load(built["stl"]).split()) == 5 and len(fins) == 3
     assert all(f.is_watertight and f.bounds[0][2] == pytest.approx(0, abs=1e-6) for f in fins)
     assert [f.bounds[0][0] + 3.0 for f in fins] == pytest.approx([9.5, 0.6, 18.4], abs=0.01)   # each foot 3.0 out either side
@@ -347,7 +375,7 @@ def test_three_fins_stand_on_feet_as_bodies_of_their_own(built):
 
 
 def test_each_fin_stops_a_layer_short_and_touches_the_wiper_only_at_its_ribs(built):
-    w, fins = wiper_of(built["stl"]), fins_of(built["stl"])
+    w, fins = printed_wiper_of(built["stl"]), fins_of(built["stl"])
     k = (w.vertices[:, 2] - w.vertices[:, 1]).min()
     for f, ribs in zip(fins, (9, 4, 4)):
         d = under(f, k)
