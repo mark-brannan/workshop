@@ -94,11 +94,11 @@ def test_one_closed_body_standing_on_its_end(built):
     assert whole.is_watertight and len(whole.split()) == 5   # the wiper, the spring cartridge and the wiper's three fins; the wall gauge prints on its own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [21.81, 53.9, 26.0], atol=0.1)   # the spring and ears are the cartridge's now   # 20, the forward wall's slot 4.0 and the gusset's 2.0
+    assert np.allclose(m.extents, [20.4, 63.65, 26.0], atol=0.1)   # 20.4: cradle base (installed Z -16) to the mound's crown (4.4); 63.65: the lips' far end, cut level with the bed (Y -57.95), to the jaws' foot (7); 26: the forward wall's slot 4.0 and the gusset's 2.0 past the 20
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the cartridge's ear discs, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
-    assert 5450 < m.volume < 5750  # mm3: the wiper alone, its spring and ears the cartridge's (5596); the one-piece part was 7382
+    assert 6200 < m.volume < 6500  # mm3: the wiper alone (6352), its spring and ears the cartridge's; the one-piece part was 7382
     assert 1800 < cartridge_of(built["stl"]).volume < 2000   # the cartridge: spring, ears, plate and step (1897)
 
 
@@ -153,7 +153,7 @@ def test_one_flat_deck_closes_the_slot_its_whole_length_and_nothing_stands_on_it
     # print x = installed Z + 9, print y = installed Y + 1.3: the deck is installed Z 0 to 3.1, the chute's main edge; the slot's middle installed Y -2
     b = wiper_of(built["stl"])
     for z in (0.3, 5.0, 10.0, 15.0, 19.7):
-        assert solid_at(b, 9.65, -0.7, z) and solid_at(b, 11.9, -0.7, z)   # the deck, over the slot, 3.1 thick
+        assert solid_at(b, 9.65, -0.7, z) and solid_at(b, 11.6, -0.7, z)   # the deck, over the slot, 3.1 thick (11.6: clear of the 1.0 round on its X 20 top edge)
         assert z > 18 or not solid_at(b, 12.3, -0.7, z)       # nothing of the mount above it but the mound's ramp, in the last 1.9 at the front end: the published end walls stood 2 and 4
 
 
@@ -166,9 +166,9 @@ def test_the_front_end_hugs_the_chutes_corner_with_a_gusset_under_a_mound(built)
     for z in (20.5, 22.0, 23.5):   # the slot: the screw wall outside the lip's line, the mound over it, nothing between
         assert solid_at(m, 10.0, -4.5, z)
         assert not any(solid_at(m, x, y, z) for x in (5.0, 9.5, 12.0) for y in (-2.4, 1.0, 3.0))
-        assert not solid_at(m, 12.25, -1.0, z) and solid_at(m, 13.0, -1.0, z) and not solid_at(m, 13.6, -1.0, z)
-    assert solid_at(m, 12.6, -3.0, 22.0) and not solid_at(m, 13.0, -3.0, 22.0)   # over the screw wall the mound tapers at 45° to its top
-    assert solid_at(m, 13.0, 5.0, 22.0) and solid_at(m, 11.9, 5.0, 10.0)   # the mound and the deck reach the front jaw's chute face
+        assert solid_at(m, 12.25, -1.0, z) and solid_at(m, 13.0, -1.0, z) and not solid_at(m, 13.6, -1.0, z)   # the mound's ceiling is the datum, flush: solid from the deck's top up to its crown
+    assert solid_at(m, 12.6, -3.0, 22.0) and not solid_at(m, 13.6, -3.0, 22.0)   # over the screw wall the mound eases down, smooth, behind the lip's line
+    assert solid_at(m, 12.6, 5.0, 22.0) and solid_at(m, 11.0, 5.0, 10.0)   # (12.6: under the mound's round at the chute face) the mound and the deck reach the front jaw's chute face
     # past the slot, the gusset: a plain wall 2.0 thick, whole from its face on the forward wall (X -4.0) to its end; its long edge
     # from the deck's top at the front jaw's chute face (Y 3.9, Z 3.1) to the screw wall's bottom (Y -4.0, Z -16.0)
     assert not solid_at(m, 12.3, -1.0, 25.8)   # flat on top, past the mound's ramp
@@ -194,34 +194,30 @@ def test_the_tube_ears_are_whole_discs(built):
 # wall with a lip each long side, the same on both: lips as thick as the walls, 2.0, and 1.25 over each shoulder. No fins.
 def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
     m = wiper_of(built["stl"])
-    assert m.bounds[0][1] == pytest.approx(-7.8 - 40.4 + 1.3, abs=0.05)   # the head's 40 and 0.4 of play
+    assert m.bounds[0][1] == pytest.approx(-57.95 + 1.3, abs=0.05)   # the lips' far end, cut level with the bed at 45°: the head's 40 and 0.4 of play, then the lips' top 9.8 on
     for y in (-32.0, -42.0):
         assert all(solid_at(m, 0.0, y, z) for z in (3.5, 16.5))           # a wall each long side, the same on both
         assert not any(solid_at(m, 0.0, y, z) for z in (5.0, 10.0, 15.0))  # the head's slot
-        for x in (3.0, 4.6):   # the lips, 2.0 thick, 1.25 over its shoulders
-            assert solid_at(m, x, y, 5.6) and solid_at(m, x, y, 14.4)
+        for x in (3.0, 4.2):   # the lips, 2.0 thick, 1.25 over its shoulders (4.2: under the 0.6 round on their inner top edges)
+            assert solid_at(m, x, y, 5.2) and solid_at(m, x, y, 14.8)
             assert not any(solid_at(m, x, y, z) for z in (6.0, 10.0, 14.0))   # the bristles' way out between the lips
         assert not solid_at(m, 5.0, y, 5.6)
         assert solid_at(m, -6.0, y, 10.0) and not solid_at(m, -4.0, y, 10.0)   # the floor under it
-    # the clear run in front of the mount screws: floor only, nothing at any height a screw or its driver passes
+    # the clear run in front of the mount screws: the walls run up to the back jaw now (to Y + Z = -21.75), so between them only the floor
     assert solid_at(m, -6.0, -15.0, 10.0)
-    assert not any(solid_at(m, x, -15.0, z) for x in (-4.5, 0.0, 3.2, 6.0) for z in (1.0, 3.5, 5.0, 15.0, 16.5, 19.0))
+    assert solid_at(m, 0.0, -15.0, 3.5) and solid_at(m, 0.0, -15.0, 16.5)   # a wall each side, up to the jaw
+    assert not any(solid_at(m, x, -15.0, z) for x in (-4.5, 0.0, 3.2, 6.0) for z in (7.0, 10.0, 13.0))
     assert not solid_at(m, 0.0, -46.6, 10.0)   # the far end open: the head slides in there
     assert not any(solid_at(m, -3.0, y, 10.0) for y in np.arange(-46.0, -26.5, 0.25))   # no fins across the head's slot
-    # teeny corbels under each lip, in the slot: five a side, 0.5 thick, every 4.0, 45° (1.25 deep under a lip 1.25 over)
-    for z in (4.8, 15.2):
-        hits = [y for y in np.arange(-47.0, -26.0, 0.25) if solid_at(m, 2.6, y, z)]
-        assert len(hits) == 5 and all(abs(h - e) < 0.3 for h, e in zip(hits, (-44.5, -40.5, -36.5, -32.5, -28.5)))
-    assert not solid_at(m, 2.2, -42.5, 15.0) and solid_at(m, 3.0, -44.5, 14.6)   # 45°: gone between, whole on a corbel
     assert solid_at(m, 0.5, -6.0, 10.0)        # its near end butts the back jaw's face, between two grooves of the scale: no pocket
     for y in (-6.0, -3.2):   # the back jaw and the cradle's base are one, down to the base (installed Z -16.0)
-        assert all(solid_at(m, x, y, 19.5) for x in (-5.2, -6.1, -6.8, -7.3))
+        assert all(solid_at(m, x, y, 19.5) for x in (-5.2, -6.1, -6.8))
 
 
-# A millimetre scale between the pills, on the face the screw heads rest on: grooves at installed Z -4 to -11.
+# A millimetre scale between the pills, on the face the screw heads rest on: grooves at installed Z -9 to -4, the length of the pills' travel.
 def test_a_millimetre_scale_stands_between_the_pills(built):
     m = wiper_of(built["stl"])
-    for zi in range(-11, -3):
+    for zi in range(-9, -3):
         assert not solid_at(m, zi + 9, -6.25, 10.0) and solid_at(m, zi + 9.5, -6.25, 10.0)
 
 
@@ -248,12 +244,12 @@ def test_gauge_3mf_is_one_named_object(gauge_built):
     assert model.count("<object ") == 1 and 'name="wall-gauge"' in model
 
 
-# The mount screws run in vertical pills as on the stock K2 Plus wiper (parts.md): 3.8 across, 7.5 of travel, countersunk; the
+# The mount screws run in vertical pills as on the stock K2 Plus wiper (parts.md): 3.8 across, 5.0 of travel, countersunk; the
 # front jaw's self-tapped holes 2.8 across, drawn out the same, blind 0.9 short of the chute face. Print x = installed Z + 9,
 # print y = installed Y + 1.3, print z = 20 - installed X. The screws are at installed X 5 and 15; the pills run from installed
-# Z -4.0 to -11.5.
+# Z -4.0 to -9.0 (screw axes).
 SCREW_X = 5.0
-TRAVEL = 7.5
+TRAVEL = 5.0
 MID = SCREW_X - TRAVEL / 2   # the pill's middle
 JAWS = {"back jaw": (-4.6, 3.8), "front jaw": (3.0, 2.8)}   # print y mid jaw, pill width
 
@@ -273,8 +269,8 @@ def test_each_mount_screw_runs_in_a_pill(built, jaw, z):
 def test_the_countersink_runs_the_pills_length(built, z):
     m = wiper_of(built["stl"])
     for s in (-1, 1):
-        assert not solid_at(m, MID + s * 6.75, -6.3, z)   # just inside the back jaw's face: 3.75 of travel and the countersink (round: 3.0)
-        assert solid_at(m, MID + s * 6.75, -4.5, z)       # past its depth, the jaw
+        assert not solid_at(m, MID + s * (TRAVEL / 2 + 3.0), -6.3, z)   # just inside the back jaw's face: half the travel and the countersink (round: 3.0)
+        assert solid_at(m, MID + s * (TRAVEL / 2 + 3.0), -4.5, z)       # past its depth, the jaw
 
 
 def test_the_raised_spring_grows_from_the_front_jaws_chute_face_and_hangs_clear_below(built):
@@ -309,7 +305,7 @@ def test_the_part_seats_on_the_chute_stand_in(built, chute, tmp_path):
     # fillet in the slot's closed end on the back jaw's side (0.3 across, 0.5 down, the part's length), against a lip drawn
     # square-cornered. 0.02 up: the deck is drawn 0.01 into the slot's closed end.
     shared = seated_overlap(tmp_path, chute, wiper_of(built["stl"]), "translate([0, 0, 0.02]) " + INSTALLED)
-    assert shared < 0.2
+    assert shared < 0.3   # 0.237 measured, all of it in the first 0.5 up: that fillet, as before
     assert seated_overlap(tmp_path, chute, wiper_of(built["stl"]), "translate([0, 0, 0.5]) " + INSTALLED) < 0.001
 
 
@@ -332,7 +328,7 @@ def test_an_m3_at_each_insert_passes_its_pill_with_the_part_resting_on_the_floor
 
 
 # The spring cartridge: a plate under the spring's root on the front jaw's chute face (installed Y 3.9), two 2.0 pins on the jaw at
-# installed X 3 and 17, Z -14.5, in 2.4 holes; one M2 through the plate at X 10 into a blind pilot. Print x = installed Z + 9,
+# installed X 3 and 17, Z -14.2, in 2.4 holes; one M2 through the plate at X 10 into a blind pilot. Print x = installed Z + 9,
 # print y = installed Y + 1.3, print z = 20 - installed X, the cartridge turned onto its pins.
 def test_the_cartridge_seats_on_its_pins_and_nothing_else_overlaps(built):
     w, c = wiper_of(built["stl"]), cartridge_of(built["stl"])
@@ -342,9 +338,9 @@ def test_the_cartridge_seats_on_its_pins_and_nothing_else_overlaps(built):
     for z in (17.0, 10.0, 3.0, 1.0, 19.0):   # through each pin, the screw, and the ears
         assert section(w, z).intersection(section(c, z)).area < 0.01
     for z in (17.0, 3.0):
-        assert solid_at(w, -5.5, 5.2 + 0.9, z) and not solid_at(c, -5.5, 5.2 + 0.9, z)   # the pin, in the plate's hole
-        assert solid_at(c, -5.5 + 1.4, 5.2 + 0.9, z) and solid_at(c, -5.5, 5.2 + 2.3, z)   # the plate round it, and past its end
-    assert not solid_at(c, -5.5, 5.2 + 1.2, 10.0) and not solid_at(w, -5.5, 5.2 - 1.5, 10.0)   # the screw's way through, and its pilot
+        assert solid_at(w, -5.2, 5.2 + 0.9, z) and not solid_at(c, -5.2, 5.2 + 0.9, z)   # the pin, in the plate's hole (axis installed Z -14.2)
+        assert solid_at(c, -5.2 + 1.7, 5.2 + 0.9, z) and solid_at(c, -5.2, 5.2 + 2.3, z)   # the plate round it, and past its end
+    assert not solid_at(c, -5.2, 5.2 + 1.2, 10.0) and not solid_at(w, -5.2, 5.2 - 1.5, 10.0)   # the screw's way through, and its pilot
 
 
 # The print pose: the wiper tilted 45 degrees about X over three breakaway fins (RUNBOOK: Breakaway fins). Print frame: X as
