@@ -370,6 +370,10 @@ def test_exact_gcode_name_resolves_without_listing_the_folder(monkeypatch):
 
 
 def test_preflight_defaults_the_plate_to_epoxy_for_asa(monkeypatch, capsys):
+    import argparse
+
+    import shop.printwatch as pw
+
     monkeypatch.setattr(pw, "read_job", lambda f: ASA)
     a = argparse.Namespace(file="x.gcode", plate=None, vents=None, cfs=False, fix=False)
     assert pw.preflight(a) == 1 and "--vents" in capsys.readouterr().out and a.plate is None
