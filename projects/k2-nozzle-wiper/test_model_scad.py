@@ -94,12 +94,12 @@ def test_one_closed_body_standing_on_its_end(built):
     assert whole.is_watertight and len(whole.split()) == 6   # the wiper, the spring cartridge, its ear fin and the wiper's three fins; the wall gauge prints on its own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [20.4, 63.35, 26.0], atol=0.1)   # 20.4: cradle base (installed Z -16) to the mound's crown (4.4); 63.35: the lips' far end, cut level with the bed (Y -57.65), to the jaws' foot (7); 26: the forward wall's slot 4.0 and the gusset's 2.0 past the 20
+    assert np.allclose(m.extents, [20.4, 61.55, 26.0], atol=0.1)   # 20.4: cradle base (installed Z -16) to the mound's crown (4.4); 61.55: the lips' far end, cut level with the bed (Y -57.65), to the front jaw's chute face (3.9; the cartridge's pins that stood 1.8 past it are gone); 26: the forward wall's slot 4.0 and the gusset's 2.0 past the 20
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the cartridge's ear discs, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
     assert 6200 < m.volume < 6500  # mm3: the wiper alone (6352), its spring and ears the cartridge's; the one-piece part was 7382
-    assert 1800 < cartridge_of(built["stl"]).volume < 2000   # the cartridge: spring, ears, plate and step (1897)
+    assert 2050 < cartridge_of(built["stl"]).volume < 2250   # the cartridge: spring, ears, plate, step, arms and ledge (2147)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -327,20 +327,24 @@ def test_an_m3_at_each_insert_passes_its_pill_with_the_part_resting_on_the_floor
         assert not solid_at(m, iz + 9, iy + 1.3, 20 - ix)
 
 
-# The spring cartridge: a plate under the spring's root on the front jaw's chute face (installed Y 3.9), two 2.0 pins on the jaw at
-# installed X 3 and 17, Z -14.2, in 2.4 holes; one M2 through the plate at X 10 into a blind pilot. Print x = installed Z + 9,
-# print y = installed Y + 1.3, print z = 20 - installed X, the cartridge turned onto its pins.
-def test_the_cartridge_seats_on_its_pins_and_nothing_else_overlaps(built):
+# The spring cartridge wraps the front jaw (owner, 2026-12-03): a plate on the jaw's chute face (installed Y 3.9), an arm at each end
+# in a dovetail notch in the jaw's end (1.0 wide at the face, 2.8 at its root 1.8 in, 0.2 slip), a ledge under the jaw's foot
+# (installed Z -16). No pins, no screw. Print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X.
+def test_the_cartridge_wraps_the_front_jaw_on_two_dovetails_and_a_ledge(built):
     w, c = wiper_of(built["stl"]), cartridge_of(built["stl"])
     assert c.is_watertight and c.bounds[0][2] == pytest.approx(0, abs=1e-6) and c.extents[2] == pytest.approx(20.0, abs=0.01)
     c = c.copy()
     c.vertices = np.column_stack([59 - c.vertices[:, 0], c.vertices[:, 1] + 31.3, 20 - c.vertices[:, 2]])
-    for z in (17.0, 10.0, 3.0, 1.0, 19.0):   # through each pin, the screw, and the ears
+    for z in (19.5, 18.5, 10.0, 1.5, 0.5):   # through each arm, the middle, and the ears: nothing overlaps
         assert section(w, z).intersection(section(c, z)).area < 0.01
-    for z in (17.0, 3.0):
-        assert solid_at(w, -5.2, 5.2 + 0.9, z) and not solid_at(c, -5.2, 5.2 + 0.9, z)   # the pin, in the plate's hole (axis installed Z -14.2)
-        assert solid_at(c, -5.2 + 1.7, 5.2 + 0.9, z) and solid_at(c, -5.2, 5.2 + 2.3, z)   # the plate round it, and past its end
-    assert not solid_at(c, -5.2, 5.2 + 1.2, 10.0) and not solid_at(w, -5.2, 5.2 - 1.5, 10.0)   # the screw's way through, and its pilot
+    P = lambda X, Y, Z: (Z + 9, Y + 1.3, 20 - X)
+    for X in (1.5, 18.5):   # at each end, installed Z -14: the jaw's hook at the face, the arm behind it
+        assert solid_at(w, *P(X, 3.7, -14)) and not solid_at(c, *P(X, 3.7, -14))
+        assert solid_at(c, *P(X, 2.5, -14)) and not solid_at(w, *P(X, 2.5, -14))
+    for X in (0.3, 10.0, 19.7):   # the ledge under the jaw's foot, the jaw on it: its body, and each hook
+        assert solid_at(c, *P(X, 3.0, -17))
+    assert all(solid_at(w, *P(X, Y, -15.5)) for X, Y in ((10.0, 3.0), (1.5, 3.7), (18.5, 3.7)))
+    assert not solid_at(w, *P(10.0, 3.0, -16.5))   # nothing of the wiper below its foot: the ledge is the stop
 
 
 # The print pose: the wiper tilted 45 degrees about X over three breakaway fins (RUNBOOK: Breakaway fins). Print frame: X as

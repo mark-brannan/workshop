@@ -50,7 +50,7 @@ fin_foot = [3.0, 0.6];   // out each side, and high: 0.12 of a fin's height, cap
 fin_mid_x = 9.5;     // the middle fin's near side: under the floor's middle
 fin_end_x = [0.6, 18.4];     // the end fins' near sides: 0.6 in from the front jaw's ends, 0.9 clear of the cradle's walls
 fin_mid_ribs = [-42, -38.5, -32, -25, -18, -11, -5.5, 0.07, 2.4];   // installed Y of each rib's low end: about every 5 along the bed, closer at each end; the last two under the front jaw, the first of them at the edge it starts from
-fin_end_ribs = [-7.3, -5.2, 0.07, 2.4];   // two under each jaw, none across the lip's slot (Y -4 to 0)
+fin_end_ribs = [-7.3, -5.2, 0.07, 1.2];   // two under each jaw, none across the lip's slot (Y -4 to 0); the front jaw's second short of the arm's notch (Y 2.1)
 edge_r = 1.0;        // the round on the hard outside edges a hand meets
 part = "print";      // [print, assembly, chute, wiper, cartridge, tube, brush] assembly: as installed, with the tube and the brush it holds; chute: the stand-in alone; wiper, cartridge, tube, brush: each alone as installed, for the 3D view
 with_chute = false;  // assembly: seated on the chute stand-in
@@ -223,26 +223,33 @@ module mound() let (x1 = -front_wall_gap, x2 = x1 - gusset_run + 0.01, xe = moun
                    [for (i = [0 : nx - 1]) [T(i, ny), B(i, ny), B(i + 1, ny), T(i + 1, ny)]]));
         translate([x1, yi, zb - 1]) cube([-x1, deck_y1 + 1 - yi, deck_top - zb + 1]);   // the slot under it, up to the datum
     }
-// The spring cartridge (owner, 2026-12-01: the spring and tube holder a separate part, printed in its own orientation; a plate,
-// two pins and one screw, after the Bambu stock spring). The spring, its ears and the tube where they were on the one-piece part
-// (tag k2-nozzle-wiper-one-piece); a plate under the spring's root, against the front jaw's chute face, below the mount screws'
-// pills. Two pins on the jaw's face locate it; one M2 self-tapping screw through the plate into the jaw clamps it.
+// The spring cartridge (owner, 2026-12-01: the spring and tube holder a separate part, printed in its own orientation). The
+// spring, its ears and the tube where they were on the one-piece part (tag k2-nozzle-wiper-one-piece), on a plate against the
+// front jaw's chute face. It wraps the jaw (owner, 2026-12-03: "the spring go around that piece, as if it is the big, wide
+// dovetail"): an arm at each end slides down a dovetail notch in the jaw's end, and a ledge under the plate seats on the jaw's
+// foot, so the nozzle's push down on the tube lands on the ledge and the wipe's pull off the face on the dovetails. No screw, no
+// pins: friction holds it up. The arms lie inside the jaw's 20, flush with its ends: the forward wall stands 0.2 off the X 0 end.
 face_y = jaw_front;   // installed Y of the front jaw's chute face: 3.9
 plate_t = 2.5;        // across, from the chute face. Pencil
-plate_z = [box_z0, -12.0];   // installed Z: from near the jaw's foot (-17) up into the spring's root bar (-13.6 to -12.0). Pencil
+plate_z = [box_z0, -12.0];   // installed Z: the jaw's foot up into the spring's root bar (-13.6 to -12.0). Pencil
 step_t = 1.3;         // the step over the spring root's fillet: 0.3 to 0.8 clear of the first loop
 step_h = 2.0;         // from the plate's top, to installed Z -10
-cart_z = -14.2;       // the pins' and screw's axis: under the pills (they reach -12.9); 0.3 up from -14.5 so the plate's foot (-16.0) keeps 0.6 under the 2.4 pin holes, no sliver
-pin_x = [3, 17];      // the pins, clear of the screw at X 10
-pin_d = 2.0;          // pins on the jaw's face. Pencil
-pin_len = 1.8;        // into the plate, 0.7 short of its far face
-pin_clear = 0.4;      // the plate's holes over the pins: slip, generous (printed holes run small). Pencil
-cart_screw_x = 10;    // between the pills (X 5 and 15)
-cart_screw_d = 2.2;   // M2 clearance through the plate. Pencil: printed holes undersize, the test print says
-cart_tap_d = 1.6;     // M2 self-tapping pilot in the jaw
-cart_tap_depth = 3.0; // blind, 0.9 short of the slot face
-module cart_pins() for (x = pin_x) translate([x, face_y - 0.1, cart_z]) rotate([-90, 0, 0]) cylinder(d = pin_d, h = pin_len + 0.1, $fn = 32);
-module cart_tap() translate([cart_screw_x, face_y + 0.01, cart_z]) rotate([90, 0, 0]) cylinder(d = cart_tap_d, h = cart_tap_depth + 0.01, $fn = 24);
+dt_face = 1.0;        // the notch in each end of the jaw, along X: at the chute face (the arm's neck)
+dt_root = 2.8;        // ... and at its root, dt_depth into the jaw: 45° sides; 0.8 of jaw left beside the tap pills (X 3.6, 16.4)
+dt_depth = 1.8;       // into the jaw from the chute face: its root at Y 2.1, 2.1 of whole jaw behind it at the slot
+dt_clear = 0.2;       // slip, on every face of the notch. Pencil: generous, printed faces run fat
+ledge_t = 2.0;        // the ledge under the jaw's foot: the walls' thickness
+arm_top = deck_top - 0.3;   // the arms stop short of the deck's top: the ledge is the one stop
+function dt_notch(x0, s) = [for (p = [[-1, face_y - dt_depth], [dt_root, face_y - dt_depth], [dt_face, face_y], [dt_face - 1, face_y + 1], [-1, face_y + 1]]) [x0 + s * p[0], p[1]]];
+module dt_notches() for (e = [[0, 1], [ref_len, -1]]) translate([0, 0, box_z0 - 1]) linear_extrude(deck_top - box_z0 + 2) polygon(dt_notch(e[0], e[1]));
+module dt_arm2d() intersection() {
+    for (e = [[0, 1], [ref_len, -1]]) offset(delta = -dt_clear) polygon(dt_notch(e[0], e[1]));
+    translate([0, -10]) square([ref_len, face_y + 10 + 0.3]);   // 0.3 into the plate, so no face lies near another
+}
+module dt_arms() {   // the arms, and the ledge under the jaw's foot joining them, drawn as one section so their faces are one
+    translate([0, face_y - dt_depth + dt_clear - 0.05, box_z0 - ledge_t]) cube([ref_len, dt_depth - dt_clear + 0.06, ledge_t]);   // the ledge under the foot: 0.05 past the arms' root faces, so none is shared
+    translate([0, 0, box_z0 - 0.01]) linear_extrude(arm_top - box_z0 + 0.01) dt_arm2d();
+}
 module cartridge() difference() {
     union() {
         intersection() {   // the spring as on the one-piece part, cut at the chute face
@@ -250,12 +257,11 @@ module cartridge() difference() {
             translate([-1, face_y, -50]) cube([ref_len + 2, 50, 100]);
         }
         installed() lift() ears();
-        translate([0, face_y, plate_z[0]]) cube([ref_len, plate_t, plate_z[1] - plate_z[0]]);
+        translate([0, face_y, plate_z[0] - ledge_t]) cube([ref_len, plate_t, plate_z[1] - plate_z[0] + ledge_t]);
         translate([0, face_y, plate_z[1] - 0.01]) cube([ref_len, step_t, step_h + 0.01]);   // a step over the root's fillet, clear of the first loop
+        dt_arms();
     }
     translate([-1, face_y - 1, plate_z[1] + step_h]) cube([ref_len + 2, 1 + step_t, 4]);   // the fillet's tip above the step: cut at the chute face it was a sliver
-    for (x = pin_x) translate([x, face_y - 0.1, cart_z]) rotate([-90, 0, 0]) cylinder(d = pin_d + pin_clear, h = pin_len + 0.2, $fn = 32);   // 1.9 deep: 0.6 of skin left over its blind end, more than a line
-    translate([cart_screw_x, face_y - 0.1, cart_z]) rotate([-90, 0, 0]) cylinder(d = cart_screw_d, h = plate_t + 0.2, $fn = 24);
 }
 module below_seat() translate([-50, -80, box_z0 - 50]) cube([100, 160, 50]);   // the jaws' bottoms flush with the cradle's: the published front jaw's foot, 1 low, is cut here
 module ear_cap() translate([-1, trim_to, ear_top]) cube([ref_len + 2, 50, 20]);
@@ -317,8 +323,8 @@ module edge_rounds() let (xa = slot_x - cradle_wall_t, xb = slot_x + head_slot[0
 }
 module far_cut() level_band(c_far - 100, c_far);   // below the bed
 module wiper() union() {
-    difference() { union() { installed() core(); trough(); deck(); front_end(); cart_pins(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); cart_tap(); below_seat(); edge_rounds(); far_cut(); }
-    if (with_mound) mound();     // after the deck's trim: it stands over the deck
+    difference() { union() { installed() core(); trough(); deck(); front_end(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); dt_notches(); below_seat(); edge_rounds(); far_cut(); }
+    if (with_mound) difference() { mound(); dt_notches(); }     // after the deck's trim: it stands over the deck; the arm's notch through it
 }
 
 // Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) in its channel, bristles up.
