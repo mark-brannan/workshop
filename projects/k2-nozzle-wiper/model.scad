@@ -343,6 +343,13 @@ module dovetail_gauge() {
         translate([0, face_y + dt_clear]) square([gauge_len, web_t]);
     }
 }
+// The spring's test print: the whole spring cartridge as it prints, its ear fin, and a slice of the front jaw on its seat to slide
+// it onto. part-gauge-spring.scad.
+module spring_gauge() {
+    cube([ref_len, face_y + dt_clear + plate_t, seat_h]);   // the seat
+    translate([0, 0, seat_h - 0.01]) linear_extrude(gauge_h + 0.01) difference() { square([ref_len, face_y]); for (e = [[0, 1], [ref_len, -1]]) polygon(dt_notch(e[0], e[1])); }
+    translate([50, -30, 0]) rotate([0, -90, 0]) { cartridge(); ear_fin(); }
+}
 // Print pose: the mount and the brush cartridge as installed, feet on the bed; the spring cartridge on its end beside them.
 if (part == "assembly") { color("#b9a8e0") wiper(); color("#e0a050") cartridge(); color("#7ec8a0") brush_cartridge(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
 else if (part == "chute") chute_standin();
