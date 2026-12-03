@@ -21,3 +21,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261203t005311z
 - fin numbers table lives in RUNBOOK.md, not AGENTS.md table carries the tool's 1.0 thickness and 0.2/0.3 gap, not the first draft's 0.5-1.0 and ~0.5 'ribs' read as the touch points between fin and part Undo: move the section, or edit the table rows ([#12](https://github.com/mark-brannan/workshop/pull/12))
+
+### 20261203t012608z
+- A fin stands on a foot, a brim, or the part below it (was: a foot or a brim), on a review nit Undo: revert 59fd4bb ([#12](https://github.com/mark-brannan/workshop/pull/12#discussion_r4778593050)) ([#12](https://github.com/mark-brannan/workshop/pull/12))
