@@ -343,11 +343,10 @@ module dovetail_gauge() {
         translate([0, face_y + dt_clear]) square([gauge_len, web_t]);
     }
 }
-// The spring's test print: the whole spring cartridge as it prints, its ear fin, and a slice of the front jaw on its seat to slide
-// it onto. part-gauge-spring.scad.
+// The spring's test print: the whole spring cartridge as it prints, its ear fin, and the mount between the jaw's ends, which hooks
+// over the chute wall, to slide it onto. part-gauge-spring.scad.
 module spring_gauge() {
-    cube([ref_len, face_y + dt_clear + plate_t, seat_h]);   // the seat
-    translate([0, 0, seat_h - 0.01]) linear_extrude(gauge_h + 0.01) difference() { square([ref_len, face_y]); for (e = [[0, 1], [ref_len, -1]]) polygon(dt_notch(e[0], e[1])); }
+    translate([0, 0, -box_z0]) intersection() { wiper(); translate([0, back_y - 1, box_z0 - 1]) cube([ref_len, 20, 30]); }   // the mount between the jaw's ends: both jaws, the slot over the wall, the deck, the seat
     translate([50, -30, 0]) rotate([0, -90, 0]) { cartridge(); ear_fin(); }
 }
 // Print pose: the mount and the brush cartridge as installed, feet on the bed; the spring cartridge on its end beside them.
