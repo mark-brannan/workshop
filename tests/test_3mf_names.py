@@ -35,3 +35,31 @@ def test_missing_names_warn_and_fall_back_to_a_numbered_name(tmp_path):
     out = build_scad(tmp_path / "m.scad", tmp_path, "p_scad", render=False, threemf=True)
     assert "declare a name per part" in out["3mf_warning"] and 'name="p-1"' in objects(out["3mf"])
 
+
+
+FINNED = """// parts: bar, bar-fin
+fins = "on"; // [on, off, only]
+if (fins != "only") translate([0, 0, 10]) cube([6, 20, 4]);
+if (fins != "off") translate([2.5, 4, 0]) cube([1, 12, 10]);   // its top touches the bar's underside
+"""
+
+
+def test_fins_are_objects_of_their_own_where_they_touch_the_part(tmp_path):
+    """A fin that touches the part is not unioned into it: two bodies in the STL, two named objects in the 3MF,
+    each where the model put it."""
+    from shop.scad import split_bodies
+
+    (tmp_path / "m.scad").write_text(FINNED)
+    out = build_scad(tmp_path / "m.scad", tmp_path, "tilt_scad", render=False, threemf=True)
+    m = objects(out["3mf"])
+    assert m.count("<object ") == 2 and 'name="bar-fin"' in m and 'name="bar"' in m and "3mf_warning" not in out
+    bar, fin = split_bodies(out["stl"])   # front to back: the bar starts at y 0, the fin at y 4
+    assert fin.volume == pytest.approx(120) and bar.volume == pytest.approx(480)
+    assert fin.bounds[1][2] == pytest.approx(10) and bar.bounds[0][2] == pytest.approx(10)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["m.scad", "tilt_scad.3mf", "tilt_scad.stl"]
+
+
+def test_the_same_model_without_the_fins_variable_is_one_welded_body(tmp_path):
+    (tmp_path / "m.scad").write_text(FINNED.replace('fins = "on";', 'fins = true;').replace('"only"', "0").replace('"off"', "0"))
+    out = build_scad(tmp_path / "m.scad", tmp_path, "tilt_scad", render=False, threemf=True)
+    assert objects(out["3mf"]).count("<object ") == 1

@@ -94,3 +94,41 @@ def test_a_model_listed_twice_numbers_its_bodies(tmp_path):
     y = model(tmp_path, "y", ["a", "b"], (0, 0), (10, 0))
     names = sorted(p.name for p in lay_out([(y, (-60, 0)), (y, (60, 0))]))
     assert names == ["a", "a-2", "b", "b-2"]
+
+
+def tilted(root):
+    """A built model of a part held off the bed on a breakaway fin: a 20 x 6 x 4 bar tilted 45° about X,
+    and under it a separate fin whose top touches the bar's lowest edge. Longer in Y than X, so pack turns it."""
+    proj = root / "projects" / "tilt"
+    (proj / "out").mkdir(parents=True)
+    (proj / "model.scad").write_text('// parts: bar-fin, bar\nfins = "on";\n')
+    bar = trimesh.creation.box(extents=(6, 20, 4))
+    bar.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 4, (1, 0, 0)))
+    bar.apply_translation((0, 0, 10 - bar.bounds[0][2]))  # its lowest edge 10 up
+    fin = trimesh.creation.box(extents=(1, 12, 10)).apply_translation((0, bar.vertices[bar.vertices[:, 2].argmin()][1], 5))
+    stl = proj / "out" / "tilt_scad.stl"
+    trimesh.util.concatenate([fin, bar]).export(stl)
+    return stl
+
+
+@pytest.mark.parametrize("at", [None, (40, -30)], ids=["packed", "at"])
+def test_a_part_and_its_fins_go_to_the_bed_as_one(tmp_path, at):
+    """Separate fin bodies travel with their part: the part keeps its tilt and its height off the bed, the fin
+    stays under it, and both stay their own named objects. Packed, the pair turns together."""
+    from shop.plate import lay_out
+    from shop.scad import split_bodies
+
+    stl = tilted(tmp_path)
+    before = dict(zip(["bar-fin", "bar"], split_bodies(stl)))
+    placed = {p.name: p.mesh for p in lay_out([(stl, at), (model(tmp_path, "y", ["y"], (0, 0)), at and (-40, 30))])}
+    assert set(placed) == {"bar-fin", "bar", "y"}
+    fin, bar = placed["bar-fin"], placed["bar"]
+    assert fin.bounds[0][2] == pytest.approx(0) and bar.bounds[0][2] == pytest.approx(10)  # not dropped flat
+    assert bar.extents[2] == pytest.approx(before["bar"].extents[2])                        # still tilted
+    turned = at is None
+    assert bar.extents[:2] == pytest.approx(before["bar"].extents[:2][::-1] if turned else before["bar"].extents[:2])
+    gap = lambda a, b: np.linalg.norm(a.centroid - b.centroid)  # noqa: E731
+    assert gap(fin, bar) == pytest.approx(gap(before["bar-fin"], before["bar"]))
+    assert fin.bounds[1][2] == pytest.approx(bar.bounds[0][2])  # the fin's top still meets the bar's lowest edge
+    edge = bar.vertices[bar.vertices[:, 2].argmin()][:2]
+    assert (fin.bounds[0][:2] - 3 <= edge).all() and (edge <= fin.bounds[1][:2] + 3).all()  # and stands under it
