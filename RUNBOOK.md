@@ -84,11 +84,17 @@ prints ran on the PLA numbers.
 
 A second opinion on where fins go and how few: run that project's
 command-line tool on the bare part in its print pose, and compare its fins
-with the modelled ones. It needs Node 20.10 or later.
+with the modelled ones. `support-fins` comes from
+`scripts/install-support-fins` (once per box, Linux, Pi or Mac; it is not in
+the repo). It needs Node 20.10 or later and says how to get it if the box
+lacks it; `shop doctor` shows whether the box has the tool.
 
 ```
-node support-fins.mjs part.stl --fins-only --gap 0.3
+support-fins part.stl --fins-only --gap 0.3
 ```
+
+It writes `part-fins-only.stl` beside the part, lined up with it, or says
+"no fins, nothing written".
 
 It has no rule for tipping: a part with nothing steeper than 45° gets no
 fins from it, however it stands.
