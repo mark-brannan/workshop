@@ -44,6 +44,7 @@ for (const b of D.bodies) {
   shown.onchange = () => m.visible = shown.checked;
   see.onchange = () => ghost(m, see.checked);
   if (b.ghost) { see.checked = true; ghost(m, true); }
+  if (b.hidden) { shown.checked = false; m.visible = false; }
 }
 scene.add(new THREE.AxesHelper(Math.max(8, box.getSize(new THREE.Vector3()).length() / 8)));
 const ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true;
