@@ -227,42 +227,43 @@ module mound() let (x1 = -front_wall_gap, x2 = x1 - gusset_run + 0.01, xe = moun
 // The spring cartridge (owner, 2026-12-01: the spring and tube holder a separate part, printed in its own orientation). The
 // spring, its ears and the tube where they were on the one-piece part (tag k2-nozzle-wiper-one-piece), on a plate against the
 // front jaw's chute face. It wraps the jaw (owner, 2026-12-03: "the spring go around that piece, as if it is the big, wide
-// dovetail"): an arm at each end slides down a dovetail notch in the jaw's end, and a ledge under the plate seats on the jaw's
-// foot, so the nozzle's push down on the tube lands on the ledge and the wipe's pull off the face on the dovetails. No screw, no
-// pins: friction holds it up. The arms lie inside the jaw's 20, flush with its ends: the forward wall stands 0.2 off the X 0 end.
+// dovetail"): an arm at each end slides down a dovetail notch in the jaw's end, a web across the jaw's face ties the arms its whole
+// height, and the cartridge's rim lands on a seat across the jaw's foot, so the nozzle's push down on the tube lands on the seat and
+// the wipe's pull off the face on the dovetails. No screw, no pins: friction holds it down. 0.2 off the jaw on every face. The arms lie inside the jaw's 20, flush with its ends: the forward wall stands 0.2 off the X 0 end.
 face_y = jaw_front;   // installed Y of the front jaw's chute face: 3.9
 plate_t = 2.5;        // across, from the chute face. Pencil
-plate_z = [box_z0, -12.0];   // installed Z: the jaw's foot up into the spring's root bar (-13.6 to -12.0). Pencil
-step_t = 1.3;         // the step over the spring root's fillet: 0.3 to 0.8 clear of the first loop
-step_h = 2.0;         // from the plate's top, to installed Z -10
-dt_face = 2.9;        // the dovetail is the wall's whole end edge (owner, 2026-12-03: "let the bevel be the whole thing, the whole
-dt_root = 1.4;        // edge"): the end set in dt_face at the face the cartridge sits on, flaring to dt_root at the far face over
-                      // the wall's whole thickness; the arm wraps it, 1.2 thick at the far face. 0.7 of front jaw beside the tap pills
+plate_z = [box_z0, -12.0];   // installed Z: the jaw's foot up into the spring's root bar (-13.6 to -12.0); the front wall stands on the seat. Pencil
+dt_face = 1.4;        // the dovetail is the wall's whole end edge (owner, 2026-12-03: "let the bevel be the whole thing, the whole
+dt_root = 2.9;        // edge"): the end set in least, dt_face, at the face the cartridge sits on and most, dt_root, at the far face,
+                      // so the wall is widest where the arm passes it: the arm necks to 1.2 there and widens behind, and cannot pull
+                      // off the face. 0.7 of front jaw beside the tap pills at the slot face
 dt_clear = 0.2;       // slip, on every face of the notch. Pencil: generous, printed faces run fat
-ledge_t = 2.0;        // the ledge under the jaw's foot: the walls' thickness
-arm_top = deck_top - 0.3;   // the arms stop short of the deck's top: the ledge is the one stop
+seat_h = 2.5;         // the stop: a shelf on the mount across the jaw's foot, under the cartridge's whole rim, which lands on it. Pencil
+web_gap = 0.8;        // the web across the jaw face between the arms, its face this clear of the W. Pencil
+web_t = 6.32 - web_gap - face_y;   // 1.62: the W comes no closer than 0.2 + 6.32 (off the face by dt_clear, like all the cartridge)
+seat_top = box_z0 + seat_h;
+module seat() translate([0, 0, box_z0]) cube([ref_len, face_y + dt_clear + plate_t, seat_h]);
 function dt_notch(x0, s) = [for (p = [[-dt_clear, face_y + 1], [dt_face + (dt_face - dt_root) / face_y, face_y + 1], [dt_root, -0.01], [-dt_clear, -0.01]]) [x0 + s * p[0], p[1]]];   // the front jaw's whole 3.9, chute face to slot
-module dt_notches() for (e = [[0, 1], [ref_len, -1]]) translate([0, 0, box_z0 - 1]) linear_extrude(30) polygon(dt_notch(e[0], e[1]));   // up through the mound: the arms come down from above
+module dt_notches() for (e = [[0, 1], [ref_len, -1]]) translate([0, 0, seat_top]) linear_extrude(30) polygon(dt_notch(e[0], e[1]));   // up through the mound: the arms come down from above
 module dt_arm2d() intersection() {
     for (e = [[0, 1], [ref_len, -1]]) offset(delta = -dt_clear) polygon(dt_notch(e[0], e[1]));
     translate([0, -10]) square([ref_len, face_y + 10 + 0.3]);   // 0.3 into the plate, so no face lies near another
 }
-module dt_arms() {   // the arms, and the ledge under the jaw's foot joining them, drawn as one section so their faces are one
-    translate([0, dt_clear + 0.05, box_z0 - ledge_t]) cube([ref_len, face_y - dt_clear - 0.04, ledge_t]);   // the ledge under the foot, the arms' depth
-    translate([0, 0, box_z0 - ledge_t]) linear_extrude(arm_top - box_z0 + ledge_t) dt_arm2d();   // down through the ledge, so no face is shared
-}
+module dt_arms() translate([0, 0, seat_top]) linear_extrude(deck_top - seat_top) dt_arm2d();   // the jaw's whole height, from the seat to the deck's top
 module cartridge() difference() {
     union() {
-        intersection() {   // the spring as on the one-piece part, cut at the chute face
-            difference() { installed() lift() intersection() { spring(); translate([-1, -50, ref_front + jaw_front - 0.1]) cube([ref_len + 2, 100, 50]); } translate([-1, face_y - 0.1, deck_top]) cube([ref_len + 2, trim_to - face_y + 0.1, 10]); ear_cap(); }   // the deck's trim, on this side of the face only
-            translate([-1, face_y, -50]) cube([ref_len + 2, 50, 100]);
+        translate([0, dt_clear, 0]) {   // all of it off the jaw's face by the slip
+            intersection() {   // the spring as on the one-piece part, cut at the chute face
+                difference() { installed() lift() intersection() { spring(); translate([-1, -50, ref_front + jaw_front - 0.1]) cube([ref_len + 2, 100, 50]); } translate([-1, face_y - 0.1, deck_top]) cube([ref_len + 2, trim_to - face_y + 0.1, 10]); ear_cap(); }   // the deck's trim, on this side of the face only
+                translate([-1, face_y, -50]) cube([ref_len + 2, 50, 100]);
+            }
+            installed() lift() ears();
+            translate([0, face_y, seat_top]) cube([ref_len, plate_t, plate_z[1] - seat_top]);   // the front wall, from the seat up to the spring's root
+            translate([0, face_y, plate_z[1] - 0.01]) cube([ref_len, web_t, deck_top - plate_z[1] + 0.01]);   // the web: ties the arms the jaw's whole height
         }
-        installed() lift() ears();
-        translate([0, face_y, plate_z[0] - ledge_t]) cube([ref_len, plate_t, plate_z[1] - plate_z[0] + ledge_t]);
-        translate([0, face_y, plate_z[1] - 0.01]) cube([ref_len, step_t, step_h + 0.01]);   // a step over the root's fillet, clear of the first loop
         dt_arms();
     }
-    translate([-1, face_y - 1, plate_z[1] + step_h]) cube([ref_len + 2, 1 + step_t, 4]);   // the fillet's tip above the step: cut at the chute face it was a sliver
+    translate([-1, -50, seat_top - 50]) cube([ref_len + 2, 100, 50]);   // the spring's root bar dips 0.1 under the seat's top
 }
 module below_seat() translate([-50, -80, box_z0 - 50]) cube([100, 160, 50]);   // the jaws' bottoms flush with the cradle's: the published front jaw's foot, 1 low, is cut here
 module ear_cap() translate([-1, trim_to, ear_top]) cube([ref_len + 2, 50, 20]);
@@ -275,7 +276,7 @@ ear_fin_t = fin_t;         // two lines
 ear_fin_r = ear_r - 0.6;   // outer face: 0.6 in from the ear's free edge; the inner face 0.65 clear of the M2 hole
 ear_fin_len = 3.0;         // along the edge: 15.6 tall is 5.2 times it
 ear_fin_ribs = [-1.0, 0, 1.0];   // along the stub from its middle: three, the fewest RUNBOOK gives a fin
-ear_axis = [recess[1] - lift_in - ref_front, recess[0] + rise - ref_top];   // installed (Y, Z) of the ears' M2 axis
+ear_axis = [recess[1] - lift_in - ref_front + dt_clear, recess[0] + rise - ref_top];   // installed (Y, Z) of the ears' M2 axis
 ear_fin_h = (ref_len - ear_t + 0.02) - (ear_t - 0.02) - 2 * fin_gap;   // between the ears, less a gap at each end
 ear_fin_c = -ear_fin_r + ear_fin_t / 2;   // the stub's mid-thickness, local
 module ear_fin() translate([ear_t - 0.02 + fin_gap, ear_axis[0], ear_axis[1]]) rotate([0, 90, 0]) {   // local -u is installed +Z
@@ -296,12 +297,12 @@ module edge_rounds() {
     round_y(ref_len, deck_top, back_y - 1, deck_y1 + 1, -1, -1);     // its top edge at the X 20 end
 }
 module wiper() union() {
-    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); dt_notches(); dt_back_notches(); below_seat(); edge_rounds(); }
+    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); seat(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); dt_notches(); dt_back_notches(); below_seat(); edge_rounds(); }
     if (with_mound) difference() { mound(); dt_notches(); dt_back_notches(); }     // after the deck's trim: it stands over the deck; the arm's notch through it
 }
 
 // Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) in its channel, bristles up.
-module tube_standin() installed() lift() translate([ear_t, ref_tube[0], ref_tube[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
+module tube_standin() translate([0, dt_clear, 0]) installed() lift() translate([ear_t, ref_tube[0], ref_tube[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
 module brush_standin(l = brush_head[0]) {   // on its back, its length along X from the origin, centred on Y
     color("#33373d") translate([0, -brush_head[1] / 2, 0]) cube([l, brush_head[1], brush_head[2]]);
     color("#c9a227") translate([max(0, (l - bristles[0]) / 2), -bristles[1] / 2, brush_head[2]]) cube([min(l, bristles[0]), bristles[1], bristles[2]]);

@@ -96,12 +96,12 @@ def test_one_closed_body_standing_on_its_end(built):
     assert whole.is_watertight and len(whole.split()) == 4   # the mount, the brush cartridge, the spring cartridge and its ear fin; the gauges print on their own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [20.4, 11.71, 27.5], atol=0.1)   # 20.4: the jaws' feet (installed Z -16) to the mound's crown (4.4); 11.71: the screw wall's face (Y -7.81) to the front jaw's chute face (3.9); 27.5: the screw wall from X -6 to 21.5
+    assert np.allclose(m.extents, [20.4, 14.41, 27.5], atol=0.1)   # 20.4: the jaws' feet (installed Z -16) to the mound's crown (4.4); 14.41: the screw wall's face (Y -7.81) to the seat's chute edge (6.6); 27.5: the screw wall from X -6 to 21.5
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the cartridge's ear discs, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
-    assert 2850 < m.volume < 3050  # mm3: the mount alone (2943, both walls' ends bevelled as the dovetails); the cradle is the brush cartridge's, the spring and ears the spring cartridge's; the one-piece part was 7382
-    assert 2300 < cartridge_of(built["stl"]).volume < 2500   # the cartridge: spring, ears, plate, step, arms wrapping the jaw's whole ends, and ledge (2416)
+    assert 3020 < m.volume < 3220  # mm3: the mount alone (3119, both walls' ends bevelled as the dovetails, the seat across the front jaw's foot); the cradle is the brush cartridge's, the spring and ears the spring cartridge's; the one-piece part was 7382
+    assert 2300 < cartridge_of(built["stl"]).volume < 2500   # the cartridge: spring, ears, front wall, web, arms wrapping the jaw's whole ends
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -125,14 +125,14 @@ def test_the_spring_and_tube_holder_are_the_published_ones(built):
     r = ref.vertices[ref.vertices[:, 2] > 4.2 + 0.4]
     # every vertex past the front jaw's chute face, turned back into the published frame, is a published vertex
     m = assembled(built["stl"])
-    v = m.vertices[(m.vertices[:, 1] > 5.2 + 0.5) & (m.vertices[:, 0] > -0.99)]   # above the cartridge's plate and its step (installed Z -10)
+    v = m.vertices[(m.vertices[:, 1] > 7.02 + 0.05) & (m.vertices[:, 0] > -0.99)]   # past the web's face (installed Y 5.72), above installed Z -10
     back = unlift(v)
     back = back[~in_recess(back) & ~((back[:, 0] > 2.4) & (back[:, 0] < 17.6)) & (back[:, 1] < CAP - 0.01)]   # the ears are full discs; the spring's middle is its end section drawn through; the cap is new
     assert len(np.unique(back.round(3), axis=0)) > 700   # 760: the plate's region below installed Z -10 left out; the ears, the drawn-through middle and the capped tops taken out
     assert all(np.abs(r - p).sum(axis=1).min() < 0.01 for p in back)
     # wiper and cartridge together: the published spring and holder are still all there, above the plate's step
     back = unlift(m.vertices)
-    r = r[~in_recess(r) & ~((r[:, 0] > 2.4) & (r[:, 0] < 17.6)) & (r[:, 1] < CAP) & (r[:, 1] > -10 + 24 - RISE + 0.01) & ~((r[:, 2] < 5.53) & (r[:, 1] < -6 + 24 - RISE + 0.01))]   # nor the root fillet's tip, cut off over the step   # above the cap is gone by design
+    r = r[~in_recess(r) & ~((r[:, 0] > 2.4) & (r[:, 0] < 17.6)) & (r[:, 1] < CAP) & (r[:, 1] > -10 + 24 - RISE + 0.01) & ~(r[:, 2] < 5.85)]   # nor what the web covers   # above the cap is gone by design
     found = [np.abs(back - p).sum(axis=1).min() < 0.01 for p in r]
     assert all(found)
 
@@ -142,8 +142,8 @@ LIFT_IN = 0.02   # and drawn this far into the front jaw's chute face
 CAP = 4.8 - RISE + 24   # the ears' caps, published frame before the lift
 
 
-def unlift(v):   # print pose to the published frame, the lift taken off
-    return np.column_stack([v[:, 2], v[:, 0] + 15 - RISE, v[:, 1] - 1.0 + LIFT_IN])
+def unlift(v, off=0.2):   # print pose to the published frame, the lift taken off, and the cartridge's 0.2 off the jaw's face
+    return np.column_stack([v[:, 2], v[:, 0] + 15 - RISE, v[:, 1] - 1.0 - off + LIFT_IN])
 
 
 def in_recess(p):   # published frame: within the ears, drawn out to a 6.7 disc round the M2 hole, 2.0 thick at either end
@@ -282,7 +282,7 @@ def test_the_raised_spring_grows_from_the_front_jaws_chute_face_and_hangs_clear_
     b = assembled(built["stl"])
     for z in (1.0, 10.0, 19.0):
         # the W's root, raised 3.8 (published -17.4 to -11 at the face, now -13.6 to -7.2, its fillet -8.6 at 0.2 out), one solid with the jaw across the face
-        assert all(solid_at(b, x, 4.1 + 1.3, z) for x in (-3.8, -3.0, -1.2))   # 0.2 past the face, on the cartridge's plate and step; above installed Z -10 its tip is cut
+        assert all(solid_at(b, x, 4.3 + 1.3, z) for x in (-3.8, -3.0, -1.2))   # 0.4 past the face, in the cartridge's front wall and web
         assert not solid_at(b, -5.0, 7.0 + 1.3, z)   # under the W past the plate (installed Y 6.4): air, so nothing stops its travel
     # the tap pills stop 0.9 short of the chute face: the root stands on whole jaw there
     for z in (5.0, 15.0):
@@ -331,10 +331,10 @@ def test_an_m3_at_each_insert_passes_its_pill_with_the_part_resting_on_the_floor
         assert not solid_at(m, iz + 9, iy + 1.3, 20 - ix)
 
 
-# The spring cartridge wraps the front jaw (owner, 2026-12-03): a plate on the jaw's chute face (installed Y 3.9), an arm at each end
-# in a dovetail notch in the jaw's end (1.0 wide at the face, 2.8 at its root 1.8 in, 0.2 slip), a ledge under the jaw's foot
-# (installed Z -16). No pins, no screw. Print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X.
-def test_the_cartridge_wraps_the_front_jaw_on_two_dovetails_and_a_ledge(built):
+# The spring cartridge wraps the front jaw (owner, 2026-12-03): an arm at each end in a dovetail notch, the jaw set in 1.4 at its chute
+# face (installed Y 3.9) and 2.9 at the slot face, 0.2 slip; a web across the face; its rim on a seat across the jaw's foot (installed
+# Z -16 to -13.5). Print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X.
+def test_the_cartridge_wraps_the_front_jaw_on_two_dovetails_and_a_seat(built):
     w, c = wiper_of(built["stl"]), cartridge_of(built["stl"])
     assert c.is_watertight and c.bounds[0][2] == pytest.approx(0, abs=1e-6) and c.extents[2] == pytest.approx(20.0, abs=0.01)
     c = c.copy()
@@ -342,16 +342,26 @@ def test_the_cartridge_wraps_the_front_jaw_on_two_dovetails_and_a_ledge(built):
     for z in (19.5, 18.5, 10.0, 1.5, 0.5):   # through each arm, the middle, and the ears: nothing overlaps
         assert section(w, z).intersection(section(c, z)).area < 0.01
     P = lambda X, Y, Z: (Z + 9, Y + 1.3, 20 - X)
-    for x, s in ((0, 1), (20, -1)):   # at each end, installed Z -14: the jaw flares toward the slot and the arm wraps it
+    for x, s in ((0, 1), (20, -1)):   # at each end, installed Z -12.5: the jaw widest at its chute face, the arm necked there
         X = lambda d: x + s * d
-        assert solid_at(w, *P(X(3.5), 3.7, -14)) and not solid_at(c, *P(X(3.5), 3.7, -14))   # the jaw at the chute face
-        assert solid_at(c, *P(X(1.5), 3.7, -14)) and not solid_at(w, *P(X(1.5), 3.7, -14))   # the arm beside it
-        assert solid_at(w, *P(X(1.8), 0.5, -14)) and not solid_at(c, *P(X(1.8), 0.5, -14))   # the jaw at the slot, wider: the hook
-        assert solid_at(c, *P(X(0.8), 0.5, -14)) and not solid_at(w, *P(X(0.8), 0.5, -14))   # the arm round it
-    for X in (0.3, 10.0, 19.7):   # the ledge under the jaw's foot, the jaw on it: its body, and each hook
-        assert solid_at(c, *P(X, 3.0, -17))
-    assert all(solid_at(w, *P(X, Y, -15.5)) for X, Y in ((10.0, 3.0), (3.5, 3.7), (16.5, 3.7)))
-    assert not solid_at(w, *P(10.0, 3.0, -16.5))   # nothing of the wiper below its foot: the ledge is the stop
+        assert solid_at(w, *P(X(2.0), 3.7, -12.5)) and not solid_at(c, *P(X(2.0), 3.7, -12.5))   # the jaw at the chute face
+        assert solid_at(c, *P(X(0.6), 3.7, -12.5)) and not solid_at(w, *P(X(0.6), 3.7, -12.5))   # the arm's neck beside it
+        assert solid_at(c, *P(X(2.0), 0.5, -12.5)) and not solid_at(w, *P(X(2.0), 0.5, -12.5))   # the arm behind the neck, wider
+        assert solid_at(w, *P(X(3.2), 0.5, -12.5))   # the jaw beside it
+        assert solid_at(c, *P(X(0.6), 3.7, 2.8))     # the arm the jaw's whole height
+    assert solid_at(w, *P(10.0, 5.5, -14.5)) and not solid_at(c, *P(10.0, 5.5, -14.5))   # the seat, under the front wall
+    assert solid_at(c, *P(10.0, 5.5, -13.0)) and solid_at(c, *P(10.0, 5.0, 2.8))   # the front wall on it, and the web up to the deck's top
+    assert not solid_at(w, *P(10.0, 3.0, -16.5))   # nothing of the wiper below its foot
+
+
+@pytest.mark.parametrize("pull", [1.0, 2.0])
+def test_the_spring_cartridge_cannot_pull_off_the_jaws_face(built, pull):
+    # the bevel's direction, flipped by three agents: moved straight off the face (+Y), each arm runs into the jaw behind its neck
+    w, c = wiper_of(built["stl"]), cartridge_of(built["stl"])
+    c = c.copy()
+    c.vertices = np.column_stack([59 - c.vertices[:, 0], c.vertices[:, 1] + 31.3 + pull, 20 - c.vertices[:, 2]])
+    for z in (18.0, 2.0):   # through each arm behind its neck and the jaw beside it, installed X 2.0 and 18.0 (0.2 slip is 0.56 along Y)
+        assert section(w, z).intersection(section(c, z)).area > 0.1
 
 
 def test_the_ear_fin_is_a_two_line_stub_between_the_ears_touching_only_at_its_ribs(built):
@@ -395,3 +405,4 @@ def test_one_dovetail_gauge_for_both_cartridges(tmp_path):
     key, socket = bodies
     from shop.testing import seated_overlap
     assert seated_overlap(tmp_path, socket, key, "translate([0, 8, 2])") == pytest.approx(0, abs=0.01)   # down onto the floor
+    assert seated_overlap(tmp_path, socket, key, "translate([0, 7, 2])") > 0.1   # pulled 1.0 off the face, the key runs into the wall behind its neck
