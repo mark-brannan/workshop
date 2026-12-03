@@ -51,4 +51,5 @@ def detect() -> list[Tool]:
             Path.home() / "Applications/Autodesk Fusion.app",  # Autodesk's Mac installer default
             *_win_appdata("Autodesk/webdeploy"),
         )),
+        Tool("SupportFins", "fin second opinion", _first(which("support-fins"))),
     ]

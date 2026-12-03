@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# support-fins (https://github.com/gittrahan/support-fins, MIT) for RUNBOOK's
+# second opinion on breakaway fins: `support-fins` on PATH. One bundled
+# JavaScript file, so the same script serves Linux, a Raspberry Pi and a Mac;
+# the only thing a box must bring is Node 20.10 or later.
+#
+#   ~/.local/opt/support-fins/<version>/support-fins.mjs   the release asset
+#   ~/.local/opt/support-fins/current                      -> <version>
+#   ~/.local/bin/support-fins                              wrapper: node current/support-fins.mjs
+#
+# Idempotent. To move the pin, change VERSION and SHA256 (the asset digest:
+# gh api repos/gittrahan/support-fins/releases/tags/v<VERSION> --jq '.assets[]|.name+" "+.digest').
+set -euo pipefail
+
+VERSION=1.0.14
+SHA256=cc18eea582dc374c5a0196f2863f95146efe083432ca32ee5bb74be7b37d9706
+URL="https://github.com/gittrahan/support-fins/releases/download/v${VERSION}/support-fins.mjs"
+
+OPT="$HOME/.local/opt/support-fins"
+BIN="$HOME/.local/bin"
+
+node_hint() {
+  case "$(uname -s)" in
+    Darwin) echo "  brew install node" ;;
+    *) echo "  sudo apt install nodejs   # Ubuntu 25.04+, Debian 13 / Raspberry Pi OS trixie"
+       echo "  Ubuntu 24.04, older Debian or Pi OS: https://github.com/nodesource/distributions" ;;
+  esac
+}
+
+if ! command -v node >/dev/null; then
+  echo "install-support-fins: node not on PATH; it needs Node 20.10 or later:" >&2
+  node_hint >&2
+  exit 1
+fi
+if ! node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>20||(a==20&&b>=10)?0:1)'; then
+  echo "install-support-fins: node $(node --version) is too old; it needs 20.10 or later:" >&2
+  node_hint >&2
+  exit 1
+fi
+
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
+
+mkdir -p "$OPT" "$BIN"
+
+if [[ ! -f "$OPT/$VERSION/support-fins.mjs" ]]; then
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  curl -sSfL -o "$work/support-fins.mjs" "$URL"
+  got=$(sha256 "$work/support-fins.mjs")
+  if [[ "$got" != "$SHA256" ]]; then
+    echo "install-support-fins: checksum mismatch for v$VERSION (got $got)" >&2
+    exit 1
+  fi
+  mkdir -p "$OPT/$VERSION"
+  mv "$work/support-fins.mjs" "$OPT/$VERSION/support-fins.mjs"
+fi
+ln -sfn "$VERSION" "$OPT/current"
+
+cat >"$BIN/support-fins" <<EOF
+#!/bin/sh
+exec node "$OPT/current/support-fins.mjs" "\$@"
+EOF
+chmod +x "$BIN/support-fins"
+
+"$BIN/support-fins" --help >/dev/null
+echo "support-fins $VERSION on node $(node --version)"
+case ":$PATH:" in *":$BIN:"*) ;; *) echo "warning: $BIN is not on PATH" >&2 ;; esac
