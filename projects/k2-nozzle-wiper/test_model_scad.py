@@ -94,7 +94,7 @@ def test_one_closed_body_standing_on_its_end(built):
     assert whole.is_watertight and len(whole.split()) == 6   # the wiper, the spring cartridge, its ear fin and the wiper's three fins; the wall gauge prints on its own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [20.4, 63.65, 26.0], atol=0.1)   # 20.4: cradle base (installed Z -16) to the mound's crown (4.4); 63.65: the lips' far end, cut level with the bed (Y -57.95), to the jaws' foot (7); 26: the forward wall's slot 4.0 and the gusset's 2.0 past the 20
+    assert np.allclose(m.extents, [20.4, 63.35, 26.0], atol=0.1)   # 20.4: cradle base (installed Z -16) to the mound's crown (4.4); 63.35: the lips' far end, cut level with the bed (Y -57.65), to the jaws' foot (7); 26: the forward wall's slot 4.0 and the gusset's 2.0 past the 20
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the cartridge's ear discs, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
@@ -194,13 +194,13 @@ def test_the_tube_ears_are_whole_discs(built):
 # wall with a lip each long side, the same on both: lips as thick as the walls, 2.0, and 1.25 over each shoulder. No fins.
 def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
     m = wiper_of(built["stl"])
-    assert m.bounds[0][1] == pytest.approx(-57.95 + 1.3, abs=0.05)   # the lips' far end, cut level with the bed at 45°: the head's 40 and 0.4 of play, then the lips' top 9.8 on
+    assert m.bounds[0][1] == pytest.approx(-57.65 + 1.3, abs=0.05)   # the lips' far end, cut level with the bed at 45°: the head's 40 and 0.4 of play, then the lips' top 9.5 on (slot 7.5, owner 2026-12-03)
     for y in (-32.0, -42.0):
         assert all(solid_at(m, 0.0, y, z) for z in (3.5, 16.5))           # a wall each long side, the same on both
         assert not any(solid_at(m, 0.0, y, z) for z in (5.0, 10.0, 15.0))  # the head's slot
-        for x in (3.0, 4.2):   # the lips, 2.0 thick, 1.25 over its shoulders (4.2: under the 0.6 round on their inner top edges)
+        for x in (3.0, 4.2):   # the lips, 2.0 thick, 1.35 over its shoulders (4.2: under the 0.6 round on their inner top edges)
             assert solid_at(m, x, y, 5.2) and solid_at(m, x, y, 14.8)
-            assert not any(solid_at(m, x, y, z) for z in (6.0, 10.0, 14.0))   # the bristles' way out between the lips
+            assert not any(solid_at(m, x, y, z) for z in (6.2, 10.0, 13.8))   # the bristles' way out between the lips, 6.0 to 14.0
         assert not solid_at(m, 5.0, y, 5.6)
         assert solid_at(m, -6.0, y, 10.0) and not solid_at(m, -4.0, y, 10.0)   # the floor under it
     # the clear run in front of the mount screws: the walls run up to the back jaw now (to Y + Z = -21.75), so between them only the floor

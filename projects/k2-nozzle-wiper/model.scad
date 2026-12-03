@@ -20,9 +20,13 @@ slot_w = 4.0;        // slot over the lip. Pen (owner, 2026-12-01): the wall is 
 // lip over the head's top edges, the far end open so the head slides in; its near end butts the back jaw's face. Held by friction.
 brush_head = [40, 10.5, 7.0];   // thickness: the thinner reading, so the tips stand at least 2 over the tube either way (7.4: 2.4)
 bristles = [32, 8, 14];
-head_slot = [11.0, 7.8];   // across the head, and its thickness: room for the 7.4 reading. Width: part-gauge-brush.scad tries three
+head_slot = [10.7, 7.5];   // across the head, and its thickness (owner, 2026-12-03: 11.0 x 7.8 printed "too loose of a slip fit"; walls in). Pencil: 0.1 a side on the 10.5 width, 0.1 over the 7.4 reading
 lip_t = 2.0;         // the lip over the head's top edges: the walls' thickness (owner, 2026-12-01; was 0.8)
-lip_in = 1.25;       // over each long shoulder (owner, 2026-12-01: "increase just a little bit"; was 1.0): 0.25 short of the bristles in the 11.0 slot
+lip_in = 1.35;       // over each long shoulder (owner, 2026-12-03: "increase the lip size slightly"; was 1.25): the gap between the lips is the bristles' 8.0
+lip_chamfer = 0.5;   // 45° in the slot's two top inside corners, under the lips: it bears on the head's top long edges for friction (owner, 2026-12-03: "a very, very slight chamfer"). With the 7.4 head it presses 0.2; with a 7.0 head it just touches
+wing_h = 3.5;        // the walls flare out past the screws' countersinks at the jaw, this tall from the cradle's underside (owner, 2026-12-03: "expand out to the outside of each of the screw slots", asked at about half the cradle). Its top, Z -12.5, is just under the countersinks' foot at the pills' low end (-12.45 with the cut's 0.1 run-out): any taller covers the screw head there
+wing_x = 1.5;        // the flare's outer edges at the jaw's face, in from each end: just outside the countersinks (1.65 to 18.35), clear of the jaw's rounded corner
+wing_run = 8.0;      // how far out from the jaw's face the flare runs back into the wall. Pencil
 keeper_inset = 0;    // no pocket: the head's end butts the back jaw's flat face, clear of the screw heads; friction holds it (owner, 2026-12-01)
 base_t = 2.0;        // the cradle's floor (owner, 2026-12-01: thin everything for consistency; was 2.5)
 cradle_wall_t = 2.0; // the cradle's long walls, outside the head's slot (owner, 2026-12-01; were 4.5, out to the part's ends)
@@ -145,6 +149,15 @@ module trough(w = head_slot[0]) let (slot_x = slot_x_of(w), y1 = back_y - chan, 
         }
         translate([x0, y1 - 30, floor_z]) cube([w, chan + 30, head_slot[1]]);   // the head, run out the far end
         translate([x0 + lip_in, y1 - 30, floor_z]) cube([w - 2 * lip_in, chan + 30, 20]);   // the bristles' way out, between the lips
+    }
+    let (zt = floor_z + head_slot[1], c = lip_chamfer) intersection() {   // the chamfers under the lips, cut level with the walls
+        for (e = [[x0, 1], [x1, -1]]) translate([0, y1 - 30, 0]) rotate([-90, 0, 0]) linear_extrude(chan + 30 - 0.01)
+            polygon([[e[0] - 0.01 * e[1], -(zt + 0.01)], [e[0] + c * e[1], -(zt + 0.01)], [e[0] - 0.01 * e[1], -(zt - c)]]);
+        level_band(c_far, c_wall);
+    }
+    for (e = [[x0, wing_x, 1], [x1, ref_len - wing_x, -1]]) hull() {   // the flare: the jaw's full width at its face, the wall's at wing_run out
+        translate([min(e[0], e[1]), back_y - 0.01, box_z0 - 1]) cube([abs(e[1] - e[0]), 0.5, wing_h + 1]);   // 0.49 into the jaw, so no face is shared
+        translate([e[2] > 0 ? e[0] - cradle_wall_t : e[0], back_y - wing_run, box_z0 - 1]) cube([cradle_wall_t, 0.02, wing_h + 1]);   // 1 under the seat, trimmed with it
     }
 }
 // A millimetre scale between the pills on the face the screw heads rest on: grooves from 4 to 11 below the slot's closed end, wider at 5 and 10.
@@ -291,7 +304,7 @@ module round_z(x, y, z0, z1, sx, sy, r = edge_r) translate([x, y, z0]) linear_ex
 module round_x(y, z, x0, x1, sy, sz, r = edge_r) translate([x0, y, z]) rotate([90, 0, 90]) linear_extrude(x1 - x0) mask2(r, sy, sz);
 module edge_rounds() let (xa = slot_x - cradle_wall_t, xb = slot_x + head_slot[0] + cradle_wall_t, ya = c_far - cradle_top - 1, xf = -front_wall_gap - gusset_run) {
     for (s = [[xa, 1], [xb, -1]]) {   // the cradle's long outside edges, top and bottom, and the lips' inner top edges
-        round_y(s[0], box_z0, ya, back_y - 0.01, s[1], 1);
+        round_y(s[0], box_z0, ya, back_y - wing_run, s[1], 1);   // up to the flare
         round_y(s[0], cradle_top, ya, back_y - 0.01, s[1], -1);
     }
     round_y(slot_x + lip_in, cradle_top, ya, back_y - 0.01, -1, -1, 0.6);
