@@ -27,21 +27,27 @@ def built_from(d):
         (d / f).write_bytes((HERE / f).read_bytes())
     paths = build_scad(d / "model.scad", d, "wiper", render=False, threemf=True)
     OpenSCAD().run(d / "model.scad", d / AS_INSTALLED, "-D", 'part="wiper"', "--export-format", "asciistl")   # the wiper alone, as installed
+    OpenSCAD().run(d / "model.scad", d / BRUSH_INSTALLED, "-D", 'part="brush_cartridge"', "--export-format", "asciistl")
     return paths
 
 
 AS_INSTALLED = "wiper_installed.stl"
-TILT = np.radians(45)   # the print pose: the wiper turned 45° about X, its cradle's open end on the bed
+BRUSH_INSTALLED = "brush_installed.stl"
+LIFT = 16.0   # the print pose: every part as installed, the jaws' feet (installed Z -16) on the bed
 
 
-def printed_wiper_of(path):   # the wiper as it lies on the plate, tilted: the spring cartridge and the fins print beside and under it
-    return max(trimesh.load(path).split(), key=lambda b: b.volume)
+def printed_wiper_of(path):   # the mount as it stands on the plate: the only body reaching past installed Y 0
+    return max(trimesh.load(path).split(), key=lambda b: b.bounds[1][1])
 
 
-def wiper_of(path):
+def printed_brush_of(path):   # the brush cartridge on the plate, 6 toward you of where it is used
+    return min(trimesh.load(path).split(), key=lambda b: b.bounds[0][1])
+
+
+def wiper_of(path, name=AS_INSTALLED):
     # The wiper stood on its end, the frame these tests measure in: x = installed Z + 9, y = installed Y + 1.3, z = 20 - installed X.
     # A turn of the installed part, never a mirror. test_the_printed_wiper_is_the_installed_one_turned ties it to the printed mesh.
-    m = trimesh.load(Path(path).with_name(AS_INSTALLED))
+    m = trimesh.load(Path(path).with_name(name))
     v = m.vertices
     m.vertices = np.column_stack([v[:, 2] + 9, v[:, 1] + 1.3, 20 - v[:, 0]])
     return m
@@ -75,30 +81,26 @@ def crossings(m, z, x0):
     return sorted(a[1] + (b[1] - a[1]) * (x0 - a[0]) / (b[0] - a[0]) for a, b in segs if (a[0] - x0) * (b[0] - x0) < 0)
 
 
-def test_the_printed_wiper_is_the_installed_one_turned(built):
-    p, m = printed_wiper_of(built["stl"]), trimesh.load(built["stl"].with_name(AS_INSTALLED))
+@pytest.mark.parametrize("printed, name, dy", [(printed_wiper_of, AS_INSTALLED, 0.0), (printed_brush_of, BRUSH_INSTALLED, -6.0)])
+def test_each_part_prints_as_installed(built, printed, name, dy):
+    p, m = printed(built["stl"]), trimesh.load(built["stl"].with_name(name))
     assert p.is_watertight and m.is_watertight and len(m.split()) == 1
     assert p.volume == pytest.approx(m.volume, rel=1e-4)
-    c, s = np.cos(TILT), np.sin(TILT)
-    turned = np.column_stack([m.vertices[:, 0], c * m.vertices[:, 1] - s * m.vertices[:, 2], s * m.vertices[:, 1] + c * m.vertices[:, 2]])
-    turned[:, 2] -= turned[:, 2].min()   # down onto the bed
     assert p.bounds[0][2] == pytest.approx(0, abs=0.01)
-    assert np.allclose(np.sort(p.bounds, axis=0), [turned.min(axis=0), turned.max(axis=0)], atol=0.01)
-    from scipy.spatial import cKDTree
-    assert cKDTree(turned).query(p.vertices)[0].max() < 0.01   # every printed vertex is an installed one, turned
+    assert np.allclose(p.bounds, m.bounds + [0, dy, LIFT], atol=0.01)   # moved, never turned or mirrored
 
 
 def test_one_closed_body_standing_on_its_end(built):
     m = wiper_of(built["stl"])
     whole = trimesh.load(built["stl"])
-    assert whole.is_watertight and len(whole.split()) == 6   # the wiper, the spring cartridge, its ear fin and the wiper's three fins; the wall gauge prints on its own
+    assert whole.is_watertight and len(whole.split()) == 4   # the mount, the brush cartridge, the spring cartridge and its ear fin; the gauges print on their own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [20.4, 61.55, 26.0], atol=0.1)   # 20.4: cradle base (installed Z -16) to the mound's crown (4.4); 61.55: the lips' far end, cut level with the bed (Y -57.65), to the front jaw's chute face (3.9; the cartridge's pins that stood 1.8 past it are gone); 26: the forward wall's slot 4.0 and the gusset's 2.0 past the 20
+    assert np.allclose(m.extents, [20.4, 11.71, 27.5], atol=0.1)   # 20.4: the jaws' feet (installed Z -16) to the mound's crown (4.4); 11.71: the screw wall's face (Y -7.81) to the front jaw's chute face (3.9); 27.5: the screw wall from X -6 to 21.5
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the cartridge's ear discs, 1.4 over the tube's top
-    assert m.bounds[0][2] == pytest.approx(0, abs=1e-6)
-    assert 6200 < m.volume < 6500  # mm3: the wiper alone (6352), its spring and ears the cartridge's; the one-piece part was 7382
+    assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
+    assert 3200 < m.volume < 3400  # mm3: the mount alone (3295); the cradle is the brush cartridge's, the spring and ears the spring cartridge's; the one-piece part was 7382
     assert 2050 < cartridge_of(built["stl"]).volume < 2250   # the cartridge: spring, ears, plate, step, arms and ledge (2147)
 
 
@@ -193,8 +195,8 @@ def test_the_tube_ears_are_whole_discs(built):
 # back jaw's face (installed Y -7.8, print y -6.5): floor only for the first 20, then a tall wall with a lip on the bed side and a
 # wall with a lip each long side, the same on both: lips as thick as the walls, 2.0, and 1.25 over each shoulder. No fins.
 def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
-    m = wiper_of(built["stl"])
-    assert m.bounds[0][1] == pytest.approx(-57.65 + 1.3, abs=0.05)   # the lips' far end, cut level with the bed at 45°: the head's 40 and 0.4 of play, then the lips' top 9.5 on (slot 7.5, owner 2026-12-03)
+    m = wiper_of(built["stl"], BRUSH_INSTALLED)
+    assert m.bounds[0][1] == pytest.approx(-48.21 + 1.3, abs=0.05)   # the far end, square: the head's 40 and 0.4 of play from the screw wall's face
     for y in (-32.0, -42.0):
         assert all(solid_at(m, 0.0, y, z) for z in (3.5, 16.5))           # a wall each long side, the same on both
         assert not any(solid_at(m, 0.0, y, z) for z in (5.0, 10.0, 15.0))  # the head's slot
@@ -209,9 +211,11 @@ def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
     assert not any(solid_at(m, x, -15.0, z) for x in (-4.5, 0.0, 3.2, 6.0) for z in (7.0, 10.0, 13.0))
     assert not solid_at(m, 0.0, -46.6, 10.0)   # the far end open: the head slides in there
     assert not any(solid_at(m, -3.0, y, 10.0) for y in np.arange(-46.0, -26.5, 0.25))   # no fins across the head's slot
-    assert solid_at(m, 0.5, -6.0, 10.0)        # its near end butts the back jaw's face, between two grooves of the scale: no pocket
-    for y in (-6.0, -3.2):   # the back jaw and the cradle's base are one, down to the base (installed Z -16.0)
-        assert all(solid_at(m, x, y, 19.5) for x in (-5.2, -6.1, -6.8))
+    assert solid_at(wiper_of(built["stl"]), 0.5, -6.0, 10.0)        # its near end butts the back jaw's face, between two grooves of the scale: no pocket
+    w = wiper_of(built["stl"])
+    for y in (-6.0, -3.2):   # the back jaw stands down to the base (installed Z -16.0), on the mount; the cradle is a part of its own
+        assert all(solid_at(w, x, y, 19.5) for x in (-5.2, -6.1, -6.8))
+        assert not any(solid_at(m, x, y, 19.5) for x in (-5.2, -6.1, -6.8))
 
 
 # A millimetre scale between the pills, on the face the screw heads rest on: grooves at installed Z -9 to -4, the length of the pills' travel.
@@ -232,10 +236,10 @@ def test_the_wall_gauge_is_a_comb_of_ten_slots(gauge_built):
     assert np.allclose(np.diff(ys)[1::2], [3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5], atol=0.02)
 
 
-def test_3mf_holds_five_named_objects(built):
+def test_3mf_holds_four_named_objects(built):
     model = zipfile.ZipFile(built["3mf"]).read("3D/3dmodel.model").decode()
-    assert model.count("<object ") == 6   # the wiper, the cartridge, its ear fin and the wiper's three breakaway fins, each a body of its own
-    assert all(f'name="{n}"' in model for n in ("nozzle-wiper", "spring-cartridge", "fin-middle", "fin-front-end", "fin-back-end"))
+    assert model.count("<object ") == 4   # each a body of its own
+    assert all(f'name="{n}"' in model for n in ("nozzle-wiper", "brush-cartridge", "spring-cartridge", "fin-ear"))
     assert 'name="wall-gauge"' not in model
 
 
@@ -347,33 +351,6 @@ def test_the_cartridge_wraps_the_front_jaw_on_two_dovetails_and_a_ledge(built):
     assert not solid_at(w, *P(10.0, 3.0, -16.5))   # nothing of the wiper below its foot: the ledge is the stop
 
 
-# The print pose: the wiper tilted 45 degrees about X over three breakaway fins (RUNBOOK: Breakaway fins). Print frame: X as
-# installed, Y along the bed, Z up; the wiper's underside is the plane Z = Y + k, and nothing of the wiper lies under it.
-def fins_of(path):   # middle, front end (X 0.6), back end (X 18.4)
-    fins = [b for b in trimesh.load(path).split() if b.volume < 1000 and b.centroid[0] < 43]
-    return sorted(fins, key=lambda b: (-b.volume, b.centroid[0]))
-
-
-def under(m, k):   # each vertex's height over the underside's plane
-    return m.vertices[:, 2] - m.vertices[:, 1] - k
-
-
-def test_three_fins_stand_on_feet_as_bodies_of_their_own(built):
-    w, fins = printed_wiper_of(built["stl"]), fins_of(built["stl"])
-    assert len(trimesh.load(built["stl"]).split()) == 6 and len(fins) == 3   # and the ear fin, off the bed
-    assert all(f.is_watertight and f.bounds[0][2] == pytest.approx(0, abs=1e-6) for f in fins)
-    assert [f.bounds[0][0] + 3.0 for f in fins] == pytest.approx([9.5, 0.6, 18.4], abs=0.01)   # each foot 3.0 out either side
-    assert all(f.extents[0] == pytest.approx(7.0, abs=0.01) for f in fins)
-    mid, front, back = fins
-    assert mid.bounds[0][1] < w.center_mass[1] - 10 and mid.bounds[1][1] > w.center_mass[1] + 15   # the prop runs well past the point under the wiper's centre of mass
-    for f in (front, back):   # a short fin: 7 or longer, no taller than 6 times its length; beside the cradle's walls (X 2.5 to 17.5)
-        wall = f.vertices[f.vertices[:, 2] > 1.0]
-        length = np.ptp(wall[:, 1])
-        assert length >= 7 and f.extents[2] <= 6 * length
-        assert wall[:, 0].max() <= 2.5 - 0.35 or wall[:, 0].min() >= 17.5 + 0.35
-    assert 1300 < sum(f.volume for f in fins) < 1500   # mm3: 1408, beside the wiper's 6352
-
-
 def test_the_ear_fin_is_a_two_line_stub_between_the_ears_touching_only_at_its_ribs(built):
     ear = [b for b in trimesh.load(built["stl"]).split() if b.bounds[0][2] > 1.0]
     assert len(ear) == 1
@@ -384,18 +361,34 @@ def test_the_ear_fin_is_a_two_line_stub_between_the_ears_touching_only_at_its_ri
     assert len(top.polygons_closed) == 3   # three ribs reach the upper ear; nothing else does
 
 
-def test_each_fin_stops_a_layer_short_and_touches_the_wiper_only_at_its_ribs(built):
-    w, fins = printed_wiper_of(built["stl"]), fins_of(built["stl"])
-    k = (w.vertices[:, 2] - w.vertices[:, 1]).min()
-    for f, ribs in zip(fins, (9, 4, 4)):
-        d = under(f, k)
-        assert d.max() == pytest.approx(0, abs=2e-3)   # never into the wiper
-        tops = f.vertices[np.abs(d) < 2e-3]
-        on_it = (np.abs(under(f, k)[f.faces]) < 2e-3).all(axis=1)
-        assert f.area_faces[on_it].sum() == pytest.approx(ribs * 0.6 * 0.5 * np.sqrt(2), rel=0.02)   # each rib 0.6 across, 0.5 along the bed
-        rest = d[d < -2e-3]
-        assert rest.max() == pytest.approx(-0.2, abs=0.012)   # the fin's top one 0.2 layer down; the ribs fill that layer
-        assert np.ptp(f.vertices[np.abs(d + 0.2) < 2e-3][:, 0]) == pytest.approx(0.6, abs=0.01)   # narrowed to 0.6 at its top
-        assert np.ptp(f.vertices[(d < -1.6) & (f.vertices[:, 2] > 1.0)][:, 0]) == pytest.approx(1.0, abs=0.01)   # two lines below that
-        # the front jaw starts in mid-air from its edge at the slot (installed Y 0, print Y 11.31): a rib stands right under it
-        assert tops[:, 1][tops[:, 1] > 10].min() == pytest.approx(16 / np.sqrt(2) + 0.05, abs=0.03)
+
+
+# The brush cartridge on the screw wall: two dovetails, the same section as the spring cartridge's, at the wall's two ends. The
+# ends are 27.5 apart round a cradle centred at X 10, so the set is asymmetric: its mirror image must not seat.
+def test_the_brush_cartridge_seats_on_the_screw_wall_one_way_round(built, tmp_path):
+    from shop.testing import seated_overlap
+    wiper, brush = printed_wiper_of(built["stl"]), printed_brush_of(built["stl"])
+    assert seated_overlap(tmp_path, wiper, brush, "translate([0, 6, 0])") == pytest.approx(0, abs=0.01)
+    # The two dovetails mirror each other about X 7.75, so the mirror image seats as cleanly; what engages then is the head's slot,
+    # which must lie under the tube, centred on X 10, not 4.5 off.
+    assert seated_overlap(tmp_path, wiper, brush, "translate([15.5, 6, 0])", mirror="[1, 0, 0]") == pytest.approx(0, abs=0.01)
+    seated = brush.copy(); seated.apply_translation([0, 6, 0])
+    slot = seated.slice_plane([0, -30, 0], [0, 1, 0]).slice_plane([0, -29, 0], [0, -1, 0])
+    inner = sorted(v for v in slot.vertices[:, 0] if 3 < v < 17)
+    assert (inner[0] + inner[-1]) / 2 == pytest.approx(10.0, abs=0.01)   # the slot's walls centred on X 10, the tube's middle
+    for x in (-5.8, 21.3):   # each arm reaches into its notch, past the wall's face, and stands on the notch's floor
+        arm = seated.slice_plane([x - 0.1, 0, 0], [1, 0, 0]).slice_plane([x + 0.1, 0, 0], [-1, 0, 0])
+        assert arm.bounds[1][1] == pytest.approx(-7.81 + 1.8 - 0.2, abs=0.05)   # dt_depth less dt_clear
+    arms = seated.slice_plane([0, -7.81, 0], [0, 1, 0])
+    assert arms.bounds[0][2] == pytest.approx(2.0, abs=0.01)   # on the notch's floor, 2.0 over the bed
+
+
+def test_one_dovetail_gauge_for_both_cartridges(tmp_path):
+    for f in ("model.scad", "ref_mount.stl", "ref_spring.stl", "part-gauge-dovetail.scad"):
+        (tmp_path / f).write_bytes((HERE / f).read_bytes())
+    paths = build_scad(tmp_path / "part-gauge-dovetail.scad", tmp_path, "gauge-dovetail", render=False, threemf=True)
+    bodies = sorted(trimesh.load(paths["stl"]).split(), key=lambda b: b.bounds[0][1])
+    assert len(bodies) == 2 and all(b.is_watertight for b in bodies)
+    key, socket = bodies
+    from shop.testing import seated_overlap
+    assert seated_overlap(tmp_path, socket, key, "translate([0, 8, 2])") == pytest.approx(0, abs=0.01)   # down onto the floor

@@ -39,6 +39,7 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 | Tube height | sprung against the nozzle, set by touch | top 5.0 resting on the lip (`nozzle_z` 4.5 + `tube_press` 0.5), the published 1.2 raised 3.8; 6.0 more up the screws' pills | the travel and the spring take it |
 | Spring's give | published: "initially quite strong", softens after a few prints, 150 hours in PETG; no number | legs 1.45 thick, as published | too stiff: the reserve spring; a reprint |
 | Brush head in its channel | friction: a light press at the head's two top long edges, by design (owner, 2026-12-03: 11.0 x 7.8 printed "too loose of a slip fit") | slot 10.7 x 7.5 for a 10.5 x 7.0 to 7.4 head: 0.1 a side, 0.1 to 0.5 over; a 0.5 chamfer at 45° under each lip presses a 7.4 head's edges 0.2 and just meets a 7.0 one; lips 1.35 over, the gap between them the bristles' 8.0. Pencil | loose: a shim. Tight: the head will not slide in, a reprint; the chamfer is the first thing to shave |
+| Brush cartridge on the screw wall | slip, down a dovetail at each end, onto a floor | the spring cartridge's section, 0.2 on every face (`dt_clear`, pencil); the arms stand on the notch floors, the ears 0.2 off the face | tight: it will not slide, the gauge says first. Loose: it rocks; friction and the nozzle's push are all that hold it down |
 | Bristle tips | 2.0 above the tube's top, 3.9 above the deck (owner: "at LEAST 2mm higher" than the tube's top); they ride up with the part | head 7.4 + bristles 14 (owner, both ~) | low: shim under the head. High: trim the bristles |
 | Front jaw's top edge | published; stands 1.3 above the slot's closed end, 3.7 under the tube's top | on the wipe line between tube and brush | nothing: the nozzle clears it |
 | Room past the lip | "there is depth" (owner) | channel floor 14.4 below the slot's closed end; the channel ends 27.8 back from the lip's front face, the uncut brush 48; room back along the wipe unmeasured | under 48: cut the head, the easy cut. Under 28: a reprint with a shorter channel |
@@ -299,7 +300,8 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
 ## Print
 
 - Sliced 2026-12-01 in ASA with the saved K2 Plus settings (0.20 Strength, borrowed from k2-spool-holder-mount): 52 min, 10.8 g, wiper and wall gauge together (the 7.0 slot's part, as printed: 54 min, 11.1 g). The published part was run in PETG at 100 % infill.
-- The wiper prints tilted 45° about the lip's line, the cradle's open end on the bed and the chute end up (owner, 2026-12-02), over three breakaway fins, bodies of their own in the 3MF (Supports, below; the two welded full-length fins of earlier that day are gone). Every face of the wiper then leans 45° or better, so nothing else is held up. Tall on a narrow foot (49.5 on 103 mm², the fins no longer counted in it): a full outer brim. The cradle's ends are cut level with the bed: at the open end through the head's far bottom corner, the lips running on past it to the bed; at the jaw end from the floor at the back jaw's face (owner: "bring the wall end up all the way, close to the jaws"). The walls then stand in the mount screws' line from 5 mm off the back jaw's face at the pills' low end (10 at the high end): the screws go in before the brush, with a short driver. The spring cartridge still prints on its end.
+- Three parts and a fin (owner, 2026-12-03: the tilted print's fins went to spaghetti and the jaw end printed rough; "model it and just try it"). The mount and the brush cartridge print as installed, feet on the bed: the mount's deck is a 4.0 bridge over the lip's slot and the mound's ceiling a 4.0 bridge over the forward wall's slot (`shop build` flags both, rung 1, unprinted); the brush cartridge's lips overhang 0.85 past their chamfers. The spring cartridge prints on its end, its ear fin beside it. The tilted pose and its three fins are gone; they are in git before this change.
+- The brush cartridge (owner, 2026-12-03: "a reverse dovetail ... wrapping its arms around", as the spring cartridge does; tool-less): the cradle, two full-height ears flaring out to the screw wall's ends, and an arm at each end in a dovetail notch in the wall's outer face, the spring's section (`dt_*`) turned to face out. It slides down from above and stands on a 2.0 floor left under each notch: the nozzle's push down lands there, the wipe's pull and the brush's lean on the dovetails. Off, the screws are in the open. The screw wall is carried 1.5 past X 20 so the notch there leaves 1.8 beside the pill (pencil: the room beside the chute is unread). One gauge proves both cartridges' dovetail: `part-gauge-dovetail.scad`, a socket and a key.
 - Overhangs: the published part's tube ears exist only at each end, so the upper one starts in mid-air (the W spring's inner
   hairpin and the deck over the slot run the full length here, so they need none). It prints bare, with no support under it
   (owner, 2026-12-01, in The test fit on the chute): a flat shelf 2.0 thick, about 3.4 out from the wall behind the tube and
@@ -314,36 +316,14 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
 - Hardware: two M3 countersunk machine screws for the chute's inserts, x 6 (x 8 if the inserts run deep); the stock button heads would stand proud under the brush. Two M2 x 8 self-tapping or one M2 x 20 for the tube. The cartridge needs none.
 - 7.4 cm3 with the lips 2.0 thick and 1.25 over, the fins gone and the mound tapered over the screw wall (owner, 2026-12-01). 7.5 cm3 with the cradle's walls, its floor and the gusset all 2.0 (owner, 2026-12-01: thin everything for consistency; were 4.5, 2.5 and 3.8). The cradle is now 15.0 wide, centred on the head's slot, so in print its bed-side wall stands 2.5 off the bed on the back jaw: `shop build` flags a 40.4 flat overhang there, left while the print orientation is reworked (owner). 9.5 cm3 with the gusset from the deck's edge to the screw wall's bottom (9.0 with the deck at the main edge, the slotted front end and its mound; 8.5 with the 2.0 deck and the 3 x 3 gusset; 8.0 before that), fins included; the part as used 7.8 (7.9 with the spring at the published height; 8.2 with a keeper bar standing proud of the jaw; 7.9 with one wall and a rail; 6.2 with the brush across the wipe in a boxed trough; the published part: 4.3).
 
-## Supports, by the fin rules (owner, 2026-12-02: redo by the repo's rules and tools; more adjusting expected)
+## Supports
 
-Every number is RUNBOOK "Breakaway fins", pencil, borrowed, not yet printed here. Print frame: X as installed, Y along the bed.
-
-What the tilted pose leaves to hold, and the rung each got (AGENTS.md, Conventions):
-
-| What | Rung | Why |
-|---|---|---|
-| The whole underside, leaning at exactly 45° | 1, nothing | 45° is not an overhang |
-| The lean itself: the wiper's centre of mass is 16 past its foot | 3, one fin | `fin-middle`, from the bed to the front jaw, under the floor's middle |
-| The front jaw: it starts in mid-air from its bottom edge at the slot, 20 long, 32.6 up | 3, three fins | one 0.6 in from each end and the middle one: 7.9 bare between them. Two would leave 16.8, past the 12 a span is left bare |
-| The screw wall past the front end, X -6 to 0: its bottom edge starts 6.6 out from the nearest fin | 1, nothing | weighed: a corner nobody mates against; a fourth fin, 27 tall, for one edge. The first to add if it curls |
-| The back jaw's bottom edge outside the floor, X 17.5 to 20 | 1, nothing | 2.5; `fin-back-end` passes under it anyway |
-| The cartridge's upper tube ear | 3, one fin | `fin-ear`: a 1.0 x 3.0 stub, narrowed to 0.6 at its top, on the lower ear at the ear's free edge, three ribs under the upper (owner, 2026-12-03: the one-line 0.5 stub too thin, "~1mm"; a half-ring too big; was bare 2026-12-01 after thick supports could not be got out) |
-
-| | `fin-middle` | `fin-front-end`, `fin-back-end` |
-|---|---|---|
-| At X | 9.5 to 10.5 | 0.6 to 1.6, 18.4 to 19.4: beside the cradle, 0.9 clear of its walls |
-| Along the bed | 33.0, a triangle under the whole underside | 9.4, under the two jaws only |
-| Tall | 34.8 | 34.8: 3.7 times its length (6 allowed) |
-| Ribs | 9: about every 5, closer at each end, two under the front jaw | 4: two under each jaw |
-| Volume | 0.73 cm3 | 0.34 cm3 each |
-
-Each: 1.0 thick, narrowed to 0.6 over its last 1.5; its top 0.2, one layer, under the underside; ribs 0.5 along the bed and 0.6 across, one layer tall, none across the lip's slot, one right at the edge the front jaw starts from; a foot 0.6 high, 3.0 out each side. Fins 1.41 cm3 beside the wiper's 6.35; they touch it on 7.2 mm2 in all. Print at 0.2 layers: a rib is one layer.
-
-Not done: no slice, no print, and RUNBOOK's second opinion (the support-fins tool) is not on this box and was not run. `shop build` still says each body may tip (it reads each alone): the wiper 49.5 on 103 mm2, each fin 34.8 on its 7.0 foot. Brim on all.
+Only the spring cartridge's ear fin is left; the wiper's three fins and the tilted pose they held up went with the split (owner, 2026-12-03). Their numbers are in git history, the commit before the brush cartridge.
 
 ## Files
 
-- `out/k2-nozzle-wiper_scad.3mf`: five objects: `nozzle-wiper`, `spring-cartridge`, and the wiper's fins `fin-middle`, `fin-front-end`, `fin-back-end`.
+- `out/k2-nozzle-wiper_scad.3mf`: four objects: `nozzle-wiper`, `brush-cartridge`, `spring-cartridge`, `fin-ear`.
+- `out/k2-nozzle-wiper_gauge-dovetail.3mf`: `dovetail-socket` and `dovetail-key`, the one dovetail both cartridges ride on. Prints first.
 - `out/k2-nozzle-wiper_gauge-wall.3mf`: the wall gauge alone, from `part-gauge-wall.scad` (owner, 2026-12-01: its own model, off the main part's views).
 
 ## Datum session, 2026-12-01 (in progress)
