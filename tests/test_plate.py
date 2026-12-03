@@ -101,7 +101,7 @@ def tilted(root):
     and under it a separate fin whose top touches the bar's lowest edge. Longer in Y than X, so pack turns it."""
     proj = root / "projects" / "tilt"
     (proj / "out").mkdir(parents=True)
-    (proj / "model.scad").write_text('// parts: bar-fin, bar\nfins = "on";\n')
+    (proj / "model.scad").write_text('// parts: bar-fin, bar\nbreakaway_fins = "on";\n')
     bar = trimesh.creation.box(extents=(6, 20, 4))
     bar.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 4, (1, 0, 0)))
     bar.apply_translation((0, 0, 10 - bar.bounds[0][2]))  # its lowest edge 10 up

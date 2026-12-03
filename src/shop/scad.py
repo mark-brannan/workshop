@@ -174,9 +174,9 @@ def has_mode_variable(scad_path: Path) -> bool:
     return re.search(r'^\s*mode\s*=\s*"', scad_path.read_text(), re.M) is not None
 
 
-def has_fins_variable(scad_path: Path) -> bool:
-    """The model has breakaway fins it can leave out or draw alone: a top-level ``fins = "on"; // [on, off, only]``."""
-    return re.search(r'^\s*fins\s*=\s*"', scad_path.read_text(), re.M) is not None
+def has_breakaway_fins_variable(scad_path: Path) -> bool:
+    """The model has breakaway fins it can leave out or draw alone: a top-level ``breakaway_fins = "on"; // [on, off, only]``."""
+    return re.search(r'^\s*breakaway_fins\s*=\s*"', scad_path.read_text(), re.M) is not None
 
 
 def export_apart(osc: OpenSCAD, scad_path: Path, stl: Path, *args: str) -> int:
@@ -188,7 +188,7 @@ def export_apart(osc: OpenSCAD, scad_path: Path, stl: Path, *args: str) -> int:
     try:
         for value in ("off", "only"):
             tmp = stl.with_name(f"{stl.stem}.fins-{value}.stl")
-            osc.run(scad_path, tmp, *args, "-D", f'fins="{value}"')
+            osc.run(scad_path, tmp, *args, "-D", f'breakaway_fins="{value}"')
             halves.append(trimesh.load(tmp, force="mesh"))
     finally:
         for value in ("off", "only"):
@@ -241,8 +241,8 @@ def build_scad(scad_path: Path | str, outdir: Path | str, name: str, two_d: bool
     (see ``finish_dxf``).
 
     For a 2D model that exposes ``mode = "2d"`` the STL is the extruded form
-    (``-D mode="3d"``). A model with a top-level ``fins = "on"`` is exported twice, ``-D fins="off"`` and
-    ``-D fins="only"``, and the two laid together without a union: its fins are bodies of their own in the STL
+    (``-D mode="3d"``). A model with a top-level ``breakaway_fins = "on"`` is exported twice, ``-D breakaway_fins="off"`` and
+    ``-D breakaway_fins="only"``, and the two laid together without a union: its fins are bodies of their own in the STL
     and objects of their own in the 3MF, named on the ``// parts:`` line like any body. Returns format -> path,
     plus ``times`` (seconds) and
     ``version``; render failures are recorded under ``render_error``.
@@ -262,7 +262,7 @@ def build_scad(scad_path: Path | str, outdir: Path | str, name: str, two_d: bool
     apart = None  # bodies in a model exported with its fins apart
     if not two_d or three_d:
         stl = outdir / f"{name}.stl"
-        if has_fins_variable(scad_path):
+        if has_breakaway_fins_variable(scad_path):
             apart = export_apart(osc, scad_path, stl, *three_d)
         else:
             osc.run(scad_path, stl, *three_d)

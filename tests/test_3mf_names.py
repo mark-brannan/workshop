@@ -38,9 +38,9 @@ def test_missing_names_warn_and_fall_back_to_a_numbered_name(tmp_path):
 
 
 FINNED = """// parts: bar, bar-fin
-fins = "on"; // [on, off, only]
-if (fins != "only") translate([0, 0, 10]) cube([6, 20, 4]);
-if (fins != "off") translate([2.5, 4, 0]) cube([1, 12, 10]);   // its top touches the bar's underside
+breakaway_fins = "on"; // [on, off, only]
+if (breakaway_fins != "only") translate([0, 0, 10]) cube([6, 20, 4]);
+if (breakaway_fins != "off") translate([2.5, 4, 0]) cube([1, 12, 10]);   // its top touches the bar's underside
 """
 
 
@@ -59,7 +59,7 @@ def test_fins_are_objects_of_their_own_where_they_touch_the_part(tmp_path):
     assert sorted(p.name for p in tmp_path.iterdir()) == ["m.scad", "tilt_scad.3mf", "tilt_scad.stl"]
 
 
-def test_the_same_model_without_the_fins_variable_is_one_welded_body(tmp_path):
-    (tmp_path / "m.scad").write_text(FINNED.replace('fins = "on";', 'fins = true;').replace('"only"', "0").replace('"off"', "0"))
+def test_the_same_model_without_the_breakaway_fins_variable_is_one_welded_body(tmp_path):
+    (tmp_path / "m.scad").write_text(FINNED.replace('breakaway_fins = "on";', 'breakaway_fins = true;').replace('"only"', "0").replace('"off"', "0"))
     out = build_scad(tmp_path / "m.scad", tmp_path, "tilt_scad", render=False, threemf=True)
     assert objects(out["3mf"]).count("<object ") == 1

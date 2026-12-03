@@ -6,8 +6,8 @@
 ``model.py`` runs as a script (it exports itself). ``model.scad`` builds via
 ``shop.scad.build_scad`` into ``out/<slug>_scad.*`` (STL, 3MF, PNGs); a model with
 ``mode = "2d"`` at top level is a 2D model and also gets a DXF.
-A model with breakaway fins declares ``fins = "on"; // [on, off, only]`` at top level and draws its
-fins when ``fins != "off"``, the rest when ``fins != "only"``: the build then keeps the fins as separate
+A model with breakaway fins declares ``breakaway_fins = "on"; // [on, off, only]`` at top level and draws its
+fins when ``breakaway_fins != "off"``, the rest when ``breakaway_fins != "only"``: the build then keeps the fins as separate
 bodies that only touch the part, each named on the ``// parts:`` line, and ``shop plate`` moves the
 model's bodies as one. Each ``part-<name>.scad`` beside it is a further printed part, built to
 ``out/<slug>_<name>.*``. Without
