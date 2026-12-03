@@ -27,3 +27,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261203t012613z
 - The 45° tilt stays named at rung 2; review nit to move it declined Undo: move the tilt sentence to rung 3 in AGENTS.md ([#12](https://github.com/mark-brannan/workshop/pull/12#discussion_r4778592787)) ([#12](https://github.com/mark-brannan/workshop/pull/12))
+
+### 20261203t032036z
+- install-support-fins prints how to get Node 20.10+ rather than installing Node itself (system-wide, needs sudo) Undo: fetch a Node tarball into ~/.local/opt instead ([#14](https://github.com/mark-brannan/workshop/pull/14))
