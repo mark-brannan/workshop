@@ -356,7 +356,7 @@ def under(m, k):   # each vertex's height over the underside's plane
 
 def test_three_fins_stand_on_feet_as_bodies_of_their_own(built):
     w, fins = printed_wiper_of(built["stl"]), fins_of(built["stl"])
-    assert len(trimesh.load(built["stl"]).split()) == 5 and len(fins) == 3
+    assert len(trimesh.load(built["stl"]).split()) == 6 and len(fins) == 3   # and the ear fin, off the bed
     assert all(f.is_watertight and f.bounds[0][2] == pytest.approx(0, abs=1e-6) for f in fins)
     assert [f.bounds[0][0] + 3.0 for f in fins] == pytest.approx([9.5, 0.6, 18.4], abs=0.01)   # each foot 3.0 out either side
     assert all(f.extents[0] == pytest.approx(7.0, abs=0.01) for f in fins)
@@ -368,6 +368,16 @@ def test_three_fins_stand_on_feet_as_bodies_of_their_own(built):
         assert length >= 7 and f.extents[2] <= 6 * length
         assert wall[:, 0].max() <= 2.5 - 0.35 or wall[:, 0].min() >= 17.5 + 0.35
     assert 1300 < sum(f.volume for f in fins) < 1500   # mm3: 1408, beside the wiper's 6352
+
+
+def test_the_ear_fin_is_one_line_between_the_ears_and_touches_only_at_its_ribs(built):
+    ear = [b for b in trimesh.load(built["stl"]).split() if b.bounds[0][2] > 1.0]
+    assert len(ear) == 1
+    f = ear[0]
+    assert f.is_watertight and f.bounds[0][2] == pytest.approx(1.98 + 0.2, abs=0.01) and f.bounds[1][2] == pytest.approx(18.02, abs=0.01)
+    assert 50 < f.volume < 75   # mm3: 61.5, a 0.5 half-ring
+    top = f.section(plane_origin=[0, 0, 17.95], plane_normal=[0, 0, 1]).to_planar()[0]
+    assert len(top.polygons_closed) == 3   # three ribs reach the upper ear; nothing else does
 
 
 def test_each_fin_stops_a_layer_short_and_touches_the_wiper_only_at_its_ribs(built):

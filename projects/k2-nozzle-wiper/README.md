@@ -325,7 +325,7 @@ What the tilted pose leaves to hold, and the rung each got (AGENTS.md, Conventio
 | The front jaw: it starts in mid-air from its bottom edge at the slot, 20 long, 32.6 up | 3, three fins | one 0.6 in from each end and the middle one: 7.9 bare between them. Two would leave 16.8, past the 12 a span is left bare |
 | The screw wall past the front end, X -6 to 0: its bottom edge starts 6.6 out from the nearest fin | 1, nothing | weighed: a corner nobody mates against; a fourth fin, 27 tall, for one edge. The first to add if it curls |
 | The back jaw's bottom edge outside the floor, X 17.5 to 20 | 1, nothing | 2.5; `fin-back-end` passes under it anyway |
-| The cartridge's upper tube ear | 1, nothing | owner, 2026-12-01: bare |
+| The cartridge's upper tube ear | 3, one fin | `fin-ear`: a 0.5 half-ring on the lower ear, ribs only under the upper (owner, 2026-12-03: tiny, one line; was bare 2026-12-01 after thick supports could not be got out) |
 
 | | `fin-middle` | `fin-front-end`, `fin-back-end` |
 |---|---|---|

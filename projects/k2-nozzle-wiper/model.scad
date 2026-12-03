@@ -3,7 +3,7 @@
 // The published mesh is two shells: ref_spring.stl (spring, tube ears, the front jaw's chute half) and ref_mount.stl (the rest).
 // Installed: X along the lip and the tube, toward the back of the chamber; +Y the chute side; Z up, Z 0 the slot's closed end.
 // Printed tilted 45° about X: the cradle's open end on the bed, the chute end up (owner, 2026-12-02).
-// parts: nozzle-wiper, spring-cartridge, fin-middle, fin-front-end, fin-back-end
+// parts: nozzle-wiper, spring-cartridge, fin-ear, fin-middle, fin-front-end, fin-back-end
 /* [Nozzle] */
 nozzle_z = 4.5;      // the nozzle tip above the lip's top at the lowest setting, the part resting on the lip. Pencil: the photo read of 2026-12-01 at the wipe spot puts it at 6.0 (stock comb teeth tips 6.4, boot underside 7.7); the part slides up to it
 tube_press = 0.5;    // tube top = nozzle_z + tube_press: the spring takes it
@@ -99,8 +99,9 @@ module core() {   // in the published frame, the slot widened by moving the back
     translate([0, 0, -grow]) intersection() { ref_mount(); big(ref_back, cut); }
     for (p = screw_at) translate([p[0], p[1], ref_front + jaw_front - tap_wall - 0.1]) cylinder(d = screw_tap_w + 0.2, h = tap_wall + 0.1, $fn = 40);   // the published tap holes closed at the chute face
 }
-// The published tube ears exist only at each end, so on its end the upper one starts in mid-air. It prints bare, with no
-// support under it (owner, 2026-12-01: the fins there could not be got out without damaging the part).
+// The published tube ears exist only at each end, so on its end the upper one starts in mid-air. Under it, one thin
+// breakaway half-ring standing on the lower ear (owner, 2026-12-03: "tiny, unassuming", 1.0 "super thick", tone it down; the
+// thick supports of 2026-12-01 could not be got out, so no tube was fitted). It snaps out before the tube goes in.
 recess = [23.25, 11.13];  // the ears' M2 hole, from the published mesh
 ear_r = 3.35;        // the ears drawn out to a full disc
 ear_t = 2.0;         // as published
@@ -265,6 +266,21 @@ module fins() {
     fin(fin_mid_x, fin_mid_y0, fin_mid_ribs, 0.2);   // a short heel: the wiper's own foot is 2 away
     for (x = fin_end_x) fin(x, fin_end_y0, fin_end_ribs, fin_foot[0]);
 }
+// The ear fin, as installed (the cartridge's frame): a half-ring round the ears' M2 axis on its far side from the spring,
+// from a gap over the lower ear to a gap under the upper one, touching that only at its ribs. One line thick, under RUNBOOK's
+// two (owner, 2026-12-03); the curve is what stands it up. support-fins puts one 1.0 wall in the same place, 2.2 to 17.8 up.
+ear_fin_t = 0.5;       // one line
+ear_fin_r = ear_r - 0.6;   // outer: 0.6 in from the ear's free edge
+ear_fin_ribs = [135, 180, 225];   // degrees round the axis, 180 the farthest from the spring
+ear_axis = [recess[1] - lift_in - ref_front, recess[0] + rise - ref_top];   // installed (Y, Z) of the ears' M2 axis
+ear_fin_h = (ref_len - ear_t + 0.02) - (ear_t - 0.02) - 2 * fin_gap;   // between the ears, less a gap at each end
+module ear_fin() translate([ear_t - 0.02 + fin_gap, ear_axis[0], ear_axis[1]]) rotate([0, 90, 0]) {   // local -u is installed +Z
+    linear_extrude(ear_fin_h) intersection() {
+        difference() { circle(r = ear_fin_r, $fn = 64); circle(r = ear_fin_r - ear_fin_t, $fn = 64); }
+        translate([-10, -10]) square([10, 20]);
+    }
+    translate([0, 0, ear_fin_h - 0.01]) linear_extrude(fin_gap + 0.01) for (a = ear_fin_ribs) rotate(a) translate([ear_fin_r - ear_fin_t, -fin_rib / 2]) square([ear_fin_t, fin_rib]);   // top on the ear's underside
+}
 // A round on an outside edge: the edge at p, the solid lying toward (sa, sb) in the plane across the edge.
 module mask2(r, sa, sb) scale([sa, sb]) difference() { translate([-0.01, -0.01]) square(r + 0.01); translate([r, r]) circle(r, $fn = 32); }
 module round_y(x, z, y0, y1, sx, sz, r = edge_r) translate([x, y0, z]) rotate([-90, 0, 0]) linear_extrude(y1 - y0) mask2(r, sx, -sz);
@@ -326,6 +342,6 @@ else if (part == "tube") tube_standin();
 else if (part == "brush") brush_seated();
 else if (part == "print") {
     if (breakaway_fins != "only") { translate([0, 0, -c_far / sqrt(2)]) rotate([45, 0, 0]) wiper(); translate([50, -30, 0]) rotate([0, -90, 0]) cartridge(); }
-    if (breakaway_fins != "off") fins();
+    if (breakaway_fins != "off") { fins(); translate([50, -30, 0]) rotate([0, -90, 0]) ear_fin(); }
 }
 // the cartridge on its end, the X 0 end on the bed: the spring's whole section in every layer
