@@ -30,3 +30,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261203t032036z
 - install-support-fins prints how to get Node 20.10+ rather than installing Node itself (system-wide, needs sudo) Undo: fetch a Node tarball into ~/.local/opt instead ([#14](https://github.com/mark-brannan/workshop/pull/14))
+
+### 20261203t032041z
+- support-fins pinned to v1.0.14, the latest release, by the release asset's sha256 Undo: change VERSION/SHA256 in the script ([#14](https://github.com/mark-brannan/workshop/pull/14))
