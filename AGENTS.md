@@ -41,9 +41,11 @@ SVG is an intermediate only; never the deliverable handed to the user.
 - The model comes first; supports come last. A part is modelled as the object it is. Nothing is added or changed for the printer (slope, teardrop, gusset, support) until the user opens the print stage. Until then `shop build`'s overhang warnings are notes, not work.
 - At the print stage each overhang gets the least that prints it, in this order:
   1. Nothing. A short span, a small round hole, or a face nobody sees or mates against prints bare, and a rough underside is accepted.
-  2. The part turned, where another pose prints it.
-  3. A small breakaway support: a corbel or stub under the points that need holding, as few and as small as will hold, necked where it touches the part. Never a fin or wall the length of the feature.
+  2. The part turned, where another pose prints it. A 45° tilt on breakaway fins is one such pose: it can add strength, and it settles a choice between two flat faces that would each overhang on the bed.
+  3. A breakaway support: a fin, corbel or stub, as few and as little plastic as will hold. One fin before several. It stands a gap clear of the part and touches it only at small ribs, never along its whole length; it has a foot or a brim.
   4. A change to the part's own shape for the printer's sake (45° roof, hexagonal hole, split). It changes the design, so it needs the user's yes.
+
+  The rungs are weighed, not climbed blindly: a flat span of 10 to 20 mm may print bare and slow, and a chamfer or a fin is still weighed against it. Spans, gaps and fin sizes are heuristics, in RUNBOOK: Breakaway fins.
 
   The README lists each overhang and its rung. Supports are modelled, not left to the slicer. `shop build` warns on a flat overhang with its unsupported span; it never fails.
 - Soft edges are offered for the part's own sake: strength, the hand, the look. While modelling, the agent looks for reasonable places for a fillet, a rounded edge, a chamfer or 45° in an inside corner, and now and then a gusset, and offers them, shown on the part. The easy ones are offered without waiting to be asked; none is added unasked, and holding up an overhang is rarely the only reason for one. A downward-facing edge takes a 45° chamfer, since a fillet goes flat at its foot; vertical and upward edges take fillets.
