@@ -18,3 +18,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261129t134657z
 - Measurements and fits drafted as its own AGENTS.md section, after Fit numbers, not folded into Conventions ([#10](https://github.com/mark-brannan/workshop/pull/10))
+
+### 20261203t005311z
+- fin numbers table lives in RUNBOOK.md, not AGENTS.md table carries the tool's 1.0 thickness and 0.2/0.3 gap, not the first draft's 0.5-1.0 and ~0.5 'ribs' read as the touch points between fin and part Undo: move the section, or edit the table rows ([#12](https://github.com/mark-brannan/workshop/pull/12))
