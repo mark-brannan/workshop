@@ -392,6 +392,10 @@ def test_the_brush_cartridge_seats_on_the_screw_wall_one_way_round(built, tmp_pa
     for x in (-5.8, 21.3):   # each arm reaches into its notch, past the wall's face, and stands on the notch's floor
         arm = seated.slice_plane([x - 0.1, 0, 0], [1, 0, 0]).slice_plane([x + 0.1, 0, 0], [-1, 0, 0])
         assert arm.bounds[1][1] == pytest.approx(-7.81 + 3.8 - 0.2, abs=0.05)   # the wall's whole 3.8, less dt_clear
+    for x0, s in ((-6.0, 1), (21.5, -1)):   # the hold: the wall wide at its outer face, the arm behind it; it cannot pull off the face
+        X = x0 + s * 2.0
+        assert solid_at(wiper, X, -7.81 + 0.3, 8.0) and not solid_at(seated, X, -7.81 + 0.3, 8.0)
+        assert solid_at(seated, X, -7.81 + 3.3, 8.0) and not solid_at(wiper, X, -7.81 + 3.3, 8.0)
     arms = seated.slice_plane([0, -7.81, 0], [0, 1, 0])
     assert arms.bounds[0][2] == pytest.approx(2.0, abs=0.01)   # on the notch's floor, 2.0 over the bed
 
