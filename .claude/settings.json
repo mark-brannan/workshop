@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(uv run shop stop)"
+      "Bash(uv run shop stop)",
+      "Bash(uv run shop printer stop)",
+      "Bash(uv run shop printer stop k2)"
     ]
   }
 }
