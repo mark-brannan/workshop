@@ -34,7 +34,7 @@ from pathlib import Path
 import urllib.request
 from dataclasses import dataclass, field
 
-from . import bedclear, gcodeage
+from . import bedclear, gcodeage, stop
 from .printer import URL, _key, api, fetch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -329,6 +329,9 @@ def andon_pulled(verb: str) -> bool:
     """The andon cord (`andon pull`, ~/.claude/bin/andon) stays pulled until the user resets it: nothing starts, heats or restarts."""
     if ANDON.exists():
         print(f"{verb} refused: andon cord pulled {ANDON.read_text().split()[0]}; only the user resets it (andon reset)")
+        return True
+    if stop.pulled():
+        print(f"{verb} refused: shop stop pulled {stop.pulled()}; only the user resets it (shop stop reset)")
         return True
     return False
 

@@ -23,8 +23,10 @@ prints the list; `shop watch <cmd> --help` prints each one's flags.
 | start a job and watch it to the end; a cheap model checks each frame | `shop watch <file.gcode>` |
 | watch whatever is printing now | `shop watch` |
 | watch a running job, frame by frame | `shop watch next` |
-| stop everything in the shop now: every printer, every watcher on this box | `shop stop` |
+| stop everything in the shop now: every watcher on this box, then every printer | `shop stop` (no virtualenv: `python3 src/shop/stop.py`) |
 | stop the printers only, or one by name | `shop printer stop`, `shop printer stop k2` |
+| see each printer's state and whether the cord is pulled | `shop stop status` |
+| let jobs start again after a pull (yours, never an agent's) | `shop stop reset` |
 | grab the camera frame after a layer | `shop watch frame <layer> out.jpg` |
 | ask whether the bed in a camera frame is clear | `shop bed-clear out.jpg` |
 | find the Fusion scripts folder | `shop fusion` |

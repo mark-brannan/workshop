@@ -1,72 +1,134 @@
-"""The shop's cords: shop stop stops printers and watchers; shop printer stop stops printers only."""
+"""The shop's cords: watchers end first, every path to the printer is tried, and only the printer's own word confirms."""
 
 import subprocess
+import sys
+from pathlib import Path
+
+import pytest
 
 from shop import stop
 
+ROOT = Path(__file__).resolve().parents[1]
 
-def wire(monkeypatch, states, api_raises=None, pids="4242\n4243\n"):
-    sent, killed, seq = [], [], iter(states)
 
-    def api(path, body=None, timeout=None):
-        sent.append(path)
-        if api_raises:
-            raise api_raises
+def boom():
+    raise OSError("refused")
 
-    monkeypatch.setattr(stop, "api", api)
-    monkeypatch.setattr(stop, "fetch", lambda objs: {"webhooks": {"state": next(seq)}})
+
+@pytest.fixture
+def rig(monkeypatch, tmp_path):
+    """A fake K2: which paths take the stop, what state it reports, and a log of what happened in order."""
+    log = []
+
+    def wire(paths=(("moonraker direct", True),), states=("shutdown",)):
+        seq = iter(states)
+
+        def path(name, ok):
+            return name, (lambda: log.append(name)) if ok else boom
+
+        monkeypatch.setattr(stop, "k2_paths", lambda: iter([path(n, ok) for n, ok in paths]))
+        monkeypatch.setattr(stop, "k2_state", lambda: next(seq, states[-1] if states else None))
+        monkeypatch.setitem(stop.PRINTERS, "k2", stop.stop_k2)
+        return log
+
     monkeypatch.setattr(stop.time, "sleep", lambda s: None)
-    monkeypatch.setattr(stop.subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, pids, ""))
-    monkeypatch.setattr(stop.os, "kill", lambda pid, sig: killed.append(pid))
-    monkeypatch.setitem(stop.PRINTERS, "k2", stop.stop_k2)
-    return sent, killed
+    monkeypatch.setattr(stop.subprocess, "run", lambda cmd, **kw: log.append("watchers") or subprocess.CompletedProcess(cmd, 0, "", ""))
+    monkeypatch.setattr(stop, "MARK", tmp_path / "state" / "stopped")
+    return wire
 
 
-def test_shop_stop_stops_the_printer_then_the_watchers(monkeypatch, capsys):
-    sent, killed = wire(monkeypatch, ["ready", "shutdown"])
-    assert stop.main([]) == 0
-    assert sent == ["/printer/emergency_stop"] and killed == [4242, 4243]
-    assert "shut down" in capsys.readouterr().out
+def test_shop_stop_ends_the_watchers_before_it_stops_the_printer(rig):
+    log = rig()
+    assert stop.main([]) == 0 and log == ["watchers", "moonraker direct"]
 
 
-def test_shop_stop_never_ends_itself(monkeypatch):
-    _, killed = wire(monkeypatch, ["shutdown"], pids=f"{stop.os.getpid()}\n77\n")
-    assert stop.main([]) == 0 and killed == [77]
+def test_printer_stop_ends_the_watchers_too(rig):
+    log = rig()
+    assert stop.printer_main(["k2"]) == 0 and log == ["watchers", "moonraker direct"]
 
 
-def test_printer_stop_leaves_the_watchers_alone(monkeypatch):
-    sent, killed = wire(monkeypatch, ["shutdown"])
-    assert stop.printer_main(["k2"]) == 0
-    assert sent == ["/printer/emergency_stop"] and killed == []
+def test_each_path_is_tried_twice_then_the_next_takes_it(rig, capsys):
+    log = rig(paths=(("moonraker direct", False), ("web proxy", False), ("ssh", True)))
+    assert stop.main([]) == 0 and log == ["watchers", "ssh"]
+    assert capsys.readouterr().err.count("failed") == 4
 
 
-def test_printer_stop_with_no_name_stops_every_printer(monkeypatch):
-    wire(monkeypatch, [])
-    pulled = []
-    monkeypatch.setitem(stop.PRINTERS, "k2", lambda: pulled.append("k2") or True)
-    monkeypatch.setitem(stop.PRINTERS, "second", lambda: pulled.append("second") or True)
-    assert stop.printer_main([]) == 0 and pulled == ["k2", "second"]
-    pulled.clear()
-    assert stop.printer_main(["second"]) == 0 and pulled == ["second"]
+def test_sent_but_the_printer_does_not_say_shutdown_is_not_a_pass(rig, capsys):
+    rig(states=("ready",))
+    assert stop.main([]) == 2
+    out = capsys.readouterr().out
+    assert "NOT CONFIRMED" in out and stop.POWER_OFF in out
 
 
-def test_a_name_no_printer_has_still_stops_every_printer(monkeypatch, capsys):
-    sent, _ = wire(monkeypatch, ["shutdown"])
-    assert stop.printer_main(["k3"]) == 0
-    assert sent == ["/printer/emergency_stop"] and "stopping every printer" in capsys.readouterr().out
-
-
-def test_a_failed_request_still_checks_the_printer(monkeypatch):
-    wire(monkeypatch, ["shutdown"], api_raises=TimeoutError("late"))
-    assert stop.main([]) == 0
-
-
-def test_a_printer_still_ready_fails_names_the_power_switch_and_still_ends_watchers(monkeypatch, capsys):
-    _, killed = wire(monkeypatch, ["ready"] * 5)
+def test_no_path_reaching_the_printer_fails_and_names_the_power_switch(rig, capsys):
+    rig(paths=(("moonraker direct", False), ("ssh", False)), states=(None,))
     assert stop.main([]) == 1
-    assert stop.POWER_OFF in capsys.readouterr().out and killed == [4242, 4243]
+    out = capsys.readouterr().out
+    assert "NOT STOPPED" in out and stop.POWER_OFF in out
 
 
-def test_help_sends_nothing(monkeypatch):
-    sent, killed = wire(monkeypatch, [])
-    assert stop.main(["--help"]) == 2 and sent == [] and killed == []
+def test_no_name_stops_every_printer_and_a_name_stops_one(rig, monkeypatch):
+    rig()
+    done = []
+    monkeypatch.setitem(stop.PRINTERS, "k2", lambda: done.append("k2") or stop.DOWN)
+    monkeypatch.setitem(stop.PRINTERS, "second", lambda: done.append("second") or stop.DOWN)
+    assert stop.printer_main([]) == 0 and done == ["k2", "second"]
+    done.clear()
+    assert stop.printer_main(["second"]) == 0 and done == ["second"]
+
+
+def test_a_name_no_printer_has_still_stops_every_printer(rig, capsys):
+    log = rig()
+    assert stop.printer_main(["k3"]) == 0 and "moonraker direct" in log
+    assert "stopping every printer" in capsys.readouterr().out
+
+
+def test_one_printer_unreached_fails_the_whole_pull(rig, monkeypatch):
+    rig()
+    monkeypatch.setitem(stop.PRINTERS, "second", lambda: stop.UNREACHED)
+    assert stop.main([]) == 1
+
+
+def test_a_pull_leaves_a_mark_until_reset(rig):
+    rig()
+    assert stop.pulled() is None
+    stop.main([])
+    assert "shop" in stop.pulled()
+    assert stop.main(["reset"]) == 0 and stop.pulled() is None
+
+
+def test_status_and_help_stop_nothing(rig):
+    log = rig()
+    assert stop.main(["status"]) == 0 and stop.main(["--help"]) == 64
+    assert log == [] and stop.pulled() is None
+
+
+def test_redirects_are_refused_so_the_key_goes_nowhere_else():
+    assert stop.NoRedirect().redirect_request(None, None, 302, "Found", {}, "http://elsewhere/") is None
+
+
+def test_runs_as_a_plain_file_with_no_virtualenv():
+    r = subprocess.run([sys.executable, "-S", str(ROOT / "src/shop/stop.py"), "--help"], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 64 and "shop stop" in r.stdout
+
+
+def test_the_last_line_is_the_whole_result(rig, monkeypatch, capsys):
+    rig()
+    stop.main([])
+    assert capsys.readouterr().out.strip().splitlines()[-1].startswith("stop  STOPPED, all confirmed: k2 down")
+    monkeypatch.setitem(stop.PRINTERS, "second", lambda: stop.UNREACHED)
+    stop.main([])
+    last = capsys.readouterr().out.strip().splitlines()[-1]
+    assert last.startswith("stop  NOT ALL STOPPED") and "second unreached" in last
+
+
+def test_shop_watch_refuses_to_start_while_the_mark_stands(rig, monkeypatch, tmp_path, capsys):
+    from shop import printwatch as pw
+
+    monkeypatch.setattr(pw, "ANDON", tmp_path / "no-andon")
+    rig()
+    assert pw.andon_pulled("start") is False
+    stop.main([])
+    assert pw.andon_pulled("start") is True and "shop stop reset" in capsys.readouterr().out
+    stop.main(["reset"])
+    assert pw.andon_pulled("start") is False
