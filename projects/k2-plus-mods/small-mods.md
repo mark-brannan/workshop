@@ -25,7 +25,7 @@ Times and grams are OrcaSlicer's estimate, Generic ASA, 0.20 Strength (2026-12-0
 | PTFE swingarm | [1304825](https://www.printables.com/model/1304825) | not started | needs a lid riser, spring, M3/M4 hardware |
 | Extruder tube guide | [1431354](https://www.printables.com/model/1431354) | not started | needs a 50 mm+ riser |
 | Re-routed chain | [MakerWorld 2621446](https://makerworld.com/en/models/2621446) | not started | a longer chain; a bigger job |
-| Nozzle camera | [1268383](https://www.printables.com/model/1268383) | not started | USB endoscope, Pi; M2.6 hardware |
+| Nozzle camera | [1268383](https://www.printables.com/model/1268383) | sleeve drawn, guessed: [nozzle-cam-sleeve](../nozzle-cam-sleeve/README.md) | USB endoscope, Pi; M2.6 hardware |
 | Rear exhaust | [rear-exhaust.md](rear-exhaust.md) | drawn, not ready | review the shape |
 | Spool dry box | below | not started | photos and the beam's size |
 
