@@ -34,13 +34,14 @@ from pathlib import Path
 import urllib.request
 from dataclasses import dataclass, field
 
-from . import bedclear, gcodeage, stop
+from . import bedclear, gcodeage, stop, vent
 from .printer import URL, _key, api, fetch
 
 ROOT = Path(__file__).resolve().parents[2]
 
 SAFE_Z = 10.0
 HIGH_TEMP = ("ASA", "ABS")
+HOLD_BED = 90  # END_PRINT holds the bed and chamber hot after a job at this bed target or above (printer-notes.md, heat hold)
 PLATES = {"frosted": 120, "smooth": 120, "pattern": 80, "epoxy": None}  # rated bed C; printer notes, Build plates
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "root@192.168.0.190"]
 CONFIG = "/mnt/UDISK/printer_data/config"
@@ -228,6 +229,14 @@ def read_job(name: str) -> Job:
     return Job(name, meta.get("filament_type", "?"), float(meta.get("first_layer_bed_temp", 0)), float(meta.get("object_height", 0)), toolchanges(name), float(meta.get("chamber_temp") or 0))
 
 
+def material_of(name: str) -> str | None:
+    """The job's filament type, or None when the printer does not say; for the vent, which must never fail a start."""
+    try:
+        return api("/server/files/metadata?filename=" + urllib.parse.quote(name), timeout=30).get("filament_type")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def on_printer(cmd: str, timeout: float = 60) -> str:
     """Run a shell command on the printer. Reads and edits gcode on its own disk: the web front end
     gives 504 or times out on a whole-file download a few seconds after an upload."""
@@ -354,6 +363,7 @@ def start(a: argparse.Namespace) -> int:
         time.sleep(5)
         if started(fetch(["print_stats"]), a.file):
             print(f"start  {a.file} printing")
+            vent.at_start(material_of(a.file))
             return 0
     print(f"start FAIL: {a.file} not printing 60 s after start")
     return 1
@@ -526,7 +536,8 @@ def next_(a: argparse.Namespace) -> int:
     at_file = frames / "last-duration"  # print_duration at the last checkpoint frame
     at = float(at_file.read_text()) if at_file.exists() else 0.0
     recoveries = int(rec_file.read_text()) if rec_file.exists() else 0
-    height = read_job(a.file).height
+    job = read_job(a.file)
+    height = job.height
     since, sent, stall, misses, last = None, None, (None, time.monotonic()), 0, 0
     while True:
         try:
@@ -576,6 +587,7 @@ def next_(a: argparse.Namespace) -> int:
             continue
         if ps["state"] == "complete" or (ps["state"] == "standby" and not ps.get("filename")):
             print(f"watch DONE: job {ps['state']} at layer {last}")
+            vent.at_end(job.material, hold=job.bed >= HOLD_BED)
             return 3
         if a.taper and ps["state"] == "printing":
             pct = taper_pct(st["gcode_move"]["gcode_position"][2], height, a.taper_from, a.taper_to)
