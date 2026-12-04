@@ -128,7 +128,11 @@ if you don't"); no shroud fits; the author trimmed the extruder.
   16 across at its middle, flaring to about 18 at its mouth; the head is held by foam tape, not a bore. Built for the
   author's autofocus endoscope; the author says a fixed-focus camera sits too close to focus.
 - On hand: a USB endoscope with a 5.5 head (owner, 2026-12-04). It would lie loose in the cradle, about 5 clear each
-  side; it needs a sleeve or its own seat. Whether it focuses at the nozzle distance is unknown.
+  side; it needs a sleeve or its own seat. Focus: "Sharp at 3–5 cm" (owner, 2026-12-04); the cradle's distance
+  to the nozzle is not yet measured.
+- Next: a sleeve that fills the cradle (~15.8 outside, a slip bore for 5.5, held by the same foam tape), keeping the
+  author's aim; and beside it, its own seat if the sleeve's distance or angle proves wrong. Needs the cradle's
+  length and axis tilt from the mesh, and the nozzle's position against the mount.
 
 ## Drag chain link
 
