@@ -23,6 +23,7 @@ check exists: `projects/k2-plus-mods/printer-notes.md`.
 | `shop watch start <file> [--plate … --vents …]` | preflight `--fix`, CFS switch, start, confirms it is printing | `start … printing` or FAIL |
 | `shop watch next` | Blocks until the next checkpoint layer, then grabs the frame | `CHECKPOINT` + frame path, `DONE`, or `FAULT` |
 | `shop watch frame <layer> <out.jpg>` | One camera frame now | the file |
+| `shop bed-clear <frame.jpg>` | A cheap model looks at one frame of the bed, from any source, for anything a nozzle could hit | `CLEAR` (exit 0), `NOT CLEAR: …` (1) or `UNSURE: …` (2), and the look's cost |
 | `shop watch upload <file.gcode>` | Upload from this box, tool changes stripped unless `--cfs` | bytes sent |
 
 `<file>` may be the 3MF name; it resolves to the newest matching gcode on

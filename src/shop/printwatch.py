@@ -33,7 +33,7 @@ from pathlib import Path
 import urllib.request
 from dataclasses import dataclass, field
 
-from . import gcodeage
+from . import bedclear, gcodeage
 from .printer import URL, _key, api, fetch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -574,21 +574,15 @@ def next_(a: argparse.Namespace) -> int:
         time.sleep(a.poll)
 
 
-JUDGE = ("Read the image {path}: a camera frame of a PETG 3D print on a bed, after layer {layer} of {count}. "
+JUDGE = ("a camera frame of a PETG 3D print on a bed, after layer {layer} of {count}. "
          "Reply with one line only: OK, or PROBLEM: <reason> for spaghetti, a part detached or lifted, "
          "a blob on the nozzle, or an empty bed.")
 
 
 def judge(path: str, layer: int, count: int | str) -> tuple[str, float]:
     """A cheap model's one-line verdict on a frame, and what the call cost in dollars."""
-    r = subprocess.run(["claude", "-p", "--model", "haiku", "--tools", "Read", "--allowedTools", "Read", "--setting-sources", "project",
-                        "--strict-mcp-config", "--output-format", "json", JUDGE.format(path=path, layer=int(layer), count=int(count))],
-                       capture_output=True, text=True, timeout=180, cwd=Path(path).parent)
-    try:
-        j = json.loads(r.stdout)
-        return str(j["result"]).strip().splitlines()[0], float(j.get("total_cost_usd", 0))
-    except (ValueError, KeyError, IndexError):
-        return "UNCHECKED: the judge gave no answer", 0.0
+    line, cost = bedclear.look(path, JUDGE.format(layer=int(layer), count=int(count)))
+    return line or "UNCHECKED: the judge gave no answer", cost
 
 
 def run(a: argparse.Namespace) -> int:

@@ -24,6 +24,7 @@ prints the list; `shop watch <cmd> --help` prints each one's flags.
 | watch whatever is printing now | `shop watch` |
 | watch a running job, frame by frame | `shop watch next` |
 | grab the camera frame after a layer | `shop watch frame <layer> out.jpg` |
+| ask whether the bed in a camera frame is clear | `shop bed-clear out.jpg` |
 | find the Fusion scripts folder | `shop fusion` |
 | see which parts plug into other repos | `shop related` |
 

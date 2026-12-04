@@ -1,0 +1,71 @@
+"""shop bed-clear: only a plain CLEAR passes; everything else fails closed."""
+
+import json
+import subprocess
+
+import pytest
+
+from shop import bedclear as bc
+
+
+@pytest.mark.parametrize(("line", "state", "reason"), [
+    ("CLEAR", bc.CLEAR, ""),
+    ("clear.", bc.CLEAR, ""),
+    ("NOT CLEAR: printed parts centre right", bc.NOT_CLEAR, "printed parts centre right"),
+    ("UNSURE: a hook-shaped object at the back edge", bc.UNSURE, "a hook-shaped object at the back edge"),
+    ("CLEAR, apart from a small part at the left", bc.UNSURE, None),  # a hedged CLEAR is not clear
+    ("The plate looks empty to me", bc.UNSURE, None),
+    ("", bc.UNSURE, "the model gave no answer"),
+])
+def test_verdict_reads_the_line_and_fails_closed(line, state, reason):
+    v = bc.verdict(line, 0.002)
+    assert v.state == state and v.clear == (state == bc.CLEAR) and v.cost == 0.002
+    if reason is not None:
+        assert v.reason == reason
+
+
+def stub(monkeypatch, stdout="", raises=None):
+    def run(cmd, **kw):
+        if raises:
+            raise raises
+        return subprocess.CompletedProcess(cmd, 0, stdout, "")
+    monkeypatch.setattr(bc.subprocess, "run", run)
+
+
+def answer(text: str, cost: float = 0.003) -> str:
+    return json.dumps({"result": text, "total_cost_usd": cost})
+
+
+@pytest.mark.parametrize(("stdout", "code"), [
+    (answer("CLEAR"), 0),
+    (answer("NOT CLEAR: spaghetti mid-plate"), 1),
+    (answer("UNSURE: glare"), 2),
+    ("not json", 2),
+])
+def test_exit_code_is_zero_only_on_clear(monkeypatch, tmp_path, capsys, stdout, code):
+    frame = tmp_path / "f.jpg"
+    frame.write_bytes(b"\xff\xd8")
+    stub(monkeypatch, stdout)
+    assert bc.main([str(frame)]) == code
+    assert capsys.readouterr().out.startswith("bed ")
+
+
+def test_no_frame_and_a_hung_model_are_not_clear(monkeypatch, tmp_path):
+    stub(monkeypatch, raises=subprocess.TimeoutExpired("claude", 180))
+    assert bc.check(tmp_path / "missing.jpg").state == bc.UNSURE
+    frame = tmp_path / "f.jpg"
+    frame.write_bytes(b"\xff\xd8")
+    assert bc.check(frame).state == bc.UNSURE
+
+
+def test_look_asks_about_the_named_image(monkeypatch, tmp_path):
+    seen = {}
+
+    def run(cmd, **kw):
+        seen["cmd"], seen["cwd"] = cmd, kw["cwd"]
+        return subprocess.CompletedProcess(cmd, 0, answer("OK", 0.001), "")
+    monkeypatch.setattr(bc.subprocess, "run", run)
+    frame = tmp_path / "f.jpg"
+    frame.write_bytes(b"\xff\xd8")
+    assert bc.look(frame, "is it lit?") == ("OK", 0.001)
+    assert seen["cmd"][-1] == f"Read the image {frame.resolve()}: is it lit?" and seen["cwd"] == frame.resolve().parent

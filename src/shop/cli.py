@@ -11,6 +11,7 @@
     shop ledger [pull] [--last N]      K2 Plus filament and cost per job, kept in a file outside the repo (read-only)
     shop watch preflight|upload|soak|start|next <file>   K2 Plus job preflight, upload, heat soak, start, watch
     shop watch frame <layer> <out.jpg>   the camera frame after a layer
+    shop bed-clear <frame.jpg>         is the bed in this camera frame clear? exit 0 only on CLEAR
     shop fusion                      the folder to add in Fusion's Scripts panel
     shop related                       projects and the related-repo paths they link
 """
@@ -79,6 +80,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import printwatch
 
         return printwatch.main(rest)
+    if cmd == "bed-clear":
+        from . import bedclear
+
+        return bedclear.main(rest)
     if cmd == "related":
         from . import related
 
