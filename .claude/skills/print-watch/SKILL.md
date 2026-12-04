@@ -31,6 +31,19 @@ check exists: `projects/k2-plus-mods/printer-notes.md`.
 `<file>` may be the 3MF name; it resolves to the newest matching gcode on
 the printer, and says which.
 
+## Look before you ask
+
+Every question to the user about the printer's state (is the bed clear, did
+that print, what is that) comes after a look, never instead of one. Grab a
+frame, run `shop bed-clear` on it, and bring what it shows and how sure you
+are; ask only what the frame cannot settle. A question you could have
+answered by looking is toil for the user and a risk: an ask clicked through
+by habit is how a job starts on a full bed (2026-12-04).
+
+`shop watch frame` works only while a job prints. Otherwise, take a
+browser screenshot of `http://192.168.0.190:4408/camera.html`, saved to disk
+(the stream is WebRTC; a headless screenshot comes back blank).
+
 ## The loop
 
 1. **Ask once, both, unless the message says:** rear vents (`closed`, `open`),
