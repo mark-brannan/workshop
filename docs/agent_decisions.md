@@ -42,3 +42,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261204t110330z
 - The PETG-or-ASA mismatch has no matching entry, so it sits in its own closing section, Mismatches without an entry Undo: move or edit the line ([#21](https://github.com/mark-brannan/workshop/pull/21))
+
+### 20261204t110335z
+- Borrowed rows (trade practice) are written from recall, one to three per entry, for the reviewer to check Undo: move or edit the line ([#21](https://github.com/mark-brannan/workshop/pull/21))
