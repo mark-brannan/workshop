@@ -47,9 +47,17 @@ K2_DIRECT = local_only("ANDON_K2_DIRECT", f"http://{K2_HOST}:7125")
 K2_PROXY = local_only("ANDON_K2_PROXY", f"http://{K2_HOST}:4408")
 K2_SSH = "" if os.environ.get("ANDON_K2_SSH") == "" else f"root@{K2_HOST}"  # tests may only turn ssh off
 K2_KEYFILE = HOME / ".config/secrets/k2plus_api_key.env"
-if is_local(K2_PROXY):
-    K2_KEYFILE = Path(os.environ.get("ANDON_K2_KEYFILE", K2_KEYFILE))
+if is_local(K2_PROXY):  # a fake printer never sees the real key: only a test's own keyfile, or none
+    K2_KEYFILE = Path(os.environ.get("ANDON_K2_KEYFILE", "/nonexistent"))
 TIMEOUT = 5
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None  # a redirect would carry X-Api-Key to wherever it points
+
+
+OPENER = urllib.request.build_opener(NoRedirect)
 
 
 def k2_key():
@@ -59,14 +67,14 @@ def k2_key():
                 return line.split("=", 1)[1].strip()
     except OSError:
         pass
-    return os.environ.get("K2PLUS_API_KEY")
+    return None if is_local(K2_PROXY) else os.environ.get("K2PLUS_API_KEY")
 
 
 def http(base, path, post=False, key=None):
     headers = {"X-Api-Key": key} if key else {}
     req = urllib.request.Request(base + path, data=b"" if post else None, headers=headers,
                                  method="POST" if post else "GET")
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+    with OPENER.open(req, timeout=TIMEOUT) as r:
         return json.load(r)["result"]
 
 
