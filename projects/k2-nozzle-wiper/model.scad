@@ -388,3 +388,21 @@ else if (part == "print") {
     if (breakaway_fins != "off") translate([50, -30, 0]) rotate([0, -90, 0]) ear_fin();
 }
 // the cartridge on its end, the X 0 end on the bed: the spring's whole section in every layer
+// Dovetail comparison gauge: one socket wall and one key band per variant, the profile flat on the bed. [label, set-in at the
+// face, set-in at the far face, fillet in the band's neck corners, taper along the slide in degrees]. Pencil, all of it.
+dtc = [["21", 1.4, 2.9, 0, 0], ["30", 1.55, 1.55 + face_y * tan(30), 0.4, 0], ["30t", 1.55, 1.55 + face_y * tan(30), 0.4, 1.5], ["45", 1.55, 1.55 + face_y, 0.4, 0]];
+function dtc_notch(x0, s, f, r) = [for (p = [[-dt_clear, face_y + 1], [f + (f - r) / face_y, face_y + 1], [r, -0.01], [-dt_clear, -0.01]]) [x0 + s * p[0], p[1]]];
+function dtc_len(v) = 2 * v[2] + 5;   // 5 of wall left at the far face between the notches
+module dtc_scaled(L, h, t) let (sc = (L - 2 * h * tan(t)) / L) translate([L / 2, 0, 0]) linear_extrude(h, scale = [sc, 1]) translate([-L / 2, 0]) children();   // narrower at the top: seats tight at the bottom
+module dtc_socket(v) let (L = dtc_len(v), fr = max(v[3], 0.01)) {
+    cube([L, face_y + dt_clear + web_t, seat_h]);
+    translate([0, 0, seat_h - 0.01]) dtc_scaled(L, gauge_h + 0.01, v[4]) offset(r = fr) offset(r = -fr) difference() { square([L, face_y]); for (e = [[0, 1], [L, -1]]) polygon(dtc_notch(e[0], e[1], v[1], v[2])); }
+}
+module dtc_key(v) let (L = dtc_len(v), fr = max(v[3], 0.01)) dtc_scaled(L, gauge_h, v[4]) offset(r = -fr) offset(r = fr) {
+    for (e = [[0, 1], [L, -1]]) intersection() { offset(delta = -dt_clear) polygon(dtc_notch(e[0], e[1], v[1], v[2])); translate([0, -10]) square([L, face_y + 10 + 0.3]); }
+    translate([0, face_y + dt_clear]) square([L, web_t]);
+}
+module dovetail_compare() for (i = [0 : len(dtc) - 1]) let (x = i * 22) {
+    translate([x, 0, 0]) difference() { dtc_socket(dtc[i]); for (k = [0 : i]) translate([1 + k * 1.2, face_y + dt_clear + web_t - 0.4, seat_h - 0.4]) cube([0.6, 0.41, 0.41]); }   // i + 1 grooves: A to D
+    translate([x, 12, 0]) dtc_key(dtc[i]);
+}

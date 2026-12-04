@@ -424,3 +424,15 @@ def test_the_spring_print_props_its_top_arm_and_keeps_the_brim_out_of_the_w(tmp_
     foot = part.vertices[part.vertices[:, 2] < 0.01][:, :2]
     hull = MultiPoint(foot).convex_hull.buffer(-0.05)   # the brim's inner edge lies on the hull
     assert not any(hull.contains(Point(*v[:2])) for v in brim.vertices)
+
+
+def test_four_dovetails_seat_and_hold(tmp_path):
+    for f in ("model.scad", "ref_mount.stl", "ref_spring.stl", "part-gauge-dovetails.scad"):
+        (tmp_path / f).write_bytes((HERE / f).read_bytes())
+    paths = build_scad(tmp_path / "part-gauge-dovetails.scad", tmp_path, "gauge-dovetails", render=False, threemf=True)
+    bodies = sorted(trimesh.load(paths["stl"]).split(), key=lambda b: (b.bounds[0][0], b.bounds[0][1]))
+    assert len(bodies) == 8 and all(b.is_watertight for b in bodies)
+    from shop.testing import seated_overlap
+    for socket, key in zip(bodies[::2], bodies[1::2]):
+        assert seated_overlap(tmp_path, socket, key, "translate([0, -12, 2.5])") == pytest.approx(0, abs=0.01)   # down onto the floor
+        assert seated_overlap(tmp_path, socket, key, "translate([0, -11, 2.5])") > 0.1   # pulled 1.0 off the face, the arms run into the wall
