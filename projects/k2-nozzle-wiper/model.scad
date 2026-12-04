@@ -402,7 +402,14 @@ module dtc_key(v) let (L = dtc_len(v), fr = max(v[3], 0.01)) dtc_scaled(L, gauge
     for (e = [[0, 1], [L, -1]]) intersection() { offset(delta = -dt_clear) polygon(dtc_notch(e[0], e[1], v[1], v[2])); translate([0, -10]) square([L, face_y + 10 + 0.3]); }
     translate([0, face_y + dt_clear]) square([L, web_t]);
 }
-module dovetail_compare() for (i = [0 : len(dtc) - 1]) let (x = i * 22) {
-    translate([x, 0, 0]) difference() { dtc_socket(dtc[i]); for (k = [0 : i]) translate([1 + k * 1.2, face_y + dt_clear + web_t - 0.4, seat_h - 0.4]) cube([0.6, 0.41, 0.41]); }   // i + 1 grooves: A to D
-    translate([x, 12, 0]) dtc_key(dtc[i]);
+// A pull tab on each socket and each key, straight out along the pull: hold it in the fingers or a vise, or hang a weight from its
+// hole, and pull the key off the wall's face. Rounded ends, a 5 hole for a string or hook 4 from the end.
+tab_len = 20; tab_w = 8; tab_t = 3; tab_hole = 5;
+module pull_tab(L, y0, dir) translate([L / 2, y0, 0]) linear_extrude(tab_t) difference() {
+    hull() { translate([-tab_w / 2, dir > 0 ? -0.01 : -1]) square([tab_w, 1.01]); translate([0, dir * (tab_len - tab_w / 2)]) circle(d = tab_w, $fn = 48); }
+    translate([0, dir * (tab_len - tab_w / 2)]) circle(d = tab_hole, $fn = 48);
+}
+module dovetail_compare() for (i = [0 : len(dtc) - 1]) let (x = i * 22, L = dtc_len(dtc[i]), yb = face_y + dt_clear + web_t) {
+    translate([x, 0, 0]) difference() { union() { dtc_socket(dtc[i]); pull_tab(L, 0.01, -1); } for (k = [0 : i]) translate([1 + k * 1.2, yb - 0.4, seat_h - 0.4]) cube([0.6, 0.41, 0.41]); }   // i + 1 grooves: A to D
+    translate([x, 12, 0]) { dtc_key(dtc[i]); pull_tab(L, yb - 0.01, 1); }
 }
