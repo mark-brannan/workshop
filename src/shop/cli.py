@@ -8,6 +8,7 @@
     shop widget projects/<slug> [file.stl]   an inline 3D view of the pushed STL, as HTML for the chat's widget
     shop doctor                        which shop tools this box has
     shop printer                       K2 Plus status (read-only)
+    shop stop                          stop the K2 Plus now: emergency stop, then confirms shutdown
     shop ledger [pull] [--last N]      K2 Plus filament and cost per job, kept in a file outside the repo (read-only)
     shop watch preflight|upload|soak|start|next <file>   K2 Plus job preflight, upload, heat soak, start, watch
     shop watch frame <layer> <out.jpg>   the camera frame after a layer
@@ -80,6 +81,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import printwatch
 
         return printwatch.main(rest)
+    if cmd == "stop":
+        from . import stop
+
+        return stop.main(rest)
     if cmd == "bed-clear":
         from . import bedclear
 
