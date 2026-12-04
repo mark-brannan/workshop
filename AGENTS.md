@@ -94,6 +94,9 @@ What the user says in words is kept in those words: "close, probably slightly le
 
 ## Repo rules
 
+- The user says stop: `andon pull`, alone in its own call, at once. It halts every agent and machine. The printer alone:
+  `scripts/andon-k2-plus stop`, linked once per box into `~/.config/andon/cords/` so `andon pull` stops it too.
+
 - Tools differ from box to box. `shop doctor` lists this one's; a build skips what the box lacks, never fails on it.
 
 - Push to `main`. No PRs, no drafts, no "shall I commit" turns.
