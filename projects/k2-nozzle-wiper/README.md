@@ -233,6 +233,10 @@ that edge. `out/wipe_overlay.png` draws the edge as a white line and the tip as 
 "The lip over the chute must NOT be higher than the ptfe tube or the brush bristles. That is the whole function of this
 part: the top most 'sticky-outy' bits are the bits that do the wiping --the ptfe tube, the brush."
 
+Owner, 2026-12-03, on a tube clip running the tube's length: "a fundamental flaw, not a mistake we should repeat. We MUST have
+the crown of the ptfe tube clear of the spring and holder. it MUST be positioned so that the nozzle can wipe on the ptfe tube
+along and not the model." The tube is held at its ends only; its ears stand off the nozzle's line.
+
 Heights above the chute lip's top, the part resting on it (its lowest setting):
 
 | | mm |
