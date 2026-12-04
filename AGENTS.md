@@ -60,6 +60,11 @@ SVG is an intermediate only; never the deliverable handed to the user.
 - Every build writes a PNG; the agent looks at it before reporting.
 - A plate-like part whose hole spacing or fit against a measured object is unproven gets a `part-gauge.scad`, and the gauge prints first. By default it is sliced from the model: `shop gauge projects/<slug> "mount()" <z_plate> [<z_wall>]`. It is hand-written where the gauge should drop features or save plastic. Which fits a gauge covers, and who decides to skip it: Measurements and fits.
 
+## Best practices
+
+[`best-practices.md`](best-practices.md) holds what the trades know about the features drawn here, and what this shop has found by trying them: knowledge to weigh, not rules.
+Before drawing a joint or mechanism a trade already makes (a dovetail, a snap, a hinge, a thread), read its entry. Where there is none, say what the trade does, marked as borrowed, before drawing, and add the entry.
+
 ## Fit numbers (calibration)
 
 All unmeasured. `projects/calibration/` fills this table. **Nothing ships on a guess.**
