@@ -45,3 +45,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261204t110335z
 - Borrowed rows (trade practice) are written from recall, one to three per entry, for the reviewer to check Undo: move or edit the line ([#21](https://github.com/mark-brannan/workshop/pull/21))
+
+### 20261204t110339z
+- The 45-degree tilt mismatch sits under Breakaway supports, beside the fins it was said about Undo: move or edit the line ([#21](https://github.com/mark-brannan/workshop/pull/21))
