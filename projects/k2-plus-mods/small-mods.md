@@ -124,6 +124,12 @@ The Y is plumbing only. The screen switches CFS printing back on when idle and a
 board, viewed on a Raspberry Pi running Motion; M2.6x20 screws and Y-axis spacers ("You will break your door glass
 if you don't"); no shroud fits; the author trimmed the extruder.
 
+- Camera seat, measured from the no-Cartographer V2 mesh (2026-12-04): a half-round cradle open underneath, about
+  16 across at its middle, flaring to about 18 at its mouth; the head is held by foam tape, not a bore. Built for the
+  author's autofocus endoscope; the author says a fixed-focus camera sits too close to focus.
+- On hand: a USB endoscope with a 5.5 head (owner, 2026-12-04). It would lie loose in the cradle, about 5 clear each
+  side; it needs a sleeve or its own seat. Whether it focuses at the nozzle distance is unknown.
+
 ## Drag chain link
 
 Built: [k2-drag-chain-link](../k2-drag-chain-link/README.md). A whole bought chain is listed by one reseller as
