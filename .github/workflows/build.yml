@@ -42,3 +42,17 @@ jobs:
           name: out
           path: projects/*/out/**
           if-no-files-found: error
+
+  # Refuses to call an empty PR green.
+  nonempty:
+    uses: mark-brannan/.github/.github/workflows/nonempty-diff.yml@main
+
+  # The single gating status, reported as "ci-gate / gate"; the shared Mergify
+  # queue waits on it. Add a gating job above, then add it to these needs.
+  ci-gate:
+    needs: [build, nonempty]
+    if: always()
+    permissions: {}
+    uses: mark-brannan/.github/.github/workflows/ci-gate.yml@main
+    with:
+      results: ${{ toJSON(needs) }}
