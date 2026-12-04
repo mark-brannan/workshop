@@ -23,6 +23,7 @@ check exists: `projects/k2-plus-mods/printer-notes.md`.
 | `shop watch start <file> [--plate … --vents …]` | preflight `--fix`, CFS switch, start, confirms it is printing | `start … printing` or FAIL |
 | `shop watch next` | Blocks until the next checkpoint layer, then grabs the frame | `CHECKPOINT` + frame path, `DONE`, or `FAULT` |
 | `shop watch frame <layer> <out.jpg>` | One camera frame now | the file |
+| `shop stop` | The cord: emergency stop, no arguments, no questions. Pull it the moment a frame, a fault or the user says stop | `printer is shut down` (exit 0), or told to use the power switch (1) |
 | `shop bed-clear <frame.jpg>` | A cheap model looks at one frame of the bed, from any source, for anything a nozzle could hit | `CLEAR` (exit 0), `NOT CLEAR: …` (1) or `UNSURE: …` (2), and the look's cost |
 | `shop watch upload <file.gcode>` | Upload from this box, tool changes stripped unless `--cfs` | bytes sent |
 
