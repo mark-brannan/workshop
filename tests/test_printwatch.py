@@ -384,3 +384,52 @@ def test_spool_job_keeps_runout_sensor_on():
     spool = feed_gcode(False)
     assert "SET_FILAMENT_SENSOR SENSOR=filament_sensor ENABLE=1" in spool
     assert "filament_sensor ENABLE=0" not in spool
+
+
+def stub_asks(monkeypatch, out="", rc=0, missing=False, hang=False):
+    import subprocess
+
+    import shop.printwatch as pw
+
+    seen = []
+
+    def run(cmd, **kw):
+        seen.append((cmd, kw))
+        if missing:
+            raise FileNotFoundError(cmd[0])
+        if hang:
+            raise subprocess.TimeoutExpired(cmd, kw["timeout"])
+        return subprocess.CompletedProcess(cmd, rc, out, "")
+
+    monkeypatch.setattr(pw.subprocess, "run", run)
+    return pw.asks_checks(), seen
+
+
+NOT_AVAILABLE = [("WARN", "asks not available on this host; unseen asks not checked")]
+
+
+def levels(checks):
+    return [(c.level, c.text) for c in checks]
+
+
+def test_two_unseen_asks_each_warn(monkeypatch):
+    out = "mark-brannan/workshop#41\t11\tthe finished part is in camera view\nmark-brannan/workshop#52\t3\tbed lifts clear\n"
+    checks, seen = stub_asks(monkeypatch, out)
+    assert levels(checks) == [("WARN", "ask unseen 11 days: the finished part is in camera view"), ("WARN", "ask unseen 3 days: bed lifts clear")]
+    assert seen[0][0][1:] == ["--repo", "mark-brannan/workshop", "--unseen"] and seen[0][1]["timeout"] <= 10
+
+
+def test_no_unseen_asks_prints_nothing(monkeypatch):
+    assert stub_asks(monkeypatch, "")[0] == []
+
+
+def test_asks_exit_2_warns_not_available(monkeypatch):
+    assert levels(stub_asks(monkeypatch, rc=2)[0]) == NOT_AVAILABLE
+
+
+def test_asks_missing_warns_not_available(monkeypatch):
+    assert levels(stub_asks(monkeypatch, missing=True)[0]) == NOT_AVAILABLE
+
+
+def test_asks_timeout_warns_not_available(monkeypatch):
+    assert levels(stub_asks(monkeypatch, hang=True)[0]) == NOT_AVAILABLE
