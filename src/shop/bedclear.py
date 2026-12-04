@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -45,9 +46,11 @@ def look(path: str | Path, ask: str, model: str = MODEL, timeout: float = 180) -
     """A cheap model's one-line answer about one image, and what the call cost in dollars. ("", 0.0) when it gave none."""
     p = Path(path).resolve()
     try:
-        r = subprocess.run(["claude", "-p", "--model", model, "--tools", "Read", "--allowedTools", "Read", "--setting-sources", "project",
-                            "--strict-mcp-config", "--output-format", "json", f"Read the image {p}: {ask}"],
-                           capture_output=True, text=True, timeout=timeout, cwd=p.parent)
+        # Run from an empty folder: the image's own folder could hold project settings, and those can run commands.
+        with tempfile.TemporaryDirectory(prefix="shop-look-") as empty:
+            r = subprocess.run(["claude", "-p", "--model", model, "--tools", "Read", "--allowedTools", "Read", "--setting-sources", "project",
+                                "--strict-mcp-config", "--output-format", "json", f"Read the image {p}: {ask}"],
+                               capture_output=True, text=True, timeout=timeout, cwd=empty)
         j = json.loads(r.stdout)
         return str(j["result"]).strip().splitlines()[0], float(j.get("total_cost_usd", 0))
     except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, IndexError, TypeError):

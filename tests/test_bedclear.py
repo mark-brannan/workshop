@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -58,14 +59,16 @@ def test_no_frame_and_a_hung_model_are_not_clear(monkeypatch, tmp_path):
     assert bc.check(frame).state == bc.UNSURE
 
 
-def test_look_asks_about_the_named_image(monkeypatch, tmp_path):
+def test_look_asks_about_the_named_image_from_an_empty_folder(monkeypatch, tmp_path):
     seen = {}
 
     def run(cmd, **kw):
-        seen["cmd"], seen["cwd"] = cmd, kw["cwd"]
+        seen["cmd"], seen["cwd"], seen["there"] = cmd, Path(kw["cwd"]), list(Path(kw["cwd"]).iterdir())
         return subprocess.CompletedProcess(cmd, 0, answer("OK", 0.001), "")
     monkeypatch.setattr(bc.subprocess, "run", run)
     frame = tmp_path / "f.jpg"
     frame.write_bytes(b"\xff\xd8")
+    (tmp_path / ".claude").mkdir()  # settings beside the image must never be the model call's project
     assert bc.look(frame, "is it lit?") == ("OK", 0.001)
-    assert seen["cmd"][-1] == f"Read the image {frame.resolve()}: is it lit?" and seen["cwd"] == frame.resolve().parent
+    assert seen["cmd"][-1] == f"Read the image {frame.resolve()}: is it lit?"
+    assert seen["there"] == [] and tmp_path.resolve() not in (seen["cwd"].resolve(), *seen["cwd"].resolve().parents)
