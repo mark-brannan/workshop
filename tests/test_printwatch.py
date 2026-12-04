@@ -433,3 +433,22 @@ def test_asks_missing_warns_not_available(monkeypatch):
 
 def test_asks_timeout_warns_not_available(monkeypatch):
     assert levels(stub_asks(monkeypatch, hang=True)[0]) == NOT_AVAILABLE
+
+
+def test_a_pulled_andon_cord_refuses_start_and_soak(tmp_path, monkeypatch, capsys):
+    """After `andon pull k2`, nothing starts, heats or restarts the printer until the user resets the cord."""
+    import argparse
+
+    from shop import printwatch
+
+    def never(*a, **k):
+        raise AssertionError("touched the printer with the cord pulled")
+
+    monkeypatch.setattr(printwatch, "ANDON", tmp_path / "k2")
+    monkeypatch.setattr(printwatch, "fetch", never)
+    monkeypatch.setattr(printwatch, "preflight", never)
+    (tmp_path / "k2").write_text("2026-12-04T10:05:36-0800 /somewhere\n")
+    a = argparse.Namespace(file="x.gcode", cfs=False, bed=None, chamber=None)
+    assert printwatch.start(a) == 1
+    assert printwatch.soak(a) == 1
+    assert "andon cord pulled 2026-12-04T10:05:36-0800" in capsys.readouterr().out

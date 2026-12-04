@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shlex
 import shutil
@@ -321,7 +322,20 @@ def started(st: dict, name: str) -> bool:
     return ps["state"] == "printing" and ps.get("filename") == name
 
 
+ANDON = Path(os.environ.get("ANDON_STATE", Path.home() / ".local/state/andon")) / "k2"
+
+
+def andon_pulled(verb: str) -> bool:
+    """The andon cord (~/.claude/bin/andon pull k2) stays pulled until the user resets it: nothing starts, heats or restarts."""
+    if ANDON.exists():
+        print(f"{verb} refused: andon cord pulled {ANDON.read_text().split()[0]}; only the user resets it (andon reset k2)")
+        return True
+    return False
+
+
 def start(a: argparse.Namespace) -> int:
+    if andon_pulled("start"):
+        return 1
     if preflight(a, fix=True):
         print("start refused: preflight failed")
         return 1
@@ -377,6 +391,8 @@ def upload(a: argparse.Namespace) -> int:
 
 
 def soak(a: argparse.Namespace) -> int:
+    if andon_pulled("soak"):
+        return 1
     st = fetch(OBJECTS)
     if st["print_stats"]["state"] in ("printing", "paused"):
         print("soak FAIL: a job is running")
@@ -538,6 +554,8 @@ def next_(a: argparse.Namespace) -> int:
             why = ", ".join(keys) or (f"stalled {a.stall_min:.0f} min before layer 1" if stalled else f"Klipper {st['webhooks']['state']}, job {ps['state']}")
             if not recoverable(keys, layer, recoveries):
                 print(f"watch FAULT at layer {layer}: {why}; {st['webhooks'].get('state_message', '').strip()[:160]}")
+                return 1
+            if andon_pulled(f"watch FAULT at layer {layer}: {why}; restart"):
                 return 1
             if a.plate is None or a.vents is None:
                 print(f"watch FAULT at layer {layer}: {why}; a restart needs --plate and --vents, none given; touching nothing")

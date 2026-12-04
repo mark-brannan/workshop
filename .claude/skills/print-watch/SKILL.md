@@ -52,6 +52,8 @@ Act, then tell. The print is unattended; a question waits while the mess grows.
   `curl -s -X POST 'http://192.168.0.190:4408/printer/gcode/script?script=EXCLUDE_OBJECT%20NAME=<name>'`.
 - Nothing good left, or filament balling at the nozzle: cancel,
   `curl -s -X POST http://192.168.0.190:4408/printer/print/cancel`.
+- The user says stop, in any words, or the printer may be hurting itself: `~/.claude/bin/andon pull k2`,
+  alone in its own call, before anything else. It stays pulled until the user resets it.
 - Then send the frame and say what you did.
 
 ## When a part fails
