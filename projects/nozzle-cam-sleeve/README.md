@@ -9,7 +9,8 @@ the owner will caliper the camera head.
 
 | Number | Value | Source | A millimetre of error does |
 |---|---|---|---|
-| Camera head diameter | 5.5 | owner, 2026-12-04, pencil (to be calipered) | bore 0.4 mm tight or sloppy: a reprint of a 5 g part |
+| Camera head diameter | 5.4 | owner, calipered 2026-12-04, pen; the collar behind it is the same | bore 0.4 mm tight or sloppy: a reprint of a 5 g part |
+| Camera head length | ~35 | owner, 2026-12-04 | 13 mm sticks out of the 22 mm sleeve; its threaded tip takes a 90° mirror or a wire guard |
 | Sleeve outside | 15.8 | the mesh's cradle, ~16 at its middle, flaring to ~18 at the mouth | 0.5 over: sleeve won't seat, sand it; under: foam tape takes it up |
 | Sleeve length | 22 | guess (the cradle's length was not recoverable from the mesh) | trim or add tape; nothing breaks |
 | Bore axis | along the sleeve axis | keeps the author's aim; his tilt and nozzle distance were not recoverable | the one that matters: focus at 3-5 cm depends on it |

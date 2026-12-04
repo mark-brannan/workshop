@@ -1,10 +1,10 @@
 // Sleeve that fills the ~16 mm half-round camera cradle of Printables 1268383 (K2 Plus nozzle camera mount,
-// no-Cartographer V2) and holds a 5.5 mm USB endoscope head in a slip bore. The bore runs along the cradle's axis,
+// no-Cartographer V2) and holds a 5.4 mm USB endoscope head in a slip bore. The bore runs along the cradle's axis,
 // so the author's aim is kept. Foam tape holds the sleeve in the cradle, as it held the author's camera.
 // Stands upright on its end for printing: no overhang, no support.
 // parts: sleeve
 /* [Camera head] */
-head_d = 5.5;        // mm, endoscope head diameter (owner, 2026-12-04, pencil: to be calipered)
+head_d = 5.4;        // mm, endoscope head diameter (owner, calipered 2026-12-04, pen); collar behind it matches
 bore_clear = 0.4;    // mm added to the bore for a loose slip fit (pencil; the gauge settles it)
 /* [Sleeve] */
 od = 15.8;           // mm, fills the cradle's ~16 mm middle (pencil, read from the mesh)
