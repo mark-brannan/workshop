@@ -73,10 +73,9 @@ a base with a closed slot the tie threads through, so the tie bends round a roun
 
 Seen here:
 
-- 2026-11-24: "The cable tie mount points that have worked best are raised, curved underneath to help guide the tie
-  around the bend…"
-- 2026-11-25: "should not use V arches… slits, staples, or perhaps gentle curves"; "I just want the slits as they are,
-  with a roundover".
+- 2026-11-24: "raised, curved underneath to help guide the tie around the bend" worked best.
+- 2026-11-25: "should not use V arches… slits, staples, or perhaps gentle curves".
+- 2026-11-25: "I just want the slits as they are, with a roundover".
 
 ## Bridges and flat overhangs
 
@@ -97,7 +96,8 @@ Common printing practice is that a bridge prints if it is short, cooled hard and
 Seen here:
 
 - 2026-11-20: "it sorta works to do short flat bridges, but they almost always have little problems".
-- 2026-11-20: "small circular arches are ok… I like hexagons over teardrops"; "we had gussets and that definitely worked".
+- 2026-11-20: "small circular arches are ok… I like hexagons over teardrops".
+- 2026-11-20: "we had gussets and that definitely worked".
 
 ## Breakaway supports
 
@@ -117,12 +117,14 @@ automatically with tree and grid supports, standing a gap clear of the part and 
 
 Seen here:
 
-- 2026-12-03: "A single breakaway fin… better than many fins. ~0.5mm away from the part, with small ribs";
-  then "we probably needed to go for ~1mm instead of a half"; fins "turned into a little spaghetti".
+- 2026-12-03: "A single breakaway fin… better than many fins. ~0.5mm away from the part, with small ribs".
+- 2026-12-03, after the print: "we probably needed to go for ~1mm instead of a half".
+- 2026-12-03: the fins "turned into a little spaghetti".
 
 Mismatches, named and not settled:
 
-- Gussets or fins: "gussets are supperior" (2026-11-19); "Fins are probably going to work the best" (2026-11-20).
+- Gussets or fins: "gussets are supperior" (2026-11-19).
+- Gussets or fins: "Fins are probably going to work the best" (2026-11-20).
 - 45° tilt: "deformed holes and a wonky top" (2026-11-11); "useful for strength" (2026-12-03).
 
 ## Fillets and soft edges
@@ -155,12 +157,10 @@ Machinists put one on nearly every pin and bore for that reason, and on screw ho
 | A chamfer at the mouth of a bore and the end of a pin guides them together and protects the edge | borrowed |
 | A chamfer on a spigot | here, owner 2026-11-29, pencil |
 | A chamfer on a display cutout takes up differences between boards | here, owner 2026-11-25, pencil |
-| A very slight chamfer or fillet inside a snap lid's lips adds friction | here, owner 2026-12-03, pencil |
 
 Seen here:
 
 - 2026-11-25: the display cutout chamfer, "to help with fitment… differences in boards".
-- 2026-12-03: "a very, very slight chamfer/filet on the inside of the lips".
 
 ## Printed holes and screws
 
@@ -183,9 +183,11 @@ Seen here:
 - 2026-11-19: M2 at 2.2 mm would not pass, even reamed.
 - 2026-11-29: an ASA-CF boss "popped… off the floor" under an M3.
 
-Mismatch, named and not settled: holes print small (M2, M3: 2026-11-13, 11-19, 11-20), and holes print big
-("too big for m2.5 and self-tapping… a little loose for m3", 2026-11-21; PETG "usually coming out a little big",
-2026-11-24). Perhaps material, perhaps hole type.
+Mismatch, named and not settled; perhaps material, perhaps hole type:
+
+- Small: M2 and M3 holes printed small (2026-11-13, 11-19, 11-20).
+- Big: "too big for m2.5 and self-tapping… a little loose for m3" (2026-11-21).
+- Big: PETG holes "usually coming out a little big" (2026-11-24).
 
 ## Snap lids and clips
 
@@ -202,11 +204,13 @@ strain limit, with a fillet at its root, because that root is where it breaks.
 | A bottom lip can be too timid to hold | here, owner 2026-11-25, pencil |
 | Tabs broke at the root; fillet them | here, owner 2026-11-25, pencil |
 | Clips holding a display need a proper backing | here, owner 2026-11-26, pencil |
+| A very slight chamfer or fillet inside a lid's lips adds friction | here, owner 2026-12-03, pencil |
 
 Seen here:
 
 - 2026-11-24: tabs "graze the side walls… could easily slide off in the long direction".
 - 2026-11-26: OLED clips "EXTREMELY flimsy… need a proper backing".
+- 2026-12-03: "a very, very slight chamfer/filet on the inside of the lips".
 
 ## Walls and plates
 
