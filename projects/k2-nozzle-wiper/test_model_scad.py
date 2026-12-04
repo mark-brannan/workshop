@@ -436,3 +436,21 @@ def test_four_dovetails_seat_and_hold(tmp_path):
     for socket, key in zip(bodies[::2], bodies[1::2]):
         assert seated_overlap(tmp_path, socket, key, "translate([0, -12, 2.5])") == pytest.approx(0, abs=0.01)   # down onto the floor
         assert seated_overlap(tmp_path, socket, key, "translate([0, -11, 2.5])") > 0.1   # pulled 1.0 off the face, the arms run into the wall
+
+
+# The spring test plate (owner, 2026-12-03): two cartridges on one 45° rail along the front jaw's chute face. Each seats clear,
+# cannot come off the face or lift off the rail, and nothing of either stands over the tube's crown between the ears.
+def overlap(tmp_path, scad):   # volume of an OpenSCAD expression; a far 1 mm cube keeps the export from being empty
+    src = tmp_path / "q.scad"
+    src.write_text(f'use <{HERE / "model.scad"}>\nunion() {{ translate([500, 0, 0]) cube(1); {scad} }}\n')
+    out = tmp_path / "q.stl"
+    OpenSCAD().run(src, out, "--export-format", "asciistl")
+    return trimesh.load(out).volume - 1.0
+
+
+@pytest.mark.parametrize("cart", ["spring_a", "spring_b"])
+def test_each_spring_cartridge_slides_on_the_rail_and_holds(tmp_path, cart):
+    assert overlap(tmp_path, f'intersection() {{ wiper("rail"); {cart}(); }}') == pytest.approx(0, abs=0.01)
+    assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 1, 0]) {cart}(); }}') > 0.5   # pulled off the face
+    assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 0, 0.5]) {cart}(); }}') > 0.5   # lifted half the lip's 1.0 under the ridge
+    assert overlap(tmp_path, f'intersection() {{ {cart}(); translate([2.01, 7, 5.05]) cube([15.98, 8, 5]); }}') == pytest.approx(0, abs=0.01)   # the crown's clear

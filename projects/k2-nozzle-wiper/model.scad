@@ -321,9 +321,9 @@ module edge_rounds() {
     round_x(deck_y1, deck_top, xf - 1, ref_len + 1, -1, -1);
     round_y(ref_len, deck_top, back_y - 1, deck_y1 + 1, -1, -1);     // its top edge at the X 20 end
 }
-module wiper() union() {
-    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); seat(); } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); dt_notches(); dt_back_notches(); below_seat(); edge_rounds(); }
-    if (with_mound) difference() { mound(); dt_notches(); dt_back_notches(); }     // after the deck's trim: it stands over the deck; the arm's notch through it
+module wiper(joint = "dovetail") union() {   // joint "rail": no seat and no end notches on the front jaw; a 45° rail along its chute face
+    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); if (joint != "rail") seat(); else { translate([0, 0, box_z0]) cube([ref_len, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); if (joint != "rail") dt_notches(); dt_back_notches(); below_seat(); edge_rounds(); }
+    if (with_mound) difference() { mound(); if (joint != "rail") dt_notches(); dt_back_notches(); }     // after the deck's trim: it stands over the deck; the arm's notch through it
 }
 
 // Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) in its channel, bristles up.
@@ -413,3 +413,74 @@ module dovetail_compare() for (i = [0 : len(dtc) - 1]) let (x = i * 22, L = dtc_
     translate([x, 0, 0]) difference() { union() { dtc_socket(dtc[i]); pull_tab(L, 0.01, -1); } for (k = [0 : i]) translate([1 + k * 1.2, yb - 0.4, seat_h - 0.4]) cube([0.6, 0.41, 0.41]); }   // i + 1 grooves: A to D
     translate([x, 12, 0]) { dtc_key(dtc[i]); pull_tab(L, yb - 0.01, 1); }
 }
+
+// Spring test, 2026-12-03 (owner): two spring cartridges on one rail. The tube's crown stays clear of spring and holder.
+// The rail: a ridge on the seat's top, the full 20 along the lip, leaning 45° toward the jaw; the cartridge slides on along X, its
+// lip caught under the lean, its back against the jaw's face. Profile (Y, Z). Undercut on one side only, so it prints bare three
+// ways: feet down on the mount, A flat on its back, B on its end. A dovetail undercut both ways starts a lip in mid-air on one part
+// or the other (Orca, 2026-12-03).
+rail_w = 2.4;        // across, level. Pencil
+rail_h = 1.5;        // up from the seat
+rail_y = 8.4;        // its middle at the seat, installed Y
+rail_clear = 0.2;    // slip on every face. Pencil
+rail_seat_y = 11.4;  // the seat runs out under the whole block
+blk = [face_y + rail_clear, 11.2, seat_top + rail_clear, -8.4];   // the cartridges' rail block: Y0, Y1, Z0, Z1
+tube_c = [ear_axis[0], ear_axis[1]];   // the tube's axis, installed (Y, Z), where today's cartridge holds it
+module along_x(x0, x1) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children();   // (Y, Z) run along X
+module rail2d() let (n = rail_w / 2, z = seat_top) polygon([[rail_y - n, z - 0.01], [rail_y + n, z - 0.01], [rail_y + n - rail_h, z + rail_h], [rail_y - n - rail_h, z + rail_h]]);
+module block2d() difference() { translate([blk[0], blk[2]]) square([blk[1] - blk[0], blk[3] - blk[2]]); offset(delta = rail_clear) rail2d(); }
+// A: Bambu-style. A flat S in the plane of the tube, printed on its back; both ears stand up from it. Bars along X, joined
+// at alternate ends; the top bar is stiff and carries the ears.
+s_t = 3.0;           // the S's thickness, Y. Pencil
+s_bar = 1.4;         // each bar, Z: three lines
+s_gap = 1.0;         // between bars: the travel, 3 in all
+module spring_a() let (y0 = blk[0] + 0.001, b1 = blk[3] + s_gap, b2 = b1 + s_bar + s_gap, b3 = b2 + s_bar + s_gap, r = ear_r) {   // 0.001 off the block's back face: no faces coincide
+    along_x(0, ref_len) block2d();
+    for (z = [[b1, s_bar], [b2, s_bar], [b3, 2.0]]) translate([0, y0, z[0]]) cube([ref_len, s_t, z[1]]);   // two bars, the stiff top bar
+    for (l = [[0, blk[3] - 0.3, b1 + s_bar], [ref_len - 2, b1, b2 + s_bar], [0, b2, b3 + 2.0]]) translate([l[0], y0, l[1]]) cube([2, s_t, l[2] - l[1]]);   // the links, at alternate ends
+    for (x = [0, ref_len - ear_t]) difference() {   // each ear: its foot in the S's plane, standing up from it round the M2 hole
+        union() {
+            translate([x, y0, b3]) cube([ear_t, s_t, tube_c[1] + r - b3]);
+            along_x(x, x + ear_t) translate(tube_c) hull() { circle(r = r); translate([-(tube_c[0] - y0 - s_t + 0.01), -r]) square([0.01, 2 * r]); }
+        }
+        along_x(x - 1, x + ear_t + 1) translate(tube_c) circle(d = 2.05, $fn = 48);
+    }
+}
+// B: the early curve, on its end. One leaf, two lines, one bend; the tube in a trough the whole length, below its middle, and
+// a clip at each end. The wrap runs from trough_wrap at the middle to clip_wrap at the clips on a parabola: its slope climbs
+// from flat to 45° where it meets each clip (owner), the steepest that prints bare on its end.
+leaf_t = 0.9;
+leaf_r = 6;
+trough_t = 1.0;
+trough_r = 2.05;     // round the 4.0 tube. Pencil
+trough_wrap = 60;    // degrees each side of the bottom, at the middle
+clip_wrap = 115;     // at the clips: the mouth 3.72 across for a 4.0 tube. Pencil
+clip_len = 3.0;
+r_mid = trough_r + trough_t / 2;
+ramp = 2 * r_mid * (clip_wrap - trough_wrap) * PI / 180;   // the parabola's run along X: arc = s^2 / (2 ramp) reaches its slope of 1 there
+function wrap_at(x) = let (s = max(0, max(clip_len + ramp - x, x - (ref_len - clip_len - ramp)))) min(clip_wrap, trough_wrap + (s * s / (2 * ramp)) / r_mid * 180 / PI);
+module trough2d(phi) translate(tube_c) polygon(concat([for (i = [0 : 48]) let (a = -90 - phi + 2 * phi * i / 48) (trough_r + trough_t) * [cos(a), sin(a)]], [for (i = [48 : -1 : 0]) let (a = -90 - phi + 2 * phi * i / 48) trough_r * [cos(a), sin(a)]]));
+module spring_b() let (zu = tube_c[1] - trough_r - trough_t + 0.3 - leaf_t / 2, zl = zu - 2 * leaf_r, yb = tube_c[0] + 1, n = ceil(ramp / 0.2)) {
+    along_x(0, ref_len) {
+        block2d();
+        translate([blk[1] - 0.01, zl - leaf_t / 2]) square([yb - blk[1] + 0.01, leaf_t]);   // out from the block
+        polygon([[blk[1] - 0.01, zl - leaf_t / 2 - 0.6], [blk[1] + 0.6, zl - leaf_t / 2], [blk[1] + 0.6, zl + leaf_t / 2], [blk[1] - 0.01, zl + leaf_t / 2 + 0.6]]);   // root, eased both sides, inside the block
+        translate([yb, zu - leaf_r]) intersection() { difference() { circle(r = leaf_r + leaf_t / 2); circle(r = leaf_r - leaf_t / 2); } translate([-0.01, -leaf_r - leaf_t]) square(2 * (leaf_r + leaf_t)); }   // the bend
+        translate([tube_c[0] - 1.5, zu - leaf_t / 2]) square([yb - tube_c[0] + 1.5 + 0.01, leaf_t]);   // back under the trough
+    }
+    difference() {   // one ring at the clips' wrap, the lips cut back to the wrap at each X: one body, the same mesh every run
+        along_x(0, ref_len) trough2d(clip_wrap);
+        along_x(clip_len + ramp, ref_len - clip_len - ramp) wedge2d(trough_wrap);
+        for (i = [0 : n - 1], e = [[clip_len, 1], [ref_len - clip_len, -1]]) let (x = e[0] + e[1] * (i + 0.5) * ramp / n)
+            along_x(x - ramp / n / 2 - 0.005, x + ramp / n / 2 + 0.005) wedge2d(wrap_at(x));   // the ramps, in steps a layer or so long
+    }
+}
+module wedge2d(phi) translate(tube_c) polygon(concat([[0, 0]], [for (i = [0 : 48]) let (a = -90 + phi + (360 - 2 * phi) * i / 48) (trough_r + trough_t + 1) * [cos(a), sin(a)]]));   // all above the wrap
+// The rail's test: the mount between the jaw's ends with the rail, and both cartridges as they print. part-gauge-springs.scad.
+module springs_gauge() {
+    translate([0, 0, -box_z0]) intersection() { wiper("rail"); translate([0.001, back_y - 1, box_z0 - 1]) cube([ref_len - 0.002, 20, 30]); }   // cut just inside the ends: no faces coincide
+    translate([30, 25, -blk[0]]) rotate([90, 0, 0]) spring_a();
+    translate([62, -20, 0]) { rotate([0, -90, 0]) spring_b(); spring_b_brim(); }
+}
+module spring_b_foot() projection(cut = true) translate([0, 0, -0.1]) rotate([0, -90, 0]) spring_b();
+module spring_b_brim() linear_extrude(brim_h) difference() { offset(r = brim_w) spring_b_foot(); offset(delta = brim_gap) spring_b_foot(); hull() spring_b_foot(); }   // one layer, outside the foot's hull only, as the last spring's
