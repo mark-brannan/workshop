@@ -27,7 +27,7 @@ A key that slides into a socket along one axis and cannot pull off across it. An
 | Trade | Flank angle | Why |
 |---|---|---|
 | Wood | 7 to 9.5° (a slope of 1:6 to 1:8) | It is glued; a steeper flank splits the thin tips across the grain |
-| Machine slide | 30° (60° included) | It carries a load, and a strip pushed into one side takes up the play |
+| Machine slide | 30° (60° to the base) | It carries a load, and a strip pushed into one side takes up the play |
 | French cleat | 45° | Gravity pulls it into the wedge, so it locks tighter under load |
 
 | Practice | Source | Standing |
@@ -47,7 +47,7 @@ A key that slides into a socket along one axis and cannot pull off across it. An
 Seen here:
 
 - 2026-12-03, nozzle wiper: printed on its end, the arm's bearing face started in mid-air and would not hold.
-- 2026-12-03, nozzle wiper: the wrap-around bevel was drawn backwards three times; a section from above shows it.
+- 2026-12-03, nozzle wiper: the wrap-around bevel was drawn backwards three times; [a section from above](projects/k2-nozzle-wiper/out/cartridge-dovetail-section.png) shows it.
 
 Trades against: a steeper flank or more overlap takes width from the part the arms wrap. On the nozzle wiper's jaw, 30° leaves about 0.3 mm beside the screw holes.
 
