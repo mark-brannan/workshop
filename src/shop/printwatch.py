@@ -23,6 +23,7 @@ import argparse
 import json
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import time
@@ -50,6 +51,8 @@ PATCHES = {
     "heat-hold hook in END_PRINT": (f"{CONFIG}/gcode_macro.cfg", "_HEAT_HOLD_SAVE"),
     "start mesh at job bed temp": (f"{CONFIG}/gcode_macro.cfg", "first_layer_bed_temp"),
 }
+ASKS_REPO = "mark-brannan/workshop"
+ASKS_TIMEOUT = 5  # seconds; it reads GitHub
 MACROS = ("HEAT_HOLD", "BED_VIEW")
 DEFAULT_CHAMBER = 50  # a high-temp file that names no chamber temperature
 MAX_CHAMBER = 50  # the skill's ceiling; above it needs the user's word
@@ -258,6 +261,23 @@ def age_check(name: str) -> Check:
     return Check(level, text)
 
 
+def asks_checks(timeout: float = ASKS_TIMEOUT) -> list[Check]:
+    """One WARN per unseen ask (asks, mark-brannan/claude docs/asks.md); never a FAIL, never blocks."""
+    asks = shutil.which("asks") or str(Path.home() / ".claude/bin/asks")
+    try:
+        r = subprocess.run([asks, "--repo", ASKS_REPO, "--unseen"], capture_output=True, text=True, timeout=timeout)
+        if r.returncode != 0:
+            raise OSError(f"exit {r.returncode}")
+    except (OSError, subprocess.SubprocessError):
+        return [Check("WARN", "asks not available on this host; unseen asks not checked")]
+    out = []
+    for line in r.stdout.splitlines():
+        _id, days, title = (line.split("\t", 2) + ["", ""])[:3]
+        if title:
+            out.append(Check("WARN", f"ask unseen {days} days: {title}"))
+    return out
+
+
 def report(checks: list[Check]) -> int:
     for ch in checks:
         print(f"  {ch.level:4s}  {ch.text}" + (f"   fix: {ch.fix.splitlines()[0]}..." if ch.level == "FAIL" and ch.fix else ""))
@@ -280,8 +300,8 @@ def preflight(a: argparse.Namespace, fix: bool | None = None) -> int:
     macros = {o.split(" ", 1)[1] for o in api("/printer/objects/list")["objects"] if o.startswith("gcode_macro ")}
     patches = read_patches()
     print(f"preflight  {a.file}")
-    age = age_check(a.file)
-    checks = job_checks(fetch(OBJECTS), job, a.plate, a.vents, a.cfs, macros, patches) + [age]
+    extra = [age_check(a.file), *asks_checks()]
+    checks = job_checks(fetch(OBJECTS), job, a.plate, a.vents, a.cfs, macros, patches) + extra
     fixes = [ch.fix for ch in checks if ch.level == "FAIL" and ch.fix]
     strip = bool(job.toolchanges) and not a.cfs
     if not ((a.fix if fix is None else fix) and (fixes or strip)):
@@ -293,7 +313,7 @@ def preflight(a: argparse.Namespace, fix: bool | None = None) -> int:
         restrip(a.file)
         print("  sent  tool changes stripped from the file on the printer")
         job = read_job(a.file)
-    return report(job_checks(fetch(OBJECTS), job, a.plate, a.vents, a.cfs, macros, patches) + [age])
+    return report(job_checks(fetch(OBJECTS), job, a.plate, a.vents, a.cfs, macros, patches) + extra)
 
 
 def started(st: dict, name: str) -> bool:
