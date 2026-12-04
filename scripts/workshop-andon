@@ -4,6 +4,7 @@
 #   workshop-andon status   one line: the printer's state
 # What the shop stops is the shop's business, in src/shop/stop.py; this file is only the contract.
 # Linked once per box: ln -s ~/workshop/scripts/workshop-andon ~/.config/andon/cords/workshop
+unset K2PLUS_URL K2PLUS_API_KEY  # the cord always reaches the real printer, and the key goes nowhere else
 cd "$(dirname "$(readlink -f "$0")")/.." || exit 1
 case "$1" in
   stop) exec uv run --frozen shop stop ;;
