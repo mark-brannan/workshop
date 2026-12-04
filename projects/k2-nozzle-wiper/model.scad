@@ -456,6 +456,7 @@ trough_r = 2.05;     // round the 4.0 tube. Pencil
 trough_wrap = 60;    // degrees each side of the bottom, at the middle
 clip_wrap = 115;     // at the clips: the mouth 3.72 across for a 4.0 tube. Pencil
 clip_len = 3.0;
+ring_wall = 1.0;     // the bed end's ring closed this thick: the tube, 19 long, butts on it
 r_mid = trough_r + trough_t / 2;
 ramp = 2 * r_mid * (clip_wrap - trough_wrap) * PI / 180;   // the parabola's run along X: arc = s^2 / (2 ramp) reaches its slope of 1 there
 function wrap_at(x) = let (s = max(0, max(clip_len + ramp - x, x - (ref_len - clip_len - ramp)))) min(clip_wrap, trough_wrap + (s * s / (2 * ramp)) / r_mid * 180 / PI);
@@ -474,6 +475,8 @@ module spring_b() let (zu = tube_c[1] - trough_r - trough_t + 0.3 - leaf_t / 2, 
         for (i = [0 : n - 1], e = [[clip_len, 1], [ref_len - clip_len, -1]]) let (x = e[0] + e[1] * (i + 0.5) * ramp / n)
             along_x(x - ramp / n / 2 - 0.005, x + ramp / n / 2 + 0.005) wedge2d(wrap_at(x));   // the ramps, in steps a layer or so long
     }
+    along_x(0, clip_len) translate(tube_c) difference() { circle(r = trough_r + trough_t); circle(r = trough_r); }   // the bed end a full ring, so that end cannot pop out (owner)
+    along_x(0, ring_wall) translate(tube_c) difference() { circle(r = trough_r + trough_t); circle(d = 2.05, $fn = 48); }   // its end wall: an M2 into the tube's bore, optional
 }
 module wedge2d(phi) translate(tube_c) polygon(concat([[0, 0]], [for (i = [0 : 48]) let (a = -90 + phi + (360 - 2 * phi) * i / 48) (trough_r + trough_t + 1) * [cos(a), sin(a)]]));   // all above the wrap
 // The rail's test: the mount between the jaw's ends with the rail, and both cartridges as they print. part-gauge-springs.scad.

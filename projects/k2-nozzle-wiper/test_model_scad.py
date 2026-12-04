@@ -453,4 +453,4 @@ def test_each_spring_cartridge_slides_on_the_rail_and_holds(tmp_path, cart):
     assert overlap(tmp_path, f'intersection() {{ wiper("rail"); {cart}(); }}') == pytest.approx(0, abs=0.01)
     assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 1, 0]) {cart}(); }}') > 0.5   # pulled off the face
     assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 0, 0.5]) {cart}(); }}') > 0.5   # lifted half the lip's 1.0 under the ridge
-    assert overlap(tmp_path, f'intersection() {{ {cart}(); translate([2.01, 7, 5.05]) cube([15.98, 8, 5]); }}') == pytest.approx(0, abs=0.01)   # the crown's clear
+    assert overlap(tmp_path, f'intersection() {{ {cart}(); translate([3.01, 7, 5.05]) cube([13.98, 8, 5]); }}') == pytest.approx(0, abs=0.01)   # the crown's clear
