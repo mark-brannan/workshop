@@ -39,3 +39,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261204t055624z
 - dependabot covers github-actions only, not uv deps Undo: add a uv entry to .github/dependabot.yml ([#17](https://github.com/mark-brannan/workshop/pull/17))
+
+### 20261204t110330z
+- The PETG-or-ASA mismatch has no matching entry, so it sits in its own closing section, Mismatches without an entry Undo: move or edit the line ([#21](https://github.com/mark-brannan/workshop/pull/21))
