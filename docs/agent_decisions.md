@@ -33,3 +33,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261203t032041z
 - support-fins pinned to v1.0.14, the latest release, by the release asset's sha256 Undo: change VERSION/SHA256 in the script ([#14](https://github.com/mark-brannan/workshop/pull/14))
+
+### 20261204t054109z
+- The read of a best-practices entry is binding, its content is not An entry is added when a real part needs it, never filled from recall ahead of need Borrowed knowledge is pencil and moves to pen as a measurement does The dovetail bevel-direction line is marked pen, as geometry and not a fit Undo: edit or drop the line in the PR before merge ([#16](https://github.com/mark-brannan/workshop/pull/16))
