@@ -1,0 +1,12 @@
+#!/bin/sh
+# workshop-andon -- the workshop's one cord for `andon pull` (~/.claude/bin/andon), which runs it as
+#   workshop-andon stop     stop everything in the shop (shop stop); exit 0 only when all of it confirmed
+#   workshop-andon status   one line: the printer's state
+# What the shop stops is the shop's business, in src/shop/stop.py; this file is only the contract.
+# Linked once per box: ln -s ~/workshop/scripts/workshop-andon ~/.config/andon/cords/workshop
+cd "$(dirname "$(readlink -f "$0")")/.." || exit 1
+case "$1" in
+  stop) exec uv run --frozen shop stop ;;
+  status) uv run --frozen shop printer | head -n 1 ;;
+  *) echo "usage: workshop-andon stop|status" >&2; exit 64 ;;
+esac
