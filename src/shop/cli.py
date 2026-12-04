@@ -8,6 +8,7 @@
     shop widget projects/<slug> [file.stl]   an inline 3D view of the pushed STL, as HTML for the chat's widget
     shop doctor                        which shop tools this box has
     shop printer                       K2 Plus status (read-only)
+    shop ledger [pull] [--last N]      K2 Plus filament and cost per job, kept in a file outside the repo (read-only)
     shop watch preflight|upload|soak|start|next <file>   K2 Plus job preflight, upload, heat soak, start, watch
     shop watch frame <layer> <out.jpg>   the camera frame after a layer
     shop fusion                      the folder to add in Fusion's Scripts panel
@@ -70,6 +71,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import printer
 
         return printer.main()
+    if cmd == "ledger":
+        from . import ledger
+
+        return ledger.main(rest)
     if cmd == "watch":
         from . import printwatch
 

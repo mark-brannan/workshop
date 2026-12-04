@@ -16,6 +16,7 @@ prints the list; `shop watch <cmd> --help` prints each one's flags.
 | slice a 3MF to g-code, no GUI | `orca-slicer --slice 0 --outputdir <dir> <file.3mf>` |
 | run every test | `uv run pytest -q` (from `~/workshop`) |
 | see what the printer is doing | `shop printer` |
+| see what each job used and cost | `shop ledger` |
 | check a job before starting it | `shop watch preflight <file.gcode> --plate epoxy --vents closed` |
 | heat-soak for an ASA or ABS job | `shop watch soak <file.gcode> --plate epoxy` |
 | start a job safely | `shop watch start <file.gcode> --plate epoxy --vents closed` |
@@ -189,6 +190,41 @@ The order the printer notes earned the hard way
 
 An agent can run the same steps: the `print-watch` skill
 (`.claude/skills/print-watch/SKILL.md`) is the agent's version of this section.
+
+## Filament ledger
+
+```
+shop ledger [--last 20] [--price 30]
+```
+
+Copies the printer's job history into `~/.local/share/shop/ledger.jsonl`
+(under `$XDG_DATA_HOME` if set), then prints the last jobs and a summary of
+the whole file. The file is outside the repo and keeps jobs the printer has
+forgotten, so it outlives a factory reset. Trimmed:
+
+```
+2026-12-03 04:02  cancelled             0.0 g   0.00   0:00  ASA      k2-nozzle-wiper_gauge-spring.gcode
+2026-12-03 04:25  completed             4.9 g   0.15   0:21  ASA      k2-nozzle-wiper_gauge-spring.gcode
+
+total    540 jobs  ~12566.7 g  cost 377.00  485:16 printing
+price    30 per kg, profile default: not what any spool cost
+status   completed         ~11952.6 g   401 jobs
+         cancelled           ~489.3 g    71 jobs
+material PETG               ~3267.3 g   155 jobs
+         ABS                 2708.9 g   113 jobs
+completed jobs, grams: min 0.6  median 13.5  90th percentile 76.4  max 326.7
+```
+
+`~` marks grams estimated from length, for a job that carries no sliced
+weight. `shop ledger pull` only updates the file; `--no-pull` prints it
+without asking the printer. With the printer off it says the pull failed
+and prints the file.
+
+`shop slice` ends its header lines with a quote read from the g-code:
+
+```
+  quote: 5.44 g  cost 0.16 at 30 per kg (profile price)  36m 52s
+```
 
 ## On the printer's own console
 

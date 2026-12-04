@@ -10,7 +10,8 @@ resolved; this grafts that project's settings onto the model, slices it, and lea
 * ``<model name>.3mf``: Orca's own project export, with the grafted settings put back verbatim
   (the export truncates ``inherits_group``, and Orca then refuses its own file). Given the
   project's ``out/`` as ``<outdir>``, this replaces the bare model, and ``shop build`` keeps it;
-* ``<model stem>.gcode``: plate 1's g-code; its header lines are printed to check before upload.
+* ``<model stem>.gcode``: plate 1's g-code; its header lines are printed to check before upload,
+  then a quote: its grams, cost at the filament profile's price, and estimated time.
 
 Then the kept 3MF is sliced again as ``shop build`` would (``shop.orcacheck``) and Orca's warnings
 printed. Orca runs in a throwaway directory with its own ``--datadir``, so it never touches a GUI's
@@ -30,7 +31,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from . import orcacheck
+from . import ledger, orcacheck
 
 SETTINGS = "Metadata/project_settings.config"
 ITEM = re.compile(r"<item\b[^>]*>")
@@ -118,6 +119,10 @@ def main(argv: list[str]) -> int:
     for line in gcode.open():
         if line.startswith("; ") and any(line[2:].startswith(k) for k in CHECK):
             print("  " + line.strip())
+    with gcode.open(errors="replace") as f:
+        quote = ledger.format_quote(ledger.gcode_quote(f))
+    if quote:
+        print("  " + quote)
     warns = orcacheck.warnings(kept)
     for w in warns:
         print(f"  warning: {w}")
