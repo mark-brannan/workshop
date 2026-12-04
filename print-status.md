@@ -16,7 +16,7 @@ Evidence for "printed" is the K2 Plus job history; a project is never done on a 
 | onefinity-probe-holder | next | never printed; no gauge |
 | esp32-mrd066a-mount, esp32-freenove-mount | needed, not high priority | never printed |
 | din-rail-clips-plate | printing | started 2026-11-26 |
-| k2-nozzle-wiper | printed 2026-12-01, not yet looked at | ran to the end as `k2-wiper-y-asa.gcode` (ASA, epoxy plate) with its wall gauge; the wiper and gauge stand whole in the last frame, under strings from the Y connectors that let go on the same plate between layers 42 and 50. Next: the owner's read of the comb and the screw scale against the chute; mount still pencil |
+| k2-nozzle-wiper | spring plate printed 2026-12-04, not yet looked at | `k2-nozzle-wiper_gauge-springs.gcode` (ASA, epoxy plate, cartridges A and B on one rail) completed 08:51, 34 min, after two start-probe faults (`key22`) on the same file overnight; the last frame shows the tall centre part rough and tangled at its top, strings off the left part. Next: the owner's read of both springs; the 2026-12-01 comb and screw scale still to read; mount still pencil |
 | k2-plus-y | next, ASA, reprint | the first try fell over between layers 42 and 50 on the `k2-wiper-y-asa` plate (2026-12-01); now an 8 mm foot and a 5 mm outer brim, `out/k2-plus-y_scad.gcode` alone, 1 h 38, 30.9 g, epoxy plate |
 | k2-drag-chain-link | printed, fit untested | 2026-11-29: one link and clip, ASA-CF, epoxy plate, 15 min; next is the fit on the K2 Plus chain |
 | halmet-piezo-pod | new design, from scratch | the box blocks too much sound and its vent holes are not exposed; not a reprint |
