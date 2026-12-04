@@ -286,6 +286,31 @@ module ear_fin() translate([ear_t - 0.02 + fin_gap, ear_axis[0], ear_axis[1]]) r
     }
     translate([0, 0, ear_fin_h - 0.01]) linear_extrude(fin_gap + 0.01) for (v = ear_fin_ribs) translate([ear_fin_c - fin_top[0] / 2, v - fin_rib / 2]) square([fin_top[0], fin_rib]);   // top on the ear's underside
 }
+// The arm fins, as installed (the cartridge's frame). On its end the X 20 arm's slanted face, the face the dovetail bears on, is
+// its underside, lowest at the free tip: it starts in mid-air (the first print, 2026-12-03: malformed, it would not hold). Three
+// fins across the arm, each standing a gap over the X 0 arm, its top a gap under the slanted face, touching it at three ribs; the face
+// bridges 6 between them. Each fin 0.6 in from the arm's ends, its far end 0.35 off the web.
+dt_k = (dt_root - dt_face) / face_y;                       // the slant: across X per Y
+function arm_face(y) = dt_root - dt_k * y - dt_clear * sqrt(1 + dt_k * dt_k);   // the X 0 arm's slanted face, X at Y
+arm_fin_y = [dt_clear + 0.3, face_y + dt_clear - 0.35];    // the fins' run across the arm, Y
+arm_fin_z = [seat_top + 0.6, (seat_top + deck_top - fin_t) / 2, deck_top - 0.6 - fin_t];   // each fin's low face, installed Z
+arm_fin_ribs = [0.9, 2.1, 3.3];                            // along each fin's top, Y
+function arm_fin2d(top_less) = [for (y = arm_fin_y) [arm_face(y) + fin_gap, y], for (y = [arm_fin_y[1], arm_fin_y[0]]) [ref_len - arm_face(y) - fin_gap - top_less, y]];
+module arm_fins() for (z = arm_fin_z) translate([0, 0, z]) {
+    hull() {
+        linear_extrude(fin_t) polygon(arm_fin2d(fin_top[1]));
+        translate([0, 0, (fin_t - fin_top[0]) / 2]) linear_extrude(fin_top[0]) polygon(arm_fin2d(0));
+    }
+    translate([0, 0, (fin_t - fin_top[0]) / 2]) linear_extrude(fin_top[0]) for (y = arm_fin_ribs) let (a = y - fin_rib / 2, b = y + fin_rib / 2)
+        polygon([[ref_len - arm_face(a) - fin_gap - 0.01, a], [ref_len - arm_face(a) + 0.02, a], [ref_len - arm_face(b) + 0.02, b], [ref_len - arm_face(b) - fin_gap - 0.01, b]]);
+}
+// The spring cartridge's brim, in the print frame (bed X Y): one layer, 0.1 off the foot, only outside the foot's hull, so none
+// runs into the W's slots or the ear's neck (owner, 2026-12-03: brim inside the curves "makes a mess in the tight space").
+brim_w = 5;
+brim_gap = 0.1;
+brim_h = 0.2;   // one layer
+module spring_foot() projection(cut = true) translate([0, 0, -0.1]) rotate([0, -90, 0]) cartridge();
+module spring_brim() linear_extrude(brim_h) difference() { offset(r = brim_w) spring_foot(); offset(delta = brim_gap) spring_foot(); hull() spring_foot(); }
 // A round on an outside edge: the edge at p, the solid lying toward (sa, sb) in the plane across the edge.
 module mask2(r, sa, sb) scale([sa, sb]) difference() { translate([-0.01, -0.01]) square(r + 0.01); translate([r, r]) circle(r, $fn = 32); }
 module round_y(x, z, y0, y1, sx, sz, r = edge_r) translate([x, y0, z]) rotate([-90, 0, 0]) linear_extrude(y1 - y0) mask2(r, sx, -sz);

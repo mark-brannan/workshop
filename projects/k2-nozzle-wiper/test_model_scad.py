@@ -409,3 +409,18 @@ def test_one_gauge_for_both_cartridges(tmp_path):
     from shop.testing import seated_overlap
     assert seated_overlap(tmp_path, jaw, band, "translate([0, -12, 2.5])") == pytest.approx(0, abs=0.01)   # down onto the seat
     assert seated_overlap(tmp_path, jaw, band, "translate([0, -11, 2.5])") > 0.1   # pulled 1.0 off the jaw's face, each arm runs into the jaw
+
+
+def test_the_spring_print_props_its_top_arm_and_keeps_the_brim_out_of_the_w(tmp_path):
+    for f in ("model.scad", "ref_mount.stl", "ref_spring.stl", "part-spring.scad"):
+        (tmp_path / f).write_bytes((HERE / f).read_bytes())
+    paths = build_scad(tmp_path / "part-spring.scad", tmp_path, "spring", render=False, threemf=True)
+    brim, part = sorted(trimesh.load(paths["stl"]).split(), key=lambda b: b.volume)
+    assert brim.is_watertight and part.is_watertight
+    assert brim.bounds[1][2] == pytest.approx(0.2, abs=0.01)   # one layer
+    assert 2500 < part.volume < 2750   # the cartridge (2300 to 2500), its ear fin and three arm fins
+    # no brim inside the foot's hull: none in the W's slots
+    from shapely.geometry import MultiPoint, Point
+    foot = part.vertices[part.vertices[:, 2] < 0.01][:, :2]
+    hull = MultiPoint(foot).convex_hull.buffer(-0.05)   # the brim's inner edge lies on the hull
+    assert not any(hull.contains(Point(*v[:2])) for v in brim.vertices)
