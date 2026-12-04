@@ -36,3 +36,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261204t054109z
 - The read of a best-practices entry is binding, its content is not An entry is added when a real part needs it, never filled from recall ahead of need Borrowed knowledge is pencil and moves to pen as a measurement does The dovetail bevel-direction line is marked pen, as geometry and not a fit Undo: edit or drop the line in the PR before merge ([#16](https://github.com/mark-brannan/workshop/pull/16))
+
+### 20261204t055624z
+- dependabot covers github-actions only, not uv deps Undo: add a uv entry to .github/dependabot.yml ([#17](https://github.com/mark-brannan/workshop/pull/17))
