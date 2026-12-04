@@ -11,7 +11,7 @@ off-timer runs in Home Assistant (``script.workshop_vent_purge``), so a box that
 watcher that dies never leaves the fan running. ``shop watch`` calls ``at_start`` and ``at_end``;
 a vent call that fails prints a ``vent WARN`` line and never fails the print.
 
-The fan is a Tuya-based Enbrighten WiFi plug in Home Assistant; its config lives in
+The fan is an Enbrighten WiFi plug in Home Assistant; its config lives in
 ``~/home-automation`` (``docs/workshop-vent-fan.md``). The address is fixed and redirects are
 refused, so the token is sent nowhere else.
 """
