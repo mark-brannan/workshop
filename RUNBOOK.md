@@ -28,6 +28,7 @@ prints the list; `shop watch <cmd> --help` prints each one's flags.
 | see each printer's state and whether the cord is pulled | `shop stop status` |
 | let jobs start again after a pull (yours, never an agent's) | `shop stop reset` |
 | grab the camera frame after a layer | `shop watch frame <layer> out.jpg` |
+| switch the outside exhaust fan, or purge the chamber air | `shop vent on`, `shop vent off`, `shop vent purge [--min N]` |
 | ask whether the bed in a camera frame is clear | `shop bed-clear out.jpg` |
 | find the Fusion scripts folder | `shop fusion` |
 | see which parts plug into other repos | `shop related` |
