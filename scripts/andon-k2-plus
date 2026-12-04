@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+# andon-k2-plus -- the K2 Plus's andon cord: `andon pull` (~/.claude/bin/andon) runs it.
+#
+#   andon-k2-plus stop     kill every `shop watch`, then Klipper emergency stop;
+#                          exit 0 only when the printer itself says shutdown
+#   andon-k2-plus status   one line: Klipper's state
+#
+# Installed once per box: ln -s ~/workshop/scripts/andon-k2-plus ~/.config/andon/cords/k2-plus
+# The watcher dies first so no fault recovery restarts the job (2026-12-04).
+# Klipper then stays shut down, heaters and motors off, until a firmware restart.
+# Paths: Moonraker direct (:7125), the web proxy (:4408) with the API key, then
+# ssh to the printer and POST from there. The direct port drops a call now and
+# then, so each path is tried twice.
+#
+# Env (tests only): ANDON_K2_DIRECT, ANDON_K2_PROXY, honoured only at
+# http://127.0.0.1:<port>; ANDON_K2_SSH empty skips ssh; ANDON_K2_KEYFILE only
+# with a local proxy. Nothing in the env can send the key or ssh elsewhere.
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+HOME = Path.home()
+K2_HOST = "192.168.0.190"
+
+
+def local_only(name, default):
+    """An override may only point at this box (tests): an allowlisted command never sends the key elsewhere."""
+    v = os.environ.get(name)
+    return v if v is not None and is_local(v) else default
+
+
+def is_local(url):
+    try:
+        u = urllib.parse.urlsplit(url)
+        return (u.scheme == "http" and u.hostname == "127.0.0.1" and u.username is None
+                and u.password is None and u.port is not None and u.path in ("", "/"))
+    except ValueError:
+        return False
+
+
+K2_DIRECT = local_only("ANDON_K2_DIRECT", f"http://{K2_HOST}:7125")
+K2_PROXY = local_only("ANDON_K2_PROXY", f"http://{K2_HOST}:4408")
+K2_SSH = "" if os.environ.get("ANDON_K2_SSH") == "" else f"root@{K2_HOST}"  # tests may only turn ssh off
+K2_KEYFILE = HOME / ".config/secrets/k2plus_api_key.env"
+if is_local(K2_PROXY):
+    K2_KEYFILE = Path(os.environ.get("ANDON_K2_KEYFILE", K2_KEYFILE))
+TIMEOUT = 5
+
+
+def k2_key():
+    try:
+        for line in K2_KEYFILE.read_text().splitlines():
+            if line.startswith("K2PLUS_API_KEY="):
+                return line.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return os.environ.get("K2PLUS_API_KEY")
+
+
+def http(base, path, post=False, key=None):
+    headers = {"X-Api-Key": key} if key else {}
+    req = urllib.request.Request(base + path, data=b"" if post else None, headers=headers,
+                                 method="POST" if post else "GET")
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        return json.load(r)["result"]
+
+
+def ssh(script):
+    cmd = ["ssh", "-o", "BatchMode=yes", "-o", f"ConnectTimeout={TIMEOUT}", "-o", "LogLevel=ERROR", "--", K2_SSH,
+           "python3", "-c", script]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT * 3)
+    if r.returncode:
+        raise RuntimeError(r.stderr.strip() or f"ssh exit {r.returncode}")
+    return r.stdout
+
+
+SSH_STOP = ("import urllib.request as u;"
+            "u.urlopen(u.Request('http://127.0.0.1:7125/printer/emergency_stop',data=b'',method='POST'),timeout=5);"
+            "print('ok')")
+
+
+def k2_paths(dry):
+    path = "/printer/objects/query?webhooks" if dry else "/printer/emergency_stop"
+    key = k2_key()
+    yield "moonraker direct", lambda: http(K2_DIRECT, path, post=not dry)
+    if key:
+        yield "web proxy", lambda: http(K2_PROXY, path, post=not dry, key=key)
+    if K2_SSH:
+        yield "ssh", (lambda: ssh("print('ok')")) if dry else (lambda: ssh(SSH_STOP))
+
+
+def k2_state():
+    """The printer's own word: Klipper's state and message, by any path that answers."""
+    key = k2_key()
+    for base, k in ((K2_DIRECT, None), (K2_PROXY, key)):
+        if base == K2_PROXY and not key:
+            continue
+        for _ in range(2):
+            try:
+                w = http(base, "/printer/objects/query?webhooks", key=k)["status"]["webhooks"]
+                return w.get("state"), (w.get("state_message") or "").strip().splitlines()[0:1]
+            except Exception:
+                time.sleep(0.5)
+    return None, []
+
+
+
+
+def kill_watchers():
+    """Every running `shop watch`, so none restarts the job after the stop."""
+    if is_local(K2_DIRECT):  # a test against a fake printer never kills a real watcher
+        return False
+    r = subprocess.run(["pkill", "-f", r"shop watch( |$)"], capture_output=True)
+    return r.returncode == 0
+
+
+def stop():
+    killed = kill_watchers()
+    taken = None
+    for name, call in k2_paths(False):
+        for attempt in (1, 2):
+            try:
+                call()
+                taken = name
+                break
+            except Exception as e:
+                print(f"k2-plus: {name} try {attempt} failed: {e}", file=sys.stderr)
+        if taken:
+            break
+    state, msg = k2_state()
+    said = f"{state}" + (f" ({msg[0]})" if msg else "") if state else "no answer"
+    w = "; shop watch killed" if killed else ""
+    if not taken:
+        print(f"NOT STOPPED: no path reached the printer{w}. Power switch on the back.")
+        return 1
+    if state == "shutdown":
+        print(f"e-stop by {taken}; printer says {said}{w}")
+        return 0
+    print(f"e-stop sent by {taken}, NOT CONFIRMED: printer says {said}{w}")
+    return 2
+
+
+def status():
+    state, msg = k2_state()
+    print(f"{state or 'no answer'}" + (f" ({msg[0]})" if msg else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    verb = sys.argv[1] if len(sys.argv) == 2 else ""
+    sys.exit({"stop": stop, "status": status}.get(verb, lambda: (print("usage: andon-k2-plus stop|status", file=sys.stderr), 64)[1])())

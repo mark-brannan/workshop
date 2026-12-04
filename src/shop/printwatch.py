@@ -322,13 +322,13 @@ def started(st: dict, name: str) -> bool:
     return ps["state"] == "printing" and ps.get("filename") == name
 
 
-ANDON = Path(os.environ.get("ANDON_STATE", Path.home() / ".local/state/andon")) / "k2"
+ANDON = Path(os.environ.get("ANDON_STATE", Path.home() / ".local/state/andon")) / "pulled"
 
 
 def andon_pulled(verb: str) -> bool:
-    """The andon cord (~/.claude/bin/andon pull k2) stays pulled until the user resets it: nothing starts, heats or restarts."""
+    """The andon cord (`andon pull`, ~/.claude/bin/andon) stays pulled until the user resets it: nothing starts, heats or restarts."""
     if ANDON.exists():
-        print(f"{verb} refused: andon cord pulled {ANDON.read_text().split()[0]}; only the user resets it (andon reset k2)")
+        print(f"{verb} refused: andon cord pulled {ANDON.read_text().split()[0]}; only the user resets it (andon reset)")
         return True
     return False
 
