@@ -64,7 +64,7 @@ print-watch leaves frames in `~/.local/state/print-watch/<job>/layer-NNNN.jpg`, 
 - **The user's words stay the user's words.** "close, probably fine" is never rewritten as "fits". Quote and date them. Don't round a feel into a fact.
 - **Never mark printed, done or fixed on a guess.** No evidence, no change; say what's missing in one line.
 - **Your reading of a frame is marked as yours** ("frame shows …"), and never decides a fit or a state.
-- **Don't tell the user what to print or do next** unless the row's notes already say it. No "print the gauge first". The top 5 below is a suggestion list, not a plan.
+- **Don't tell the user what to print or do next** unless the user said it. No gauge advice anywhere, even when a README suggests a gauge: "print the gauge first" never goes in a row, the log or the top 5. A gauge's result the user gave ("collar gauge fits") is a fact and stays. The top 5 below is a suggestion list, not a plan.
 - **Repeat problems are named, not solved.** When the same problem shows on two or more prints (falling over near the same layer, stringing in one material), list it under "Repeats" in the report with the prints it came from. Don't draft a fix, a rule or a best practice; that's the user's own research.
 - **Every project has a row**, except those on the **Indefinitely deferred** list, which is the ignore list. A project the lint calls "not listed" gets a row now, state `not yet set` unless the facts give one. Moving a project onto or off the deferred list is the user's call.
 - Deferred projects are never named in the report or a reply unless the user asks about one by name.

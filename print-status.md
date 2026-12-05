@@ -32,18 +32,18 @@ Problems are what went wrong on that job, once someone has seen it; blank is "no
 | [segment-display-enclosure](projects/segment-display-enclosure/) · [out](projects/segment-display-enclosure/out/) | low priority | | | another one not needed now |
 | [rudder-angle-sensor](projects/rudder-angle-sensor/) · [out](projects/rudder-angle-sensor/out/) | low priority | | | |
 | [rudder-sensor-pedestal](projects/rudder-sensor-pedestal/) · [out](projects/rudder-sensor-pedestal/out/) | low priority | | | |
-| [bme688-halpi2](projects/gas-sensors/bme688-halpi2/) · [out](projects/gas-sensors/bme688-halpi2/out/) | not yet set | | | |
-| [k2-bowden-strain-relief](projects/k2-bowden-strain-relief/) · [out](projects/k2-bowden-strain-relief/out/) | not yet set | | | |
-| [k2-chain-cover](projects/k2-chain-cover/) · [out](projects/k2-chain-cover/out/) | not yet set | | | |
+| [bme688-halpi2](projects/gas-sensors/bme688-halpi2/) · [out](projects/gas-sensors/bme688-halpi2/out/) | designed, not printed | | | |
+| [k2-bowden-strain-relief](projects/k2-bowden-strain-relief/) · [out](projects/k2-bowden-strain-relief/out/) | built for ASA-CF fit test, not printed | | | the print is the fit test; nothing measured on this printer (README) |
+| [k2-chain-cover](projects/k2-chain-cover/) · [out](projects/k2-chain-cover/out/) | built for ASA-CF fit test, not printed | | | the print is the fit test; nothing measured on this printer (README) |
 | [k2-clip-in-filament-buffer-side-mount](projects/k2-clip-in-filament-buffer-side-mount/) · [out](projects/k2-clip-in-filament-buffer-side-mount/out/) | redrawn, reprint pending | 2026-12-04 | clips snapped off flush with the plate at a layer line when the welded fin combs were picked out (owner's photos, per README) | redrawn part: plate 2.5, root fillets, turned 45°, two breakaway fins; not yet reprinted |
-| [k2-nozzle-cam-mount](projects/k2-nozzle-cam-mount/) · [out](projects/k2-nozzle-cam-mount/out/) | not yet set | | | |
-| [k2-rear-exhaust](projects/k2-rear-exhaust/) · [out](projects/k2-rear-exhaust/out/) | not yet set | | | |
-| [nozzle-cam-sleeve](projects/nozzle-cam-sleeve/) · [out](projects/nozzle-cam-sleeve/out/) | not yet set | | | |
-| [one-wire-bus-board](projects/one-wire-bus-board/) · [out](projects/one-wire-bus-board/out/) | not yet set | | | |
-| [one-wire-enclosure](projects/one-wire-enclosure/) · [out](projects/one-wire-enclosure/out/) | not yet set | | | |
-| [symphony-head-mirror](projects/symphony-head-mirror/) · [out](projects/symphony-head-mirror/out/) | not yet set | | | |
-| [tool-caddy](projects/tool-caddy/) · [out](projects/tool-caddy/out/) | not yet set | | | |
-| [workshop-relay-box](projects/workshop-relay-box/) · [out](projects/workshop-relay-box/out/) | not yet set | | | |
+| [k2-nozzle-cam-mount](projects/k2-nozzle-cam-mount/) · [out](projects/k2-nozzle-cam-mount/out/) | designed, not printed | | | print pose not chosen (README) |
+| [k2-rear-exhaust](projects/k2-rear-exhaust/) · [out](projects/k2-rear-exhaust/out/) | drawn to scale, not ready to print | | | |
+| [nozzle-cam-sleeve](projects/nozzle-cam-sleeve/) · [out](projects/nozzle-cam-sleeve/out/) | designed, not printed | | | |
+| [one-wire-bus-board](projects/one-wire-bus-board/) · [out](projects/one-wire-bus-board/out/) | designed, not printed | | | four forms drawn, a comparison to order from (commit baa2154) |
+| [one-wire-enclosure](projects/one-wire-enclosure/) · [out](projects/one-wire-enclosure/out/) | designed, not printed | | | hole positions photo-based until the caliper list at the foot of the README is done (README) |
+| [symphony-head-mirror](projects/symphony-head-mirror/) · [out](projects/symphony-head-mirror/out/) | outline drawn, not printed | | | DXF outline from tape and speed-square readings (commit 2d9a94b) |
+| [tool-caddy](projects/tool-caddy/) · [out](projects/tool-caddy/out/) | prototype, not printed | | | numbers owner-stated, not calipered (README) |
+| [workshop-relay-box](projects/workshop-relay-box/) · [out](projects/workshop-relay-box/out/) | first draft, not printed | | | not ready to print (README) |
 
 ## Indefinitely deferred
 

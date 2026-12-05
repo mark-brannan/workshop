@@ -84,7 +84,7 @@ def slice_model(settings_3mf: Path, model: Path, outdir: Path, bed: str | None =
                "--outputdir", str(tmp), "--export-3mf", "sliced.3mf", str(project)]
         r = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True)
         res = tmp / "result.json"
-        ok = res.exists() and json.loads(res.read_text()).get("return_code") == 0
+        ok = json.loads(res.read_text()).get("return_code") == 0 if res.exists() else r.returncode == 0  # the Mac build writes none on success
         gcodes = sorted(tmp.glob("plate_*.gcode"))
         if r.returncode or not ok or not gcodes or not (tmp / "sliced.3mf").exists():
             raise RuntimeError(error(tmp, r))
