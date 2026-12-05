@@ -36,8 +36,8 @@ This skill keeps it and shows it. Every update or lint ends with the report.
 - **The user's words stay the user's words.** "close, probably fine" is never rewritten as "fits". Don't round a feel into a fact.
 - **Never mark printed, done or fixed on a guess.** No evidence, no change; say what's missing in one line.
 - A new problem replaces the old one only when the new print is the last print. Older history lives in git and the project README.
-- A row is added only on the user's word. The lint's "not listed" line is a note, not a to-do.
-- **Indefinitely deferred** projects are never named in the report or a reply unless the user asks about one by name.
+- **Every project has a row**, except those on the **Indefinitely deferred** list, which is the ignore list. A project the lint calls "not listed" gets a row now, state `not yet set` unless the facts above give one. Moving a project onto or off the deferred list is the user's call.
+- Deferred projects are never named in the report or a reply unless the user asks about one by name.
 - Don't touch any other file.
 
 ## Report

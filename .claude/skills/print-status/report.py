@@ -67,7 +67,7 @@ def lint(rows, deferred, today: dt.date) -> list[str]:
     on_disk = {m.parent.name for m in [*projects.glob("*/model.*"), *projects.glob("*/*/model.*")]}
     unlisted = sorted(on_disk - listed - set(deferred))
     if unlisted:
-        out.append("not listed (add a row only on the user's word): " + ", ".join(unlisted))
+        out.append("not listed, add a row (or the user defers it): " + ", ".join(unlisted))
     return out
 
 
