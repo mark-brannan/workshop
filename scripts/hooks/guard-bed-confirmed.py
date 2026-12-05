@@ -37,11 +37,12 @@ HOW = ("Run `shop bed-clear`; on CLEAR or UNSURE send the user the frame and the
 
 
 def guarded(command: str) -> bool:
-    """Does this command run `shop watch start|run` with the confirmation, or a shortening of it?
+    """Does this command carry the confirmation flag anywhere, as a word of its own?
 
-    A command that names the flag inside shell expansion (``$``, backticks, eval, xargs, ``sh -c``) is treated as
-    passing it: the guard cannot read what it will become."""
-    if "--b" not in command:
+    Anywhere, not only after `shop watch start`: `shop watch <flag> file` reaches `run`, and an interpreter or
+    a path can reach the same code. printwatch takes no abbreviations, so only the whole flag counts. A command
+    that may build the flag by shell expansion (``$``, backticks, eval, xargs, ``sh -c``) is treated as carrying it."""
+    if FLAG not in command:
         return False
     if SHELL.search(command):
         return True
@@ -49,10 +50,7 @@ def guarded(command: str) -> bool:
         words = shlex.split(command, comments=True)
     except ValueError:
         return True  # unreadable: fail closed
-    for i in range(len(words) - 2):
-        if words[i] == "shop" and words[i + 1] == "watch" and words[i + 2] not in ("preflight", "next", "soak", "upload", "frame") and any(w.startswith("--b") and FLAG.startswith(w.split("=")[0]) for w in words[i + 3:]):
-            return True
-    return False
+    return any(w.split("=")[0] == FLAG for w in words)
 
 
 def _text(content) -> str:

@@ -78,7 +78,7 @@ def test_unsure_then_yes_allows(tmp_path):
 def test_watch_run_and_bare_file_are_guarded(tmp_path):
     t = T().bash("ls").write(tmp_path)
     for cmd in ("uv run shop watch run box.gcode --bed-confirmed", "uv run shop watch box.gcode --bed-confirmed",
-                "uv run shop watch start box.gcode --bed-conf", "uv run shop watch start box.gcode --bed"):
+                "uv run shop watch start box.gcode --bed-confirmed=yes"):  # shortenings: printwatch rejects them itself
         assert run(cmd, t).returncode == 2, cmd
 
 
@@ -169,9 +169,12 @@ FLAG_TEXT = guard.FLAG
     ("uv run shop watch box.gcode " + FLAG_TEXT, True),
     ("uv run shop watch run box.gcode " + FLAG_TEXT, True),
     ("F=" + FLAG_TEXT + "; uv run shop watch start box.gcode $F", True),  # shell expansion: unreadable, guarded
-    ("python3 edit.py  # adds " + FLAG_TEXT + " to printwatch's help text", False),  # names it, runs no watch
+    ("python3 edit.py  # adds " + FLAG_TEXT + " to printwatch's help text", False),  # only in a comment
+    ("uv run shop watch " + FLAG_TEXT + " box.gcode", True),  # before the file: still run
+    ("uv run python -m shop.cli watch start box.gcode " + FLAG_TEXT, True),
+    (".venv/bin/shop watch start box.gcode " + FLAG_TEXT + "=1", True),
     ("uv run shop watch soak box.gcode --bed 90", False),
-    ("grep -n '" + FLAG_TEXT + "' src/shop/printwatch.py", False),
+    ("grep -n 'bed-confirmed' src/shop/printwatch.py", False),
 ])
 def test_only_a_real_watch_start_with_the_flag_is_guarded(command, guarded):
     assert guard.guarded(command) is guarded
