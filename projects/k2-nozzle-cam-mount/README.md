@@ -56,14 +56,41 @@ The nozzle is on the axis, so it stays in view; the edges of the picture go.
 Gauge: `part-gauge.scad`, three rings of the tube's own section, bores 5.6, 5.8 and 6.0, 8 tall. The rings stand
 upright; the tube's print pose is not chosen yet, and a bore printed lying down comes out less round.
 
-## Cartographer Combo V2: not built
+## Before and after a Cartographer: base and camera module (`part-base-module.scad`)
 
-Its seat does not match. Sections and renders of `ref_carto_combo_v2.stl` find no horizontal half-round cradle:
-its board holder is an upright half-round post (x -19..-12) with a rectangular socket 7 × 11.5 under it, open
-downward, turned about 24° about Z; the 6.0 bores slanting 46° are clamp-screw holes square to the V faces, as on
-the no-Cartographer arms. The author's aim for the combo could not be read from the mesh, so a tube "on the same
-axis" has no axis yet. What would settle it: the author's photo of the combo fitted, or the owner's word on
-where its camera looks.
+The author's Cartographer Combo V2 with its camera post cut away, and a seat in that corner for a separate camera
+module: a flange and the same 40 mm tube (bore 5.8, wall 1.6), held by two M3 screws into heat-set inserts. The
+toolhead interface, the clamp screws and their ways in are the author's, unchanged (the test fires rays down each).
+
+![assembled](out/k2-nozzle-cam-mount_base-module_assembled.png)
+
+| Item | Value |
+|---|---|
+| Sight line | from the nozzle estimate to the centre of the Combo's camera socket: 67.6° from vertical, az 145° in his frame (pencil) |
+| Mating face | 34 from the nozzle; the bore runs on into the seat to 30, then a view cone (±8°) opens ahead of it |
+| Lens range | 30 (bore end in the base) to 50+, drawn back into the tube; the head slides to focus |
+| Screws | M3 × 8, through 3.5 clearance in the 3 mm flange (pencil) |
+| Inserts | M3 heat-set, hole 4.0 × 5 deep, as halmet-enclosure-mount (pencil); walls ≥ 1.0 round each |
+| Print poses | the base as the author's mesh stands; the module flange-down, tube upright, so the bore prints round |
+
+| Pair | Fit | Clearance | A millimetre of error does |
+|---|---|---|---|
+| Head in bore | slip, loose | 0.4 (pencil) | as above: the ring gauge settles it |
+| Flange on seat | slip, flat face to face; the screws clamp it | base kept 0.3 off the flange's edge and tube | nothing: a flat seat, two screws |
+| Screw in flange | clearance | 3.5 for M3 (pencil) | 0.5 tight: drill 3.5 |
+| Insert in base | interference by design | hole 4.0 (pencil) | tight: more heat; loose: the insert spins, reprint the base |
+| Nozzle estimate | — | ±8 along the line, a few mm across it | across the line, the nozzle sits off centre; the author's aim, about az −24° by report, is −35° here |
+
+Gauge `part-gauge-seat.scad`: the flange with 8 mm of tube, and a 7 mm slice of the seat with both insert holes.
+Set the inserts, screw the flange on, slide the head in. The bore rings in `part-gauge.scad` still apply.
+
+Print notes from `shop build` (print stage not opened, nothing added):
+
+- A flat overhang at z 12.1, 5.2 across, near (−13.6, −10.6): the underside of the filled camera socket.
+- The module stands 40 tall on a 17 × 20 flange: it gets a brim at the print stage.
+- A 0.35 neck at (−17, −9.4), z 20.4, where the seat meets the cut post; the Combo's own 0.39 sliver.
+
+The no-Cartographer mount above stays as it was; a combined tube on the Combo (option c) was not built.
 
 ## Open risks
 
@@ -85,3 +112,6 @@ where its camera looks.
 - `out/k2-nozzle-cam-mount_scad.3mf`: one object, `nozzle-cam-mount-nocarto`. 18.24 cm³ (the author's 17.00).
 - `out/k2-nozzle-cam-mount_gauge.3mf`: `gauge-bore-5p6`, `gauge-bore-5p8`, `gauge-bore-6p0`. 0.89 cm³.
 - `out/k2-nozzle-cam-mount_side.png`: the side view above, from `side_view.py` (run after `shop build`).
+- `out/k2-nozzle-cam-mount_base-module.3mf`: `nozzle-cam-module` 1.87 cm³, `nozzle-cam-base` 11.63 cm³ (the Combo 13.44).
+- `out/k2-nozzle-cam-mount_gauge-seat.3mf`: `gauge-seat-module`, `gauge-seat-base`. 2.20 cm³.
+- `out/k2-nozzle-cam-mount_base-module_assembled.png`: the module on the base, from `assembly.py` (run by `shop build`).
