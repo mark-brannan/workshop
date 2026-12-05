@@ -1,8 +1,11 @@
 """Is the bed clear? One cheap model's look at one camera frame (``shop bed-clear``).
 
-    shop bed-clear <frame.jpg>     CLEAR, NOT CLEAR: what and where, or UNSURE: why; then the look's cost
+    shop bed-clear                 grab a frame from the printer's camera now, any time, job or none, and look at it
+    shop bed-clear <frame.jpg>     look at a frame from any source
 
-Exit 0 only on CLEAR; 1 on NOT CLEAR; 2 on UNSURE or no answer. Anything the model says that is
+Prints CLEAR, NOT CLEAR: what and where, or UNSURE: why, with the look's cost; then the frame's path
+and the camera's live view, for the user to see before anyone asks them anything.
+Exit 0 only on CLEAR; 1 on NOT CLEAR; 2 on UNSURE, no frame or no answer. Anything the model says that is
 not a plain CLEAR counts as not clear, so a caller that gates a move on exit 0 fails closed.
 
 The parts stand alone so a caller composes them: ``look`` asks a model one question about one
@@ -13,13 +16,17 @@ from is the caller's business: ``shop watch frame``, a phone photo, a live view.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
 MODEL = "haiku"
+CAMERA = "http://192.168.0.190:4408/camera.html"  # the live view; a browser shows it, a headless one comes back blank
+FRAMES = Path.home() / ".local/state/print-watch/bed"
 CLEAR, NOT_CLEAR, UNSURE = "CLEAR", "NOT CLEAR", "UNSURE"
 EXIT = {CLEAR: 0, NOT_CLEAR: 1, UNSURE: 2}
 ASK = ("a camera frame of a 3D printer's build plate, taken before the bed or nozzle moves. "
@@ -70,6 +77,37 @@ def verdict(line: str, cost: float = 0.0) -> Verdict:
     return Verdict(UNSURE, f"the model's answer was not a verdict ({s[:80]})" if s else "the model gave no answer", cost)
 
 
+def grab(out: str | Path) -> bool:
+    """A frame from the printer's camera now, job or none, written to ``out`` as JPEG; False when none came.
+
+    The firmware's own still tool asks the camera process for one 1080p frame and writes a BMP under
+    /mnt/UDISK/ai_image; the printer's ffmpeg turns it into a JPEG in RAM, and the BMP is removed.
+    """
+    from .printwatch import SSH  # printwatch imports this module
+
+    name = f"shop-bed-{os.getpid()}"
+    bmp, jpg = f"/mnt/UDISK/ai_image/{name}", f"/tmp/{name}.jpg"
+    cmd = (f"rm -f {bmp} {jpg}; ai_capture main {name} >/dev/null 2>&1; "
+           f"ffmpeg -v error -i {bmp} -y {jpg}; rm -f {bmp}; cat {jpg}; rm -f {jpg}")
+    try:
+        r = subprocess.run([*SSH, cmd], capture_output=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    if not r.stdout.startswith(b"\xff\xd8"):
+        return False
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    Path(out).write_bytes(r.stdout)
+    return True
+
+
+def live(model: str = MODEL) -> tuple[Verdict, Path | None]:
+    """Grab a frame now and look at it. The frame's path comes back so the user can be shown it."""
+    out = FRAMES / time.strftime("bed-%Y%m%d-%H%M%S.jpg")
+    if not grab(out):
+        return Verdict(UNSURE, f"no frame from the printer's camera; look at {CAMERA}"), None
+    return check(out, model), out
+
+
 def check(frame: str | Path, model: str = MODEL) -> Verdict:
     """One look at one frame of the bed."""
     if not Path(frame).is_file():
@@ -78,11 +116,14 @@ def check(frame: str | Path, model: str = MODEL) -> Verdict:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 1 or argv[0] in ("-h", "--help"):
+    if len(argv) > 1 or argv[:1] in (["-h"], ["--help"]):
         print(__doc__)
         return 2
-    v = check(argv[0])
+    v, frame = (check(argv[0]), Path(argv[0])) if argv else live()
     print(f"bed {v.line()}  (look ${v.cost:.4f})")
+    if frame is not None:
+        print(f"frame {frame}")
+    print(f"camera {CAMERA}")
     return EXIT[v.state]
 
 

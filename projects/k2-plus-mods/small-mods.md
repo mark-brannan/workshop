@@ -130,9 +130,13 @@ if you don't"); no shroud fits; the author trimmed the extruder.
 - On hand: a USB endoscope with a 5.5 head (owner, 2026-12-04). It would lie loose in the cradle, about 5 clear each
   side; it needs a sleeve or its own seat. Focus: "Sharp at 3–5 cm" (owner, 2026-12-04); the cradle's distance
   to the nozzle is not yet measured.
-- Next: a sleeve that fills the cradle (~15.8 outside, a slip bore for 5.5, held by the same foam tape), keeping the
-  author's aim; and beside it, its own seat if the sleeve's distance or angle proves wrong. Needs the cradle's
-  length and axis tilt from the mesh, and the nozzle's position against the mount.
+- Cradle, from the mesh (2026-12-04): level, on the mount's centreline, looking side-on at the nozzle at nozzle height
+  (the author's photos); tapered, about 17.8 across at its mouth to 15 at its back, 11 long. Its mouth is roughly
+  10–20 from the nozzle (pencil, an agent's estimate from the mesh): fine for the author's autofocus head, too close
+  for one sharp at 3–5 cm.
+- Next: adapt the mount itself (owner, 2026-12-04): a remix of the no-Cartographer V2 mesh (CC BY-NC-SA, attribute
+  the author) with a seat for the 5.4 head, same aim, set back so the lens sits 3–5 cm from the nozzle. The
+  `nozzle-cam-sleeve` project was an agent's substitute, not asked for.
 
 ## Drag chain link
 
