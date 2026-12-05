@@ -421,14 +421,14 @@ module dovetail_compare() for (i = [0 : len(dtc) - 1]) let (x = i * 22, L = dtc_
 // or the other (Orca, 2026-12-03).
 rail_w = 3.0;        // across, level (owner, 2026-12-04: thicker; was 2.4). Pencil
 rail_h = 2.0;        // up from the seat (owner, 2026-12-04: thicker; was 1.5)
-rail_y = 8.4;        // its middle at the seat, installed Y
+rail_y = 9.8;        // its middle at the seat, installed Y: 2.0 of block left between the jaw-side flank and the block's back (owner, 2026-12-04: the arms wide)
 rail_clear = 0.2;    // slip on every face. Pencil
-rail_seat_y = 11.4;  // the seat runs out under the whole block
-blk = [face_y + rail_clear, 11.2, seat_top + rail_clear, -8.4];   // the cartridges' rail block: Y0, Y1, Z0, Z1
+rail_seat_y = 13.7;  // the seat runs out under the whole block
+blk = [face_y + rail_clear, 13.5, seat_top + rail_clear, -8.4];   // the cartridges' rail block: Y0, Y1, Z0, Z1
 tube_c = [ear_axis[0], ear_axis[1]];   // the tube's axis, installed (Y, Z), where today's cartridge holds it
 module along_x(x0, x1) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children();   // (Y, Z) run along X
-module rail2d() let (n = rail_w / 2, z = seat_top) polygon([[rail_y - n, z - 0.01], [rail_y + n, z - 0.01], [rail_y + n - rail_h, z + rail_h], [rail_y - n - rail_h, z + rail_h]]);
-module block2d() difference() { translate([blk[0], blk[2]]) square([blk[1] - blk[0], blk[3] - blk[2]]); offset(delta = rail_clear) rail2d(); }
+module rail2d() let (n = rail_w / 2, z = seat_top) offset(r = 0.3) offset(delta = -0.3) polygon([[rail_y - n, z - 1], [rail_y + n, z - 1], [rail_y + n, z], [rail_y + n - rail_h, z + rail_h], [rail_y - n - rail_h, z + rail_h], [rail_y - n, z]]);   // its tips rounded 0.3; its foot buried in the seat
+module block2d() difference() { translate([blk[0], blk[2]]) square([blk[1] - blk[0], blk[3] - blk[2]]); union() { offset(r = rail_clear) rail2d(); translate([rail_y - rail_w / 2 - rail_clear, seat_top - 2]) square([rail_w + 2 * rail_clear, 2]); } }   // the groove's corners rounded 0.5, where the arms meet the block; its mouth square
 // A: Bambu-style. A flat S in the plane of the tube, printed on its back; both ears stand up from it. Bars along X, joined
 // at alternate ends; the top bar is stiff and carries the ears.
 s_t = 4.0;           // the S's thickness, Y: its first layers on the bed (owner, 2026-12-04: thicker, it was "very, very springy"; was 3.0). Pencil

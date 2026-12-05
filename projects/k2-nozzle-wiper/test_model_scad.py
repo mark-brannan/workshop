@@ -106,12 +106,12 @@ def test_one_closed_body_standing_on_its_end(built):
     assert whole.is_watertight and len(whole.split()) == 3   # the mount, the brush cartridge, the flat spring; the gauges print on their own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [20.4, 19.21, 27.5], atol=0.1)   # 20.4: the jaws' feet (installed Z -16) to the mound's crown (4.4); 19.21: the screw wall's face (Y -7.81) to the rail seat's chute edge (11.4); 27.5: the screw wall from X -6 to 21.5
+    assert np.allclose(m.extents, [20.4, 21.51, 27.5], atol=0.1)   # 20.4: the jaws' feet (installed Z -16) to the mound's crown (4.4); 21.51: the screw wall's face (Y -7.81) to the rail seat's chute edge (13.7); 27.5: the screw wall from X -6 to 21.5
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the spring's ear discs, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
-    assert 3620 < m.volume < 3820  # mm3: the mount alone (3716 with the rail and its seat, no end notches); the one-piece part was 7382
-    assert 1100 < cartridge_of(built["stl"]).volume < 1220   # the flat spring: rail block, S, ears (1159)
+    assert 3780 < m.volume < 3980  # mm3: the mount alone (3876 with the rail and its seat, no end notches); the one-piece part was 7382
+    assert 1380 < cartridge_of(built["stl"]).volume < 1500   # the flat spring: rail block, S 4.0 thick, ears (1440)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -329,6 +329,12 @@ def test_the_flat_spring_seats_on_the_mounts_rail_one_way_round(built, tmp_path)
     assert seated_overlap(tmp_path, w, c, "translate([0, 0, 0.5]) " + SPRING_SEATED) > 0.5   # lifted under the ridge
     assert seated_overlap(tmp_path, w, c, "translate([20, 0, 0]) " + SPRING_SEATED, mirror="[1, 0, 0]") == pytest.approx(0, abs=0.01)
     s = assembled(built["stl"])   # print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X
+    # both hook arms at least three lines wide where they are narrowest (best-practices.md, Dovetail): the jaw-side arm at the
+    # groove's top (installed Z -11.4), the outer arm at the block's foot (Z -13.1); each point 0.15 inside the solid
+    for y in (4.3, 5.75):
+        assert solid_at(s, -11.4 + 9, y + 1.3, 10.0)
+    for y in (11.85, 13.3):
+        assert solid_at(s, -13.1 + 9, y + 1.3, 10.0)
     for z in (1.0, 19.0):   # an ear at each end round the M2 axis (installed Y 10.81, Z 3.05)
         assert solid_at(s, 3.05 + 9, 10.81 + 2.6 + 1.3, z) and not solid_at(s, 3.05 + 9, 10.81 + 1.3, z)
     assert not any(solid_at(s, 3.05 + dz + 9, 10.81 + 1.3, z) for z in (5.0, 10.0, 15.0) for dz in (2.1, 3.0))   # over the tube's crown: air
