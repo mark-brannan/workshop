@@ -147,8 +147,10 @@ module brush_cartridge() let (w = head_slot[0], x0 = slot_x, x1 = slot_x + w, y1
                 translate([e[2], ye - ear_run, box_z0]) cube([cradle_wall_t, 0.02, cradle_top - box_z0]);
             }
             if (brush_notches) for (e = [[xf, 1], [xg, -1]]) dt_back_arm(e[0], e[1], back_y, box_z0 + notch_floor, cradle_top);
-            if (!brush_notches) for (b = [[xf, x0 - cradle_wall_t + 0.5], [x1 + cradle_wall_t - 0.5, xg]])   // a hook block at each end, over its rail
-                translate([b[0], back_y - bt_reach + rail_clear, box_z0]) cube([b[1] - b[0], bt_reach - 2 * rail_clear, cradle_top - box_z0]);
+            if (!brush_notches) {   // owner, 2026-12-04: hook only a little over the rail; the material into a base plate the mount's width
+                translate([xf, back_y - bt_reach - 2, seat_top + rail_clear]) cube([xg - xf, bt_reach + 2 - rail_clear, bt_hook_top - seat_top - rail_clear]);   // the hook band, the wall's length, 2 past the shelf
+                translate([xf, back_y - bt_reach - bt_plate, box_z0]) cube([xg - xf, bt_plate, seat_top + 0.5 - box_z0]);   // the base plate, its edge against the shelf's
+            }
         }
         translate([x0, y1 - 1, floor_z]) cube([w, ye - y1 + 2, head_slot[1]]);   // the head, open at both ends
         if (!brush_notches) along_x(xf - 1, xg + 1) bt_pass();
@@ -433,6 +435,8 @@ blk = [face_y + rail_clear, 13.5, seat_top + rail_clear, -8.4];   // the cartrid
 // walls; the cartridge slides on from the X 21.5 end and carries a hook block over each.
 bt_ru = rail_y - face_y;          // the rail's middle out from the wall's face, as on the spring side
 bt_reach = rail_seat_y - face_y;  // the shelf out from the face
+bt_hook_top = seat_top + 2 * rail_clear + rail_h + 2.0;   // the hook band's top: 2.0 over the groove's roof
+bt_plate = 8;         // the cartridge's base plate, out from the shelf's edge, the mount's width. Pencil
 bt_segs = [[xf, slot_x - cradle_wall_t - rail_clear], [slot_x + head_slot[0] + cradle_wall_t + rail_clear, xg]];   // a rail at each end (owner, 2026-12-04)
 function bt_uz(pts) = [for (p = pts) [back_y - p[0], p[1]]];   // (out from the face, Z) to (Y, Z)
 module bt_rail() let (n = rail_w / 2, z = seat_top) offset(r = 0.3) offset(delta = -0.3)
