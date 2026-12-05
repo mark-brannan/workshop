@@ -20,12 +20,12 @@ check exists: `projects/k2-plus-mods/printer-notes.md`.
 |---|---|---|
 | `shop watch preflight <file> [--plate … --vents …] [--fix]` | Checks the job against the printer. `--fix` sends the fixes and strips tool changes from a spool job, on the printer over SSH | `ok`/`FAIL` lines, then PASS or FAIL |
 | `shop watch soak <file> --plate …` | One `HEAT_HOLD` for ASA/ABS; ends by the macro's own timer | PASS, or FAIL with the reason |
-| `shop watch start <file> [--plate … --vents …]` | preflight `--fix`, CFS switch, start, confirms it is printing | `start … printing` or FAIL |
+| `shop watch start <file> [--plate … --vents …] [--bed-confirmed]` | a fresh look at the bed (Look before you ask), preflight `--fix`, CFS switch, start, confirms it is printing | `start … printing` or FAIL |
 | `shop watch next` | Blocks until the next checkpoint layer, then grabs the frame | `CHECKPOINT` + frame path, `DONE`, or `FAULT` |
 | `shop watch frame <layer> <out.jpg>` | One camera frame now | the file |
 | `shop stop` | Stops everything in the shop: ends every `shop watch` on this box, then emergency-stops every printer by whichever path reaches it. No arguments, no questions. Leaves a mark that start, soak and a fault restart refuse on; only the user clears it (`shop stop reset`) | one line per printer; exit 0 only when each says shutdown, 2 sent but not confirmed, 1 not reached |
 | `shop printer stop [k2]` | The same for the printers only, all or one by name | the same lines |
-| `shop bed-clear <frame.jpg>` | A cheap model looks at one frame of the bed, from any source, for anything a nozzle could hit | `CLEAR` (exit 0), `NOT CLEAR: …` (1) or `UNSURE: …` (2), and the look's cost |
+| `shop bed-clear [frame.jpg]` | Grabs a frame from the camera now, any time (or takes one from any source), and a cheap model looks for anything a nozzle could hit | `CLEAR` (exit 0), `NOT CLEAR: …` (1) or `UNSURE: …` (2), the look's cost, the frame's path and the live view |
 | `shop watch upload <file.gcode>` | Upload from this box, tool changes stripped unless `--cfs` | bytes sent |
 
 `<file>` may be the 3MF name; it resolves to the newest matching gcode on
@@ -34,15 +34,29 @@ the printer, and says which.
 ## Look before you ask
 
 Every question to the user about the printer's state (is the bed clear, did
-that print, what is that) comes after a look, never instead of one. Grab a
-frame, run `shop bed-clear` on it, and bring what it shows and how sure you
-are; ask only what the frame cannot settle. A question you could have
-answered by looking is toil for the user and a risk: an ask clicked through
-by habit is how a job starts on a full bed (2026-12-04).
+that print, what is that) comes after a look, never instead of one. An ask
+you could have settled by looking is toil, and a risk: asked too often, a
+confirmation gets clicked through by habit, and that is how a job starts on
+a full bed (2026-12-04).
 
-`shop watch frame` works only while a job prints. Otherwise, take a
-browser screenshot of `http://192.168.0.190:4408/camera.html`, saved to disk
-(the stream is WebRTC; a headless screenshot comes back blank).
+`shop bed-clear` with no argument grabs a frame from the printer's camera
+now, job or none, looks at it, and prints the verdict, the frame's path and
+the live view's address. Then:
+
+- **NOT CLEAR:** no question. Send the frame and say what is on the bed and
+  where; the job waits. When the user says it is cleared, look again.
+- **CLEAR or UNSURE:** send the frame, then the bare link
+  `http://192.168.0.190:4408/camera.html` with your recommendation to glance
+  at the live view (the frame is a still; the view shows the bed as it is).
+  Then one confirmation dialog (AskUserQuestion): is the bed clear? Only the
+  user's yes in that dialog, this session, after that frame, lets you pass
+  `--bed-confirmed`.
+- **No frame:** say so, send the link, and ask the same dialog.
+
+`shop watch start` takes its own fresh look and refuses on NOT CLEAR
+whatever the flag says; without `--bed-confirmed` it refuses on anything.
+A restart before layer 1 (`next`) needs a plain CLEAR, since nobody confirms
+it.
 
 ## The loop
 
@@ -53,7 +67,7 @@ browser screenshot of `http://192.168.0.190:4408/camera.html`, saved to disk
    vents open and the spool needs no question.
 2. `preflight … --fix`. A FAIL with no fix goes to the user with its line. A `STALE GCODE` warning goes to the user with its line before `start`: the file on the printer was sliced before the model last changed shape.
 3. ASA or ABS: `soak` in the background; on PASS, go on.
-4. `start`.
+4. Look at the bed (Look before you ask), then `start … --bed-confirmed` on the user's yes.
 5. `next` in the background. On `CHECKPOINT`, Read the frame, send it with one
    line on what it shows (brim down or lifting, part on the bed or moved,
    spaghetti). Run `next` again. `DONE` ends it.

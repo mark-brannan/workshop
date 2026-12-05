@@ -1,3 +1,7 @@
+from pathlib import Path
+
+import pytest
+
 from shop.printwatch import MACROS, PATCHES, Job, Soak, job_checks
 
 ASA = Job("box.gcode", "ASA-CF", 90.0, 102.4)
@@ -128,11 +132,12 @@ def run_start(monkeypatch, preflight_rc=0, box_after=0, cfs=False):
 
     sent = []
     monkeypatch.setattr(pw, "preflight", lambda a, fix=None: preflight_rc)
+    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict("CLEAR"), Path("bed.jpg")))
     monkeypatch.setattr(pw, "gcode", lambda s: sent.append(s))
     monkeypatch.setattr(pw.time, "sleep", lambda s: None)
     monkeypatch.setattr(pw, "api", lambda path, body=None, timeout=5: sent.append(path) or {})
     monkeypatch.setattr(pw, "fetch", lambda objs: {"box": {"enable": box_after}, "print_stats": {"state": "printing", "filename": "box.gcode"}})
-    a = argparse.Namespace(file="box.gcode", plate="frosted", vents="closed", cfs=cfs, fix=False)
+    a = argparse.Namespace(file="box.gcode", plate="frosted", vents="closed", cfs=cfs, fix=False, bed_confirmed=True)
     return pw.start(a), sent
 
 
@@ -306,7 +311,7 @@ def test_start_carries_on_when_the_start_request_times_out(monkeypatch):
 
     rc, sent = run_start(monkeypatch)
     monkeypatch.setattr(pw, "api", slow)
-    a = __import__("argparse").Namespace(file="box.gcode", plate="frosted", vents="closed", cfs=False, fix=False)
+    a = __import__("argparse").Namespace(file="box.gcode", plate="frosted", vents="closed", cfs=False, fix=False, bed_confirmed=True)
     assert pw.start(a) == 0
 
 
@@ -452,3 +457,37 @@ def test_a_pulled_andon_cord_refuses_start_and_soak(tmp_path, monkeypatch, capsy
     assert printwatch.start(a) == 1
     assert printwatch.soak(a) == 1
     assert "andon cord pulled 2026-12-04T10:05:36-0800" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("state", "confirmed", "unattended", "passes"), [
+    ("NOT CLEAR", True, False, False),  # never, whatever the user said
+    ("NOT CLEAR", False, True, False),
+    ("CLEAR", False, False, False),  # the camera alone does not start a job: the user sees the frame and confirms
+    ("CLEAR", True, False, True),
+    ("UNSURE", True, False, True),  # the user saw what the camera could not settle
+    ("UNSURE", False, False, False),
+    ("CLEAR", False, True, True),  # a restart before layer 1, the start already confirmed
+    ("UNSURE", False, True, False),  # unattended, only a plain CLEAR
+])
+def test_the_bed_gate(monkeypatch, capsys, state, confirmed, unattended, passes):
+    from shop import printwatch as pw
+
+    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict(state, "x" if state != "CLEAR" else ""), Path("bed.jpg")))
+    assert pw.bed_ok(confirmed, unattended) is passes
+    out = capsys.readouterr().out
+    assert "bed.jpg" in out and pw.bedclear.CAMERA in out  # every outcome names the frame and the live view
+
+
+def test_start_on_a_full_bed_touches_nothing(monkeypatch):
+    rc, sent = run_start(monkeypatch)
+    from shop import printwatch as pw
+
+    def never(*a, **k):
+        raise AssertionError("touched the printer with the bed not clear")
+
+    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict("NOT CLEAR", "parts mid-plate"), Path("bed.jpg")))
+    monkeypatch.setattr(pw, "preflight", never)
+    monkeypatch.setattr(pw, "api", never)
+    monkeypatch.setattr(pw, "gcode", never)
+    a = __import__("argparse").Namespace(file="box.gcode", plate="epoxy", vents="open", cfs=False, fix=False, bed_confirmed=True)
+    assert pw.start(a) == 1
