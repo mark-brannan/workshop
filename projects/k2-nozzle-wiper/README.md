@@ -326,6 +326,7 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
 - The brush cartridge on two 45° end rails (owner, 2026-12-04: B, both rails kept, "cut the middle"): a shelf and rail at the screw wall's foot beyond each of the cradle's walls, a hook block over each; the shelf and rail are cut through the whole cartridge, so it slides on from the X 21.5 end over the right rail to the left. The wall's notches and the ears are gone. The cradle has no floor for its first 10 from the wall (the cut), and on the bed its near end and blocks start 2.7 up: an overhang for the print stage. Mount 4.53 cm3.
 - The brush shelf runs the screw wall's whole length, under the cradle too (owner, 2026-12-04); the rails stop at the cradle's walls. The head rests on the shelf's top for its first 10, then on the cradle's floor, flush with it: both 0.5 higher than before, so the bristle tips stand 2.5 over the tube (2.9 with the 7.4 head). Lowering the shelf 0.5 on both sides would bring that back to 2.0. Mount 4.90 cm3.
 - Open (owner, 2026-12-04): the flat spring gives down and away from the chute plate, but its back sits 0.2 off the jaw's face, so a push toward the plate has no give except down the tube's round crown.
+- The flat spring turned round, two options (owner, 2026-12-04: both, to see the difference), `spring_style` in `model.scad`; the main plate keeps `jaw`. Both put the S on the rail block's far side, 5.4 clear of the jaw behind it, so it can give toward the plate. `lean`: the ears lean back in, tube axis 8.0 out from the jaw's root line (was 11.0), its ear 0.4 off the deck's trim. `up`: the ears in the S's own slab, cut to its 4.0 (a 0.98 ring round the M2, `up_ear_w`, pencil), tube axis 11.5, over the S. Both lie on the S's far face, flat: `part-spring-ab.scad`, `out/k2-nozzle-wiper_spring-ab.3mf` (`spring-lean`, `spring-up`). Not yet made.
 
 ## Supports
 
@@ -335,6 +336,7 @@ Only the spring cartridge's ear fin is left; the wiper's three fins and the tilt
 
 - `out/k2-nozzle-wiper_scad.3mf`: three objects: `nozzle-wiper`, `brush-cartridge`, `spring-cartridge` (the flat spring, on its back).
 - `out/k2-nozzle-wiper_spring.3mf`: the flat spring alone, from `part-spring.scad`.
+- `out/k2-nozzle-wiper_spring-ab.3mf`: the turned springs, `lean` and `up`, from `part-spring-ab.scad`.
 - `out/k2-nozzle-wiper_gauge-dovetail.3mf`: `dovetail-socket` and `dovetail-key`, the one dovetail both cartridges ride on. Prints first.
 - `out/k2-nozzle-wiper_gauge-wall.3mf`: the wall gauge alone, from `part-gauge-wall.scad` (owner, 2026-12-01: its own model, off the main part's views).
 
