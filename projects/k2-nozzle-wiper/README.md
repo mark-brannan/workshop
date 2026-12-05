@@ -5,6 +5,19 @@ This variant drops the silicone. A variant that keeps the silicone beside the br
 
 ![the part in print pose](out/k2-nozzle-wiper_scad_pv_views.png)
 
+## Spec: where the tube's crown sits (invariant)
+
+Holds until the owner changes it or the stock blade is remeasured (owner, 2026-12-04). The crown stands where the stock blade's crest stood.
+
+| | Machine | From the datum (X159.2, Y366.8, the wall's outer face at the chute's main edge) | Model |
+|---|---|---|---|
+| Across the lip | X151.7, from X149.7 to 153.7 | 7.5 chute-ward, 5.5 to 9.5 | Y 3.5, 1.5 to 5.5 |
+| Height, the part at its lowest setting | | 1.9 over the main edge (blade 1.4 to 1.9) | Z 5.0 |
+| Along the lip | the crown clear between its ears over Y372 to 380 | the wipe lines Y374 and Y378, 2 each way | X 5.0 to 13.0 |
+
+Agent's best guess, pencil: the stock blade's crest is "about 10mm in front of the face that the screw heads rest against" (owner), that face outboard of the wall by the stock body's thickness under the heads, t, read nowhere: guessed 2.5 (0.5 to 4.5). One caliper reading of t, or of the crest from the wall's outer face, replaces the guess. Heights: the stock crest 4.5 to 5.0 over the cut-out floor (owner), the cut-out 3.1 below the main edge (photo read). `test_the_tube_crown_sits_where_the_stock_blade_crest_stood` checks the shipped tube against the across-the-lip row; it is expected to fail until the tube moves there.
+
+
 ![as installed, with the tube and the brush it holds](out/assembly.png)
 
 Along the wipe, as the stock wiper is laid out (owner): the chute, the tube where the metal blade was, the lip with its two

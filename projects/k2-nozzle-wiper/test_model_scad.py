@@ -435,3 +435,10 @@ def test_the_turned_springs_share_one_plate(tmp_path):
     assert all(b.bounds[1][2] < 10 for b in bodies)   # flat: the block's 9.4 the tallest
     model = zipfile.ZipFile(paths["3mf"]).read("3D/3dmodel.model").decode()
     assert all(f'name="{n}"' in model for n in ("spring-lean", "spring-up"))
+
+
+# README, Spec: the crown across the lip at model Y 1.5 to 5.5 (machine X149.7 to 153.7), top at Z 5.0. Fails until the tube moves.
+@pytest.mark.xfail(strict=True, reason="README Spec: the tube's crown is not yet where the stock blade's crest stood")
+def test_the_tube_crown_sits_where_the_stock_blade_crest_stood(tmp_path):
+    crown_band = 'translate([5, 1.5, 4.8]) cube([8, 4.0, 0.2])'   # the top 0.2 of the tube, inside the band
+    assert overlap(tmp_path, f'intersection() {{ tube_standin(); {crown_band}; }}') > 0.2   # 0.51 with the tube at Y 3.5
