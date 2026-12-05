@@ -29,7 +29,7 @@ BED_CLEAR_CALL = re.compile(r"\bshop\s+bed-clear\b")
 BED_WORD = re.compile(r"\bbed\b", re.I)
 NEGATIVE = re.compile(r"\b(no|nope|not|isn't|isnt|don't|dont|wait|stop|cancel|unsure|maybe)\b", re.I)
 AFFIRMATIVE = re.compile(r"\b(yes|yep|yeah|clear|confirmed|confirm)\b", re.I)
-REACH = re.compile(r"\bshop\b|printwatch|\bwatch\b")  # what a command needs to name to reach the start, flag or not
+REACH = re.compile(r"\bshop\b|printwatch|\bwatch\b|bed-con")  # what a command needs to name to reach the start, flag or not
 SHELL = re.compile(r"[`$]|\beval\b|\bxargs\b|\bbash\s+-c\b|\bsh\s+-c\b")
 
 HOW = ("Run `shop bed-clear`; on CLEAR or UNSURE send the user the frame and the bare camera link, "
