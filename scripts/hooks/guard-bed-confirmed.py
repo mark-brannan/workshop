@@ -35,19 +35,42 @@ HOW = ("Run `shop bed-clear`; on CLEAR or UNSURE send the user the frame and the
        "look, lets you pass --bed-confirmed (print-watch skill: Look before you ask).")
 
 
-def guarded(command: str) -> bool:
-    """Does this command carry the confirmation flag anywhere, as a word of its own?
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1[^\n]*\n.*?^\s*\2\s*$", re.S | re.M)
+SHELL_FED = re.compile(r"\b(ba|z|da)?sh\s+(-\w+\s+)*<<")
+REACH = re.compile(r"(^|/)(watch|printwatch(\.py)?|shop\.printwatch)$")
 
-    Anywhere, not only after `shop watch start`: `shop watch <flag> file` reaches `run`, and an interpreter or
-    a path can reach the same code. printwatch takes no abbreviations, so only the whole flag counts. A flag
-    built by shell expansion is not read: the guard blocks the written flag, never ordinary commands."""
-    if "-" not in command:  # quotes can split the flag in the raw text (--bed-con"firmed"), so read it as the shell will
+
+def _unquoted(text: str) -> str:
+    return text.replace("'", "").replace('"', "").replace("\\", "")
+
+
+def _strip_heredocs(command: str) -> str:
+    """The command with every heredoc body cut out, unless a shell reads that body.
+
+    A heredoc fed to python, cat or git is data (an edit to this very file, a commit message); a heredoc fed
+    to sh or bash is commands, and stays."""
+    if SHELL_FED.search(command):
+        return command
+    return HEREDOC.sub("<<HEREDOC", command)
+
+
+def guarded(command: str) -> bool:
+    """Is this command about to start a print with the confirmation flag?
+
+    It must name the watch entry point (`shop watch`, `python -m shop.cli watch`, printwatch) and carry the
+    whole flag as a word of its own; `shop watch <flag> file` reaches `run`, so any watch subcommand counts.
+    printwatch takes no abbreviations, so only the whole flag counts. A flag built by shell expansion is not
+    read: the guard blocks the written flag, never ordinary commands. Text the shell cannot parse (an
+    apostrophe in a heredoc) is read word by word with its quotes dropped, never blocked for being
+    unreadable: a guard that trips on unrelated edits gets switched off, and then guards nothing."""
+    if FLAG[2:] not in _unquoted(command):  # quotes can split the flag in the raw text (--bed-con"firmed")
         return False
+    body = _strip_heredocs(command)
     try:
-        words = shlex.split(command, comments=True)
+        words = shlex.split(body, comments=True)
     except ValueError:
-        return True  # unreadable: fail closed
-    return any(w.split("=")[0] == FLAG for w in words)
+        words = _unquoted(body).split()
+    return any(w.split("=")[0] == FLAG for w in words) and any(REACH.search(w) for w in words)
 
 
 def _text(content) -> str:
