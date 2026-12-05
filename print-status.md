@@ -1,6 +1,6 @@
 # Print status
 
-One row per project: where it stands, from the user's word. Updated 2026-12-04.
+One row per project: where it stands, from the user's word. Updated 2026-12-05.
 Evidence for "printed" is the K2 Plus job history; a project is never done on a guess.
 Kept by the `print-status` skill; `uv run python .claude/skills/print-status/report.py` prints the report and its lint.
 
@@ -11,7 +11,7 @@ Problems are what went wrong on that job, once someone has seen it; blank is "no
 |---|---|---|---|---|
 | [halmet-enclosure-mount](projects/halmet-enclosure-mount/) · [out](projects/halmet-enclosure-mount/out/) | done | | | |
 | [din-rail-psu-mount](projects/din-rail-psu-mount/) · [out](projects/din-rail-psu-mount/out/) | done | | | |
-| [heater-fan-mount](projects/heater-fan-mount/) · [out](projects/heater-fan-mount/out/) | next, ASA-CF | 2026-11-22 | the reprint fell at layer 420 (k2-plus-mods printer notes, Camera) | collar and spigot gauges fit (user, 2026-11-28), no retest; the print proves the fan, PWM board, knob, LED window and the three parts together |
+| [heater-fan-mount](projects/heater-fan-mount/) · [out](projects/heater-fan-mount/out/) | next, ASA-CF | 2026-11-22 | the reprint fell at layer 420 (k2-plus-mods printer notes, Camera) | collar and spigot gauges fit (user, 2026-11-28), no retest; the print proves the fan, PWM board, knob, LED window and the three parts together; reprint TBD, the user (2026-12-05): "I'm going to try sanding the version we have to avoid wasting filament on a reprint" |
 | [desk-presence-sensor](projects/desk-presence-sensor/) · [out](projects/desk-presence-sensor/out/) | done, in use | | | the user is happy with the last print; a new back plate maybe, TBD |
 | [bme688-cabin-screen](projects/gas-sensors/bme688-cabin-screen/) · [out](projects/gas-sensors/bme688-cabin-screen/out/) | done | | | |
 | [printer-chute-transition](projects/printer-chute-transition/) · [out](projects/printer-chute-transition/out/) | done, functional | | friction fit poor | attach with tape or similar, no cyanoacrylate |
