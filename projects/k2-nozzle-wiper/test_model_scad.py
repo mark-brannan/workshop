@@ -28,11 +28,17 @@ def built_from(d):
     paths = build_scad(d / "model.scad", d, "wiper", render=False, threemf=True)
     OpenSCAD().run(d / "model.scad", d / AS_INSTALLED, "-D", 'part="wiper"', "--export-format", "asciistl")   # the wiper alone, as installed
     OpenSCAD().run(d / "model.scad", d / BRUSH_INSTALLED, "-D", 'part="brush_cartridge"', "--export-format", "asciistl")
+    OpenSCAD().run(d / "model.scad", d / BARE, "-D", "with_supports=false", "--export-format", "asciistl")   # the plate, fins snapped off
     return paths
 
 
 AS_INSTALLED = "wiper_installed.stl"
 BRUSH_INSTALLED = "brush_installed.stl"
+BARE = "print_bare.stl"   # the print pose without the breakaway fins: the parts as used, for every fit and size test
+
+
+def bare(built):
+    return built["stl"].with_name(BARE)
 LIFT = 18.5   # the print pose: every part as installed, the jaws' feet (installed Z -18.5) on the bed
 
 
@@ -95,7 +101,7 @@ def crossings(m, z, x0):
 
 @pytest.mark.parametrize("printed, name, dy", [(printed_wiper_of, AS_INSTALLED, 0.0), (printed_brush_of, BRUSH_INSTALLED, -12.0)])
 def test_each_part_prints_as_installed(built, printed, name, dy):
-    p, m = printed(built["stl"]), trimesh.load(built["stl"].with_name(name))
+    p, m = printed(bare(built)), trimesh.load(built["stl"].with_name(name))
     assert p.is_watertight and m.is_watertight and len(m.split()) == 1
     assert p.volume == pytest.approx(m.volume, rel=1e-4)
     assert p.bounds[0][2] == pytest.approx(0, abs=0.01)
@@ -113,7 +119,7 @@ def test_one_closed_body_standing_on_its_end(built):
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the spring's ear discs, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
     assert 5080 < m.volume < 5280  # mm3: the mount alone (5173 with the notch under the lean tube; 5464: the spring rail and its seat, the foot 2.5 lower, the brush shelf and its rail the screw wall's whole length); the one-piece part was 7382
-    assert 1600 < cartridge_of(built["stl"]).volume < 1720   # the flat spring, lean: rail block, S 4.0 thick and four bars, ears leaning in to Y 3.5 (1662)
+    assert 1600 < cartridge_of(bare(built)).volume < 1720   # the flat spring, lean: rail block, S 4.0 thick and four bars, ears leaning in to Y 3.5 (1662)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -326,7 +332,7 @@ def test_an_m3_at_each_insert_passes_its_pill_with_the_part_resting_on_the_floor
 # lift off the rail, and the tube's crown stands clear between its ears. The set is uniform along X, so its mirror seats too; the
 # ears and the tube's bay mirror onto themselves, so nothing that engages differs.
 def test_the_flat_spring_seats_on_the_mounts_rail_one_way_round(built, tmp_path):
-    w, c = printed_wiper_of(built["stl"]), cartridge_of(built["stl"])
+    w, c = printed_wiper_of(built["stl"]), cartridge_of(bare(built))
     assert c.is_watertight and c.bounds[0][2] == pytest.approx(0, abs=1e-6)   # on its back
     assert seated_overlap(tmp_path, w, c, SPRING_SEATED) == pytest.approx(0, abs=0.01)
     assert seated_overlap(tmp_path, w, c, "translate([0, 1, 0]) " + SPRING_SEATED) > 0.5   # pulled off the face
@@ -349,7 +355,7 @@ def test_the_flat_spring_seats_on_the_mounts_rail_one_way_round(built, tmp_path)
 # lift off the rails. The rails are uniform along X and the cradle centred on X 10, so its mirror about X 10 seats as cleanly;
 # what engages then is the head's slot, which must lie under the tube, centred on X 10.
 def test_the_brush_cartridge_seats_on_the_end_rails(built, tmp_path):
-    wiper, brush = printed_wiper_of(built["stl"]), printed_brush_of(built["stl"])
+    wiper, brush = printed_wiper_of(built["stl"]), printed_brush_of(bare(built))
     assert seated_overlap(tmp_path, wiper, brush, "translate([0, 12, 0])") == pytest.approx(0, abs=0.01)
     assert seated_overlap(tmp_path, wiper, brush, "translate([0, 11, 0])") > 0.5   # pulled 1.0 off the wall's face
     for dx in (5, 12, 20, 30):   # slid on from the X 21.5 end: clear of both rails the whole way (owner, 2026-12-04: "cut the middle")
@@ -363,6 +369,20 @@ def test_the_brush_cartridge_seats_on_the_end_rails(built, tmp_path):
     w = wiper_of(built["stl"])
     for x in (-5.0, 20.5):   # the wall whole at its ends, where the old dovetail's notches were (print x = Z + 9, y = Y + 1.3, z = 20 - X)
         assert solid_at(w, -10.0 + 9, -7.81 + 0.5 + 1.3, 20 - x)
+
+
+# The breakaway fins under the two cartridges' hook lips (README, Supports): each is part of its cartridge's body on the plate,
+# joined only through its ribs, and adds little. Between ribs the fin stands clear of the lip.
+@pytest.mark.parametrize("printed, window, x, y_fin", [(printed_brush_of, (45, 75), 10.0, -21.86), (cartridge_of, (100, 140), 57.0, 8.35)])
+def test_each_cartridge_lip_has_one_breakaway_fin(built, printed, window, x, y_fin):
+    with_fin, without = printed(built["stl"]), printed(bare(built))
+    assert with_fin.is_watertight and len(with_fin.split()) == 1
+    assert window[0] < with_fin.volume - without.volume < window[1]   # mm3 of fin
+    cut = section(with_fin, 1.0)   # low down, between ribs: the fin is its own island beside the part
+    islands = list(getattr(cut, "geoms", [cut]))
+    fin = [g for g in islands if g.contains(Point(x, y_fin))]
+    assert len(fin) == 1 and not any(g.intersects(fin[0]) for g in islands if g is not fin[0])
+    assert not section(without, 1.0).contains(Point(x, y_fin))
 
 
 def test_one_gauge_for_both_cartridges(tmp_path):

@@ -43,6 +43,8 @@ fin_t = 1.0;         // two lines
 fin_gap = 0.2;       // up the print, a fin's top to the underside: one layer (ASA; PETG 0.3)
 fin_top = [0.6, 1.5];    // a fin narrows to 0.6 over its last 1.5
 fin_rib = 0.5;       // each rib, along the bed: one layer tall, as wide as the fin's top
+fin_side = 0.35;     // a fin beside the part, clear of it (RUNBOOK)
+with_supports = true;   // the breakaway fins under the two cartridges' hook lips (brush_fin, spring_lip_fin); false: the parts as used
 edge_r = 1.0;        // the round on the hard outside edges a hand meets
 part = "print";      // [print, assembly, chute, wiper, cartridge, tube, brush] assembly: as installed, with the tube and the brush it holds; chute: the stand-in alone; wiper, cartridge, tube, brush: each alone as installed, for the 3D view
 with_chute = false;  // assembly: seated on the chute stand-in
@@ -396,7 +398,7 @@ module spring_gauge() {
     translate([50, -30, 0]) rotate([0, -90, 0]) { cartridge(); ear_fin(); }
 }
 // Print pose: the mount and the brush cartridge as installed, feet on the bed; the flat spring on its back behind them.
-module spring_a_print() if (spring_style == "jaw") translate([45, 25, -blk[0]]) rotate([90, 0, 0]) spring_a(); else translate([45, 25, 0]) spring_out_print(spring_style);   // a turn: its back (installed Y blk[0]) on the bed
+module spring_a_print() if (spring_style == "jaw") translate([45, 25, -blk[0]]) rotate([90, 0, 0]) spring_a(); else translate([45, 25, 0]) { spring_out_print(spring_style); if (with_supports) spring_lip_fin(); }   // a turn: its back (installed Y blk[0]) on the bed
 module spring_out_print(style, ty = lean_tube_y) translate([0, 0, blk[1]]) rotate([-90, 0, 0]) spring_a(style, ty);   // a turn: the S's far face (installed Y blk[1]) on the bed
 if (part == "assembly") { color("#b9a8e0") wiper(); color("#e0a050") spring_a(); color("#7ec8a0") brush_cartridge(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
 else if (part == "chute") chute_standin();
@@ -407,7 +409,7 @@ else if (part == "dovetail_gauge") dovetail_gauge();
 else if (part == "tube") tube_standin();
 else if (part == "brush") brush_seated();
 else if (part == "print") {
-    translate([0, 0, -box_z0]) { wiper(); translate([0, -12, 0]) brush_cartridge(); }   // 12 toward you: clear of the end rails' shelves
+    translate([0, 0, -box_z0]) { wiper(); translate([0, -12, 0]) { brush_cartridge(); if (with_supports) brush_fin(); } }   // 12 toward you: clear of the end rails' shelves
     spring_a_print();
 }
 // the cartridge on its end, the X 0 end on the bed: the spring's whole section in every layer
@@ -498,6 +500,34 @@ module spring_a(style = spring_style, ty = lean_tube_y) let (out = style != "jaw
         }
         along_x(x - 1, x + ear_t + 1) translate(tc) circle(d = 2.05, $fn = 48);
     }
+}
+// The breakaway fins (print stage, rung 3). Each cartridge hooks under its rail's 45° lean by a lip, and in print each lip starts
+// in mid-air: Orca's "floating regions". One fin under each, a gap clear, touching the lip only at small ribs that fill the gap.
+// The brush cartridge's lip, as installed: the strip between its face on the screw wall and the groove, its underside the band's,
+// rail_clear over the shelf, 2.7 up on the bed. One fin under the strip's middle, the hook band's length less 0.6 at each end.
+brush_lip_u = [dt_clear, bt_ru - rail_w / 2 - rail_clear * sqrt(2) - rail_clear];   // the strip, out from the wall's face, at its underside
+brush_fin_ribs = [for (i = [0 : 6]) xf + 0.85 + i * (xg - xf - 1.7) / 6];   // every 4.3, the end ones 0.85 in
+module brush_fin() let (yc = back_y - (brush_lip_u[0] + brush_lip_u[1]) / 2, zu = seat_top + rail_clear, zt = zu - fin_gap) {
+    along_x(xf + 0.6, xg - 0.6) hull() {
+        translate([yc - fin_t / 2, box_z0]) square([fin_t, zt - fin_top[1] - box_z0]);
+        translate([yc - fin_top[0] / 2, box_z0]) square([fin_top[0], zt - box_z0]);
+    }
+    for (x = brush_fin_ribs) translate([x - fin_rib / 2, yc - fin_top[0] / 2, zt - 0.01]) cube([fin_rib, fin_top[0], fin_gap + 0.02]);
+}
+// The spring's lip, in its print frame (spring_out_print: print Y = installed Z, print Z = blk[1] - installed Y): the block's
+// groove opens on its foot face (print Y blk[2]), and the lip under the rail's lean is a 45° wedge that starts at that face from
+// an edge, its tip at print Z 5.7. A fin stands on the bed fin_side outside the face, leans in at 45° over the groove's mouth to a
+// flat top a gap under the tip, and ribs fill the gap onto the wedge's first 0.5. A foot on its outer side; the block is the other.
+lip_tip = [blk[2], blk[1] - (rail_y - rail_w / 2 + seat_top - rail_clear * sqrt(2) - blk[2])];   // print (Y, Z) of the wedge's starting edge
+lip_reach = 0.7;     // the fin's top past the face, under the wedge
+spring_fin_ribs = [0.85, 5.4, 10, 14.6, 19.15];   // along X, the end ones 0.85 in from the lip's free ends
+module spring_lip_fin() let (f1 = lip_tip[0] - fin_side, f0 = f1 - fin_t, r = lip_tip[0] + lip_reach, zt = lip_tip[1] - fin_gap, zc = zt - (r - f1), foot = 1.6) {
+    translate([0.6, 0, 0]) rotate([90, 0, 90]) linear_extrude(ref_len - 1.2) {
+        polygon([[f0, 0], [f1, 0], [f1, zc], [r, zt], [r - fin_t, zt], [f0, zc]]);
+        translate([f0 - foot, 0]) square([foot + 0.01, 0.6]);
+    }
+    for (x = spring_fin_ribs) translate([x - fin_rib / 2, 0, 0]) rotate([90, 0, 90]) linear_extrude(fin_rib) let (a = lip_tip[0] + 0.01, b = lip_tip[0] + 0.5)
+        polygon([[a, zt - 0.01], [b, zt - 0.01], [b, lip_tip[1] + (b - lip_tip[0]) + 0.01], [a, lip_tip[1] + (a - lip_tip[0]) + 0.01]]);
 }
 // B: the early curve, on its end. One leaf, two lines, one bend; the tube in a trough the whole length, below its middle, and
 // a clip at each end. The wrap runs from trough_wrap at the middle to clip_wrap at the clips on a parabola: its slope climbs
