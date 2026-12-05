@@ -29,6 +29,7 @@ lip_chamfer = 0.5;   // 45° in the slot's two top inside corners, under the lip
 // wall slides down a notch in the wall's outer face and stands on the notch's floor, which takes the nozzle's push down; the
 // dovetails take the wipe's pull and the brush's lean off the face. Full-height ears join each arm to the cradle's wall.
 bt_end = 1.5;        // the screw wall carried past X 20, so the notch at that end leaves 1.8 of wall beside the screw's pill (0.3 at 20). Pencil: room beside the chute not read
+brush_notches = true;   // the brush cartridge's dovetail notches in the screw wall; false for a rail joint
 notch_floor = 2.0;   // the screw wall's foot left whole under each notch: the arms stand on it
 ear_run = 8.0;       // the ears' run out from the wall's face into the cradle's walls. Pencil
 keeper_inset = 0;    // no pocket: the head's end butts the back jaw's flat face, clear of the screw heads; friction holds it (owner, 2026-12-01)
@@ -321,8 +322,8 @@ module edge_rounds() {
     round_y(ref_len, deck_top, back_y - 1, deck_y1 + 1, -1, -1);     // its top edge at the X 20 end
 }
 module wiper(joint = "rail") union() {   // "rail": a 45° rail along the front jaw's chute face for the flat spring; "dovetail": the W cartridge's end notches and seat
-    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); if (joint != "rail") seat(); else { translate([-0.01, 0, box_z0]) cube([ref_len + 0.02, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); if (joint != "rail") dt_notches(); dt_back_notches(); below_seat(); edge_rounds(); }
-    if (with_mound) difference() { mound(); if (joint != "rail") dt_notches(); dt_back_notches(); }     // after the deck's trim: it stands over the deck; the arm's notch through it
+    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); if (joint != "rail") seat(); else { translate([-0.01, 0, box_z0]) cube([ref_len + 0.02, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); if (joint != "rail") dt_notches(); if (brush_notches) dt_back_notches(); below_seat(); edge_rounds(); }
+    if (with_mound) difference() { mound(); if (joint != "rail") dt_notches(); if (brush_notches) dt_back_notches(); }     // after the deck's trim: it stands over the deck; the arm's notch through it
 }
 
 // Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) in its channel, bristles up.
