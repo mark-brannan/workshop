@@ -1,7 +1,13 @@
 """Is the bed clear? One cheap model's look at one camera frame (``shop bed-clear``).
 
-    shop bed-clear                 grab a frame from the printer's camera now, any time, job or none, and look at it
-    shop bed-clear <frame.jpg>     look at a frame from any source
+    shop bed-clear                 grab a frame from the printer's camera now, any time, job or none; both looks
+    shop bed-clear --free          the free look only: no model, no API cost, the same answer for the same frames
+    shop bed-clear --reference     record a frame now as the clear plate at this bed height and light (bed known clear)
+    shop bed-clear <frame.jpg>     the model's look at a frame from any source
+
+Two looks. The free one compares the frame with a clear-plate reference from the same bed height and
+chamber light (``shop.clearview``); it can only make the answer stricter, never pass what the model
+did not. The model's look catches what the free one misses (a dark part on the dark plate).
 
 Prints CLEAR, NOT CLEAR: what and where, or UNSURE: why, with the look's cost; then the frame's path
 and the camera's live view, for the user to see before anyone asks them anything.
@@ -20,13 +26,21 @@ import os
 import subprocess
 import sys
 import tempfile
+import shutil
 import time
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
+
+from . import clearview
+
 MODEL = "haiku"
 CAMERA = "http://192.168.0.190:4408/camera.html"  # the live view; a browser shows it, a headless one comes back blank
 FRAMES = Path.home() / ".local/state/print-watch/bed"
+REFS = FRAMES / "ref"
+EDGE = ((10.2, 360), (20.4, 465), (121.8, 615))  # (bed Z, frame row at 1080 of the plate's back edge), K2, 2026-12-04
+Z_MATCH = 0.3  # mm: a reference counts within this of the bed's height
 CLEAR, NOT_CLEAR, UNSURE = "CLEAR", "NOT CLEAR", "UNSURE"
 EXIT = {CLEAR: 0, NOT_CLEAR: 1, UNSURE: 2}
 ASK = ("a camera frame of a 3D printer's build plate, taken before the bed or nozzle moves. "
@@ -100,12 +114,82 @@ def grab(out: str | Path) -> bool:
     return True
 
 
-def live(model: str = MODEL) -> tuple[Verdict, Path | None]:
-    """Grab a frame now and look at it. The frame's path comes back so the user can be shown it."""
+def pose() -> tuple[float, bool] | None:
+    """The bed's height and whether the chamber light is on; None when Z is not homed or the printer does not answer."""
+    from .printer import fetch
+
+    try:
+        st = fetch(["toolhead", "output_pin LED"])
+    except Exception:  # noqa: BLE001 - no pose is an answer: the free look stands aside
+        return None
+    th = st.get("toolhead", {})
+    if "z" not in th.get("homed_axes", ""):
+        return None
+    return round(float(th["position"][2]), 1), bool(round(float(st.get("output_pin LED", {}).get("value", 0))))
+
+
+def _name(p: tuple[float, bool]) -> str:
+    return f"Z {p[0]:.1f}, light {'on' if p[1] else 'off'}"
+
+
+def reference(p: tuple[float, bool]) -> Path | None:
+    """The clear-plate frame nearest this bed height under the same light, within Z_MATCH."""
+    best = None
+    for f in REFS.glob(f"z*-light{'on' if p[1] else 'off'}.jpg"):
+        z = float(f.name[1:].split("-light")[0])
+        if abs(z - p[0]) <= Z_MATCH and (best is None or abs(z - p[0]) < best[0]):
+            best = (abs(z - p[0]), f)
+    return best[1] if best else None
+
+
+def record(frame: str | Path, p: tuple[float, bool]) -> Path:
+    REFS.mkdir(parents=True, exist_ok=True)
+    out = REFS / f"z{p[0]:.1f}-light{'on' if p[1] else 'off'}.jpg"
+    shutil.copyfile(frame, out)
+    return out
+
+
+def top(z: float) -> float:
+    """Where the plate starts in the frame at this bed height, as a fraction of the height; above it, toolhead and walls."""
+    zs, rows = zip(*EDGE)
+    return (float(np.interp(z, zs, rows)) + 8) / 1080
+
+
+def free(frame: str | Path, p: tuple[float, bool] | None) -> Verdict:
+    """The free look: CLEAR when the frame matches the clear reference, UNSURE otherwise; never NOT CLEAR on its own."""
+    if p is None:
+        return Verdict(UNSURE, "no reference compared: bed height unknown (Z not homed, or the printer did not answer)")
+    ref = reference(p)
+    if ref is None:
+        return Verdict(UNSURE, f"no clear reference at {_name(p)} (shop bed-clear --reference, once the bed is known clear)")
+    f = clearview.compare(ref, frame, top(p[0]))
+    return Verdict(UNSURE if f.differs else CLEAR, f"{f.line()} at {_name(p)}")
+
+
+def combine(model: Verdict, cheap: Verdict) -> Verdict:
+    """The model's verdict, made stricter where the free look saw a difference."""
+    if model.state != NOT_CLEAR and cheap.reason.startswith("differs"):
+        return Verdict(UNSURE, f"{cheap.reason}; the model said {model.line()}", model.cost)
+    return model
+
+
+def live(model: str | None = MODEL) -> tuple[Verdict, Path | None, Verdict | None]:
+    """Grab a frame now and look at it: the verdict, the frame's path (to show the user), and the free look's own verdict.
+    With ``model=None`` only the free look runs, and the verdict is its own."""
     out = FRAMES / time.strftime("bed-%Y%m%d-%H%M%S.jpg")
     if not grab(out):
-        return Verdict(UNSURE, f"no frame from the printer's camera; look at {CAMERA}"), None
-    return check(out, model), out
+        return Verdict(UNSURE, f"no frame from the printer's camera; look at {CAMERA}"), None, None
+    p = pose()
+    cheap = free(out, p)
+    if model is None:
+        return cheap, out, cheap
+    return combine(check(out, model), cheap), out, cheap
+
+
+def remember(frame: str | Path) -> Path | None:
+    """The user has said this frame shows a clear bed: keep it as the reference for its height and light."""
+    p = pose()
+    return record(frame, p) if p is not None else None
 
 
 def check(frame: str | Path, model: str = MODEL) -> Verdict:
@@ -119,8 +203,23 @@ def main(argv: list[str]) -> int:
     if len(argv) > 1 or argv[:1] in (["-h"], ["--help"]):
         print(__doc__)
         return 2
-    v, frame = (check(argv[0]), Path(argv[0])) if argv else live()
-    print(f"bed {v.line()}  (look ${v.cost:.4f})")
+    if argv == ["--reference"]:
+        out = FRAMES / time.strftime("bed-%Y%m%d-%H%M%S.jpg")
+        p = pose()
+        if p is None or not grab(out):
+            print("reference not recorded: " + ("bed height unknown (Z not homed?)" if p is None else "no frame from the camera"))
+            return 2
+        print(f"reference {record(out, p)}  ({_name(p)})")
+        return 0
+    cheap = None
+    if argv and not argv[0].startswith("-"):
+        v, frame = check(argv[0]), Path(argv[0])
+    else:
+        v, frame, cheap = live(None if argv == ["--free"] else MODEL)
+    if cheap is not None:
+        print(f"free {cheap.line()}")
+    if argv != ["--free"]:
+        print(f"bed {v.line()}  (look ${v.cost:.4f})")
     if frame is not None:
         print(f"frame {frame}")
     print(f"camera {CAMERA}")
