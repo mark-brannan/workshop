@@ -25,7 +25,7 @@ check exists: `projects/k2-plus-mods/printer-notes.md`.
 | `shop watch frame <layer> <out.jpg>` | One camera frame now | the file |
 | `shop stop` | Stops everything in the shop: ends every `shop watch` on this box, then emergency-stops every printer by whichever path reaches it. No arguments, no questions. Leaves a mark that start, soak and a fault restart refuse on; only the user clears it (`shop stop reset`) | one line per printer; exit 0 only when each says shutdown, 2 sent but not confirmed, 1 not reached |
 | `shop printer stop [k2]` | The same for the printers only, all or one by name | the same lines |
-| `shop bed-clear [frame.jpg]` | Grabs a frame from the camera now, any time (or takes one from any source), and a cheap model looks for anything a nozzle could hit | `CLEAR` (exit 0), `NOT CLEAR: …` (1) or `UNSURE: …` (2), the look's cost, the frame's path and the live view |
+| `shop bed-clear [machine] [frame.jpg]` | Grabs a frame from every camera of the machine (default `k2`; cameras in `src/shop/camera.py`) now, any time (or takes one frame from any source); a free comparison and a cheap model look for anything a nozzle could hit; the worst camera decides | `CLEAR` (exit 0), `NOT CLEAR: …` (1) or `UNSURE: …` (2), the look's cost, the frame's path and the live view |
 | `shop watch upload <file.gcode>` | Upload from this box, tool changes stripped unless `--cfs` | bytes sent |
 
 `<file>` may be the 3MF name; it resolves to the newest matching gcode on

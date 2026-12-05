@@ -75,20 +75,55 @@ def test_look_asks_about_the_named_image_from_an_empty_folder(monkeypatch, tmp_p
 
 
 def test_grab_writes_only_a_jpeg(monkeypatch, tmp_path):
-    stub(monkeypatch, stdout=b"\xff\xd8jpeg")
-    assert bc.grab(tmp_path / "a" / "f.jpg") and (tmp_path / "a" / "f.jpg").read_bytes() == b"\xff\xd8jpeg"
-    stub(monkeypatch, stdout=b"")  # no still came: nothing written, and the bed is not clear
-    assert not bc.grab(tmp_path / "g.jpg") and not (tmp_path / "g.jpg").exists()
+    from shop import camera
+
+    cam = camera.Camera("k2", "main", "k2-still:host")
+    monkeypatch.setattr(camera.subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, b"\xff\xd8jpeg", b""))
+    assert camera.grab(cam, tmp_path / "a" / "f.jpg") and (tmp_path / "a" / "f.jpg").read_bytes() == b"\xff\xd8jpeg"
+    monkeypatch.setattr(camera.subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, b"", b""))
+    assert not camera.grab(cam, tmp_path / "g.jpg") and not (tmp_path / "g.jpg").exists()
+    assert not camera.grab(camera.Camera("x", "y", "nonsense:z"), tmp_path / "h.jpg")
+
+
+def test_an_http_snapshot_in_png_is_stored_as_jpeg(monkeypatch, tmp_path):
+    import io
+
+    from PIL import Image
+
+    from shop import camera
+
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 36), (20, 20, 20)).save(buf, "PNG")
+    monkeypatch.setattr(camera, "_http", lambda url: buf.getvalue())
+    assert camera.grab(camera.Camera("cnc", "top", "http://cam/snap"), tmp_path / "f.jpg")
+    assert (tmp_path / "f.jpg").read_bytes().startswith(b"\xff\xd8")
+
+
+def test_every_camera_is_looked_through_and_the_worst_decides(monkeypatch, tmp_path):
+    from shop import camera
+
+    a, b = camera.Camera("cnc", "top", "http://a"), camera.Camera("cnc", "side", "http://b")
+    monkeypatch.setattr(camera, "CAMERAS", (a, b))
     monkeypatch.setattr(bc, "FRAMES", tmp_path)
-    v, frame, _ = bc.live()
-    assert v.state == bc.UNSURE and frame is None and bc.CAMERA in v.reason
+    monkeypatch.setattr(camera, "grab", lambda cam, out: Path(out).write_bytes(b"\xff\xd8") or True)
+    said = {"top": bc.Verdict(bc.CLEAR, cost=0.001), "side": bc.Verdict(bc.NOT_CLEAR, "a clamp at the left", 0.002)}
+    monkeypatch.setattr(bc, "check", lambda frame, model=bc.MODEL: said[Path(frame).name.split("-")[1]])
+    v, looks = bc.live("cnc")
+    assert [lk.cam.name for lk in looks] == ["top", "side"]
+    assert v.state == bc.NOT_CLEAR and v.reason == "side: a clamp at the left" and v.cost == 0.003
+    assert bc.worst([]).state == bc.UNSURE  # a machine with no camera is never clear
 
 
 def test_no_argument_grabs_live_and_names_the_frame_and_view(monkeypatch, tmp_path, capsys):
-    monkeypatch.setattr(bc, "live", lambda model=bc.MODEL: (bc.Verdict(bc.CLEAR), tmp_path / "bed.jpg", bc.Verdict(bc.CLEAR, "matches")))
+    from shop import camera
+
+    cam = camera.CAMERAS[0]
+    look = bc.Look(cam, tmp_path / "bed.jpg", "z1.0-lighton", bc.Verdict(bc.CLEAR, "matches"), bc.Verdict(bc.CLEAR))
+    monkeypatch.setattr(bc, "live", lambda machine="k2", model=bc.MODEL: (bc.Verdict(bc.CLEAR), [look]))
     assert bc.main([]) == 0
     out = capsys.readouterr().out.splitlines()
-    assert out == ["free CLEAR: matches", "bed CLEAR  (look $0.0000)", f"frame {tmp_path / 'bed.jpg'}", f"camera {bc.CAMERA}"]
+    assert out == ["free main CLEAR: matches", "bed CLEAR  (look $0.0000)", f"frame {tmp_path / 'bed.jpg'}", f"camera {cam.live}"]
+    assert bc.main(["no-such-machine"]) == 2
 
 
 def plate(path, objects=(), shade=30, seed=0):
@@ -118,15 +153,28 @@ def test_free_look_matches_a_clear_plate_and_finds_a_small_part(tmp_path):
 
 
 def test_free_verdicts_never_pass_more_than_the_model(monkeypatch, tmp_path):
+    from shop import camera
+
+    cam = camera.CAMERAS[0]
     monkeypatch.setattr(bc, "REFS", tmp_path / "ref")
     frame = plate(tmp_path / "f.jpg", [(1000, 800, 20, 220)])
-    assert bc.free(frame, None).state == bc.UNSURE  # Z unknown
-    assert bc.free(frame, (121.8, True)).state == bc.UNSURE  # no reference yet
-    bc.record(plate(tmp_path / "clear.jpg"), (121.8, True))
-    assert bc.reference((122.0, True)) is not None and bc.reference((122.2, True)) is None  # within 0.3 mm
-    assert bc.reference((121.8, False)) is None  # light off is another picture
-    cheap = bc.free(frame, (121.8, True))
+    assert bc.free(cam, frame, None).state == bc.UNSURE  # pose unknown
+    assert bc.free(cam, frame, "z121.8-lighton").state == bc.UNSURE  # no reference yet
+    bc.record(cam, plate(tmp_path / "clear.jpg"), "z121.8-lighton")
+    assert bc.reference(cam, "z122.0-lighton") is not None and bc.reference(cam, "z122.2-lighton") is None  # within 0.3 mm
+    assert bc.reference(cam, "z121.8-lightoff") is None  # light off is another picture
+    cheap = bc.free(cam, frame, "z121.8-lighton")
     assert cheap.state == bc.UNSURE and cheap.reason.startswith("differs")
     assert bc.combine(bc.Verdict(bc.CLEAR), cheap).state == bc.UNSURE  # a difference downgrades the model's CLEAR
     assert bc.combine(bc.Verdict(bc.NOT_CLEAR, "parts"), cheap).state == bc.NOT_CLEAR
-    assert bc.combine(bc.Verdict(bc.CLEAR), bc.free(frame, None)).state == bc.CLEAR  # no reference: the model stands
+    assert bc.combine(bc.Verdict(bc.CLEAR), bc.free(cam, frame, None)).state == bc.CLEAR  # no reference: the model stands
+
+
+def test_a_fixed_camera_has_one_reference_and_its_own_region(tmp_path, monkeypatch):
+    from shop import camera
+
+    cam = camera.Camera("cnc", "top", "http://a", top=0.3)
+    monkeypatch.setattr(bc, "REFS", tmp_path / "ref")
+    assert camera.pose(cam) == "fixed" and camera.top(cam, "fixed") == 0.3
+    bc.record(cam, plate(tmp_path / "clear.jpg"), "fixed")
+    assert bc.free(cam, plate(tmp_path / "same.jpg", seed=9), "fixed").clear
