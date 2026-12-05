@@ -67,7 +67,7 @@ print-watch leaves frames in `~/.local/state/print-watch/<job>/layer-NNNN.jpg`, 
 - **Don't tell the user what to print or do next** unless the user said it. No gauge advice anywhere, even when a README suggests a gauge: "print the gauge first" never goes in a row, the log or the top 5. A gauge's result the user gave ("collar gauge fits") is a fact and stays. The top 5 below is a suggestion list, not a plan.
 - **Repeat problems are named, not solved.** When the same problem shows on two or more prints (falling over near the same layer, stringing in one material), list it under "Repeats" in the report with the prints it came from. Don't draft a fix, a rule or a best practice; that's the user's own research.
 - **Every project has a row**, except those on the **Indefinitely deferred** list, which is the ignore list. A project the lint calls "not listed" gets a row now, state `not yet set` unless the facts give one. Moving a project onto or off the deferred list is the user's call.
-- Deferred projects are never named in the report or a reply unless the user asks about one by name.
+- Deferred projects are never named in the report or a reply unless the user asks about one by name. Done and low-priority projects aren't named in the report either.
 - Touch only `print-status.md` and `projects/*/prints/`.
 
 ## Finish
@@ -78,23 +78,25 @@ print-watch leaves frames in `~/.local/state/print-watch/<job>/layer-NNNN.jpg`, 
 
 ## Report
 
-```bash
-uv run python .claude/skills/print-status/report.py
-```
+Short list first, long list last.
 
-Paste its output into the chat as it comes (markdown renders). Then, below it:
+1. **Top 5 to print next**: your pick, one line each, reason in a few words. Weigh what the rows say (priority, `next`, waiting on a print), what is quick, and what shares a material or plate. Pick only from the script's Active table.
+2. **The script's output**, pasted as it comes (markdown renders). It prints a one-line summary, the Active table, Lint, and one line of projects not printed yet. Done and low-priority rows are counted, never listed; deferred projects never appear. Don't add any of them back.
 
-- **Lint**: fix what is mechanical (a bad date, a broken link); list the rest.
-- **Repeats**: problems seen on two or more prints, each with its prints. Omit the heading if none.
-- **Top 5 to print next**: your pick, one line each, with the reason in a few words. Your criteria: weigh what the rows say (priority, `next`, waiting on a print), what is quick, and what shares a material or plate. Never list a deferred project.
+   ```bash
+   uv run python .claude/skills/print-status/report.py
+   ```
+
+3. **Repeats**: problems seen on two or more prints, each with its prints. Omit the heading if none.
+4. Fix what Lint finds that is mechanical (a bad date, a broken link) and say so in one line.
 
 ```
 Top 5 to print next
 1. photocell-flame-pod: "next, priority 1"; fit proven, finish reprint, one plate
 2. k2-plus-y: reprint with the new foot and brim, sliced, 1 h 38, ASA
-3. heater-fan-mount: gauges fit; the full print proves the assembly, ASA-CF
+3. k2-drag-chain-link: fit untested; a second link only if the first fits
 4. onefinity-probe-holder: never printed, small
-5. k2-drag-chain-link: fit untested; a second link only if the first fits
+5. k2-nozzle-wiper: springs printed, waiting on your read
 ```
 
 Nothing else. No recap.
