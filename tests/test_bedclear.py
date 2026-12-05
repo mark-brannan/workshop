@@ -72,3 +72,20 @@ def test_look_asks_about_the_named_image_from_an_empty_folder(monkeypatch, tmp_p
     assert bc.look(frame, "is it lit?") == ("OK", 0.001)
     assert seen["cmd"][-1] == f"Read the image {frame.resolve()}: is it lit?"
     assert seen["there"] == [] and tmp_path.resolve() not in (seen["cwd"].resolve(), *seen["cwd"].resolve().parents)
+
+
+def test_grab_writes_only_a_jpeg(monkeypatch, tmp_path):
+    stub(monkeypatch, stdout=b"\xff\xd8jpeg")
+    assert bc.grab(tmp_path / "a" / "f.jpg") and (tmp_path / "a" / "f.jpg").read_bytes() == b"\xff\xd8jpeg"
+    stub(monkeypatch, stdout=b"")  # no still came: nothing written, and the bed is not clear
+    assert not bc.grab(tmp_path / "g.jpg") and not (tmp_path / "g.jpg").exists()
+    monkeypatch.setattr(bc, "FRAMES", tmp_path)
+    v, frame = bc.live()
+    assert v.state == bc.UNSURE and frame is None and bc.CAMERA in v.reason
+
+
+def test_no_argument_grabs_live_and_names_the_frame_and_view(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(bc, "live", lambda: (bc.Verdict(bc.CLEAR), tmp_path / "bed.jpg"))
+    assert bc.main([]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out == ["bed CLEAR  (look $0.0000)", f"frame {tmp_path / 'bed.jpg'}", f"camera {bc.CAMERA}"]

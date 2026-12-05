@@ -97,6 +97,8 @@ What the user says in words is kept in those words: "close, probably slightly le
 - The user says stop: `andon pull`, alone in its own call, at once. It halts every agent and machine, the shop through
   `scripts/workshop-andon`, linked once per box into `~/.config/andon/cords/`.
 
+- Before any question to the user about the printer's state, look: `shop bed-clear` grabs a frame any time. A bed that reads NOT CLEAR gets the frame and no question; otherwise the frame and the live view's link come before one confirmation. The print-watch skill's "Look before you ask" holds the steps; `shop watch start` enforces them.
+
 - Tools differ from box to box. `shop doctor` lists this one's; a build skips what the box lacks, never fails on it.
 
 - Push to `main`. No PRs, no drafts, no "shall I commit" turns.

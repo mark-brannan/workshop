@@ -3,11 +3,14 @@
     shop watch preflight <file.gcode> --plate frosted|pattern|smooth|epoxy --vents closed|open [--cfs] [--fix]
     shop watch soak <file.gcode> --plate ... [--over-rating] [--bed C] [--chamber C] [--bed-min 15]
     shop watch upload <local.gcode> [--cfs]   send a sliced file; a spool job loses its tool changes
-    shop watch start <file.gcode> --plate ... --vents ... [--cfs]
+    shop watch start <file.gcode> --plate ... --vents ... [--cfs] [--bed-confirmed]
     shop watch frame <layer> <out.jpg>   the camera frame after that layer, during or after a job
     shop watch next <file.gcode> --plate ... --vents ... [--cfs] [--frames DIR] [--taper-from 60] [--taper-to 70] [--no-taper]
 
-Start re-runs preflight, re-sends the feed setting the screen undoes on idle, and starts the job.
+Start looks at the bed first (a fresh camera frame, ``shop bed-clear``): NOT CLEAR never starts;
+CLEAR or UNSURE starts only with --bed-confirmed, which the agent passes after the user has seen
+that frame and the live view and said the bed is clear. A restart before layer 1 needs a plain CLEAR.
+Start then re-runs preflight, re-sends the feed setting the screen undoes on idle, and starts the job.
 Next blocks until the next checkpoint frame (after layers 2 and 10, then whenever 15 minutes of
 print time have passed since the last frame), the job's end or a fault, tapering speed (M220) on a tall part as it goes. Before layer 1 it restarts
 Klipper and the job on a known fault, at most twice; after layer 1 it never touches the job.
@@ -345,8 +348,24 @@ def andon_pulled(verb: str) -> bool:
     return False
 
 
-def start(a: argparse.Namespace) -> int:
+def bed_ok(confirmed: bool, unattended: bool = False) -> bool:
+    """Look at the bed before the bed or nozzle moves. NOT CLEAR never passes. With the user at hand,
+    CLEAR or UNSURE passes only once they have seen the frame and confirmed; unattended, only a plain CLEAR."""
+    v, frame = bedclear.live()
+    seen = f"{v.line()}; frame {frame}, live view {bedclear.CAMERA}"
+    if v.state == bedclear.NOT_CLEAR or (unattended and not v.clear) or not (unattended or confirmed):
+        why = "the bed is not clear" if v.state == bedclear.NOT_CLEAR else (
+            "unattended, only a plain CLEAR restarts" if unattended else "the user has not confirmed the bed (--bed-confirmed)")
+        print(f"start refused: {why}: bed {seen}")
+        return False
+    print(f"  bed  {seen}")
+    return True
+
+
+def start(a: argparse.Namespace, unattended: bool = False) -> int:
     if andon_pulled("start"):
+        return 1
+    if not bed_ok(getattr(a, "bed_confirmed", False), unattended):
         return 1
     if preflight(a, fix=True):
         print("start refused: preflight failed")
@@ -580,7 +599,7 @@ def next_(a: argparse.Namespace) -> int:
             if not restart_klipper():
                 print("watch FAULT: Klipper not ready after restart")
                 return 1
-            if start(a):
+            if start(a, unattended=True):  # a home that stalled on a part looks like a stall: the bed is looked at again
                 print("watch FAULT: job did not restart")
                 return 1
             since, sent, stall = None, None, (None, time.monotonic())
@@ -656,6 +675,9 @@ def main(argv: list[str]) -> int:
         pf.add_argument("--vents", choices=("closed", "open"), help="default for a PETG job: open; required for ASA/ABS")
         pf.add_argument("--cfs", action="store_true", help="feed from the CFS; default is the spool")
         pf.add_argument("--fix", action="store_true", help="send the fixes the failed checks name, then re-check")
+        if name in ("start", "run"):
+            pf.add_argument("--bed-confirmed", action="store_true",
+                            help="the user has seen this session's bed frame and the live view and said the bed is clear")
         if name in ("next", "run"):
             pf.add_argument("--frames", help="where frames go; default ~/.local/state/print-watch/<file stem>")
             pf.add_argument("--no-taper", dest="taper", action="store_false")
