@@ -168,13 +168,14 @@ FLAG_TEXT = guard.FLAG
     ("uv run shop watch start box.gcode " + FLAG_TEXT, True),
     ("uv run shop watch box.gcode " + FLAG_TEXT, True),
     ("uv run shop watch run box.gcode " + FLAG_TEXT, True),
-    ("F=" + FLAG_TEXT + "; uv run shop watch start box.gcode $F", True),  # shell expansion: unreadable, guarded
+    ("F=" + FLAG_TEXT + "; uv run shop watch start box.gcode $F", False),  # built by expansion: not read, not blocked
+    ("cd /Users/me/workshop && echo \"$HOME\" --ok `date` | xargs echo", False),  # "workshop", $ and -- never block
     ("python3 edit.py  # adds " + FLAG_TEXT + " to printwatch's help text", False),  # only in a comment
     ("uv run shop watch " + FLAG_TEXT + " box.gcode", True),  # before the file: still run
     ("uv run shop watch start box.gcode --bed-con'firmed'", True),  # quotes split it in the raw text
-    ("F=$(printf '%sbed-confirmed' -); uv run shop watch start box.gcode -$F", True),  # built by expansion
+    ("F=$(printf '%sbed-confirmed' -); uv run shop watch start box.gcode -$F", False),  # built by expansion: not read
     ("ls -la $HOME", False),  # expansion that cannot reach the start
-    ("F=$(printf '\\055\\055bed\\055confirmed'); uv run shop watch start box.gcode $F", True),  # no dash written at all
+    ("F=$(printf '\\055\\055bed\\055confirmed'); uv run shop watch start box.gcode $F", False),  # no dash written at all: not read
     ("uv run python -m shop.cli watch start box.gcode " + FLAG_TEXT, True),
     (".venv/bin/shop watch start box.gcode " + FLAG_TEXT + "=1", True),
     ("uv run shop watch soak box.gcode --bed 90", False),
