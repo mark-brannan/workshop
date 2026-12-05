@@ -351,16 +351,18 @@ def andon_pulled(verb: str) -> bool:
 def bed_ok(confirmed: bool, unattended: bool = False) -> bool:
     """Look at the bed before the bed or nozzle moves. NOT CLEAR never passes. With the user at hand,
     CLEAR or UNSURE passes only once they have seen the frame and confirmed; unattended, only a plain CLEAR."""
-    v, frame, _ = bedclear.live()
-    seen = f"{v.line()}; frame {frame}, live view {bedclear.CAMERA}"
+    v, looks = bedclear.live()
+    frames = ", ".join(str(lk.frame) for lk in looks if lk.frame) or "none"
+    views = ", ".join(lk.cam.live for lk in looks if lk.cam.live)
+    seen = f"{v.line()}; frames {frames}; live view {views}"
     if v.state == bedclear.NOT_CLEAR or (unattended and not v.clear) or not (unattended or confirmed):
         why = "the bed is not clear" if v.state == bedclear.NOT_CLEAR else (
             "unattended, only a plain CLEAR restarts" if unattended else "the user has not confirmed the bed (--bed-confirmed)")
         print(f"start refused: {why}: bed {seen}")
         return False
     print(f"  bed  {seen}")
-    if confirmed and not unattended and frame is not None:  # the user has said this bed is clear: the free look's reference
-        bedclear.remember(frame)
+    if confirmed and not unattended:  # the user has said this bed is clear: the free look's references
+        bedclear.remember(looks)
     return True
 
 

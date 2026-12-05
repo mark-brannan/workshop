@@ -29,7 +29,7 @@ lip_chamfer = 0.5;   // 45° in the slot's two top inside corners, under the lip
 // wall slides down a notch in the wall's outer face and stands on the notch's floor, which takes the nozzle's push down; the
 // dovetails take the wipe's pull and the brush's lean off the face. Full-height ears join each arm to the cradle's wall.
 bt_end = 1.5;        // the screw wall carried past X 20, so the notch at that end leaves 1.8 of wall beside the screw's pill (0.3 at 20). Pencil: room beside the chute not read
-brush_notches = true;   // the brush cartridge's dovetail notches in the screw wall; false for a rail joint
+brush_notches = false;  // true: the old dovetail, notches in the screw wall and ears; false: the 45° end rails (owner, 2026-12-04: B, "less material, let's try it")
 notch_floor = 2.0;   // the screw wall's foot left whole under each notch: the arms stand on it
 ear_run = 8.0;       // the ears' run out from the wall's face into the cradle's walls. Pencil
 keeper_inset = 0;    // no pocket: the head's end butts the back jaw's flat face, clear of the screw heads; friction holds it (owner, 2026-12-01)
@@ -142,13 +142,18 @@ module brush_cartridge() let (w = head_slot[0], x0 = slot_x, x1 = slot_x + w, y1
     difference() {
         union() {
             translate([x0 - cradle_wall_t, y1, box_z0]) cube([w + 2 * cradle_wall_t, ye - y1, cradle_top - box_z0]);
-            for (e = [[xf, x0, x0 - cradle_wall_t], [x1, xg, x1]]) hull() {   // an ear: the wall's whole width at its face, the cradle's wall ear_run out
+            if (brush_notches) for (e = [[xf, x0, x0 - cradle_wall_t], [x1, xg, x1]]) hull() {   // the dovetail's ears, the wall's whole width at its face, the cradle's wall ear_run out
                 translate([e[0], ye - 0.02, box_z0]) cube([e[1] - e[0], 0.02, cradle_top - box_z0]);
                 translate([e[2], ye - ear_run, box_z0]) cube([cradle_wall_t, 0.02, cradle_top - box_z0]);
             }
-            for (e = [[xf, 1], [xg, -1]]) dt_back_arm(e[0], e[1], back_y, box_z0 + notch_floor, cradle_top);
+            if (brush_notches) for (e = [[xf, 1], [xg, -1]]) dt_back_arm(e[0], e[1], back_y, box_z0 + notch_floor, cradle_top);
+            if (!brush_notches) {   // owner, 2026-12-04: hook only a little over the rail; the material into a base plate the mount's width
+                translate([xf, back_y - bt_reach - 2, seat_top + rail_clear]) cube([xg - xf, bt_reach + 2 - rail_clear, bt_hook_top - seat_top - rail_clear]);   // the hook band, the wall's length, 2 past the shelf
+                translate([xf, back_y - bt_reach - bt_plate, box_z0]) cube([xg - xf, bt_plate, seat_top + 0.5 - box_z0]);   // the base plate, its edge against the shelf's
+            }
         }
         translate([x0, y1 - 1, floor_z]) cube([w, ye - y1 + 2, head_slot[1]]);   // the head, open at both ends
+        if (!brush_notches) along_x(xf - 1, xg + 1) bt_pass();
         translate([x0 + lip_in, y1 - 1, floor_z]) cube([w - 2 * lip_in, ye - y1 + 2, 20]);   // the bristles' way out, between the lips
         for (s = [[x0 - cradle_wall_t, 1], [x1 + cradle_wall_t, -1]]) {   // the cradle's long outside edges, top and bottom, up to the ears
             round_y(s[0], box_z0, y1 - 1, ye - ear_run, s[1], 1);
@@ -322,7 +327,7 @@ module edge_rounds() {
     round_y(ref_len, deck_top, back_y - 1, deck_y1 + 1, -1, -1);     // its top edge at the X 20 end
 }
 module wiper(joint = "rail") union() {   // "rail": a 45° rail along the front jaw's chute face for the flat spring; "dovetail": the W cartridge's end notches and seat
-    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); if (joint != "rail") seat(); else { translate([-0.01, 0, box_z0]) cube([ref_len + 0.02, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); if (joint != "rail") dt_notches(); if (brush_notches) dt_back_notches(); below_seat(); edge_rounds(); }
+    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); bt_shelves(); if (joint != "rail") seat(); else { translate([-0.01, 0, box_z0]) cube([ref_len + 0.02, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); if (joint != "rail") dt_notches(); if (brush_notches) dt_back_notches(); below_seat(); edge_rounds(); }
     if (with_mound) difference() { mound(); if (joint != "rail") dt_notches(); if (brush_notches) dt_back_notches(); }     // after the deck's trim: it stands over the deck; the arm's notch through it
 }
 
@@ -385,7 +390,7 @@ else if (part == "dovetail_gauge") dovetail_gauge();
 else if (part == "tube") tube_standin();
 else if (part == "brush") brush_seated();
 else if (part == "print") {
-    translate([0, 0, -box_z0]) { wiper(); translate([0, -6, 0]) brush_cartridge(); }
+    translate([0, 0, -box_z0]) { wiper(); translate([0, -12, 0]) brush_cartridge(); }   // 12 toward you: clear of the end rails' shelves
     spring_a_print();
 }
 // the cartridge on its end, the X 0 end on the bed: the spring's whole section in every layer
@@ -426,6 +431,19 @@ rail_y = 9.8;        // its middle at the seat, installed Y: 2.0 of block left b
 rail_clear = 0.2;    // slip on every face. Pencil
 rail_seat_y = 13.7;  // the seat runs out under the whole block
 blk = [face_y + rail_clear, 13.5, seat_top + rail_clear, -8.4];   // the cartridges' rail block: Y0, Y1, Z0, Z1
+// The end rails: the spring's rail and hook turned to face out from the screw wall, a shelf at its foot beyond each of the cradle's
+// walls; the cartridge slides on from the X 21.5 end and carries a hook block over each.
+bt_ru = rail_y - face_y;          // the rail's middle out from the wall's face, as on the spring side
+bt_reach = rail_seat_y - face_y;  // the shelf out from the face
+bt_hook_top = seat_top + 2 * rail_clear + rail_h + 2.0;   // the hook band's top: 2.0 over the groove's roof
+bt_plate = 8;         // the cartridge's base plate, out from the shelf's edge, the mount's width. Pencil
+bt_segs = [[xf, slot_x - cradle_wall_t - rail_clear], [slot_x + head_slot[0] + cradle_wall_t + rail_clear, xg]];   // a rail at each end (owner, 2026-12-04)
+function bt_uz(pts) = [for (p = pts) [back_y - p[0], p[1]]];   // (out from the face, Z) to (Y, Z)
+module bt_rail() let (n = rail_w / 2, z = seat_top) offset(r = 0.3) offset(delta = -0.3)
+    polygon(bt_uz([[bt_ru - n, z - 1], [bt_ru + n, z - 1], [bt_ru + n, z], [bt_ru + n - rail_h, z + rail_h], [bt_ru - n - rail_h, z + rail_h], [bt_ru - n, z]]));
+module bt_groove() let (a = bt_ru - rail_w / 2 - rail_clear, b = bt_ru + rail_w / 2 + rail_clear) union() { offset(r = rail_clear) bt_rail(); polygon(bt_uz([[a, seat_top - 2], [b, seat_top - 2], [b, seat_top], [a, seat_top]])); }
+module bt_pass() union() { offset(delta = rail_clear) polygon(bt_uz([[-1, box_z0 - 1], [bt_reach, box_z0 - 1], [bt_reach, seat_top], [-1, seat_top]])); bt_groove(); }   // the shelf and rail with their slip: cut through the whole cartridge so it slides over both (owner, 2026-12-04: "cut the middle")
+module bt_shelves() if (!brush_notches) for (s = bt_segs) along_x(s[0], s[1]) { polygon(bt_uz([[-0.01, box_z0], [bt_reach, box_z0], [bt_reach, seat_top], [-0.01, seat_top]])); bt_rail(); }
 tube_c = [ear_axis[0], ear_axis[1]];   // the tube's axis, installed (Y, Z), where today's cartridge holds it
 module along_x(x0, x1) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children();   // (Y, Z) run along X
 module rail2d() let (n = rail_w / 2, z = seat_top) offset(r = 0.3) offset(delta = -0.3) polygon([[rail_y - n, z - 1], [rail_y + n, z - 1], [rail_y + n, z], [rail_y + n - rail_h, z + rail_h], [rail_y - n - rail_h, z + rail_h], [rail_y - n, z]]);   // its tips rounded 0.3; its foot buried in the seat

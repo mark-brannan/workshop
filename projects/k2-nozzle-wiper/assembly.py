@@ -63,7 +63,7 @@ if __name__ == "__main__":
     scad = HERE / "model.scad"
     with ThreadPoolExecutor(4) as pool:   # (name, part, colour)
         bodies = list(pool.map(lambda b: scad_body(b[0], scad, [f'part="{b[1]}"'], b[2]), [
-            ("wiper", "wiper", "#b9a8e0"), ("spring cartridge", "cartridge", "#e0a050"), ("PTFE tube", "tube", "#f2f2f2"),
+            ("wiper", "wiper", "#b9a8e0"), ("spring cartridge", "cartridge", "#e0a050"), ("brush cartridge", "brush_cartridge", "#7ec8a0"), ("PTFE tube", "tube", "#f2f2f2"),
             ("brush", "brush", "#b08d3c"), ("chute stand-in", "chute", "#7d858f")]))
     print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_3d.html", "k2-nozzle-wiper on the chute stand-in", bodies,
                                     note="as installed · X along the lip, Y to the chute, Z up",
