@@ -9,6 +9,7 @@ import pytest
 import trimesh
 from shop.scad import build_scad, find_openscad, split_bodies
 from shop.testing import ray_hits, seated_overlap
+from shop.thinwall import thin_spots
 
 HERE = Path(__file__).parent
 REF = "ref_carto_combo_v2.stl"
@@ -80,10 +81,10 @@ def test_both_closed_and_on_one_plane(parts):
 
 def test_base_box_and_volume(parts, combo):
     b = parts["base"]
-    assert b.bounds[0] == pytest.approx([-24.24, -30.01, 5.9], abs=0.2)   # the seat 4 outboard of the post
-    assert b.bounds[1] == pytest.approx([34.5, 6.8, 27.11], abs=0.2)   # no higher than the Combo's arms
+    assert b.bounds[0] == pytest.approx([-25.56, -30.01, 5.9], abs=0.2)   # the seat 5.4 outboard of the post
+    assert b.bounds[1] == pytest.approx([34.5, 8.03, 27.11], abs=0.2)   # no higher than the Combo's arms
     # the Combo (13.44 cm3) less its post, plus the seat and the socket filled
-    assert 10800 < b.volume < 11800
+    assert 11600 < b.volume < 12700
     assert combo.volume == pytest.approx(13441.4, rel=0.001)
 
 
@@ -151,6 +152,30 @@ def test_toolhead_interface_and_clamp_access_unchanged(parts, combo):
     for o, d in rays:
         first = lambda m: np.round(ray_hits(m, o, d)[:2], 1).tolist()
         assert first(b) == first(combo), o
+
+
+def _thin(mesh, line=0.9):
+    return [s for s in thin_spots(mesh, line=line, z_step=0.25) if s["width"] < line]
+
+
+# Hole edges, each a wall that ends at the hole: an insert's mouth where it breaks out of the tilted face (two),
+# and the slanted clamp hole's roof closing over the seat's corner.
+HOLE_EDGES = [(-17.0, 2.9), (-21.7, -7.4), (-5.9, -10.1)]
+
+
+def test_no_new_wall_under_two_lines(parts, combo):
+    # every feature added grows from at least two lines (0.9): what is thinner is the Combo's own, or a hole's edge
+    old = _thin(combo)
+    near = lambda s, at, r=1.5: abs(s["at"][0] - at[0]) < r and abs(s["at"][1] - at[1]) < r
+    new = [s for s in _thin(parts["base"])
+           if not any(near(s, o["at"]) and s["z"][0] <= o["z"][1] + 1 and s["z"][1] >= o["z"][0] - 1 for o in old)
+           and not any(near(s, h) for h in HOLE_EDGES)]
+    assert new == []
+
+
+def test_seat_meets_the_post_and_front_block_in_full(parts):
+    # where the seat meets the cut post and the Combo's front block (once a 0.35 neck): two lines or more at every level
+    assert not any(abs(s["at"][0] + 17) < 2.5 and abs(s["at"][1] + 9.5) < 2.5 for s in _thin(parts["base"]))
 
 
 def test_seat_gauge_two_parts(tmp_path_factory):

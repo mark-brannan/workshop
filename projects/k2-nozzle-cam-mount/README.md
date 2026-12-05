@@ -88,7 +88,7 @@ Print notes from `shop build` (print stage not opened, nothing added):
 
 - A flat overhang at z 12.1, 5.2 across, near (−13.6, −10.6): the underside of the filled camera socket.
 - The module stands 40 tall on a 17 × 20 flange: it gets a brim at the print stage.
-- A 0.35 neck at (−17, −9.4), z 20.4, where the seat meets the cut post; the Combo's own 0.39 sliver.
+- No wall added under two lines (0.9): the seat meets the cut post and front block at 2.1 or more. Thinner: hole edges, and the Combo's own.
 
 The no-Cartographer mount above stays as it was; a combined tube on the Combo (option c) was not built.
 
@@ -112,6 +112,6 @@ The no-Cartographer mount above stays as it was; a combined tube on the Combo (o
 - `out/k2-nozzle-cam-mount_scad.3mf`: one object, `nozzle-cam-mount-nocarto`. 18.24 cm³ (the author's 17.00).
 - `out/k2-nozzle-cam-mount_gauge.3mf`: `gauge-bore-5p6`, `gauge-bore-5p8`, `gauge-bore-6p0`. 0.89 cm³.
 - `out/k2-nozzle-cam-mount_side.png`: the side view above, from `side_view.py` (run after `shop build`).
-- `out/k2-nozzle-cam-mount_base-module.3mf`: `nozzle-cam-module` 1.87 cm³, `nozzle-cam-base` 11.63 cm³ (the Combo 13.44).
+- `out/k2-nozzle-cam-mount_base-module.3mf`: `nozzle-cam-module` 1.87 cm³, `nozzle-cam-base` 12.17 cm³ (the Combo 13.44).
 - `out/k2-nozzle-cam-mount_gauge-seat.3mf`: `gauge-seat-module`, `gauge-seat-base`. 2.20 cm³.
 - `out/k2-nozzle-cam-mount_base-module_assembled.png`: the module on the base, from `assembly.py` (run by `shop build`).

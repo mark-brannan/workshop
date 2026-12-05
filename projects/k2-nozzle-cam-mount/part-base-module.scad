@@ -33,7 +33,9 @@ screw_clear_d = 3.5; // mm, M3 clearance (pencil, generous: printed holes come o
 insert_d = 4.0;      // mm, M3 heat-set insert hole, as halmet-enclosure-mount (pencil)
 insert_depth = 5;    // mm, a short M3 x 4 insert (pencil)
 seat_depth = 7;      // mm, the base's seat behind the mating face
-seat_cap = 20.5;     // mm, the seat rises above this only where the post stood or outside it (toolhead unknown)
+seat_grow = 2;       // mm, the seat this much wider than the flange all round, so it meets the Combo's front block broadly
+seat_cap = 20.5;     // mm, the seat rises above this only where the post stood or outside it (toolhead unknown) ...
+seat_top = 22.2;     // mm, ... and no higher: above it the seat and the Combo's front block part in a crevice under two lines
 view_half = 8;       // deg, the cone cut through the base ahead of the lens ...
 view_len = 12;       // mm, ... this far toward the nozzle
 module_clear = 0.3;  // mm, the base kept this far off the module
@@ -50,7 +52,8 @@ base_floor = 5.898;  // mm, the base's underside once the post (down to 3.9) is 
 v_face = [[-6.14, -10.81], [9.02, 0.62]];  // the left V face the toolhead's nose sits against
 clamp_v = [-7, 3, 15.5];                   // the pocket above the left vertical clamp screw, kept open ...
 clamp_v_low = 11.4;                        // ... and its counterbore below, z 5.9..11.4, 5.2 across
-clamp_h = [-11.1, -12.5, 21.8];            // the left horizontal clamp screw's counterbore mouth, driven from +Y
+clamp_h = [-11.1, -12.5, 21.8];            // the left horizontal clamp screw's counterbore mouth, driven from +Y ...
+clamp_h_in = 2.0;                          // ... through a channel 6 round, flat 2.0 from its axis on the outboard side, by the bore (5.0 across; the author's right-hand one is 4.73)
 clamp_s = [-3.6, 1.1, 16];                 // the left slanted clamp screw's upper opening ...
 clamp_s_dir = [-0.427, 0.584, 0.69];       // ... and the way its screwdriver comes in
 /* [Plate] */
@@ -113,24 +116,29 @@ module post_side(shift = post_cut) {
     left_of(b + shift * nb, a + shift * nb);
 }
 
-// where the seat may stand: below seat_cap anywhere, above it only in the post's and socket's column or outside it
+// where the seat may stand: below seat_cap anywhere; up to seat_top outboard of the socket's inboard edge
 module seat_room() {
     translate([-200, -200, base_floor]) cube([400, 400, seat_cap - base_floor]);
-    linear_extrude(100) hull() { polygon(post); polygon(socket); }
-    post_side(1.0);   // overlapping the column: no seam
+    intersection() {
+        left_of(socket[1], socket[2]);
+        translate([-200, -200, 0]) cube([400, 400, seat_top]);
+    }
 }
 
 module seat() {
     difference() {
         intersection() {
-            at_face() translate([0, 0, -seat_depth]) linear_extrude(seat_depth) flange_2d();
+            at_face() translate([0, 0, -seat_depth]) linear_extrude(seat_depth) offset(r = seat_grow) flange_2d();
             seat_room();
             translate([-200, -200, base_floor + 0.05]) cube([400, 400, 200]);   // off the plate a hair: no sliver
             left_of(v_face[0] + [-0.3, 0.4], v_face[1] + [-0.3, 0.4]);   // out of the toolhead's pocket, 0.5 clear
         }
         translate(clamp_v) cylinder(r = 2.0, h = 60);
         translate([clamp_v[0], clamp_v[1], 0]) cylinder(r = 2.7, h = clamp_v_low);
-        translate(clamp_h) rotate([-90, 0, 0]) cylinder(r = 3.0, h = 60);
+        intersection() {
+            translate(clamp_h) rotate([-90, 0, 0]) cylinder(r = 3.0, h = 60);
+            translate([clamp_h[0] - clamp_h_in, -100, 0]) cube([100, 200, 100]);
+        }
         translate(clamp_s) rotate([0, acos(clamp_s_dir[2]), atan2(clamp_s_dir[1], clamp_s_dir[0])]) cylinder(r = 3.2, h = 40);
     }
 }
@@ -156,7 +164,7 @@ module base() {
             translate([0, 0, -(face_s - lens_min) - 0.01]) cylinder(d = bore_d, h = face_s - lens_min + 1);
             translate([0, 0, -lead_in]) cylinder(d1 = bore_d, d2 = bore_d + 2 * lead_in + 0.02, h = lead_in + 0.01);
             translate([0, 0, -(face_s - lens_min) - view_len])
-                cylinder(r1 = bore_d/2 + 0.3 + view_len * tan(view_half), r2 = bore_d/2 + 0.3, h = view_len + 0.01);
+                cylinder(r1 = bore_d/2 + view_len * tan(view_half), r2 = bore_d/2, h = view_len + 0.01);
             for (p = screws) translate([p[0], p[1], -insert_depth]) cylinder(d = insert_d, h = insert_depth + 1);
         }
     }
