@@ -40,8 +40,12 @@ confirmation gets clicked through by habit, and that is how a job starts on
 a full bed (2026-12-04).
 
 `shop bed-clear` with no argument grabs a frame from the printer's camera
-now, job or none, looks at it, and prints the verdict, the frame's path and
-the live view's address. Then:
+now, job or none, and looks twice: a free comparison with a clear-plate
+reference at the same bed height and light (`--free` runs only this, no API
+cost; every session start runs it), then the model. The free look can only
+make the answer stricter. A start the user confirmed keeps its frame as the
+reference. It prints the verdict, the frame's path and the live view's
+address. Then:
 
 - **NOT CLEAR:** no question. Send the frame and say what is on the bed and
   where; the job waits. When the user says it is cleared, look again.
@@ -57,6 +61,11 @@ the live view's address. Then:
 whatever the flag says; without `--bed-confirmed` it refuses on anything.
 A restart before layer 1 (`next`) needs a plain CLEAR, since nobody confirms
 it.
+
+A hook enforces this: `scripts/hooks/guard-bed-confirmed.py` blocks any
+`--bed-confirmed` unless the session's transcript holds a `shop bed-clear`
+verdict other than NOT CLEAR and, after it, the user's yes to a question about
+the bed. A fresh look needs a fresh yes.
 
 ## The loop
 

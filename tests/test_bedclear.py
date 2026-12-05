@@ -80,12 +80,53 @@ def test_grab_writes_only_a_jpeg(monkeypatch, tmp_path):
     stub(monkeypatch, stdout=b"")  # no still came: nothing written, and the bed is not clear
     assert not bc.grab(tmp_path / "g.jpg") and not (tmp_path / "g.jpg").exists()
     monkeypatch.setattr(bc, "FRAMES", tmp_path)
-    v, frame = bc.live()
+    v, frame, _ = bc.live()
     assert v.state == bc.UNSURE and frame is None and bc.CAMERA in v.reason
 
 
 def test_no_argument_grabs_live_and_names_the_frame_and_view(monkeypatch, tmp_path, capsys):
-    monkeypatch.setattr(bc, "live", lambda: (bc.Verdict(bc.CLEAR), tmp_path / "bed.jpg"))
+    monkeypatch.setattr(bc, "live", lambda model=bc.MODEL: (bc.Verdict(bc.CLEAR), tmp_path / "bed.jpg", bc.Verdict(bc.CLEAR, "matches")))
     assert bc.main([]) == 0
     out = capsys.readouterr().out.splitlines()
-    assert out == ["bed CLEAR  (look $0.0000)", f"frame {tmp_path / 'bed.jpg'}", f"camera {bc.CAMERA}"]
+    assert out == ["free CLEAR: matches", "bed CLEAR  (look $0.0000)", f"frame {tmp_path / 'bed.jpg'}", f"camera {bc.CAMERA}"]
+
+
+def plate(path, objects=(), shade=30, seed=0):
+    """A synthetic dark plate frame (1920x1080) with noise, and bright squares where objects stand."""
+    import numpy as np
+    from PIL import Image
+
+    rng = np.random.default_rng(seed)
+    a = np.clip(shade + rng.normal(0, 3, (1080, 1920)), 0, 255)
+    a[:300] = 90  # the wall and gantry above the plate
+    for x, y, size, level in objects:
+        a[y:y + size, x:x + size] = level
+    Image.fromarray(a.astype("uint8")).save(path, quality=90)
+    return path
+
+
+def test_free_look_matches_a_clear_plate_and_finds_a_small_part(tmp_path):
+    from shop import clearview
+
+    ref = plate(tmp_path / "ref.jpg", seed=1)
+    assert not clearview.compare(ref, plate(tmp_path / "same.jpg", seed=2), top=0.3).differs  # noise alone
+    assert not clearview.compare(ref, plate(tmp_path / "bright.jpg", shade=36, seed=3), top=0.3).differs  # exposure shift
+    f = clearview.compare(ref, plate(tmp_path / "part.jpg", [(1000, 700, 16, 200)], seed=4), top=0.3)
+    assert f.differs and abs(f.where[0] - 1008) < 20 and abs(f.where[1] - 708) < 20
+    above = plate(tmp_path / "head.jpg", [(1500, 100, 80, 220)], seed=5)  # a toolhead parked above the plate
+    assert not clearview.compare(ref, above, top=0.3).differs
+
+
+def test_free_verdicts_never_pass_more_than_the_model(monkeypatch, tmp_path):
+    monkeypatch.setattr(bc, "REFS", tmp_path / "ref")
+    frame = plate(tmp_path / "f.jpg", [(1000, 800, 20, 220)])
+    assert bc.free(frame, None).state == bc.UNSURE  # Z unknown
+    assert bc.free(frame, (121.8, True)).state == bc.UNSURE  # no reference yet
+    bc.record(plate(tmp_path / "clear.jpg"), (121.8, True))
+    assert bc.reference((122.0, True)) is not None and bc.reference((122.2, True)) is None  # within 0.3 mm
+    assert bc.reference((121.8, False)) is None  # light off is another picture
+    cheap = bc.free(frame, (121.8, True))
+    assert cheap.state == bc.UNSURE and cheap.reason.startswith("differs")
+    assert bc.combine(bc.Verdict(bc.CLEAR), cheap).state == bc.UNSURE  # a difference downgrades the model's CLEAR
+    assert bc.combine(bc.Verdict(bc.NOT_CLEAR, "parts"), cheap).state == bc.NOT_CLEAR
+    assert bc.combine(bc.Verdict(bc.CLEAR), bc.free(frame, None)).state == bc.CLEAR  # no reference: the model stands
