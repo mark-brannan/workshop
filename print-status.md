@@ -20,7 +20,7 @@ Problems are what went wrong on that job, once someone has seen it; blank is "no
 | [onefinity-probe-holder](projects/onefinity-probe-holder/) · [out](projects/onefinity-probe-holder/out/) | next | | | never printed; no gauge |
 | [esp32-mrd066a-mount](projects/esp32-mrd066a-mount/) · [out](projects/esp32-mrd066a-mount/out/) | needed, not high priority | | | never printed |
 | [esp32-freenove-mount](projects/esp32-freenove-mount/) · [out](projects/esp32-freenove-mount/out/) | needed, not high priority | | | never printed |
-| [din-rail-clips-plate](projects/din-rail-clips-plate/) · [out](projects/din-rail-clips-plate/out/) | printing | 2026-11-26 | | started 2026-11-26 |
+| [din-rail-clips-plate](projects/din-rail-clips-plate/) · [out](projects/din-rail-clips-plate/out/) | started, outcome unknown | 2026-11-26 | | started 2026-11-26; asked 2026-12-04, the user: "I don't remember" |
 | [k2-nozzle-wiper](projects/k2-nozzle-wiper/) · [out](projects/k2-nozzle-wiper/out/) | spring plate printed, not yet looked at | 2026-12-04 | two start-probe faults (`key22`) on the same file overnight before it ran; the last frame shows the tall centre part rough and tangled at its top, strings off the left part | `k2-nozzle-wiper_gauge-springs.gcode` (ASA, epoxy plate, cartridges A and B on one rail) completed 08:51, 34 min. Next: the owner's read of both springs; the 2026-12-01 comb and screw scale still to read; mount still pencil |
 | [k2-plus-y](projects/k2-plus-y/) · [out](projects/k2-plus-y/out/) | next, ASA, reprint | 2026-12-01 | fell over between layers 42 and 50 on the `k2-wiper-y-asa` plate | now an 8 mm foot and a 5 mm outer brim, `out/k2-plus-y_scad.gcode` alone, 1 h 38, 30.9 g, epoxy plate |
 | [k2-drag-chain-link](projects/k2-drag-chain-link/) · [out](projects/k2-drag-chain-link/out/) | printed, fit untested | 2026-11-29 | | one link and clip, ASA-CF, epoxy plate, 15 min; next is the fit on the K2 Plus chain |
@@ -32,6 +32,18 @@ Problems are what went wrong on that job, once someone has seen it; blank is "no
 | [segment-display-enclosure](projects/segment-display-enclosure/) · [out](projects/segment-display-enclosure/out/) | low priority | | | another one not needed now |
 | [rudder-angle-sensor](projects/rudder-angle-sensor/) · [out](projects/rudder-angle-sensor/out/) | low priority | | | |
 | [rudder-sensor-pedestal](projects/rudder-sensor-pedestal/) · [out](projects/rudder-sensor-pedestal/out/) | low priority | | | |
+| [bme688-halpi2](projects/gas-sensors/bme688-halpi2/) · [out](projects/gas-sensors/bme688-halpi2/out/) | not yet set | | | |
+| [k2-bowden-strain-relief](projects/k2-bowden-strain-relief/) · [out](projects/k2-bowden-strain-relief/out/) | not yet set | | | |
+| [k2-chain-cover](projects/k2-chain-cover/) · [out](projects/k2-chain-cover/out/) | not yet set | | | |
+| [k2-clip-in-filament-buffer-side-mount](projects/k2-clip-in-filament-buffer-side-mount/) · [out](projects/k2-clip-in-filament-buffer-side-mount/out/) | redrawn, reprint pending | 2026-12-04 | clips snapped off flush with the plate at a layer line when the welded fin combs were picked out (owner's photos, per README) | redrawn part: plate 2.5, root fillets, turned 45°, two breakaway fins; not yet reprinted |
+| [k2-nozzle-cam-mount](projects/k2-nozzle-cam-mount/) · [out](projects/k2-nozzle-cam-mount/out/) | not yet set | | | |
+| [k2-rear-exhaust](projects/k2-rear-exhaust/) · [out](projects/k2-rear-exhaust/out/) | not yet set | | | |
+| [nozzle-cam-sleeve](projects/nozzle-cam-sleeve/) · [out](projects/nozzle-cam-sleeve/out/) | not yet set | | | |
+| [one-wire-bus-board](projects/one-wire-bus-board/) · [out](projects/one-wire-bus-board/out/) | not yet set | | | |
+| [one-wire-enclosure](projects/one-wire-enclosure/) · [out](projects/one-wire-enclosure/out/) | not yet set | | | |
+| [symphony-head-mirror](projects/symphony-head-mirror/) · [out](projects/symphony-head-mirror/out/) | not yet set | | | |
+| [tool-caddy](projects/tool-caddy/) · [out](projects/tool-caddy/out/) | not yet set | | | |
+| [workshop-relay-box](projects/workshop-relay-box/) · [out](projects/workshop-relay-box/out/) | not yet set | | | |
 
 ## Indefinitely deferred
 

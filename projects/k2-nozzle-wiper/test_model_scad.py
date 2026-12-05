@@ -33,7 +33,7 @@ def built_from(d):
 
 AS_INSTALLED = "wiper_installed.stl"
 BRUSH_INSTALLED = "brush_installed.stl"
-LIFT = 16.0   # the print pose: every part as installed, the jaws' feet (installed Z -16) on the bed
+LIFT = 18.5   # the print pose: every part as installed, the jaws' feet (installed Z -18.5) on the bed
 
 
 def printed_wiper_of(path):   # the mount as it stands on the plate: of the bodies left of the spring, the one reaching furthest back
@@ -65,7 +65,7 @@ def gauge_built(tmp_path_factory):   # the wall gauge is its own print: part-gau
 
 
 SPRING_PRINT = "translate([45, 25, -4.1]) rotate([90, 0, 0])"   # spring_a_print(): installed to the plate
-SPRING_SEATED = "translate([0, 0, 16]) rotate([-90, 0, 0]) translate([-45, -25, 4.1])"   # the plate to the mount's print pose
+SPRING_SEATED = f"translate([0, 0, {LIFT}]) rotate([-90, 0, 0]) translate([-45, -25, 4.1])"   # the plate to the mount's print pose
 
 
 def spring_installed(path):   # the flat spring turned from its print pose to installed: (px - 45, pz + 4.1, 25 - py)
@@ -106,12 +106,12 @@ def test_one_closed_body_standing_on_its_end(built):
     assert whole.is_watertight and len(whole.split()) == 3   # the mount, the brush cartridge, the flat spring; the gauges print on their own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [20.4, 31.3, 27.5], atol=0.1)   # 20.4: the jaws' feet (installed Z -16) to the mound's crown (4.4); 31.3: the brush rails' shelves (Y -17.6) to the rail seat's chute edge (13.7); 27.5: the screw wall from X -6 to 21.5
+    assert np.allclose(m.extents, [22.9, 31.3, 27.5], atol=0.1)   # 22.9: the jaws' feet (installed Z -18.5) to the mound's crown (4.4); 31.3: the brush rails' shelves (Y -17.6) to the rail seat's chute edge (13.7); 27.5: the screw wall from X -6 to 21.5
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the spring's ear discs, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
-    assert 4800 < m.volume < 5000  # mm3: the mount alone (4899: the spring rail and its seat, the brush shelf the screw wall's whole length, a rail at each end); the one-piece part was 7382
-    assert 1380 < cartridge_of(built["stl"]).volume < 1500   # the flat spring: rail block, S 4.0 thick, ears (1440)
+    assert 5350 < m.volume < 5550  # mm3: the mount alone (5464: the spring rail and its seat, the foot 2.5 lower, the brush shelf and its rail the screw wall's whole length); the one-piece part was 7382
+    assert 1520 < cartridge_of(built["stl"]).volume < 1640   # the flat spring: rail block, S 4.0 thick and four bars, ears (1579)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -165,13 +165,13 @@ def test_the_front_end_hugs_the_chutes_corner_with_a_gusset_under_a_mound(built)
     assert solid_at(m, 12.6, -3.0, 22.0) and not solid_at(m, 13.6, -3.0, 22.0)   # over the screw wall the mound eases down, smooth, behind the lip's line
     assert solid_at(m, 12.6, 5.0, 22.0) and solid_at(m, 11.0, 5.0, 10.0)   # (12.6: under the mound's round at the chute face) the mound and the deck reach the front jaw's chute face
     # past the slot, the gusset: a plain wall 2.0 thick, whole from its face on the forward wall (X -4.0) to its end; its long edge
-    # from the deck's top at the front jaw's chute face (Y 3.9, Z 3.1) to the screw wall's bottom (Y -4.0, Z -16.0)
+    # from the deck's top at the front jaw's chute face (Y 3.9, Z 3.1) to the screw wall's bottom (Y -4.0, Z -18.5)
     assert not solid_at(m, 12.3, -1.0, 25.8)   # flat on top, past the mound's ramp
     for z in (24.2, 25.0, 25.8):
         assert solid_at(m, 11.0, 4.2, z) and not solid_at(m, 11.0, 5.5, z)   # under the deck's top
         assert solid_at(m, 2.3, 0.3, z) and not solid_at(m, 2.3, 2.3, z)       # halfway down, halfway across
         assert solid_at(m, -6.0, -4.5, z) and not solid_at(m, -6.0, -1.2, z)   # near the bottom, the screw wall and little more
-        assert solid_at(m, -6.6, -4.5, z) and not solid_at(m, -7.5, -4.5, z)   # the screw wall its whole height, to the cradle's base
+        assert solid_at(m, -9.1, -4.5, z) and not solid_at(m, -10.0, -4.5, z)   # the screw wall its whole height, to the cradle's base
 
 
 def test_the_tube_ears_are_whole_discs(built):
@@ -184,7 +184,7 @@ def test_the_tube_ears_are_whole_discs(built):
 
 
 # The brush in its cradle. Print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X. The head's slot runs
-# installed X 4.5 to 15.5 (print z 4.5 to 15.5), floor installed Z -13.5 (x -4.5, the mount's shelf top) to -6.0 (x 3.0). The cradle is 40.4 long from the
+# installed X 4.5 to 15.5 (print z 4.5 to 15.5), floor installed Z -14.0 (x -5.0, the brush rail's top) to -6.5 (x 2.5). The cradle is 40.4 long from the
 # back jaw's face (installed Y -7.8, print y -6.5): floor only for the first 20, then a tall wall with a lip on the bed side and a
 # wall with a lip each long side, the same on both: lips as thick as the walls, 2.0, and 1.25 over each shoulder. No fins.
 def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
@@ -193,7 +193,7 @@ def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
     for y in (-32.0, -42.0):
         assert all(solid_at(m, 0.0, y, z) for z in (3.5, 16.5))           # a wall each long side, the same on both
         assert not any(solid_at(m, 0.0, y, z) for z in (5.0, 10.0, 15.0))  # the head's slot
-        for x in (3.5, 4.7):   # the lips, 2.0 thick, 1.35 over its shoulders (4.7: under the 0.6 round on their inner top edges)
+        for x in (3.0, 4.2):   # the lips, 2.0 thick, 1.35 over its shoulders (4.2: under the 0.6 round on their inner top edges)
             assert solid_at(m, x, y, 5.2) and solid_at(m, x, y, 14.8)
             assert not any(solid_at(m, x, y, z) for z in (6.2, 10.0, 13.8))   # the bristles' way out between the lips, 6.0 to 14.0
         assert not solid_at(m, 5.5, y, 5.6)
@@ -206,7 +206,7 @@ def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
     assert not any(solid_at(m, -3.0, y, 10.0) for y in np.arange(-46.0, -26.5, 0.25))   # no fins across the head's slot
     assert solid_at(wiper_of(built["stl"]), 0.5, -6.0, 10.0)        # its near end butts the back jaw's face, between two grooves of the scale: no pocket
     w = wiper_of(built["stl"])
-    for y in (-6.0, -3.2):   # the back jaw stands down to the base (installed Z -16.0), on the mount; the cradle is a part of its own
+    for y in (-6.0, -3.2):   # the back jaw stands down to the base (installed Z -18.5), on the mount; the cradle is a part of its own
         assert all(solid_at(w, x, y, 19.5) for x in (-5.2, -6.1, -6.8))
         assert not any(solid_at(m, x, y, 19.5) for x in (-5.2, -6.1, -6.8))
 
