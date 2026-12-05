@@ -125,6 +125,13 @@ def test_soak_fails_at_the_deadline():
     assert s.update(110 * 60, soaking(70)).startswith("FAIL: not soaked")
 
 
+def look(state):
+    from shop import bedclear, camera
+
+    v = bedclear.Verdict(state)
+    return bedclear.Look(camera.CAMERAS[0], Path("bed.jpg"), "z1.0-lighton", v, v)
+
+
 def run_start(monkeypatch, preflight_rc=0, box_after=0, cfs=False):
     import argparse
 
@@ -132,7 +139,7 @@ def run_start(monkeypatch, preflight_rc=0, box_after=0, cfs=False):
 
     sent = []
     monkeypatch.setattr(pw, "preflight", lambda a, fix=None: preflight_rc)
-    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict("CLEAR"), Path("bed.jpg"), None))
+    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict("CLEAR"), [look("CLEAR")]))
     monkeypatch.setattr(pw.bedclear, "remember", lambda f: None)
     monkeypatch.setattr(pw, "gcode", lambda s: sent.append(s))
     monkeypatch.setattr(pw.time, "sleep", lambda s: None)
@@ -473,7 +480,7 @@ def test_a_pulled_andon_cord_refuses_start_and_soak(tmp_path, monkeypatch, capsy
 def test_the_bed_gate(monkeypatch, capsys, state, confirmed, unattended, passes):
     from shop import printwatch as pw
 
-    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict(state, "x" if state != "CLEAR" else ""), Path("bed.jpg"), None))
+    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict(state, "x" if state != "CLEAR" else ""), [look(state)]))
     remembered = []
     monkeypatch.setattr(pw.bedclear, "remember", lambda f: remembered.append(f))
     assert pw.bed_ok(confirmed, unattended) is passes
@@ -489,7 +496,7 @@ def test_start_on_a_full_bed_touches_nothing(monkeypatch):
     def never(*a, **k):
         raise AssertionError("touched the printer with the bed not clear")
 
-    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict("NOT CLEAR", "parts mid-plate"), Path("bed.jpg"), None))
+    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict("NOT CLEAR", "parts mid-plate"), [look("NOT CLEAR")]))
     monkeypatch.setattr(pw, "preflight", never)
     monkeypatch.setattr(pw, "api", never)
     monkeypatch.setattr(pw, "gcode", never)

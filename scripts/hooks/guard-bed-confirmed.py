@@ -42,9 +42,9 @@ def guarded(command: str) -> bool:
     Anywhere, not only after `shop watch start`: `shop watch <flag> file` reaches `run`, and an interpreter or
     a path can reach the same code. printwatch takes no abbreviations, so only the whole flag counts. A command
     that may build the flag by shell expansion (``$``, backticks, eval, xargs, ``sh -c``) is treated as carrying it."""
-    if FLAG not in command:
+    if "-" not in command:  # quotes can split the flag in the raw text (--bed-con"firmed"), so read it as the shell will
         return False
-    if SHELL.search(command):
+    if SHELL.search(command) and "--" in command:
         return True
     try:
         words = shlex.split(command, comments=True)
