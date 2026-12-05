@@ -118,7 +118,9 @@ module screw_slots() for (p = screw_at) translate([p[0], p[1], 0]) {
 }   // 40 facets: at 96 the cone lies almost on the published countersink's facets and the union does not close
 jaw_t = -ref_back - ref_slot + ref_front;   // the back jaw, 3.8
 jaw_front = 3.9;     // the front jaw, as published: its chute face at published Z 4.2
-box_z0 = floor_z - base_t;
+rail_h = 2.0;        // up from the seat (owner, 2026-12-04: thicker; was 1.5)
+seat_h = 2.5;         // the stop: a shelf on the mount across the jaw's foot, under the cartridge's whole rim, which lands on it. Pencil
+box_z0 = floor_z - rail_h - seat_h;   // the head rests on the brush rail's top, the rail on the shelf (owner, 2026-12-04: the foot 2.5 lower, the rail continuous)
 function slot_x_of(w) = (ref_len - w) / 2;
 slot_x = slot_x_of(head_slot[0]);
 chan = brush_head[0] + 0.4;   // the cradle, the head's whole length and 0.4 end play, from the back jaw's face
@@ -242,11 +244,10 @@ dt_root = 2.9;        // edge"): the end set in least, dt_face, at the face the 
                       // so the wall is widest where the arm passes it: the arm necks to 1.2 there and widens behind, and cannot pull
                       // off the face. 0.7 of front jaw beside the tap pills at the slot face
 dt_clear = 0.2;       // slip, on every face of the notch. Pencil: generous, printed faces run fat
-seat_h = 2.5;         // the stop: a shelf on the mount across the jaw's foot, under the cartridge's whole rim, which lands on it. Pencil
 web_gap = 0.8;        // the web across the jaw face between the arms, its face this clear of the W. Pencil
 web_t = 6.32 - web_gap - face_y;   // 1.62: the W comes no closer than 0.2 + 6.32 (off the face by dt_clear, like all the cartridge)
 seat_top = box_z0 + seat_h;
-head_z = seat_top;   // the head rests on the mount's shelf, which runs the screw wall's whole length under the cradle
+head_z = seat_top + rail_h;   // the head rests on the brush rail's top, which runs the screw wall's whole length, under the cradle too
 cradle_top = head_z + head_slot[1] + lip_t;
 module seat() translate([0, 0, box_z0]) cube([ref_len, face_y + dt_clear + plate_t, seat_h]);
 function dt_notch(x0, s) = [for (p = [[-dt_clear, face_y + 1], [dt_face + (dt_face - dt_root) / face_y, face_y + 1], [dt_root, -0.01], [-dt_clear, -0.01]]) [x0 + s * p[0], p[1]]];   // the front jaw's whole 3.9, chute face to slot
@@ -428,18 +429,20 @@ module dovetail_compare() for (i = [0 : len(dtc) - 1]) let (x = i * 22, L = dtc_
 // ways: feet down on the mount, A flat on its back, B on its end. A dovetail undercut both ways starts a lip in mid-air on one part
 // or the other (Orca, 2026-12-03).
 rail_w = 3.0;        // across, level (owner, 2026-12-04: thicker; was 2.4). Pencil
-rail_h = 2.0;        // up from the seat (owner, 2026-12-04: thicker; was 1.5)
 rail_y = 9.8;        // its middle at the seat, installed Y: 2.0 of block left between the jaw-side flank and the block's back (owner, 2026-12-04: the arms wide)
 rail_clear = 0.2;    // slip on every face. Pencil
 rail_seat_y = 13.7;  // the seat runs out under the whole block
-blk = [face_y + rail_clear, 13.5, seat_top + rail_clear, -8.4];   // the cartridges' rail block: Y0, Y1, Z0, Z1
+s_bar = 1.4;         // each bar, Z: three lines
+s_gap = 1.0;         // between bars: the travel, 1.0 a gap, s_bars in all
+s_bars = 4;          // the S's bars, the stiff top one counted (owner, 2026-12-04: the foot 2.5 lower, a little longer; was 3)
+blk = [face_y + rail_clear, 13.5, seat_top + rail_clear, -8.4 - (s_bars - 3) * (s_bar + s_gap)];   // the block's top drops a bar and a gap per added bar; the S's top bar stays put   // the cartridges' rail block: Y0, Y1, Z0, Z1
 // The end rails: the spring's rail and hook turned to face out from the screw wall, a shelf at its foot beyond each of the cradle's
 // walls; the cartridge slides on from the X 21.5 end and carries a hook block over each.
 bt_ru = rail_y - face_y;          // the rail's middle out from the wall's face, as on the spring side
 bt_reach = rail_seat_y - face_y;  // the shelf out from the face
 bt_hook_top = seat_top + 2 * rail_clear + rail_h + 2.0;   // the hook band's top: 2.0 over the groove's roof
 bt_plate = 8;         // the cartridge's base plate, out from the shelf's edge, the mount's width. Pencil
-bt_segs = [[xf, slot_x - cradle_wall_t - rail_clear], [slot_x + head_slot[0] + cradle_wall_t + rail_clear, xg]];   // a rail at each end (owner, 2026-12-04)
+bt_segs = [[xf, xg]];   // one rail, the wall's whole length (owner, 2026-12-04: continuous; was one at each end, beyond the cradle's walls)
 function bt_uz(pts) = [for (p = pts) [back_y - p[0], p[1]]];   // (out from the face, Z) to (Y, Z)
 module bt_rail() let (n = rail_w / 2, z = seat_top) offset(r = 0.3) offset(delta = -0.3)
     polygon(bt_uz([[bt_ru - n, z - 1], [bt_ru + n, z - 1], [bt_ru + n, z], [bt_ru + n - rail_h, z + rail_h], [bt_ru - n - rail_h, z + rail_h], [bt_ru - n, z]]));
@@ -456,18 +459,17 @@ module block2d() difference() { translate([blk[0], blk[2]]) square([blk[1] - blk
 // A: Bambu-style. A flat S in the plane of the tube, printed on its back; both ears stand up from it. Bars along X, joined
 // at alternate ends; the top bar is stiff and carries the ears.
 s_t = 4.0;           // the S's thickness, Y: its first layers on the bed (owner, 2026-12-04: thicker, it was "very, very springy"; was 3.0). Pencil
-s_bar = 1.4;         // each bar, Z: three lines
-s_gap = 1.0;         // between bars: the travel, 3 in all
 // spring_style: "jaw", the S against the jaw's face, ears reaching out to the tube; "lean", the S on the block's far side, a gap
 // behind it, ears leaning back in to a tube lean_tube_y out; "up", the S on the far side, the ears in its own slab, the tube over it.
 spring_style = "jaw";  // [jaw, lean, up]
 lean_tube_y = 8.0;   // "lean": the tube's axis, installed Y: its ear disc 0.4 off the deck's trim (trim_to). Pencil
 up_ear_w = 4.0;      // "up": the ear's width across, Y, from the S's far face: s_t keeps it in the S's slab, a 0.98 ring round the M2. Pencil
-module spring_a(style = spring_style) let (out = style != "jaw", y0 = out ? blk[1] - s_t - 0.001 : blk[0] + 0.001, b1 = blk[3] + s_gap, b2 = b1 + s_bar + s_gap, b3 = b2 + s_bar + s_gap, r = ear_r,
+module spring_a(style = spring_style) let (out = style != "jaw", y0 = out ? blk[1] - s_t - 0.001 : blk[0] + 0.001, b1 = blk[3] + s_gap, bz = [for (i = [0 : s_bars - 1]) b1 + i * (s_bar + s_gap)], b3 = bz[s_bars - 1], r = ear_r,
         tc = style == "lean" ? [lean_tube_y, tube_c[1]] : style == "up" ? [blk[1] - up_ear_w / 2, tube_c[1]] : tube_c, ys = tc[0] > y0 + s_t / 2 ? y0 + s_t - 0.01 : y0) {   // 0.001 off the block's faces: no faces coincide
     along_x(0, ref_len) block2d();
-    for (z = [[b1, s_bar], [b2, s_bar], [b3, 2.0]]) translate([0, y0, z[0]]) cube([ref_len, s_t, z[1]]);   // two bars, the stiff top bar
-    for (l = [[0, blk[3] - 0.3, b1 + s_bar], [ref_len - 2, b1, b2 + s_bar], [0, b2, b3 + 2.0]]) translate([l[0], y0, l[1]]) cube([2, s_t, l[2] - l[1]]);   // the links, at alternate ends
+    for (i = [0 : s_bars - 1]) translate([0, y0, bz[i]]) cube([ref_len, s_t, i == s_bars - 1 ? 2.0 : s_bar]);   // the bars, the stiff top bar
+    translate([0, y0, blk[3] - 0.3]) cube([2, s_t, b1 + s_bar - blk[3] + 0.3]);   // the root link, block to the first bar
+    for (i = [1 : s_bars - 1]) translate([(i % 2) * (ref_len - 2), y0, bz[i - 1]]) cube([2, s_t, bz[i] + (i == s_bars - 1 ? 2.0 : s_bar) - bz[i - 1]]);   // the links, at alternate ends
     for (x = [0, ref_len - ear_t]) difference() {   // each ear: its foot in the S's plane, standing up from it round the M2 hole
         union() {
             if (style == "up") intersection() {   // the ear in the S's slab, cut to up_ear_w across
