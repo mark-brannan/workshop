@@ -127,7 +127,7 @@ It leaves `<slug>_scad.3mf` carrying those settings (kept by the next `shop
 build`) and `<slug>_scad.gcode`, prints the g-code header, then Orca's
 warnings on the kept 3MF; exit 0 is a clean slice. Saved projects to borrow:
 K2 Plus PETG at 0.20 Strength, `projects/shower-sump-platform/out/shower-sump-platform_scad.3mf`;
-K2 Plus ASA, `projects/k2-spool-holder-mount/out/k2-spool-holder-mount_scad.3mf`.
+K2 Plus ASA, `projects/k2-clip-in-filament-buffer-side-mount/out/printed/k2-clip-in-filament-buffer-side-mount_scad.95a873b1.3mf`.
 The raw CLI slices with the settings carried in a 3MF saved from OrcaSlicer,
 so slice the user's saved project, not a bare mesh:
 
