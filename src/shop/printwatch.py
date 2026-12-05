@@ -149,6 +149,16 @@ class Soak:
     chamber_band: float = 1
     since: float | None = None
 
+    def seed(self, temps: list[float], targets: list[float], step_s: float = 1.0) -> None:
+        """Credit time the bed already spent at target before the soak began (Moonraker's 1 Hz history, ~10 min)."""
+        n = 0
+        for temp, tgt in zip(reversed(temps), reversed(targets)):
+            if tgt < self.bed - 0.5 or temp < self.bed - self.band:
+                break
+            n += 1
+        if n:
+            self.since = -n * step_s
+
     def held_min(self, t: float) -> float:
         return 0.0 if self.since is None else (t - self.since) / 60
 
@@ -449,7 +459,13 @@ def soak(a: argparse.Namespace) -> int:
     hold = int(st["gcode_macro _HEAT_HOLD_VARS"]["hold_min"])
     s = Soak(bed, chamber, (hold - 10) * 60, a.bed_min)
     print(f"soak  bed {bed:.0f}  chamber {chamber:.0f}  hold {hold} min  pass: chamber >= {chamber - s.chamber_band:.0f} C, bed {a.bed_min:.0f} min at target", flush=True)
-    gcode(f"HEAT_HOLD BED={bed:.0f} CHAMBER={chamber:.0f}")
+    hist = api("/server/temperature_store", timeout=30)
+    b0, c0 = hist["heater_bed"], hist["heater_generic chamber_heater"]
+    if b0["targets"][-1] >= bed - 0.5 and c0["targets"][-1] >= chamber - 0.5:
+        s.seed(b0["temperatures"], b0["targets"])  # already holding: a second HEAT_HOLD would restart its timer
+        print(f"soak  already holding; bed at target {s.held_min(0):.0f} min already", flush=True)
+    else:
+        gcode(f"HEAT_HOLD BED={bed:.0f} CHAMBER={chamber:.0f}")
     t0, last = time.monotonic(), -1
     while True:
         time.sleep(a.poll)

@@ -96,6 +96,19 @@ def test_soak_waits_out_the_bed_hold_when_the_chamber_is_already_warm():
     assert s.update(15 * 60, soaking(90, ch_t=48)) == "PASS"
 
 
+def test_soak_credits_the_time_a_bed_already_held_target_before_it_began():
+    s = Soak(bed=90, chamber=45, deadline_s=110 * 60)
+    s.seed([60.0, 90.0] + [90.0] * 600, [90.0] * 602)  # the dip at the start is not credited
+    assert s.update(0, soaking(90, ch_t=48)) == ""  # 10 min credited, 5 to go
+    assert s.update(5 * 60, soaking(90, ch_t=48)) == "PASS"
+
+
+def test_soak_seed_ignores_history_where_the_bed_target_was_off():
+    s = Soak(bed=90, chamber=45, deadline_s=110 * 60)
+    s.seed([90.0] * 100, [0.0] * 100)
+    assert s.held_min(0) == 0
+
+
 def test_soak_clock_restarts_when_the_bed_drops_out_of_band():
     s = Soak(bed=90, chamber=45, deadline_s=200 * 60)
     s.update(0, soaking(90))
