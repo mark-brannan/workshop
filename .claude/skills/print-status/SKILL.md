@@ -67,7 +67,7 @@ print-watch leaves frames in `~/.local/state/print-watch/<job>/layer-NNNN.jpg`, 
 - **Don't tell the user what to print or do next** unless the user said it. No gauge advice anywhere, even when a README suggests a gauge: "print the gauge first" never goes in a row, the log or the top 5. A gauge's result the user gave ("collar gauge fits") is a fact and stays. The top 5 below is a suggestion list, not a plan.
 - **Repeat problems are named, not solved.** When the same problem shows on two or more prints (falling over near the same layer, stringing in one material), list it under "Repeats" in the report with the prints it came from. Don't draft a fix, a rule or a best practice; that's the user's own research.
 - **Every project has a row**, except those on the **Indefinitely deferred** list, which is the ignore list. A project the lint calls "not listed" gets a row now, state `not yet set` unless the facts give one. Moving a project onto or off the deferred list is the user's call.
-- Deferred projects are never named in the report or a reply unless the user asks about one by name. Done and low-priority projects aren't named in the report either.
+- Deferred and low-priority projects appear in the report only as names, one line per list, at its foot. Never in the top 5, a queue or a reply unless the user asks about one by name. Done projects are counted only.
 - Touch only `print-status.md` and `projects/*/prints/`.
 
 ## Finish
@@ -81,7 +81,7 @@ print-watch leaves frames in `~/.local/state/print-watch/<job>/layer-NNNN.jpg`, 
 Short list first, long list last.
 
 1. **Top 5 to print next**: your pick, one line each, reason in a few words. Weigh what the rows say (priority, `next`, waiting on a print), what is quick, and what shares a material or plate. Pick only from the script's Active table.
-2. **The script's output**, pasted as it comes (markdown renders). It prints a one-line summary, the Active table, Lint, and one line of projects not printed yet. Done and low-priority rows are counted, never listed; deferred projects never appear. Don't add any of them back.
+2. **The script's output**, pasted as it comes (markdown renders). It prints a one-line summary, the Active table, Lint, and one line of projects not printed yet. Done rows are counted only; low-priority and deferred projects close it as one line of names each. Don't expand them.
 
    ```bash
    uv run python .claude/skills/print-status/report.py

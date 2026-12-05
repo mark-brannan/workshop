@@ -29,9 +29,6 @@ Problems are what went wrong on that job, once someone has seen it; blank is "no
 | [esp32-freenove-universal-mount](projects/esp32-freenove-universal-mount/) · [out](projects/esp32-freenove-universal-mount/out/) | done | | | Freenove universal breakout board; other boards get their own project |
 | [shower-sump-platform](projects/shower-sump-platform/) · [out](projects/shower-sump-platform/out/) | next, after the small parts | | | not printed |
 | [lux-capsule](projects/lux-capsule/) · [out](projects/lux-capsule/out/) | needs design work | | | |
-| [segment-display-enclosure](projects/segment-display-enclosure/) · [out](projects/segment-display-enclosure/out/) | low priority | | | another one not needed now |
-| [rudder-angle-sensor](projects/rudder-angle-sensor/) · [out](projects/rudder-angle-sensor/out/) | low priority | | | |
-| [rudder-sensor-pedestal](projects/rudder-sensor-pedestal/) · [out](projects/rudder-sensor-pedestal/out/) | low priority | | | |
 | [bme688-halpi2](projects/gas-sensors/bme688-halpi2/) · [out](projects/gas-sensors/bme688-halpi2/out/) | designed, not printed | | | |
 | [k2-bowden-strain-relief](projects/k2-bowden-strain-relief/) · [out](projects/k2-bowden-strain-relief/out/) | built for ASA-CF fit test, not printed | | | the print is the fit test; nothing measured on this printer (README) |
 | [k2-chain-cover](projects/k2-chain-cover/) · [out](projects/k2-chain-cover/out/) | built for ASA-CF fit test, not printed | | | the print is the fit test; nothing measured on this printer (README) |
@@ -47,7 +44,7 @@ Problems are what went wrong on that job, once someone has seen it; blank is "no
 
 ## Indefinitely deferred
 
-Never mention these in a status, queue or "not printed yet" answer. Only a direct question about one brings it up.
+Listed by name only, on one line at the foot of the report; never in a top 5 or a queue.
 
 - imu-tray
 - halpi2-endpoint-box
@@ -56,3 +53,6 @@ Never mention these in a status, queue or "not printed yet" answer. Only a direc
 - outside-sensor-pod
 - gv30-lux-mount
 - small-box-sensors
+- segment-display-enclosure
+- rudder-angle-sensor
+- rudder-sensor-pedestal

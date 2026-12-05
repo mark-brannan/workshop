@@ -133,6 +133,13 @@ def main() -> int:
     print()
     print(", ".join(f"{LINK.findall(p)[0][0] if LINK.findall(p) else p} ({st})"
                     for p, st, *_ in groups["backlog"]))
+    low = [LINK.findall(p)[0][0] if LINK.findall(p) else p
+           for p, st, *_ in groups["quiet"] if "low priority" in st.lower()]
+    print()
+    if low:
+        print("Low priority: " + " · ".join(low) + "  ")
+    if deferred:
+        print("Deferred: " + " · ".join(deferred))
     return 0
 
 
