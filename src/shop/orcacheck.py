@@ -52,11 +52,11 @@ def warnings(threemf: Path | str, timeout: float = 300) -> list[str]:
         return []
     with tempfile.TemporaryDirectory(prefix="orcacheck-") as tmp:
         try:
-            subprocess.run([exe, "--datadir", str(Path(tmp) / "dd"), "--slice", "0", "--outputdir", tmp,
-                            str(Path(threemf).resolve())], cwd=tmp, capture_output=True, timeout=timeout)
+            r = subprocess.run([exe, "--datadir", str(Path(tmp) / "dd"), "--slice", "0", "--outputdir", tmp,
+                                str(Path(threemf).resolve())], cwd=tmp, capture_output=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             return [f"Orca slice did not finish in {timeout:.0f}s"]
         res = Path(tmp) / "result.json"
-        if not res.exists():
-            return ["Orca slice wrote no result.json"]
+        if not res.exists():  # the Mac build writes none on a clean slice, so it has no warnings to read
+            return [] if r.returncode == 0 and list(Path(tmp).glob("plate_*.gcode")) else ["Orca slice wrote no result.json"]
         return [f"Orca: {m}" for m in messages(json.loads(res.read_text()))]
