@@ -187,6 +187,7 @@ FLAG_TEXT = guard.FLAG
     ("echo 'it's' && uv run shop watch start box.gcode " + FLAG_TEXT, True),  # unparseable, still a real start
     ("bash <<'EOF'\nuv run shop watch start box.gcode " + FLAG_TEXT + "\nEOF", True),  # a shell reads the heredoc
     ("cd ~/workshop && uv run shop watch start box.gcode " + FLAG_TEXT, True),
+    ("cat <<'EOF' > n.txt && uv run shop watch start box.gcode " + FLAG_TEXT + "\nit's a note\nEOF", True),  # rest of the << line
 ])
 def test_only_a_real_watch_start_with_the_flag_is_guarded(command, guarded):
     assert guard.guarded(command) is guarded

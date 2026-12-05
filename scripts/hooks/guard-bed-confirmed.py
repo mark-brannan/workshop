@@ -35,7 +35,7 @@ HOW = ("Run `shop bed-clear`; on CLEAR or UNSURE send the user the frame and the
        "look, lets you pass --bed-confirmed (print-watch skill: Look before you ask).")
 
 
-HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1[^\n]*\n.*?^\s*\2\s*$", re.S | re.M)
+HEREDOC = re.compile(r"(<<-?\s*(['\"]?)(\w+)\2[^\n]*\n).*?^\s*\3\s*$", re.S | re.M)  # group 1: the << line, kept
 SHELL_FED = re.compile(r"\b(ba|z|da)?sh\s+(-\w+\s+)*<<")
 REACH = re.compile(r"(^|/)(watch|printwatch(\.py)?|shop\.printwatch)$")
 
@@ -51,7 +51,7 @@ def _strip_heredocs(command: str) -> str:
     to sh or bash is commands, and stays."""
     if SHELL_FED.search(command):
         return command
-    return HEREDOC.sub("<<HEREDOC", command)
+    return HEREDOC.sub(r"\1", command)  # the body goes; the rest of the << line stays (cat <<EOF && shop watch …)
 
 
 def guarded(command: str) -> bool:
