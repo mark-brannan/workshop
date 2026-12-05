@@ -78,7 +78,7 @@ def lint(rows, deferred, today: dt.date) -> list[str]:
             changed = model_changed(LINK.findall(project)[0][1] if LINK.findall(project) else "")
             if changed and changed > LINK.sub(r"\1", last):
                 out.append(f"{slug}: 3MF changed {changed}, after the last print; reprint still due?")
-        if not last and re.search(r"\bprinted\b|\bprinting\b", state.lower()):
+        if not last and re.search(r"(?<!not )(?<!never )\bprinted\b|\bprinting\b", state.lower()):
             out.append(f"{slug}: state says printed but no last-print date")
     projects = ROOT / "projects"
     on_disk = {m.parent.name for m in [*projects.glob("*/model.*"), *projects.glob("*/*/model.*")]}
