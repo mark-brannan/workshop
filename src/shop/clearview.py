@@ -65,13 +65,17 @@ def largest_patch(mask: np.ndarray) -> tuple[int, tuple[float, float]]:
     return best, centre
 
 
-def compare(reference: str | Path, frame: str | Path, top: float = 0.0) -> Finding:
+def compare(reference: str | Path, frame: str | Path, top: float = 0.0,
+            ignore: tuple[tuple[int, int, int, int], ...] = ()) -> Finding:
+    """``ignore``: boxes (x0, y0, x1, y1) in the full frame's pixels that move on their own, such as a fan."""
     ref, _ = prep(reference)
     new, full = prep(frame)
+    d = np.abs(ref - new * (np.median(ref) + 1) / (np.median(new) + 1))  # a small exposure shift is not an object
+    sx, sy = SIZE[0] / full[0], SIZE[1] / full[1]
+    for x0, y0, x1, y1 in ignore:
+        d[int(y0 * sy):int(y1 * sy) + 1, int(x0 * sx):int(x1 * sx) + 1] = 0
     row = min(int(top * SIZE[1]), SIZE[1] - 1)
-    ref, new = ref[row:], new[row:]
-    new = new * (np.median(ref) + 1) / (np.median(new) + 1)  # a small exposure shift is not an object
-    d = np.abs(ref - new)
+    d = d[row:]
     blob, (cy, cx) = largest_patch(d > LEVEL)
     where = (int(cx * full[0] / SIZE[0]), int((cy + row) * full[1] / SIZE[1]))
     return Finding(blob >= MIN_BLOB, float(d.max()), blob, where)

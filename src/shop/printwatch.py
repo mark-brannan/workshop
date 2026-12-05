@@ -666,10 +666,10 @@ COMMANDS = ("preflight", "start", "next", "run", "soak", "upload", "frame", "-h"
 def main(argv: list[str]) -> int:
     if not argv or argv[0] not in COMMANDS:  # `shop watch [file]` is `run`
         argv = ["run", *argv]
-    p = argparse.ArgumentParser(prog="shop watch")
+    p = argparse.ArgumentParser(prog="shop watch", allow_abbrev=False)
     sub = p.add_subparsers(dest="cmd", required=True)
     for name in ("preflight", "start", "next", "run"):
-        pf = sub.add_parser(name)
+        pf = sub.add_parser(name, allow_abbrev=False)  # a shortened flag is never taken for the confirmation
         watching = name == "next"  # a running job needs them only for a pre-layer-1 restart
         if not watching:  # next watches whatever is printing
             pf.add_argument("file", **({"nargs": "?"} if name == "run" else {}))

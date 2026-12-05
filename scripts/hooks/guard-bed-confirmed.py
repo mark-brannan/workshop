@@ -19,17 +19,17 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 import sys
 from pathlib import Path
 
 FLAG = "--bed-confirmed"
-# argparse accepts any unambiguous prefix of a long option; under start/run every `--b…` prefix is ours.
-SHORT_PREFIXES = ("--b", "--be", "--bed")
 VERDICT = re.compile(r"^bed (NOT CLEAR|CLEAR|UNSURE)\b", re.M)
 BED_CLEAR_CALL = re.compile(r"\bshop\s+bed-clear\b")
 BED_WORD = re.compile(r"\bbed\b", re.I)
 NEGATIVE = re.compile(r"\b(no|nope|not|isn't|isnt|don't|dont|wait|stop|cancel|unsure|maybe)\b", re.I)
 AFFIRMATIVE = re.compile(r"\b(yes|yep|yeah|clear|confirmed|confirm)\b", re.I)
+SHELL = re.compile(r"[`$]|\beval\b|\bxargs\b|\bbash\s+-c\b|\bsh\s+-c\b")
 
 HOW = ("Run `shop bed-clear`; on CLEAR or UNSURE send the user the frame and the bare camera link, "
        "then ask in one AskUserQuestion dialog whether the bed is clear. Only their yes, after that "
@@ -37,11 +37,20 @@ HOW = ("Run `shop bed-clear`; on CLEAR or UNSURE send the user the frame and the
 
 
 def guarded(command: str) -> bool:
-    """Does this command pass --bed-confirmed (or an abbreviation argparse would take for it)?"""
-    for tok in re.findall(r"--[\w-]+", command):
-        if tok.startswith("--bed-") and FLAG.startswith(tok):
-            return True
-        if tok in SHORT_PREFIXES and re.search(r"watch", command) and not re.search(r"\bsoak\b", command):
+    """Does this command run `shop watch start|run` with the confirmation, or a shortening of it?
+
+    A command that names the flag inside shell expansion (``$``, backticks, eval, xargs, ``sh -c``) is treated as
+    passing it: the guard cannot read what it will become."""
+    if "--b" not in command:
+        return False
+    if SHELL.search(command):
+        return True
+    try:
+        words = shlex.split(command, comments=True)
+    except ValueError:
+        return True  # unreadable: fail closed
+    for i in range(len(words) - 2):
+        if words[i] == "shop" and words[i + 1] == "watch" and words[i + 2] not in ("preflight", "next", "soak", "upload", "frame") and any(w.startswith("--b") and FLAG.startswith(w.split("=")[0]) for w in words[i + 3:]):
             return True
     return False
 

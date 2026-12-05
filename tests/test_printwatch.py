@@ -132,7 +132,8 @@ def run_start(monkeypatch, preflight_rc=0, box_after=0, cfs=False):
 
     sent = []
     monkeypatch.setattr(pw, "preflight", lambda a, fix=None: preflight_rc)
-    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict("CLEAR"), Path("bed.jpg")))
+    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict("CLEAR"), Path("bed.jpg"), None))
+    monkeypatch.setattr(pw.bedclear, "remember", lambda f: None)
     monkeypatch.setattr(pw, "gcode", lambda s: sent.append(s))
     monkeypatch.setattr(pw.time, "sleep", lambda s: None)
     monkeypatch.setattr(pw, "api", lambda path, body=None, timeout=5: sent.append(path) or {})
@@ -472,10 +473,13 @@ def test_a_pulled_andon_cord_refuses_start_and_soak(tmp_path, monkeypatch, capsy
 def test_the_bed_gate(monkeypatch, capsys, state, confirmed, unattended, passes):
     from shop import printwatch as pw
 
-    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict(state, "x" if state != "CLEAR" else ""), Path("bed.jpg")))
+    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict(state, "x" if state != "CLEAR" else ""), Path("bed.jpg"), None))
+    remembered = []
+    monkeypatch.setattr(pw.bedclear, "remember", lambda f: remembered.append(f))
     assert pw.bed_ok(confirmed, unattended) is passes
     out = capsys.readouterr().out
     assert "bed.jpg" in out and pw.bedclear.CAMERA in out  # every outcome names the frame and the live view
+    assert bool(remembered) == (passes and confirmed and not unattended)  # only a bed the user called clear becomes the reference
 
 
 def test_start_on_a_full_bed_touches_nothing(monkeypatch):
@@ -485,9 +489,16 @@ def test_start_on_a_full_bed_touches_nothing(monkeypatch):
     def never(*a, **k):
         raise AssertionError("touched the printer with the bed not clear")
 
-    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict("NOT CLEAR", "parts mid-plate"), Path("bed.jpg")))
+    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict("NOT CLEAR", "parts mid-plate"), Path("bed.jpg"), None))
     monkeypatch.setattr(pw, "preflight", never)
     monkeypatch.setattr(pw, "api", never)
     monkeypatch.setattr(pw, "gcode", never)
     a = __import__("argparse").Namespace(file="box.gcode", plate="epoxy", vents="open", cfs=False, fix=False, bed_confirmed=True)
     assert pw.start(a) == 1
+
+
+def test_a_shortened_flag_is_not_the_confirmation():
+    from shop import printwatch as pw
+
+    with pytest.raises(SystemExit):
+        pw.main(["start", "box.gcode", "--bed"])

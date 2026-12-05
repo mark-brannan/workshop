@@ -17,6 +17,17 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 25,
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && echo \"printer bed, free look (no API): $(timeout 20 uv run --quiet shop bed-clear --free 2>/dev/null | head -2 | tr '\\n' ' ' || echo 'printer not reached')\""
+          }
+        ]
+      }
     ]
   }
 }

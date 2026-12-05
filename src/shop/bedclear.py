@@ -40,6 +40,7 @@ CAMERA = "http://192.168.0.190:4408/camera.html"  # the live view; a browser sho
 FRAMES = Path.home() / ".local/state/print-watch/bed"
 REFS = FRAMES / "ref"
 EDGE = ((10.2, 360), (20.4, 465), (121.8, 615))  # (bed Z, frame row at 1080 of the plate's back edge), K2, 2026-12-04
+FANS = ((1240, 520, 1450, 710), (1690, 590, 1920, 860))  # chamber-wall fans: fixed in the frame, blades stop anywhere
 Z_MATCH = 0.3  # mm: a reference counts within this of the bed's height
 CLEAR, NOT_CLEAR, UNSURE = "CLEAR", "NOT CLEAR", "UNSURE"
 EXIT = {CLEAR: 0, NOT_CLEAR: 1, UNSURE: 2}
@@ -162,7 +163,7 @@ def free(frame: str | Path, p: tuple[float, bool] | None) -> Verdict:
     ref = reference(p)
     if ref is None:
         return Verdict(UNSURE, f"no clear reference at {_name(p)} (shop bed-clear --reference, once the bed is known clear)")
-    f = clearview.compare(ref, frame, top(p[0]))
+    f = clearview.compare(ref, frame, top(p[0]), FANS)
     return Verdict(UNSURE if f.differs else CLEAR, f"{f.line()} at {_name(p)}")
 
 
@@ -177,6 +178,8 @@ def live(model: str | None = MODEL) -> tuple[Verdict, Path | None, Verdict | Non
     """Grab a frame now and look at it: the verdict, the frame's path (to show the user), and the free look's own verdict.
     With ``model=None`` only the free look runs, and the verdict is its own."""
     out = FRAMES / time.strftime("bed-%Y%m%d-%H%M%S.jpg")
+    for old in sorted(FRAMES.glob("bed-*.jpg"))[:-50]:  # every session start grabs one; keep the last 50
+        old.unlink()
     if not grab(out):
         return Verdict(UNSURE, f"no frame from the printer's camera; look at {CAMERA}"), None, None
     p = pose()
@@ -206,10 +209,14 @@ def main(argv: list[str]) -> int:
     if argv == ["--reference"]:
         out = FRAMES / time.strftime("bed-%Y%m%d-%H%M%S.jpg")
         p = pose()
-        if p is None or not grab(out):
-            print("reference not recorded: " + ("bed height unknown (Z not homed?)" if p is None else "no frame from the camera"))
+        if p is None or not grab(out) or pose() != p:
+            print("reference not recorded: " + ("bed height unknown (Z not homed?)" if p is None else "no frame, or the bed or light changed during it"))
             return 2
-        print(f"reference {record(out, p)}  ({_name(p)})")
+        v = check(out)
+        if not v.clear:  # a reference hides whatever it shows from the free look, so the model must see a clear plate in it
+            print(f"reference not recorded: the model said {v.line()}; frame {out}")
+            return 2
+        print(f"reference {record(out, p)}  ({_name(p)}; the model said CLEAR, look ${v.cost:.4f})")
         return 0
     cheap = None
     if argv and not argv[0].startswith("-"):

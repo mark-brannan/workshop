@@ -152,3 +152,26 @@ def test_commands_without_the_flag_pass(tmp_path):
     for cmd in ("uv run shop watch start box.gcode", "uv run shop watch next", "uv run shop bed-clear",
                 "uv run shop watch soak box.gcode --bed 90", "ls --block-size=1", "git status"):
         assert run(cmd, missing).returncode == 0, cmd
+
+
+import importlib.util  # noqa: E402
+
+import pytest  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("guard", HOOK)
+guard = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(guard)
+FLAG_TEXT = guard.FLAG
+
+
+@pytest.mark.parametrize(("command", "guarded"), [
+    ("uv run shop watch start box.gcode " + FLAG_TEXT, True),
+    ("uv run shop watch box.gcode " + FLAG_TEXT, True),
+    ("uv run shop watch run box.gcode " + FLAG_TEXT, True),
+    ("F=" + FLAG_TEXT + "; uv run shop watch start box.gcode $F", True),  # shell expansion: unreadable, guarded
+    ("python3 edit.py  # adds " + FLAG_TEXT + " to printwatch's help text", False),  # names it, runs no watch
+    ("uv run shop watch soak box.gcode --bed 90", False),
+    ("grep -n '" + FLAG_TEXT + "' src/shop/printwatch.py", False),
+])
+def test_only_a_real_watch_start_with_the_flag_is_guarded(command, guarded):
+    assert guard.guarded(command) is guarded
