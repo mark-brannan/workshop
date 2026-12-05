@@ -58,6 +58,11 @@ whatever the flag says; without `--bed-confirmed` it refuses on anything.
 A restart before layer 1 (`next`) needs a plain CLEAR, since nobody confirms
 it.
 
+A hook enforces this: `scripts/hooks/guard-bed-confirmed.py` blocks any
+`--bed-confirmed` unless the session's transcript holds a `shop bed-clear`
+verdict other than NOT CLEAR and, after it, the user's yes to a question about
+the bed. A fresh look needs a fresh yes.
+
 ## The loop
 
 1. **Ask once, both, unless the message says:** rear vents (`closed`, `open`),
