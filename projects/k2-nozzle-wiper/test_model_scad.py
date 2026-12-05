@@ -110,7 +110,7 @@ def test_one_closed_body_standing_on_its_end(built):
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the spring's ear discs, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
-    assert 4430 < m.volume < 4630  # mm3: the mount alone (4529: the spring rail and its seat, the brush rails on their shelves, no notches); the one-piece part was 7382
+    assert 4800 < m.volume < 5000  # mm3: the mount alone (4899: the spring rail and its seat, the brush shelf the screw wall's whole length, a rail at each end); the one-piece part was 7382
     assert 1380 < cartridge_of(built["stl"]).volume < 1500   # the flat spring: rail block, S 4.0 thick, ears (1440)
 
 
@@ -184,7 +184,7 @@ def test_the_tube_ears_are_whole_discs(built):
 
 
 # The brush in its cradle. Print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X. The head's slot runs
-# installed X 4.5 to 15.5 (print z 4.5 to 15.5), floor installed Z -14.0 (x -5.0) to -6.2 (x 2.8). The cradle is 40.4 long from the
+# installed X 4.5 to 15.5 (print z 4.5 to 15.5), floor installed Z -13.5 (x -4.5, the mount's shelf top) to -6.0 (x 3.0). The cradle is 40.4 long from the
 # back jaw's face (installed Y -7.8, print y -6.5): floor only for the first 20, then a tall wall with a lip on the bed side and a
 # wall with a lip each long side, the same on both: lips as thick as the walls, 2.0, and 1.25 over each shoulder. No fins.
 def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
@@ -193,10 +193,10 @@ def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
     for y in (-32.0, -42.0):
         assert all(solid_at(m, 0.0, y, z) for z in (3.5, 16.5))           # a wall each long side, the same on both
         assert not any(solid_at(m, 0.0, y, z) for z in (5.0, 10.0, 15.0))  # the head's slot
-        for x in (3.0, 4.2):   # the lips, 2.0 thick, 1.35 over its shoulders (4.2: under the 0.6 round on their inner top edges)
+        for x in (3.5, 4.7):   # the lips, 2.0 thick, 1.35 over its shoulders (4.7: under the 0.6 round on their inner top edges)
             assert solid_at(m, x, y, 5.2) and solid_at(m, x, y, 14.8)
             assert not any(solid_at(m, x, y, z) for z in (6.2, 10.0, 13.8))   # the bristles' way out between the lips, 6.0 to 14.0
-        assert not solid_at(m, 5.0, y, 5.6)
+        assert not solid_at(m, 5.5, y, 5.6)
         assert solid_at(m, -6.0, y, 10.0) and not solid_at(m, -4.0, y, 10.0)   # the floor under it
     # the clear run in front of the mount screws: the walls run up to the back jaw now (to Y + Z = -21.75), so between them only the floor
     assert solid_at(m, -6.0, -18.0, 10.0)   # the floor, past the shelf and rail cut through the cartridge (10 out from the wall)

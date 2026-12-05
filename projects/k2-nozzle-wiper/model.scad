@@ -122,7 +122,6 @@ box_z0 = floor_z - base_t;
 function slot_x_of(w) = (ref_len - w) / 2;
 slot_x = slot_x_of(head_slot[0]);
 chan = brush_head[0] + 0.4;   // the cradle, the head's whole length and 0.4 end play, from the back jaw's face
-cradle_top = floor_z + head_slot[1] + lip_t;
 xg = ref_len + bt_end;                // and its near end
 // The back jaw carried down to the floor, and up 2 past the published jaw's rounded foot so no seam is left across it; past X 20
 // the screw wall carried on bt_end, up to a round's width under the deck's top.
@@ -138,7 +137,7 @@ module dt_back_arm(x0, s, y0, z0, z1) translate([0, 0, z0]) linear_extrude(z1 - 
 }
 // The cradle: a floor the head's whole length; a wall each long side, the same on both, with a lip over the head's shoulder and a
 // small chamfer under it; the far end open. Its near end stands dt_clear off the wall's face; the head butts the face itself.
-module brush_cartridge() let (w = head_slot[0], x0 = slot_x, x1 = slot_x + w, y1 = back_y - chan, ye = back_y - dt_clear, zt = floor_z + head_slot[1], c = lip_chamfer) {
+module brush_cartridge() let (w = head_slot[0], x0 = slot_x, x1 = slot_x + w, y1 = back_y - chan, ye = back_y - dt_clear, zt = head_z + head_slot[1], c = lip_chamfer) {
     difference() {
         union() {
             translate([x0 - cradle_wall_t, y1, box_z0]) cube([w + 2 * cradle_wall_t, ye - y1, cradle_top - box_z0]);
@@ -152,9 +151,9 @@ module brush_cartridge() let (w = head_slot[0], x0 = slot_x, x1 = slot_x + w, y1
                 translate([xf, back_y - bt_reach - bt_plate, box_z0]) cube([xg - xf, bt_plate, seat_top + 0.5 - box_z0]);   // the base plate, its edge against the shelf's
             }
         }
-        translate([x0, y1 - 1, floor_z]) cube([w, ye - y1 + 2, head_slot[1]]);   // the head, open at both ends
+        translate([x0, y1 - 1, head_z]) cube([w, ye - y1 + 2, head_slot[1]]);   // the head, open at both ends
         if (!brush_notches) along_x(xf - 1, xg + 1) bt_pass();
-        translate([x0 + lip_in, y1 - 1, floor_z]) cube([w - 2 * lip_in, ye - y1 + 2, 20]);   // the bristles' way out, between the lips
+        translate([x0 + lip_in, y1 - 1, head_z]) cube([w - 2 * lip_in, ye - y1 + 2, 20]);   // the bristles' way out, between the lips
         for (s = [[x0 - cradle_wall_t, 1], [x1 + cradle_wall_t, -1]]) {   // the cradle's long outside edges, top and bottom, up to the ears
             round_y(s[0], box_z0, y1 - 1, ye - ear_run, s[1], 1);
             round_y(s[0], cradle_top, y1 - 1, ye - ear_run, s[1], -1);
@@ -176,7 +175,7 @@ deck_top = recess_depth;   // the deck's top: the chute's main edge, the forward
 trim_to = 4.25;      // installed Y: the tall end wall reaches 4.0; the spring and ears lie past 4.3
 module deck() translate([0, back_y, -0.01]) cube([ref_len, deck_y1 - back_y, deck_top + 0.01]);   // into the front jaw's flat top, past its rounded edge
 // The head's slot carried into the back jaw's face; its roof is the keeper, between the mount screws' countersinks.
-module keeper_pocket() translate([slot_x, back_y - 0.1, floor_z]) cube([head_slot[0], keeper_inset + 0.1, head_slot[1]]);
+module keeper_pocket() translate([slot_x, back_y - 0.1, head_z]) cube([head_slot[0], keeper_inset + 0.1, head_slot[1]]);
 module above_deck() translate([-front_wall_gap - gusset_run - 1, -50, deck_top]) cube([ref_len + front_wall_gap + gusset_run + 2, 50 + trim_to, 10]);
 
 // The front end (owner, 2026-12-01). Printer axes: the model's X is the printer's Y, along the lip; the model's +Y is the printer's -X, toward the tube.
@@ -247,6 +246,8 @@ seat_h = 2.5;         // the stop: a shelf on the mount across the jaw's foot, u
 web_gap = 0.8;        // the web across the jaw face between the arms, its face this clear of the W. Pencil
 web_t = 6.32 - web_gap - face_y;   // 1.62: the W comes no closer than 0.2 + 6.32 (off the face by dt_clear, like all the cartridge)
 seat_top = box_z0 + seat_h;
+head_z = seat_top;   // the head rests on the mount's shelf, which runs the screw wall's whole length under the cradle
+cradle_top = head_z + head_slot[1] + lip_t;
 module seat() translate([0, 0, box_z0]) cube([ref_len, face_y + dt_clear + plate_t, seat_h]);
 function dt_notch(x0, s) = [for (p = [[-dt_clear, face_y + 1], [dt_face + (dt_face - dt_root) / face_y, face_y + 1], [dt_root, -0.01], [-dt_clear, -0.01]]) [x0 + s * p[0], p[1]]];   // the front jaw's whole 3.9, chute face to slot
 module dt_notches() for (e = [[0, 1], [ref_len, -1]]) translate([0, 0, seat_top]) linear_extrude(30) polygon(dt_notch(e[0], e[1]));   // up through the mound: the arms come down from above
@@ -337,7 +338,7 @@ module brush_standin(l = brush_head[0]) {   // on its back, its length along X f
     color("#33373d") translate([0, -brush_head[1] / 2, 0]) cube([l, brush_head[1], brush_head[2]]);
     color("#c9a227") translate([max(0, (l - bristles[0]) / 2), -bristles[1] / 2, brush_head[2]]) cube([min(l, bristles[0]), bristles[1], bristles[2]]);
 }
-module brush_seated() translate([ref_len / 2, back_y + keeper_inset - 0.25, floor_z + 0.2]) rotate([0, 0, -90]) brush_standin();
+module brush_seated() translate([ref_len / 2, back_y + keeper_inset - 0.25, head_z]) rotate([0, 0, -90]) brush_standin();
 
 // The chute where the part sits, as installed, from what is known: the lip the jaws pinch, its outer face against the back jaw;
 // the cut-out in it, whose floor is Z 0; the forward wall at the part's front end, standing to the main edge; the lip past the
@@ -443,7 +444,10 @@ module bt_rail() let (n = rail_w / 2, z = seat_top) offset(r = 0.3) offset(delta
     polygon(bt_uz([[bt_ru - n, z - 1], [bt_ru + n, z - 1], [bt_ru + n, z], [bt_ru + n - rail_h, z + rail_h], [bt_ru - n - rail_h, z + rail_h], [bt_ru - n, z]]));
 module bt_groove() let (a = bt_ru - rail_w / 2 - rail_clear, b = bt_ru + rail_w / 2 + rail_clear) union() { offset(r = rail_clear) bt_rail(); polygon(bt_uz([[a, seat_top - 2], [b, seat_top - 2], [b, seat_top], [a, seat_top]])); }
 module bt_pass() union() { offset(delta = rail_clear) polygon(bt_uz([[-1, box_z0 - 1], [bt_reach, box_z0 - 1], [bt_reach, seat_top], [-1, seat_top]])); bt_groove(); }   // the shelf and rail with their slip: cut through the whole cartridge so it slides over both (owner, 2026-12-04: "cut the middle")
-module bt_shelves() if (!brush_notches) for (s = bt_segs) along_x(s[0], s[1]) { polygon(bt_uz([[-0.01, box_z0], [bt_reach, box_z0], [bt_reach, seat_top], [-0.01, seat_top]])); bt_rail(); }
+module bt_shelves() if (!brush_notches) {   // the shelf the wall's whole length, under the cradle too; the rails only beyond the cradle's walls
+    along_x(xf, xg) polygon(bt_uz([[-0.01, box_z0], [bt_reach, box_z0], [bt_reach, seat_top], [-0.01, seat_top]]));
+    for (s = bt_segs) along_x(s[0], s[1]) bt_rail();
+}
 tube_c = [ear_axis[0], ear_axis[1]];   // the tube's axis, installed (Y, Z), where today's cartridge holds it
 module along_x(x0, x1) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children();   // (Y, Z) run along X
 module rail2d() let (n = rail_w / 2, z = seat_top) offset(r = 0.3) offset(delta = -0.3) polygon([[rail_y - n, z - 1], [rail_y + n, z - 1], [rail_y + n, z], [rail_y + n - rail_h, z + rail_h], [rail_y - n - rail_h, z + rail_h], [rail_y - n, z]]);   // its tips rounded 0.3; its foot buried in the seat
