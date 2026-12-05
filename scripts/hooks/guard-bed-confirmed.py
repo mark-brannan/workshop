@@ -29,6 +29,7 @@ BED_CLEAR_CALL = re.compile(r"\bshop\s+bed-clear\b")
 BED_WORD = re.compile(r"\bbed\b", re.I)
 NEGATIVE = re.compile(r"\b(no|nope|not|isn't|isnt|don't|dont|wait|stop|cancel|unsure|maybe)\b", re.I)
 AFFIRMATIVE = re.compile(r"\b(yes|yep|yeah|clear|confirmed|confirm)\b", re.I)
+REACH = re.compile(r"shop|watch|--")  # what a command needs to name to reach the start, flag or not
 SHELL = re.compile(r"[`$]|\beval\b|\bxargs\b|\bbash\s+-c\b|\bsh\s+-c\b")
 
 HOW = ("Run `shop bed-clear`; on CLEAR or UNSURE send the user the frame and the bare camera link, "
@@ -44,7 +45,7 @@ def guarded(command: str) -> bool:
     that may build the flag by shell expansion (``$``, backticks, eval, xargs, ``sh -c``) is treated as carrying it."""
     if "-" not in command:  # quotes can split the flag in the raw text (--bed-con"firmed"), so read it as the shell will
         return False
-    if SHELL.search(command) and "--" in command:
+    if SHELL.search(command) and REACH.search(command):  # expansion could build the flag; the guard cannot read it
         return True
     try:
         words = shlex.split(command, comments=True)
