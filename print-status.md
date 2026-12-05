@@ -35,7 +35,7 @@ Problems are what went wrong on that job, once someone has seen it; blank is "no
 | [bme688-halpi2](projects/gas-sensors/bme688-halpi2/) · [out](projects/gas-sensors/bme688-halpi2/out/) | not yet set | | | |
 | [k2-bowden-strain-relief](projects/k2-bowden-strain-relief/) · [out](projects/k2-bowden-strain-relief/out/) | not yet set | | | |
 | [k2-chain-cover](projects/k2-chain-cover/) · [out](projects/k2-chain-cover/out/) | not yet set | | | |
-| [k2-clip-in-filament-buffer-side-mount](projects/k2-clip-in-filament-buffer-side-mount/) · [out](projects/k2-clip-in-filament-buffer-side-mount/out/) | not yet set | | | |
+| [k2-clip-in-filament-buffer-side-mount](projects/k2-clip-in-filament-buffer-side-mount/) · [out](projects/k2-clip-in-filament-buffer-side-mount/out/) | redrawn, reprint pending | 2026-12-04 | clips snapped off flush with the plate at a layer line when the welded fin combs were picked out (owner's photos, per README) | redrawn part: plate 2.5, root fillets, turned 45°, two breakaway fins; not yet reprinted |
 | [k2-nozzle-cam-mount](projects/k2-nozzle-cam-mount/) · [out](projects/k2-nozzle-cam-mount/out/) | not yet set | | | |
 | [k2-rear-exhaust](projects/k2-rear-exhaust/) · [out](projects/k2-rear-exhaust/out/) | not yet set | | | |
 | [nozzle-cam-sleeve](projects/nozzle-cam-sleeve/) · [out](projects/nozzle-cam-sleeve/out/) | not yet set | | | |
