@@ -351,7 +351,7 @@ def andon_pulled(verb: str) -> bool:
 def bed_ok(confirmed: bool, unattended: bool = False) -> bool:
     """Look at the bed before the bed or nozzle moves. NOT CLEAR never passes. With the user at hand,
     CLEAR or UNSURE passes only once they have seen the frame and confirmed; unattended, only a plain CLEAR."""
-    v, frame = bedclear.live()
+    v, frame, _ = bedclear.live()
     seen = f"{v.line()}; frame {frame}, live view {bedclear.CAMERA}"
     if v.state == bedclear.NOT_CLEAR or (unattended and not v.clear) or not (unattended or confirmed):
         why = "the bed is not clear" if v.state == bedclear.NOT_CLEAR else (
@@ -359,6 +359,8 @@ def bed_ok(confirmed: bool, unattended: bool = False) -> bool:
         print(f"start refused: {why}: bed {seen}")
         return False
     print(f"  bed  {seen}")
+    if confirmed and not unattended and frame is not None:  # the user has said this bed is clear: the free look's reference
+        bedclear.remember(frame)
     return True
 
 
@@ -664,10 +666,10 @@ COMMANDS = ("preflight", "start", "next", "run", "soak", "upload", "frame", "-h"
 def main(argv: list[str]) -> int:
     if not argv or argv[0] not in COMMANDS:  # `shop watch [file]` is `run`
         argv = ["run", *argv]
-    p = argparse.ArgumentParser(prog="shop watch")
+    p = argparse.ArgumentParser(prog="shop watch", allow_abbrev=False)
     sub = p.add_subparsers(dest="cmd", required=True)
     for name in ("preflight", "start", "next", "run"):
-        pf = sub.add_parser(name)
+        pf = sub.add_parser(name, allow_abbrev=False)  # a shortened flag is never taken for the confirmation
         watching = name == "next"  # a running job needs them only for a pre-layer-1 restart
         if not watching:  # next watches whatever is printing
             pf.add_argument("file", **({"nargs": "?"} if name == "run" else {}))

@@ -25,7 +25,7 @@ Times and grams are OrcaSlicer's estimate, Generic ASA, 0.20 Strength (2026-12-0
 | PTFE swingarm | [1304825](https://www.printables.com/model/1304825) | not started | needs a lid riser, spring, M3/M4 hardware |
 | Extruder tube guide | [1431354](https://www.printables.com/model/1431354) | not started | needs a 50 mm+ riser |
 | Re-routed chain | [MakerWorld 2621446](https://makerworld.com/en/models/2621446) | not started | a longer chain; a bigger job |
-| Nozzle camera | [1268383](https://www.printables.com/model/1268383) | sleeve drawn, guessed: [nozzle-cam-sleeve](../nozzle-cam-sleeve/README.md) | USB endoscope, Pi; M2.6 hardware |
+| Nozzle camera | [1268383](https://www.printables.com/model/1268383) | mount remix drawn, gauge first: [k2-nozzle-cam-mount](../k2-nozzle-cam-mount/README.md) | USB endoscope, Pi; M2.6 hardware |
 | Rear exhaust | [rear-exhaust.md](rear-exhaust.md) | drawn, not ready | review the shape |
 | Spool dry box | below | not started | photos and the beam's size |
 
@@ -134,9 +134,9 @@ if you don't"); no shroud fits; the author trimmed the extruder.
   (the author's photos); tapered, about 17.8 across at its mouth to 15 at its back, 11 long. Its mouth is roughly
   10–20 from the nozzle (pencil, an agent's estimate from the mesh): fine for the author's autofocus head, too close
   for one sharp at 3–5 cm.
-- Next: adapt the mount itself (owner, 2026-12-04): a remix of the no-Cartographer V2 mesh (CC BY-NC-SA, attribute
-  the author) with a seat for the 5.4 head, same aim, set back so the lens sits 3–5 cm from the nozzle. The
-  `nozzle-cam-sleeve` project was an agent's substitute, not asked for.
+- Next: adapt the mount itself (owner, 2026-12-04): drawn, no-Cartographer V2 only, bore gauge first:
+  [k2-nozzle-cam-mount](../k2-nozzle-cam-mount/README.md). The `nozzle-cam-sleeve` project was an agent's
+  substitute, not asked for.
 
 ## Drag chain link
 
