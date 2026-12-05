@@ -419,8 +419,8 @@ module dovetail_compare() for (i = [0 : len(dtc) - 1]) let (x = i * 22, L = dtc_
 // lip caught under the lean, its back against the jaw's face. Profile (Y, Z). Undercut on one side only, so it prints bare three
 // ways: feet down on the mount, A flat on its back, B on its end. A dovetail undercut both ways starts a lip in mid-air on one part
 // or the other (Orca, 2026-12-03).
-rail_w = 2.4;        // across, level. Pencil
-rail_h = 1.5;        // up from the seat
+rail_w = 3.0;        // across, level (owner, 2026-12-04: thicker; was 2.4). Pencil
+rail_h = 2.0;        // up from the seat (owner, 2026-12-04: thicker; was 1.5)
 rail_y = 8.4;        // its middle at the seat, installed Y
 rail_clear = 0.2;    // slip on every face. Pencil
 rail_seat_y = 11.4;  // the seat runs out under the whole block
@@ -431,7 +431,7 @@ module rail2d() let (n = rail_w / 2, z = seat_top) polygon([[rail_y - n, z - 0.0
 module block2d() difference() { translate([blk[0], blk[2]]) square([blk[1] - blk[0], blk[3] - blk[2]]); offset(delta = rail_clear) rail2d(); }
 // A: Bambu-style. A flat S in the plane of the tube, printed on its back; both ears stand up from it. Bars along X, joined
 // at alternate ends; the top bar is stiff and carries the ears.
-s_t = 3.0;           // the S's thickness, Y. Pencil
+s_t = 4.0;           // the S's thickness, Y: its first layers on the bed (owner, 2026-12-04: thicker, it was "very, very springy"; was 3.0). Pencil
 s_bar = 1.4;         // each bar, Z: three lines
 s_gap = 1.0;         // between bars: the travel, 3 in all
 module spring_a() let (y0 = blk[0] + 0.001, b1 = blk[3] + s_gap, b2 = b1 + s_bar + s_gap, b3 = b2 + s_bar + s_gap, r = ear_r) {   // 0.001 off the block's back face: no faces coincide
