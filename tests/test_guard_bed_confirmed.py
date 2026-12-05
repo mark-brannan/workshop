@@ -180,6 +180,13 @@ FLAG_TEXT = guard.FLAG
     (".venv/bin/shop watch start box.gcode " + FLAG_TEXT + "=1", True),
     ("uv run shop watch soak box.gcode --bed 90", False),
     ("grep -n 'bed-confirmed' src/shop/printwatch.py", False),
+    # spurious blocks seen in real sessions: an unparseable heredoc (an apostrophe in it) that edits code
+    ("python3 - <<'EOF'\np = \"user's\"  # " + FLAG_TEXT + " in printwatch\nEOF", False),
+    ("git commit -m \"$(cat <<'EOF'\nguard: it's narrower; uv run shop watch start x " + FLAG_TEXT + "\nEOF\n)\"", False),
+    ("rg -- " + FLAG_TEXT + " src/", False),  # the flag without the watch entry point: not a print
+    ("echo 'it's' && uv run shop watch start box.gcode " + FLAG_TEXT, True),  # unparseable, still a real start
+    ("bash <<'EOF'\nuv run shop watch start box.gcode " + FLAG_TEXT + "\nEOF", True),  # a shell reads the heredoc
+    ("cd ~/workshop && uv run shop watch start box.gcode " + FLAG_TEXT, True),
 ])
 def test_only_a_real_watch_start_with_the_flag_is_guarded(command, guarded):
     assert guard.guarded(command) is guarded

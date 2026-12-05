@@ -1,4 +1,6 @@
-"""Print print-status.md as a report: counts by state, the table, then lint findings.
+"""Print print-status.md as a report: a summary line, the active short list, lint, then a one-line backlog.
+
+Done and low-priority rows are counted, never listed; deferred projects never appear.
 
 Read-only. Run from the repo root: uv run python .claude/skills/print-status/report.py
 Exit 0 always; lint lines are notes for the agent to fix or raise, never a failure.
@@ -33,11 +35,23 @@ def parse(text: str):
 
 
 def bucket(state: str) -> str:
+    """active: on the short list. backlog: not printable yet. quiet: counted, not listed."""
     s = state.lower()
-    for key in ("printing", "next", "printed", "done", "needed", "design", "low priority"):
-        if key in s:
-            return key
-    return "other"
+    if "done" in s or "low priority" in s:
+        return "quiet"
+    if re.search(r"\b(not|never) (yet )?printed\b|not ready|design|draft|prototype|\bdrawn|needs|needed", s):
+        return "backlog"
+    return "active"
+
+
+def short(text: str, n: int = 110) -> str:
+    text = LINK.sub(r"\1", text)
+    return text if len(text) <= n else text[: n - 1].rstrip() + "…"
+
+
+def slug_link(project: str) -> str:
+    links = LINK.findall(project)
+    return f"[{links[0][0]}]({links[0][1]})" if links else project
 
 
 def model_changed(project_dir: str) -> str:
@@ -91,26 +105,41 @@ def lint(rows, deferred, today: dt.date) -> list[str]:
 def main() -> int:
     text = STATUS.read_text()
     rows, deferred = parse(text)
+    rows = [c for c in rows if len(c) == 5]
     today = dt.date.today()
-    counts: dict[str, int] = {}
+    groups: dict[str, list] = {"active": [], "backlog": [], "quiet": []}
     for cells in rows:
-        b = bucket(cells[1] if len(cells) > 1 else "")
-        counts[b] = counts.get(b, 0) + 1
+        groups[bucket(cells[1])].append(cells)
     m = re.search(r"Updated (\d{4}-\d{2}-\d{2})", text)
     print(f"# Print status, {today}" + (f" (file updated {m.group(1)})" if m else ""))
     print()
-    print(" · ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda kv: -kv[1])))
+    print(f"{len(groups['active'])} active · {len(groups['backlog'])} not printed yet"
+          f" · {len(groups['quiet'])} done or low priority (not shown)")
     print()
-    head = [l for l in text.splitlines() if l.startswith("| Project") or l.startswith("|---")]
-    print("\n".join(head))
-    order = ["printing", "next", "printed", "needed", "design", "other", "low priority", "done"]
-    for cells in sorted(rows, key=lambda c: order.index(bucket(c[1])) if len(c) > 1 else 99):
-        print("| " + " | ".join(cells) + " |")
+    print("## Active")
+    print()
+    print("| Project | State | Last print | Next |")
+    print("|---|---|---|---|")
+    for project, state, last, problems, notes in groups["active"]:
+        nxt = short(notes or problems)
+        print(f"| {slug_link(project)} | {state} | {last} | {nxt} |")
     print()
     findings = lint(rows, deferred, today)
     print("## Lint" if findings else "## Lint: clean")
     for f in findings:
         print(f"- {f}")
+    print()
+    print("## Not printed yet")
+    print()
+    print(", ".join(f"{LINK.findall(p)[0][0] if LINK.findall(p) else p} ({st})"
+                    for p, st, *_ in groups["backlog"]))
+    low = [LINK.findall(p)[0][0] if LINK.findall(p) else p
+           for p, st, *_ in groups["quiet"] if "low priority" in st.lower()]
+    print()
+    if low:
+        print("Low priority: " + " · ".join(low) + "  ")
+    if deferred:
+        print("Deferred: " + " · ".join(deferred))
     return 0
 
 
