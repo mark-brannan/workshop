@@ -409,3 +409,29 @@ def test_each_spring_cartridge_slides_on_the_rail_and_holds(tmp_path, cart):
     assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 1, 0]) {cart}(); }}') > 0.5   # pulled off the face
     assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 0, 0.5]) {cart}(); }}') > 0.5   # lifted half the lip's 1.0 under the ridge
     assert overlap(tmp_path, f'intersection() {{ {cart}(); translate([3.01, 7, 5.05]) cube([13.98, 8, 5]); }}') == pytest.approx(0, abs=0.01)   # the crown's clear
+
+
+# The flat spring turned round (spring_style): the S on the block's far side, a gap behind it toward the jaw. "lean": ears lean
+# back in to the tube at Y 8.0; "up": the ears in the S's slab, the tube over it at Y 11.5. Each seats clear and holds as "jaw" does.
+@pytest.mark.parametrize("style, tube_y", [("lean", 8.0), ("up", 11.5)])
+def test_the_turned_springs_seat_clear_with_a_gap_behind(tmp_path, style, tube_y):
+    cart = f'spring_a("{style}")'
+    assert overlap(tmp_path, f'intersection() {{ wiper("rail"); {cart}; }}') == pytest.approx(0, abs=0.01)
+    assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 1, 0]) {cart}; }}') > 0.5   # pulled off the face
+    assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 0, 0.5]) {cart}; }}') > 0.5   # lifted under the ridge
+    assert overlap(tmp_path, f'intersection() {{ {cart}; translate([3.01, 4.5, 5.05]) cube([13.98, 10, 5]); }}') == pytest.approx(0, abs=0.01)   # the crown's clear
+    assert overlap(tmp_path, f'intersection() {{ {cart}; translate([0, 4.2, -8.3]) cube([20, 5.2, 8.0]); }}') == pytest.approx(0, abs=0.01)   # the gap behind the S
+    for x in (1.0, 19.0):   # an ear at each end, the M2 hole on the tube's axis (Z 3.05)
+        assert overlap(tmp_path, f'intersection() {{ {cart}; translate([{x - 0.1}, {tube_y - 0.5}, 2.55]) cube([0.2, 1, 1]); }}') == pytest.approx(0, abs=1e-3)
+        assert overlap(tmp_path, f'intersection() {{ {cart}; translate([{x - 0.1}, {tube_y - 1.9}, 2.95]) cube([0.2, 0.2, 0.2]); }}') > 0.007
+
+
+def test_the_turned_springs_share_one_plate(tmp_path):
+    for f in ("model.scad", "ref_mount.stl", "ref_spring.stl", "part-spring-ab.scad"):
+        (tmp_path / f).write_bytes((HERE / f).read_bytes())
+    paths = build_scad(tmp_path / "part-spring-ab.scad", tmp_path, "spring-ab", render=False, threemf=True)
+    bodies = trimesh.load(paths["stl"]).split()
+    assert len(bodies) == 2 and all(b.is_watertight and b.bounds[0][2] == pytest.approx(0, abs=1e-6) for b in bodies)   # each on its back
+    assert all(b.bounds[1][2] < 10 for b in bodies)   # flat: the block's 9.4 the tallest
+    model = zipfile.ZipFile(paths["3mf"]).read("3D/3dmodel.model").decode()
+    assert all(f'name="{n}"' in model for n in ("spring-lean", "spring-up"))

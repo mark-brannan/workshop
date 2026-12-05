@@ -382,6 +382,7 @@ module spring_gauge() {
 }
 // Print pose: the mount and the brush cartridge as installed, feet on the bed; the flat spring on its back behind them.
 module spring_a_print() translate([45, 25, -blk[0]]) rotate([90, 0, 0]) spring_a();   // a turn: its back (installed Y blk[0]) on the bed
+module spring_out_print(style) translate([0, 0, blk[1]]) rotate([-90, 0, 0]) spring_a(style);   // a turn: the S's far face (installed Y blk[1]) on the bed
 if (part == "assembly") { color("#b9a8e0") wiper(); color("#e0a050") spring_a(); color("#7ec8a0") brush_cartridge(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
 else if (part == "chute") chute_standin();
 else if (part == "wiper") wiper();
@@ -457,16 +458,27 @@ module block2d() difference() { translate([blk[0], blk[2]]) square([blk[1] - blk
 s_t = 4.0;           // the S's thickness, Y: its first layers on the bed (owner, 2026-12-04: thicker, it was "very, very springy"; was 3.0). Pencil
 s_bar = 1.4;         // each bar, Z: three lines
 s_gap = 1.0;         // between bars: the travel, 3 in all
-module spring_a() let (y0 = blk[0] + 0.001, b1 = blk[3] + s_gap, b2 = b1 + s_bar + s_gap, b3 = b2 + s_bar + s_gap, r = ear_r) {   // 0.001 off the block's back face: no faces coincide
+// spring_style: "jaw", the S against the jaw's face, ears reaching out to the tube; "lean", the S on the block's far side, a gap
+// behind it, ears leaning back in to a tube lean_tube_y out; "up", the S on the far side, the ears in its own slab, the tube over it.
+spring_style = "jaw";  // [jaw, lean, up]
+lean_tube_y = 8.0;   // "lean": the tube's axis, installed Y: its ear disc 0.4 off the deck's trim (trim_to). Pencil
+up_ear_w = 4.0;      // "up": the ear's width across, Y, from the S's far face: s_t keeps it in the S's slab, a 0.98 ring round the M2. Pencil
+module spring_a(style = spring_style) let (out = style != "jaw", y0 = out ? blk[1] - s_t - 0.001 : blk[0] + 0.001, b1 = blk[3] + s_gap, b2 = b1 + s_bar + s_gap, b3 = b2 + s_bar + s_gap, r = ear_r,
+        tc = style == "lean" ? [lean_tube_y, tube_c[1]] : style == "up" ? [blk[1] - up_ear_w / 2, tube_c[1]] : tube_c, ys = tc[0] > y0 + s_t / 2 ? y0 + s_t - 0.01 : y0) {   // 0.001 off the block's faces: no faces coincide
     along_x(0, ref_len) block2d();
     for (z = [[b1, s_bar], [b2, s_bar], [b3, 2.0]]) translate([0, y0, z[0]]) cube([ref_len, s_t, z[1]]);   // two bars, the stiff top bar
     for (l = [[0, blk[3] - 0.3, b1 + s_bar], [ref_len - 2, b1, b2 + s_bar], [0, b2, b3 + 2.0]]) translate([l[0], y0, l[1]]) cube([2, s_t, l[2] - l[1]]);   // the links, at alternate ends
     for (x = [0, ref_len - ear_t]) difference() {   // each ear: its foot in the S's plane, standing up from it round the M2 hole
         union() {
-            translate([x, y0, b3]) cube([ear_t, s_t, tube_c[1] + r - b3]);
-            along_x(x, x + ear_t) translate(tube_c) hull() { circle(r = r); translate([-(tube_c[0] - y0 - s_t + 0.01), -r]) square([0.01, 2 * r]); }
+            if (style == "up") intersection() {   // the ear in the S's slab, cut to up_ear_w across
+                union() { translate([x, y0, b3]) cube([ear_t, s_t, tc[1] - b3]); along_x(x, x + ear_t) translate(tc) circle(r = r); }
+                translate([x - 1, blk[1] - up_ear_w - 0.001, b3 - 1]) cube([ear_t + 2, up_ear_w, 20]);
+            } else {
+                translate([x, y0, b3]) cube([ear_t, s_t, tc[1] + r - b3]);
+                along_x(x, x + ear_t) translate(tc) hull() { circle(r = r); translate([ys - tc[0], -r]) square([0.01, 2 * r]); }
+            }
         }
-        along_x(x - 1, x + ear_t + 1) translate(tube_c) circle(d = 2.05, $fn = 48);
+        along_x(x - 1, x + ear_t + 1) translate(tc) circle(d = 2.05, $fn = 48);
     }
 }
 // B: the early curve, on its end. One leaf, two lines, one bend; the tube in a trough the whole length, below its middle, and
