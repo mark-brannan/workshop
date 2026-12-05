@@ -17,7 +17,7 @@ Times and grams are OrcaSlicer's estimate, Generic ASA, 0.20 Strength (2026-12-0
 |---|---|---|---|
 | Nozzle wiper | [k2-nozzle-wiper](../k2-nozzle-wiper/README.md) | own design; on the printer, 38 min | first fit test |
 | Bowden strain add-on | [1208583](https://www.printables.com/model/1208583) | 3MF ready; 17 min, 1.4 g | print; drill the tube hole if tight |
-| Vertical buffer mount | [1877354](https://www.printables.com/model/1877354) | [3MF ready](../k2-spool-holder-mount/README.md); 1 h 35, 29 g | print |
+| Vertical buffer mount | [1877354](https://www.printables.com/model/1877354) | [3MF ready](../k2-clip-in-filament-buffer-side-mount/README.md); 1 h 35, 29 g | print |
 | Chain cover, tube holder | [1211984](https://www.printables.com/model/1211984) | [3MF built](../k2-chain-cover/README.md); 24° flanks unsupported | design breakaway supports |
 | Drag chain link | [k2-drag-chain-link](../k2-drag-chain-link/README.md) | printed, ASA-CF | fit on the chain |
 | Y (one of three, or our own mix) | [1109060](https://www.printables.com/model/1109060) splitter, [1166317](https://www.printables.com/model/1166317) coupling, [1163166](https://www.printables.com/model/1163166) union | our own Y (owner, 2026-12-01); [3MF built](../k2-plus-y/README.md), two variants | print both, try them when the fittings come. Was: model it: 1166317's paths (one straight 2.5 mm bore, one gently curved leg) with M10 threaded sockets for PC4-M10, spool on the straight leg. Why, from the cut meshes: 1109060 bends both legs ~8.5° into a 10 x 5 mm funnel (TPU would buckle); 1166317 has press-fit 8.5 mm sockets and its "Screw Adapter" is an unthreaded 6 mm stub. 1163166 "would probably conflict with the CFS buffer" on the spool holder holes (owner) |
