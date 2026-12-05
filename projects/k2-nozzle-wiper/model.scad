@@ -274,6 +274,18 @@ module cartridge() difference() {
 }
 module below_seat() translate([-50, -80, box_z0 - 50]) cube([100, 160, 50]);   // the jaws' bottoms flush with the cradle's: the published front jaw's foot, 1 low, is cut here
 module ear_cap() translate([-1, trim_to, ear_top]) cube([ref_len + 2, 50, 20]);
+// The lean tube sits over the front jaw (README Spec): the deck and the jaw's top give way to the tube and its ears, at both
+// lean settings, down tube_travel from the lowest setting, notch_clear clear. Over the tube's run a channel round the tube; at
+// each end a deeper one round the ear disc and its arm out to the S. Pencil, all of it.
+notch_clear = 0.3;
+module tube_notch() if (spring_style == "lean") let (z = tube_c[1], ys = [min(lean_tube_y, lean_alt_y), max(lean_tube_y, lean_alt_y)]) {
+    along_x(-0.01, ref_len + 0.01) hull() for (y = ys, dz = [0, -tube_travel]) translate([y, z + dz]) circle(r = tube_d / 2 + notch_clear, $fn = 48);
+    for (x = [[-0.01, ear_t + notch_clear], [ref_len - ear_t - notch_clear, ref_len + 0.01]]) along_x(x[0], x[1]) hull() for (y = ys, dz = [0, -tube_travel]) {
+        translate([y, z + dz]) circle(r = ear_r + notch_clear, $fn = 48);
+        translate([y, z + dz - ear_r - notch_clear]) square([face_y + 1 - y, 2 * (ear_r + notch_clear)]);
+        translate([-0.01, z - tube_travel - 2.1]) square([1, 2.1 + tube_travel]);   // open to the slot face down to Z -1.6: no sliver of jaw under a line left beside the disc's sweep
+    }
+}
 // The ear fin, as installed (the cartridge's frame): a short straight stub at the ear's free edge, on the far side of the M2
 // axis from the spring, from a gap over the lower ear to a gap under the upper one, touching that only at its ribs. RUNBOOK's
 // two lines, narrowed to 0.6 at its top, three ribs (owner, 2026-12-03: the one-line 0.5 stub was too thin, "~1mm"; a half-ring
@@ -329,12 +341,14 @@ module edge_rounds() {
     round_y(ref_len, deck_top, back_y - 1, deck_y1 + 1, -1, -1);     // its top edge at the X 20 end
 }
 module wiper(joint = "rail") union() {   // "rail": a 45° rail along the front jaw's chute face for the flat spring; "dovetail": the W cartridge's end notches and seat
-    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); bt_shelves(); if (joint != "rail") seat(); else { translate([-0.01, 0, box_z0]) cube([ref_len + 0.02, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); if (joint != "rail") dt_notches(); if (brush_notches) dt_back_notches(); below_seat(); edge_rounds(); }
-    if (with_mound) difference() { mound(); if (joint != "rail") dt_notches(); if (brush_notches) dt_back_notches(); }     // after the deck's trim: it stands over the deck; the arm's notch through it
+    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); bt_shelves(); if (joint != "rail") seat(); else { translate([-0.01, 0, box_z0]) cube([ref_len + 0.02, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); tube_notch(); keeper_pocket(); installed() screw_slots(); ticks(); if (joint != "rail") dt_notches(); if (brush_notches) dt_back_notches(); below_seat(); edge_rounds(); }
+    if (with_mound) difference() { mound(); tube_notch(); if (joint != "rail") dt_notches(); if (brush_notches) dt_back_notches(); }     // after the deck's trim: it stands over the deck; the arm's notch through it
 }
 
 // Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) in its channel, bristles up.
-module tube_standin() translate([0, dt_clear, 0]) installed() lift() translate([ear_t, ref_tube[0], ref_tube[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
+module tube_standin(ty = lean_tube_y) if (spring_style == "lean") translate([ear_t, ty, tube_c[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
+    else if (spring_style == "up") translate([ear_t, blk[1] - up_ear_w / 2, tube_c[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
+    else translate([0, dt_clear, 0]) installed() lift() translate([ear_t, ref_tube[0], ref_tube[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
 module brush_standin(l = brush_head[0]) {   // on its back, its length along X from the origin, centred on Y
     color("#33373d") translate([0, -brush_head[1] / 2, 0]) cube([l, brush_head[1], brush_head[2]]);
     color("#c9a227") translate([max(0, (l - bristles[0]) / 2), -bristles[1] / 2, brush_head[2]]) cube([min(l, bristles[0]), bristles[1], bristles[2]]);
@@ -382,8 +396,8 @@ module spring_gauge() {
     translate([50, -30, 0]) rotate([0, -90, 0]) { cartridge(); ear_fin(); }
 }
 // Print pose: the mount and the brush cartridge as installed, feet on the bed; the flat spring on its back behind them.
-module spring_a_print() translate([45, 25, -blk[0]]) rotate([90, 0, 0]) spring_a();   // a turn: its back (installed Y blk[0]) on the bed
-module spring_out_print(style) translate([0, 0, blk[1]]) rotate([-90, 0, 0]) spring_a(style);   // a turn: the S's far face (installed Y blk[1]) on the bed
+module spring_a_print() if (spring_style == "jaw") translate([45, 25, -blk[0]]) rotate([90, 0, 0]) spring_a(); else translate([45, 25, 0]) spring_out_print(spring_style);   // a turn: its back (installed Y blk[0]) on the bed
+module spring_out_print(style, ty = lean_tube_y) translate([0, 0, blk[1]]) rotate([-90, 0, 0]) spring_a(style, ty);   // a turn: the S's far face (installed Y blk[1]) on the bed
 if (part == "assembly") { color("#b9a8e0") wiper(); color("#e0a050") spring_a(); color("#7ec8a0") brush_cartridge(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
 else if (part == "chute") chute_standin();
 else if (part == "wiper") wiper();
@@ -461,11 +475,13 @@ module block2d() difference() { translate([blk[0], blk[2]]) square([blk[1] - blk
 s_t = 4.0;           // the S's thickness, Y: its first layers on the bed (owner, 2026-12-04: thicker, it was "very, very springy"; was 3.0). Pencil
 // spring_style: "jaw", the S against the jaw's face, ears reaching out to the tube; "lean", the S on the block's far side, a gap
 // behind it, ears leaning back in to a tube lean_tube_y out; "up", the S on the far side, the ears in its own slab, the tube over it.
-spring_style = "jaw";  // [jaw, lean, up]
-lean_tube_y = 8.0;   // "lean": the tube's axis, installed Y: its ear disc 0.4 off the deck's trim (trim_to). Pencil
+spring_style = "lean";  // [jaw, lean, up] lean: the README Spec's crown (owner, 2026-12-05: "do it"); jaw was the main plate's
+lean_tube_y = 3.5;   // "lean": the tube's axis, installed Y: the README Spec's crown, over the front jaw, which is notched for it (tube_notch). Was 8.0
+lean_alt_y = 5.5;    // the second lean on the A/B plate: the Spec band's chute-side edge, a shallower notch
+tube_travel = 2.5;   // the notch lets the tube and its ears drop this far below the lowest setting. Pencil, agent's guess
 up_ear_w = 4.0;      // "up": the ear's width across, Y, from the S's far face: s_t keeps it in the S's slab, a 0.98 ring round the M2. Pencil
-module spring_a(style = spring_style) let (out = style != "jaw", y0 = out ? blk[1] - s_t - 0.001 : blk[0] + 0.001, b1 = blk[3] + s_gap, bz = [for (i = [0 : s_bars - 1]) b1 + i * (s_bar + s_gap)], b3 = bz[s_bars - 1], r = ear_r,
-        tc = style == "lean" ? [lean_tube_y, tube_c[1]] : style == "up" ? [blk[1] - up_ear_w / 2, tube_c[1]] : tube_c, ys = tc[0] > y0 + s_t / 2 ? y0 + s_t - 0.01 : y0) {   // 0.001 off the block's faces: no faces coincide
+module spring_a(style = spring_style, ty = lean_tube_y) let (out = style != "jaw", y0 = out ? blk[1] - s_t - 0.001 : blk[0] + 0.001, b1 = blk[3] + s_gap, bz = [for (i = [0 : s_bars - 1]) b1 + i * (s_bar + s_gap)], b3 = bz[s_bars - 1], r = ear_r,
+        tc = style == "lean" ? [ty, tube_c[1]] : style == "up" ? [blk[1] - up_ear_w / 2, tube_c[1]] : tube_c, ys = tc[0] > y0 + s_t / 2 ? y0 + s_t - 0.01 : y0) {   // 0.001 off the block's faces: no faces coincide
     along_x(0, ref_len) block2d();
     for (i = [0 : s_bars - 1]) translate([0, y0, bz[i]]) cube([ref_len, s_t, i == s_bars - 1 ? 2.0 : s_bar]);   // the bars, the stiff top bar
     translate([0, y0, blk[3] - 0.3]) cube([2, s_t, b1 + s_bar - blk[3] + 0.3]);   // the root link, block to the first bar

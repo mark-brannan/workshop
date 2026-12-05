@@ -64,13 +64,15 @@ def gauge_built(tmp_path_factory):   # the wall gauge is its own print: part-gau
     return build_scad(d / "part-gauge-wall.scad", d, "gauge-wall", render=False, threemf=True)
 
 
-SPRING_PRINT = "translate([45, 25, -4.1]) rotate([90, 0, 0])"   # spring_a_print(): installed to the plate
-SPRING_SEATED = f"translate([0, 0, {LIFT}]) rotate([-90, 0, 0]) translate([-45, -25, 4.1])"   # the plate to the mount's print pose
+# The main plate's spring is the lean one (spring_out_print): its S's far face, installed Y 13.5, on the bed.
+SPRING_PRINT = "translate([45, 25, 13.5]) rotate([-90, 0, 0])"   # spring_a_print(): installed to the plate
+SPRING_SEATED = f"translate([0, 0, {LIFT}]) rotate([90, 0, 0]) translate([-45, -25, -13.5])"   # the plate to the mount's print pose
+TUBE_Y, TUBE_Z = 3.5, 3.05   # the lean tube's axis, installed: the README Spec's crown
 
 
-def spring_installed(path):   # the flat spring turned from its print pose to installed: (px - 45, pz + 4.1, 25 - py)
+def spring_installed(path):   # the flat spring turned from its print pose to installed: (px - 45, 13.5 - pz, py - 25)
     c = cartridge_of(path).copy()
-    c.vertices = np.column_stack([c.vertices[:, 0] - 45, c.vertices[:, 2] + 4.1, 25 - c.vertices[:, 1]])
+    c.vertices = np.column_stack([c.vertices[:, 0] - 45, 13.5 - c.vertices[:, 2], c.vertices[:, 1] - 25])
     return c
 
 
@@ -110,12 +112,12 @@ def test_one_closed_body_standing_on_its_end(built):
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the spring's ear discs, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
-    assert 5350 < m.volume < 5550  # mm3: the mount alone (5464: the spring rail and its seat, the foot 2.5 lower, the brush shelf and its rail the screw wall's whole length); the one-piece part was 7382
-    assert 1520 < cartridge_of(built["stl"]).volume < 1640   # the flat spring: rail block, S 4.0 thick and four bars, ears (1579)
+    assert 5080 < m.volume < 5280  # mm3: the mount alone (5173 with the notch under the lean tube; 5464: the spring rail and its seat, the foot 2.5 lower, the brush shelf and its rail the screw wall's whole length); the one-piece part was 7382
+    assert 1600 < cartridge_of(built["stl"]).volume < 1720   # the flat spring, lean: rail block, S 4.0 thick and four bars, ears leaning in to Y 3.5 (1662)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
-    ys = crossings(wiper_of(built["stl"]), 10.0, 7.5)   # installed Z -3: above the head's pocket, between the screws' pills
+    ys = crossings(wiper_of(built["stl"]), 10.0, 6.0)   # installed Z -3, under the tube's notch: above the head's pocket, between the screws' pills
     assert ys[1] - ys[0] == pytest.approx(3.8, abs=0.05)  # back jaw, as published
     assert ys[2] - ys[1] == pytest.approx(4.0, abs=0.05)  # slot, widened from 3.0: the wall gauge's slip fit (owner, 2026-12-01)
     assert ys[3] - ys[2] == pytest.approx(3.9, abs=0.05)  # front jaw, as published
@@ -125,8 +127,8 @@ def test_the_upper_tube_ear_prints_bare(built):
     # print x = installed Z + 9, print y = installed Y + 1.3. The ears' discs stand out past the wall behind the tube, one at each
     # end; between them is the tube's bay, and nothing stands in it: no fin, no spine, nothing to break away.
     m = assembled(built["stl"])
-    bay = box(10.6, 8.0, 14.0, 15.6)
-    assert all(section(m, z).intersection(bay).area > 15 for z in (1.0, 19.0))   # an ear at each end, 2.0 thick
+    bay = box(10.6, 2.8, 14.0, 6.2)   # round the lean tube, over the notched jaw
+    assert all(section(m, z).intersection(bay).area > 8 for z in (1.0, 19.0))   # an ear at each end, 2.0 thick
     assert all(section(m, z).intersection(bay).area == pytest.approx(0, abs=0.01) for z in (2.2, 6.0, 10.0, 14.0, 17.8))
 
 
@@ -163,7 +165,8 @@ def test_the_front_end_hugs_the_chutes_corner_with_a_gusset_under_a_mound(built)
         assert not any(solid_at(m, x, y, z) for x in (5.0, 9.5, 12.0) for y in (-2.4, 1.0, 3.0))
         assert solid_at(m, 12.25, -1.0, z) and solid_at(m, 13.0, -1.0, z) and not solid_at(m, 13.6, -1.0, z)   # the mound's ceiling is the datum, flush: solid from the deck's top up to its crown
     assert solid_at(m, 12.6, -3.0, 22.0) and not solid_at(m, 13.6, -3.0, 22.0)   # over the screw wall the mound eases down, smooth, behind the lip's line
-    assert solid_at(m, 12.6, 5.0, 22.0) and solid_at(m, 11.0, 5.0, 10.0)   # (12.6: under the mound's round at the chute face) the mound and the deck reach the front jaw's chute face
+    assert solid_at(m, 12.6, 5.0, 22.0) and solid_at(m, 11.0, 2.0, 10.0)   # (12.6: under the mound's round at the chute face) the mound reaches the front jaw's chute face past the slot; the deck stops at the tube's notch
+    assert not solid_at(m, 11.0, 5.0, 10.0)   # the notch under the lean tube
     # past the slot, the gusset: a plain wall 2.0 thick, whole from its face on the forward wall (X -4.0) to its end; its long edge
     # from the deck's top at the front jaw's chute face (Y 3.9, Z 3.1) to the screw wall's bottom (Y -4.0, Z -18.5)
     assert not solid_at(m, 12.3, -1.0, 25.8)   # flat on top, past the mound's ramp
@@ -175,12 +178,13 @@ def test_the_front_end_hugs_the_chutes_corner_with_a_gusset_under_a_mound(built)
 
 
 def test_the_tube_ears_are_whole_discs(built):
-    # print x = installed Z + 9, print y = installed Y + 1.3; the M2 hole's axis at installed (Y 10.81, Z 3.05)
+    # print x = installed Z + 9, print y = installed Y + 1.3; the M2 hole's axis on the lean tube's
     m = assembled(built["stl"])
+    cx, cy = TUBE_Z + 9, TUBE_Y + 1.3
     for z in (1.0, 19.0):   # each ear, 2.0 thick at either end
-        assert all(solid_at(m, 12.05 + 2.6 * np.cos(a), 12.11 + 2.6 * np.sin(a), z) for a in np.linspace(0, 2 * np.pi, 12, endpoint=False))
-        assert not solid_at(m, 12.05, 12.11, z)   # the hole
-    assert not solid_at(m, 14.65, 12.11, 10.0)   # the tube's bay between them
+        assert all(solid_at(m, cx + 2.6 * np.cos(a), cy + 2.6 * np.sin(a), z) for a in np.linspace(0, 2 * np.pi, 12, endpoint=False))
+        assert not solid_at(m, cx, cy, z)   # the hole
+    assert not solid_at(m, cx + 2.6, cy, 10.0)   # the tube's bay between them
 
 
 # The brush in its cradle. Print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X. The head's slot runs
@@ -335,9 +339,9 @@ def test_the_flat_spring_seats_on_the_mounts_rail_one_way_round(built, tmp_path)
         assert solid_at(s, -11.4 + 9, y + 1.3, 10.0)
     for y in (11.85, 13.3):
         assert solid_at(s, -13.1 + 9, y + 1.3, 10.0)
-    for z in (1.0, 19.0):   # an ear at each end round the M2 axis (installed Y 10.81, Z 3.05)
-        assert solid_at(s, 3.05 + 9, 10.81 + 2.6 + 1.3, z) and not solid_at(s, 3.05 + 9, 10.81 + 1.3, z)
-    assert not any(solid_at(s, 3.05 + dz + 9, 10.81 + 1.3, z) for z in (5.0, 10.0, 15.0) for dz in (2.1, 3.0))   # over the tube's crown: air
+    for z in (1.0, 19.0):   # an ear at each end round the M2 axis, the lean tube's
+        assert solid_at(s, TUBE_Z + 9, TUBE_Y + 2.6 + 1.3, z) and not solid_at(s, TUBE_Z + 9, TUBE_Y + 1.3, z)
+    assert not any(solid_at(s, TUBE_Z + dz + 9, TUBE_Y + 1.3, z) for z in (5.0, 10.0, 15.0) for dz in (2.1, 3.0))   # over the tube's crown: air
 
 
 # The brush cartridge on the screw wall's two end rails (owner, 2026-12-04: B): a 45° rail on a shelf at the wall's foot beyond
@@ -412,10 +416,11 @@ def test_each_spring_cartridge_slides_on_the_rail_and_holds(tmp_path, cart):
 
 
 # The flat spring turned round (spring_style): the S on the block's far side, a gap behind it toward the jaw. "lean": ears lean
-# back in to the tube at Y 8.0; "up": the ears in the S's slab, the tube over it at Y 11.5. Each seats clear and holds as "jaw" does.
-@pytest.mark.parametrize("style, tube_y", [("lean", 8.0), ("up", 11.5)])
+# back in to the tube at the README Spec's Y 3.5 and at the band's edge, 5.5, over the notched jaw; "up": the ears in the S's
+# slab, the tube over it at Y 11.5. Each seats clear and holds as "jaw" does.
+@pytest.mark.parametrize("style, tube_y", [("lean", 3.5), ("lean", 5.5), ("up", 11.5)])
 def test_the_turned_springs_seat_clear_with_a_gap_behind(tmp_path, style, tube_y):
-    cart = f'spring_a("{style}")'
+    cart = f'spring_a("{style}", {tube_y})'
     assert overlap(tmp_path, f'intersection() {{ wiper("rail"); {cart}; }}') == pytest.approx(0, abs=0.01)
     assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 1, 0]) {cart}; }}') > 0.5   # pulled off the face
     assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 0, 0.5]) {cart}; }}') > 0.5   # lifted under the ridge
@@ -432,13 +437,21 @@ def test_the_turned_springs_share_one_plate(tmp_path):
     paths = build_scad(tmp_path / "part-spring-ab.scad", tmp_path, "spring-ab", render=False, threemf=True)
     bodies = trimesh.load(paths["stl"]).split()
     assert len(bodies) == 2 and all(b.is_watertight and b.bounds[0][2] == pytest.approx(0, abs=1e-6) for b in bodies)   # each on its back
-    assert all(b.bounds[1][2] < 10 for b in bodies)   # flat: the block's 9.4 the tallest
+    assert all(b.bounds[1][2] < 14 for b in bodies)   # flat: the ears' reach the tallest, 13.4 at Y 3.5
     model = zipfile.ZipFile(paths["3mf"]).read("3D/3dmodel.model").decode()
-    assert all(f'name="{n}"' in model for n in ("spring-lean", "spring-up"))
+    assert all(f'name="{n}"' in model for n in ("spring-lean-3.5", "spring-lean-5.5"))
 
 
-# README, Spec: the crown across the lip at model Y 1.5 to 5.5 (machine X149.7 to 153.7), top at Z 5.0. Fails until the tube moves.
-@pytest.mark.xfail(strict=True, reason="README Spec: the tube's crown is not yet where the stock blade's crest stood")
+# README, Spec: the crown across the lip at model Y 1.5 to 5.5 (machine X149.7 to 153.7), top at Z 5.0.
 def test_the_tube_crown_sits_where_the_stock_blade_crest_stood(tmp_path):
     crown_band = 'translate([5, 1.5, 4.8]) cube([8, 4.0, 0.2])'   # the top 0.2 of the tube, inside the band
     assert overlap(tmp_path, f'intersection() {{ tube_standin(); {crown_band}; }}') > 0.2   # 0.51 with the tube at Y 3.5
+
+
+# The lean tube over the front jaw: the notch lets the tube and both ears drop the pencil travel (2.5) with the mount untouched,
+# at both lean settings. Only the part over Z -1 moves with the crown; the S's lower bars and block stay.
+@pytest.mark.parametrize("tube_y", [3.5, 5.5])
+def test_the_lean_tube_and_ears_drop_clear_of_the_notched_jaw(tmp_path, tube_y):
+    top = f'intersection() {{ spring_a("lean", {tube_y}); translate([-1, -5, -1]) cube([22, 20, 20]); }}'
+    assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 0, -2.4]) {top}; }}') == pytest.approx(0, abs=0.01)
+    assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 0, -2.4]) tube_standin({tube_y}); }}') == pytest.approx(0, abs=0.01)
