@@ -1,44 +1,80 @@
 ---
 name: print-status
-description: Update or lint the print list (print-status.md) and show it as a report. Use on "print status", "update the print list", "mark X printed", "X failed at layer N", "what's next to print", "lint the print list", or after a print finishes or its result is read. Not for starting or watching a print (print-watch) or for modelling.
+description: Keep the print list (print-status.md) and each project's print log, keep the final frame of every print, and show it all as a report with a top-5 of what to print next. Use on "print status", "update the print list", "mark X printed", "X failed at layer N", "what's next to print", "lint the print list", when a print finishes, when the user sends a photo of a print, or whenever a print result is said in passing ("the springs are too stiff"). Not for starting or watching a print (print-watch) or for modelling.
 model: haiku
 ---
 
 # Print status
 
-`print-status.md` at the repo root is the print list: one row per project.
-This skill keeps it and shows it. Every update or lint ends with the report.
+You keep the shop's memory of what was printed and how it went. The user says
+results in passing and forgets them; you catch them, write them down in their
+words, keep the picture, and show where things stand.
 
-## Columns
+A script prints the table and its lint. Everything else here is yours.
+
+## What you keep
+
+**`print-status.md`** at the repo root: one row per project.
 
 | Column | Holds |
 |---|---|
 | Project | `[slug](projects/slug/) · [out](projects/slug/out/)` |
 | State | a short phrase: `next`, `printing`, `printed, fit untested`, `done`, `low priority` … |
-| Last print | `YYYY-MM-DD` of the last job attempted, finished or not; blank if unknown |
+| Last print | `YYYY-MM-DD` of the last job attempted, finished or not, linked to its frame when there is one: `[2026-12-04](projects/slug/prints/2026-12-04_job.jpg)` |
 | Problems with the last print | what went wrong on that job, once seen; blank = none seen |
 | Next, notes | what happens next, and anything the user said about it |
 
-## Update
+**`projects/<slug>/prints/`** for each project that has printed:
 
-1. Read `print-status.md`.
-2. Find the facts, cheapest first. Don't ask for what one of these answers:
-   - what the user just said in this session;
-   - `git log --oneline -10 -- projects/<slug>` and `git log -5 -- print-status.md`;
-   - `uv run shop ledger --last 10` (the printer's job history; it may be unreachable, that's fine);
-   - the project's `README.md`.
-3. Edit only the rows that changed, with the Edit tool. Change the `Updated` date in the header to today.
-4. Run the report (below) and show it.
-5. Commit `print-status.md` alone and push to `main` (`git push origin HEAD:main`). No asking.
+- `<YYYY-MM-DD>_<job>.jpg`: the final camera frame of each print, failed or finished.
+- `log.md`: one entry per print, newest first. The row in `print-status.md` shows only the last print; this keeps them all.
+
+```markdown
+# Print log: k2-nozzle-wiper
+
+## 2026-12-04, k2-nozzle-wiper_gauge-springs, ASA, 34 min, finished
+![final frame](2026-12-04_k2-nozzle-wiper_gauge-springs.jpg)
+- Two start-probe faults (`key22`) overnight before it ran.
+- Frame: the tall centre part rough and tangled at its top; strings off the left part.
+- User: "the B one barely moves" (2026-12-05)
+```
+
+## When to act
+
+- **A result said in passing.** In any session, the user says how a print went ("wiper springs feel way too stiff"). Update the row and the log in their words, then carry on with what you were doing.
+- **A print ends** (print-watch reports DONE or a fault). Keep the final frame (below), add the log entry, set Last print, and fill Problems from what the frame plainly shows. Ask the user nothing about it.
+- **A photo of a print.** Describe what it shows plainly (where, which layer, what kind of defect) into Problems and the log, marked as your reading: "frame shows …". Save the photo into `prints/` like a final frame.
+- **"Print status", "what's next", "lint".** Run the report.
+
+## Finding facts
+
+Cheapest first. Don't ask for what one of these answers:
+
+1. what the user said in this session;
+2. `git log --oneline -10 -- projects/<slug>` and `git log -5 -- print-status.md`;
+3. `uv run shop ledger --last 10`: the printer's job history; it may be unreachable, that's fine;
+4. the project's `README.md` and `prints/log.md`.
+
+## Keeping the final frame
+
+print-watch leaves frames in `~/.local/state/print-watch/<job>/layer-NNNN.jpg`, where `<job>` is the gcode's name without `.gcode`. The final frame is the highest layer number. If there are none, `uv run shop watch frame <last layer> <out.jpg>` grabs one after the job. Copy it to `projects/<slug>/prints/<date>_<job>.jpg`. A plate holding several projects puts the same frame in each project's `prints/`.
 
 ## Rules
 
-- **The user's words stay the user's words.** "close, probably fine" is never rewritten as "fits". Don't round a feel into a fact.
+- **The user's words stay the user's words.** "close, probably fine" is never rewritten as "fits". Quote and date them. Don't round a feel into a fact.
 - **Never mark printed, done or fixed on a guess.** No evidence, no change; say what's missing in one line.
-- A new problem replaces the old one only when the new print is the last print. Older history lives in git and the project README.
-- **Every project has a row**, except those on the **Indefinitely deferred** list, which is the ignore list. A project the lint calls "not listed" gets a row now, state `not yet set` unless the facts above give one. Moving a project onto or off the deferred list is the user's call.
+- **Your reading of a frame is marked as yours** ("frame shows …"), and never decides a fit or a state.
+- **Don't tell the user what to print or do next** unless the row's notes already say it. No "print the gauge first". The top 5 below is a suggestion list, not a plan.
+- **Repeat problems are named, not solved.** When the same problem shows on two or more prints (falling over near the same layer, stringing in one material), list it under "Repeats" in the report with the prints it came from. Don't draft a fix, a rule or a best practice; that's the user's own research.
+- **Every project has a row**, except those on the **Indefinitely deferred** list, which is the ignore list. A project the lint calls "not listed" gets a row now, state `not yet set` unless the facts give one. Moving a project onto or off the deferred list is the user's call.
 - Deferred projects are never named in the report or a reply unless the user asks about one by name.
-- Don't touch any other file.
+- Touch only `print-status.md` and `projects/*/prints/`.
+
+## Finish
+
+1. Edit only what changed. Set the `Updated` date in the header to today.
+2. Run the report and show it (below).
+3. Commit `print-status.md` and any `prints/` files and push to `main` (`git push origin HEAD:main`). No asking.
 
 ## Report
 
@@ -48,7 +84,17 @@ uv run python .claude/skills/print-status/report.py
 
 Paste its output into the chat as it comes (markdown renders). Then, below it:
 
-- for each lint line, fix it if the fix is mechanical (a bad date format, a broken link); otherwise list it;
-- one line naming what is next to print, from the rows in `next` / `printing`.
+- **Lint**: fix what is mechanical (a bad date, a broken link); list the rest.
+- **Repeats**: problems seen on two or more prints, each with its prints. Omit the heading if none.
+- **Top 5 to print next**: your pick, one line each, with the reason in a few words. Your criteria: weigh what the rows say (priority, `next`, waiting on a print), what is quick, and what shares a material or plate. Never list a deferred project.
+
+```
+Top 5 to print next
+1. photocell-flame-pod: "next, priority 1"; fit proven, finish reprint, one plate
+2. k2-plus-y: reprint with the new foot and brim, sliced, 1 h 38, ASA
+3. heater-fan-mount: gauges fit; the full print proves the assembly, ASA-CF
+4. onefinity-probe-holder: never printed, small
+5. k2-drag-chain-link: fit untested; a second link only if the first fits
+```
 
 Nothing else. No recap.

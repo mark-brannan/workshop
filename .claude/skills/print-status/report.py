@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -39,6 +40,17 @@ def bucket(state: str) -> str:
     return "other"
 
 
+def model_changed(project_dir: str) -> str:
+    """Date of the last commit to the project's own 3MFs (not out/printed/), or ''."""
+    out = ROOT / project_dir / "out"
+    files = [str(p.relative_to(ROOT)) for p in out.glob("*.3mf")] if out.is_dir() else []
+    if not files:
+        return ""
+    got = subprocess.run(["git", "log", "-1", "--format=%cs", "--", *files],
+                         cwd=ROOT, capture_output=True, text=True)
+    return got.stdout.strip()
+
+
 def lint(rows, deferred, today: dt.date) -> list[str]:
     out, listed = [], set()
     for cells in rows:
@@ -46,6 +58,7 @@ def lint(rows, deferred, today: dt.date) -> list[str]:
             out.append(f"row has {len(cells)} cells, want 5: {cells[0][:60]}")
             continue
         project, state, last, problems, _ = cells
+        last = LINK.sub(r"\1", last)  # a date may link to its frame
         for name, target in LINK.findall(project):
             if not (ROOT / target).exists():
                 out.append(f"{name}: link {target} does not exist")
@@ -61,6 +74,10 @@ def lint(rows, deferred, today: dt.date) -> list[str]:
                 out.append(f"{slug}: last print {last} is in the future")
             if "printing" in state.lower() and age > STALE_PRINTING_DAYS:
                 out.append(f"{slug}: 'printing' since {last}, {age} days; ask how it went")
+        if DATE.match(LINK.sub(r"\1", last)):
+            changed = model_changed(LINK.findall(project)[0][1] if LINK.findall(project) else "")
+            if changed and changed > LINK.sub(r"\1", last):
+                out.append(f"{slug}: 3MF changed {changed}, after the last print; reprint still due?")
         if not last and re.search(r"\bprinted\b|\bprinting\b", state.lower()):
             out.append(f"{slug}: state says printed but no last-print date")
     projects = ROOT / "projects"
