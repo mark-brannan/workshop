@@ -33,7 +33,7 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
 | Slot over the lip | slip; the screws clamp the back jaw to the wall's face, the slot's spare stays open on the chute side | 4.0, pen (owner, 2026-12-01): the comb's 4.0 slot is a slip fit over the wall and the 3.5 splays; dial calipers "a little over 3.5"; 7.0 was "too wide, by far", published 3.0 too narrow | too wide: nothing. Too narrow: a reprint, and the wall gauge says by how much |
-| Cartridge on the front jaw | slip: the dovetail is each wall's whole end edge (owner, 2026-12-03: "let the bevel be the whole thing, the whole edge"): the end set in 1.4 at the face the cartridge sits on and 2.9 at the far face, over the wall's whole thickness (front jaw 3.9, screw wall 3.8): the wall widest where the arm passes, so the arm necks to 1.2 there and cannot pull off the face; 0.2 clear on every face; a 1.6 web across the jaw's face ties the arms its whole height; a 2.5 seat across the jaw's foot, on the mount, is the one stop | pencil, the agent's (2026-12-03) | too tight: sand the arms' slanted faces; too loose: it rattles and drops, a reprint of the cartridge alone. The jaw beside the self-tapped pills is 0.7 at the slot face |
+| Spring cartridge on the front jaw | slip along a 45° rail on the seat across the jaw's foot (owner, 2026-12-04: the flat spring is the winner); its back 0.2 off the jaw's chute face; it slides on from the X 20 end. No end stop yet (owner's call): the chute's forward wall stops the X 0 end at 0.2 | rail clearance 0.2, pencil | tight: sand the rail's lean; loose: it rattles, a reprint of the spring alone |
 | Mount screws | vertical pills, 3.8 across, countersunk; axes from 4.0 to 11.5 below the slot's closed end (7.5 of travel); a millimetre scale between them on the head face, grooves at 4 to 11, wider at 5 and 10. The front jaw's self-tapped 2.8 pills are kept for a chute without inserts | 10 apart (stock slots ~10.05, owner); holes guessed 6.1 ± 0.7 below the edge, 7.0 ± 0.9 below the slot's closed end with the tube on the nozzle | the travel covers 3 below the guess and 4.5 above |
 | Tube between its ears | held by an M2 in the bore at each end | 16.0 bay, 2.05 holes, as published | loose: one M2 x 20 right through |
 | Tube height | sprung against the nozzle, set by touch | top 5.0 resting on the lip (`nozzle_z` 4.5 + `tube_press` 0.5), the published 1.2 raised 3.8; 6.0 more up the screws' pills | the travel and the spring take it |
@@ -322,13 +322,17 @@ and a PTFE-tube wiper made for the K2 Plus that mounts on the chute without the 
 
 - Spring test plate (owner, 2026-12-03: both on one plate), `part-gauge-springs.scad`: two spring cartridges that slide along the lip onto one rail, and the mount between the jaw's ends carrying it. The rail is a ridge on a deeper seat, leaning 45° toward the jaw, undercut on that side only: the cartridge's lip sits under the lean, its back against the jaw's face. A dovetail undercut both ways starts a lip in mid-air on the mount or on A. Every part prints bare. A: a flat S in the tube's plane, printed on its back, both ears standing up from it; the tube on an M2 at each end. B: the early curve (one 0.9 leaf, one R6 bend) on its end; the tube in a trough the whole length, 60° each side of the bottom at the middle, rising on a parabola whose slope runs from flat to 45° (owner) to a clip that wraps 115° over the last 3 at the top end; the bed end a full ring 3 long, closed by a 1.0 wall with an M2 hole (screw optional), so it cannot pop out (owner); the tube 19 long; B has a one-layer brim outside its foot's hull. The crown is clear of both between the ears. 5.73 g ASA, 46 min. Rail clearance 0.2, the clip's snap 0.28 on a 4.0 tube, the S's stiffness: pencil.
 
+- The flat spring in the main build (owner, 2026-12-04: the curved spring B failed in print; the flat style "is the winner", "very, very springy though (maybe too springy) but we can play with that at another time"). The mount carries the rail; the front jaw's end notches are gone, so the jaw beside the self-tapped pills is whole again. The spring prints on its back, ears up, no fins, no brim: 1.16 cm3. The mount 3.72 cm3. The W cartridge's notes below are history.
+- Open (owner, 2026-12-04): the flat spring gives down and away from the chute plate, but its back sits 0.2 off the jaw's face, so a push toward the plate has no give except down the tube's round crown.
+
 ## Supports
 
 Only the spring cartridge's ear fin is left; the wiper's three fins and the tilted pose they held up went with the split (owner, 2026-12-03). Their numbers are in git history, the commit before the brush cartridge.
 
 ## Files
 
-- `out/k2-nozzle-wiper_scad.3mf`: four objects: `nozzle-wiper`, `brush-cartridge`, `spring-cartridge`, `fin-ear`.
+- `out/k2-nozzle-wiper_scad.3mf`: three objects: `nozzle-wiper`, `brush-cartridge`, `spring-cartridge` (the flat spring, on its back).
+- `out/k2-nozzle-wiper_spring.3mf`: the flat spring alone, from `part-spring.scad`.
 - `out/k2-nozzle-wiper_gauge-dovetail.3mf`: `dovetail-socket` and `dovetail-key`, the one dovetail both cartridges ride on. Prints first.
 - `out/k2-nozzle-wiper_gauge-wall.3mf`: the wall gauge alone, from `part-gauge-wall.scad` (owner, 2026-12-01: its own model, off the main part's views).
 

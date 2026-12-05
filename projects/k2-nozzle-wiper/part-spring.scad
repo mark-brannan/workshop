@@ -1,7 +1,5 @@
-// The spring cartridge alone, on its end as it prints: its ear fin, three fins under the X 20 arm's slanted face, and a brim on
-// the foot's outer edges only. The fins stand on the part, not the bed, so they go in one object with it (Orca refuses an object
-// with an empty first layer); they touch only at their ribs. Snap the fins out and peel the brim before it goes on.
-// parts: brim-spring, spring-cartridge
+// The flat spring cartridge alone, on its back as it prints, both ears standing up. No fins, no brim.
+// parts: spring-cartridge
 use <model.scad>
-rotate([0, -90, 0]) { cartridge(); ear_fin(); arm_fins(); }
-spring_brim();
+$fn = 96;   // as model.scad: `use` does not carry its top-level settings
+translate([-45, -25, 0]) spring_a_print();

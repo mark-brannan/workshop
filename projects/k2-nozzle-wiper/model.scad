@@ -2,8 +2,8 @@
 // with its spring and tube holder as published, the slot over the lip widened, and a brass brush channel behind the back jaw.
 // The published mesh is two shells: ref_spring.stl (spring, tube ears, the front jaw's chute half) and ref_mount.stl (the rest).
 // Installed: X along the lip and the tube, toward the back of the chamber; +Y the chute side; Z up, Z 0 the slot's closed end.
-// Printed tilted 45° about X: the cradle's open end on the bed, the chute end up (owner, 2026-12-02).
-// parts: brush-cartridge, spring-cartridge, fin-ear, nozzle-wiper
+// Printed as installed, feet on the bed; the flat spring on its back, its ears standing up.
+// parts: brush-cartridge, nozzle-wiper, spring-cartridge
 /* [Nozzle] */
 nozzle_z = 4.5;      // the nozzle tip above the lip's top at the lowest setting, the part resting on the lip. Pencil: the photo read of 2026-12-01 at the wipe spot puts it at 6.0 (stock comb teeth tips 6.4, boot underside 7.7); the part slides up to it
 tube_press = 0.5;    // tube top = nozzle_z + tube_press: the spring takes it
@@ -37,8 +37,7 @@ cradle_wall_t = 2.0; // the cradle's long walls, outside the head's slot (owner,
 tips_over_tube = 2.0;   // bristle tips above the tube's top: at least 2 (owner)
 /* [Print] */
 // Every part prints as installed, its foot on the bed: the mount on the jaws' feet, the deck a 4.0 bridge over the slot; the
-// brush cartridge on its floor (owner, 2026-12-03: "model it and just try it"). The spring cartridge on its end, as before.
-breakaway_fins = "on";   // [on, off, only] the spring cartridge's ear fin: shop build exports it apart, a body of its own touching only at its ribs
+// brush cartridge on its floor (owner, 2026-12-03: "model it and just try it"). The flat spring (spring_a) on its back.
 fin_t = 1.0;         // two lines
 fin_gap = 0.2;       // up the print, a fin's top to the underside: one layer (ASA; PETG 0.3)
 fin_top = [0.6, 1.5];    // a fin narrows to 0.6 over its last 1.5
@@ -321,8 +320,8 @@ module edge_rounds() {
     round_x(deck_y1, deck_top, xf - 1, ref_len + 1, -1, -1);
     round_y(ref_len, deck_top, back_y - 1, deck_y1 + 1, -1, -1);     // its top edge at the X 20 end
 }
-module wiper(joint = "dovetail") union() {   // joint "rail": no seat and no end notches on the front jaw; a 45° rail along its chute face
-    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); if (joint != "rail") seat(); else { translate([0, 0, box_z0]) cube([ref_len, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); if (joint != "rail") dt_notches(); dt_back_notches(); below_seat(); edge_rounds(); }
+module wiper(joint = "rail") union() {   // "rail": a 45° rail along the front jaw's chute face for the flat spring; "dovetail": the W cartridge's end notches and seat
+    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); if (joint != "rail") seat(); else { translate([-0.01, 0, box_z0]) cube([ref_len + 0.02, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); keeper_pocket(); installed() screw_slots(); ticks(); if (joint != "rail") dt_notches(); dt_back_notches(); below_seat(); edge_rounds(); }
     if (with_mound) difference() { mound(); if (joint != "rail") dt_notches(); dt_back_notches(); }     // after the deck's trim: it stands over the deck; the arm's notch through it
 }
 
@@ -371,21 +370,22 @@ module dovetail_gauge() {
 // The spring's test print: the whole spring cartridge as it prints, its ear fin, and the mount between the jaw's ends, which hooks
 // over the chute wall, to slide it onto. part-gauge-spring.scad.
 module spring_gauge() {
-    translate([0, 0, -box_z0]) intersection() { wiper(); translate([0, back_y - 1, box_z0 - 1]) cube([ref_len, 20, 30]); }   // the mount between the jaw's ends: both jaws, the slot over the wall, the deck, the seat
+    translate([0, 0, -box_z0]) intersection() { wiper("dovetail"); translate([0, back_y - 1, box_z0 - 1]) cube([ref_len, 20, 30]); }   // the mount between the jaw's ends: both jaws, the slot over the wall, the deck, the seat
     translate([50, -30, 0]) rotate([0, -90, 0]) { cartridge(); ear_fin(); }
 }
-// Print pose: the mount and the brush cartridge as installed, feet on the bed; the spring cartridge on its end beside them.
-if (part == "assembly") { color("#b9a8e0") wiper(); color("#e0a050") cartridge(); color("#7ec8a0") brush_cartridge(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
+// Print pose: the mount and the brush cartridge as installed, feet on the bed; the flat spring on its back behind them.
+module spring_a_print() translate([45, 25, -blk[0]]) rotate([90, 0, 0]) spring_a();   // a turn: its back (installed Y blk[0]) on the bed
+if (part == "assembly") { color("#b9a8e0") wiper(); color("#e0a050") spring_a(); color("#7ec8a0") brush_cartridge(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
 else if (part == "chute") chute_standin();
 else if (part == "wiper") wiper();
-else if (part == "cartridge") cartridge();
+else if (part == "cartridge") spring_a();
 else if (part == "brush_cartridge") brush_cartridge();
 else if (part == "dovetail_gauge") dovetail_gauge();
 else if (part == "tube") tube_standin();
 else if (part == "brush") brush_seated();
 else if (part == "print") {
-    if (breakaway_fins != "only") { translate([0, 0, -box_z0]) { wiper(); translate([0, -6, 0]) brush_cartridge(); } translate([50, -30, 0]) rotate([0, -90, 0]) cartridge(); }
-    if (breakaway_fins != "off") translate([50, -30, 0]) rotate([0, -90, 0]) ear_fin();
+    translate([0, 0, -box_z0]) { wiper(); translate([0, -6, 0]) brush_cartridge(); }
+    spring_a_print();
 }
 // the cartridge on its end, the X 0 end on the bed: the spring's whole section in every layer
 // Dovetail comparison gauge: one socket wall and one key band per variant, the profile flat on the bed. [label, set-in at the

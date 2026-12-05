@@ -36,8 +36,8 @@ BRUSH_INSTALLED = "brush_installed.stl"
 LIFT = 16.0   # the print pose: every part as installed, the jaws' feet (installed Z -16) on the bed
 
 
-def printed_wiper_of(path):   # the mount as it stands on the plate: the only body reaching past installed Y 0
-    return max(trimesh.load(path).split(), key=lambda b: b.bounds[1][1])
+def printed_wiper_of(path):   # the mount as it stands on the plate: of the bodies left of the spring, the one reaching furthest back
+    return max((b for b in trimesh.load(path).split() if b.centroid[0] < 43), key=lambda b: b.bounds[1][1])
 
 
 def printed_brush_of(path):   # the brush cartridge on the plate, 6 toward you of where it is used
@@ -53,7 +53,7 @@ def wiper_of(path, name=AS_INSTALLED):
     return m
 
 
-def cartridge_of(path):   # on its end, beside the wiper: print x past 43
+def cartridge_of(path):   # the flat spring on its back, behind the wiper: print x past 43
     return next(b for b in trimesh.load(path).split() if b.centroid[0] > 43)
 
 
@@ -64,10 +64,20 @@ def gauge_built(tmp_path_factory):   # the wall gauge is its own print: part-gau
     return build_scad(d / "part-gauge-wall.scad", d, "gauge-wall", render=False, threemf=True)
 
 
-def assembled(path):   # the cartridge turned from its print pose into the wiper's, on its pins: (59 - x, y + 31.3, 20 - z)
+SPRING_PRINT = "translate([45, 25, -4.1]) rotate([90, 0, 0])"   # spring_a_print(): installed to the plate
+SPRING_SEATED = "translate([0, 0, 16]) rotate([-90, 0, 0]) translate([-45, -25, 4.1])"   # the plate to the mount's print pose
+
+
+def spring_installed(path):   # the flat spring turned from its print pose to installed: (px - 45, pz + 4.1, 25 - py)
     c = cartridge_of(path).copy()
-    c.vertices = np.column_stack([59 - c.vertices[:, 0], c.vertices[:, 1] + 31.3, 20 - c.vertices[:, 2]])
-    # a half-turn about Y: a turn, never a mirror, so the mesh keeps its handedness
+    c.vertices = np.column_stack([c.vertices[:, 0] - 45, c.vertices[:, 2] + 4.1, 25 - c.vertices[:, 1]])
+    return c
+
+
+def assembled(path):   # the spring, installed, in the wiper's stood-on-end frame: (Z + 9, Y + 1.3, 20 - X)
+    c = spring_installed(path)
+    c.vertices = np.column_stack([c.vertices[:, 2] + 9, c.vertices[:, 1] + 1.3, 20 - c.vertices[:, 0]])
+    # turns only, never a mirror, so the mesh keeps its handedness
     return trimesh.util.concatenate([wiper_of(path), c])
 
 
@@ -93,15 +103,15 @@ def test_each_part_prints_as_installed(built, printed, name, dy):
 def test_one_closed_body_standing_on_its_end(built):
     m = wiper_of(built["stl"])
     whole = trimesh.load(built["stl"])
-    assert whole.is_watertight and len(whole.split()) == 4   # the mount, the brush cartridge, the spring cartridge and its ear fin; the gauges print on their own
+    assert whole.is_watertight and len(whole.split()) == 3   # the mount, the brush cartridge, the flat spring; the gauges print on their own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [20.4, 14.41, 27.5], atol=0.1)   # 20.4: the jaws' feet (installed Z -16) to the mound's crown (4.4); 14.41: the screw wall's face (Y -7.81) to the seat's chute edge (6.6); 27.5: the screw wall from X -6 to 21.5
+    assert np.allclose(m.extents, [20.4, 19.21, 27.5], atol=0.1)   # 20.4: the jaws' feet (installed Z -16) to the mound's crown (4.4); 19.21: the screw wall's face (Y -7.81) to the rail seat's chute edge (11.4); 27.5: the screw wall from X -6 to 21.5
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
-    assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the cartridge's ear discs, 1.4 over the tube's top
+    assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the spring's ear discs, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
-    assert 3020 < m.volume < 3220  # mm3: the mount alone (3119, both walls' ends bevelled as the dovetails, the seat across the front jaw's foot); the cradle is the brush cartridge's, the spring and ears the spring cartridge's; the one-piece part was 7382
-    assert 2300 < cartridge_of(built["stl"]).volume < 2500   # the cartridge: spring, ears, front wall, web, arms wrapping the jaw's whole ends
+    assert 3620 < m.volume < 3820  # mm3: the mount alone (3716 with the rail and its seat, no end notches); the one-piece part was 7382
+    assert 1100 < cartridge_of(built["stl"]).volume < 1220   # the flat spring: rail block, S, ears (1159)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -118,23 +128,6 @@ def test_the_upper_tube_ear_prints_bare(built):
     bay = box(10.6, 8.0, 14.0, 15.6)
     assert all(section(m, z).intersection(bay).area > 15 for z in (1.0, 19.0))   # an ear at each end, 2.0 thick
     assert all(section(m, z).intersection(bay).area == pytest.approx(0, abs=0.01) for z in (2.2, 6.0, 10.0, 14.0, 17.8))
-
-
-def test_the_spring_and_tube_holder_are_the_published_ones(built):
-    ref = trimesh.load(HERE / "ref_spring.stl")
-    r = ref.vertices[ref.vertices[:, 2] > 4.2 + 0.4]
-    # every vertex past the front jaw's chute face, turned back into the published frame, is a published vertex
-    m = assembled(built["stl"])
-    v = m.vertices[(m.vertices[:, 1] > 7.02 + 0.05) & (m.vertices[:, 0] > -0.99)]   # past the web's face (installed Y 5.72), above installed Z -10
-    back = unlift(v)
-    back = back[~in_recess(back) & ~((back[:, 0] > 2.4) & (back[:, 0] < 17.6)) & (back[:, 1] < CAP - 0.01)]   # the ears are full discs; the spring's middle is its end section drawn through; the cap is new
-    assert len(np.unique(back.round(3), axis=0)) > 700   # 760: the plate's region below installed Z -10 left out; the ears, the drawn-through middle and the capped tops taken out
-    assert all(np.abs(r - p).sum(axis=1).min() < 0.01 for p in back)
-    # wiper and cartridge together: the published spring and holder are still all there, above the plate's step
-    back = unlift(m.vertices)
-    r = r[~in_recess(r) & ~((r[:, 0] > 2.4) & (r[:, 0] < 17.6)) & (r[:, 1] < CAP) & (r[:, 1] > -10 + 24 - RISE + 0.01) & ~(r[:, 2] < 5.85)]   # nor what the web covers   # above the cap is gone by design
-    found = [np.abs(back - p).sum(axis=1).min() < 0.01 for p in r]
-    assert all(found)
 
 
 RISE = 3.8   # the spring, ears and tube, raised: tube top 5.0 (nozzle_z 4.5 + tube_press 0.5) less the published 1.2
@@ -236,10 +229,10 @@ def test_the_wall_gauge_is_a_comb_of_ten_slots(gauge_built):
     assert np.allclose(np.diff(ys)[1::2], [3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5], atol=0.02)
 
 
-def test_3mf_holds_four_named_objects(built):
+def test_3mf_holds_three_named_objects(built):
     model = zipfile.ZipFile(built["3mf"]).read("3D/3dmodel.model").decode()
-    assert model.count("<object ") == 4   # each a body of its own
-    assert all(f'name="{n}"' in model for n in ("nozzle-wiper", "brush-cartridge", "spring-cartridge", "fin-ear"))
+    assert model.count("<object ") == 3   # each a body of its own
+    assert all(f'name="{n}"' in model for n in ("nozzle-wiper", "brush-cartridge", "spring-cartridge"))
     assert 'name="wall-gauge"' not in model
 
 
@@ -277,14 +270,8 @@ def test_the_countersink_runs_the_pills_length(built, z):
         assert solid_at(m, MID + s * (TRAVEL / 2 + 3.0), -4.5, z)       # past its depth, the jaw
 
 
-def test_the_raised_spring_grows_from_the_front_jaws_chute_face_and_hangs_clear_below(built):
-    # print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X
-    b = assembled(built["stl"])
-    for z in (1.0, 10.0, 19.0):
-        # the W's root, raised 3.8 (published -17.4 to -11 at the face, now -13.6 to -7.2, its fillet -8.6 at 0.2 out), one solid with the jaw across the face
-        assert all(solid_at(b, x, 4.3 + 1.3, z) for x in (-3.8, -3.0, -1.2))   # 0.4 past the face, in the cartridge's front wall and web
-        assert not solid_at(b, -5.0, 7.0 + 1.3, z)   # under the W past the plate (installed Y 6.4): air, so nothing stops its travel
-    # the tap pills stop 0.9 short of the chute face: the root stands on whole jaw there
+def test_the_tap_pills_stop_short_of_the_front_jaws_chute_face(built):
+    b = wiper_of(built["stl"])
     for z in (5.0, 15.0):
         assert solid_at(b, MID, 3.45 + 1.3, z) and not solid_at(b, MID, 2.6 + 1.3, z)
 
@@ -331,49 +318,20 @@ def test_an_m3_at_each_insert_passes_its_pill_with_the_part_resting_on_the_floor
         assert not solid_at(m, iz + 9, iy + 1.3, 20 - ix)
 
 
-# The spring cartridge wraps the front jaw (owner, 2026-12-03): an arm at each end in a dovetail notch, the jaw set in 1.4 at its chute
-# face (installed Y 3.9) and 2.9 at the slot face, 0.2 slip; a web across the face; its rim on a seat across the jaw's foot (installed
-# Z -16 to -13.5). Print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X.
-def test_the_cartridge_wraps_the_front_jaw_on_two_dovetails_and_a_seat(built):
-    w, c = wiper_of(built["stl"]), cartridge_of(built["stl"])
-    assert c.is_watertight and c.bounds[0][2] == pytest.approx(0, abs=1e-6) and c.extents[2] == pytest.approx(20.0, abs=0.01)
-    c = c.copy()
-    c.vertices = np.column_stack([59 - c.vertices[:, 0], c.vertices[:, 1] + 31.3, 20 - c.vertices[:, 2]])
-    for z in (19.5, 18.5, 10.0, 1.5, 0.5):   # through each arm, the middle, and the ears: nothing overlaps
-        assert section(w, z).intersection(section(c, z)).area < 0.01
-    P = lambda X, Y, Z: (Z + 9, Y + 1.3, 20 - X)
-    for x, s in ((0, 1), (20, -1)):   # at each end, installed Z -12.5: the jaw widest at its chute face, the arm necked there
-        X = lambda d: x + s * d
-        assert solid_at(w, *P(X(2.0), 3.7, -12.5)) and not solid_at(c, *P(X(2.0), 3.7, -12.5))   # the jaw at the chute face
-        assert solid_at(c, *P(X(0.6), 3.7, -12.5)) and not solid_at(w, *P(X(0.6), 3.7, -12.5))   # the arm's neck beside it
-        assert solid_at(c, *P(X(2.0), 0.5, -12.5)) and not solid_at(w, *P(X(2.0), 0.5, -12.5))   # the arm behind the neck, wider
-        assert solid_at(w, *P(X(3.2), 0.5, -12.5))   # the jaw beside it
-        assert solid_at(c, *P(X(0.6), 3.7, 2.8))     # the arm the jaw's whole height
-    assert solid_at(w, *P(10.0, 5.5, -14.5)) and not solid_at(c, *P(10.0, 5.5, -14.5))   # the seat, under the front wall
-    assert solid_at(c, *P(10.0, 5.5, -13.0)) and solid_at(c, *P(10.0, 5.0, 2.8))   # the front wall on it, and the web up to the deck's top
-    assert not solid_at(w, *P(10.0, 3.0, -16.5))   # nothing of the wiper below its foot
-
-
-@pytest.mark.parametrize("pull", [1.0, 2.0])
-def test_the_spring_cartridge_cannot_pull_off_the_jaws_face(built, pull):
-    # the bevel's direction, flipped by three agents: moved straight off the face (+Y), each arm runs into the jaw behind its neck
-    w, c = wiper_of(built["stl"]), cartridge_of(built["stl"])
-    c = c.copy()
-    c.vertices = np.column_stack([59 - c.vertices[:, 0], c.vertices[:, 1] + 31.3 + pull, 20 - c.vertices[:, 2]])
-    for z in (18.0, 2.0):   # through each arm behind its neck and the jaw beside it, installed X 2.0 and 18.0 (0.2 slip is 0.56 along Y)
-        assert section(w, z).intersection(section(c, z)).area > 0.1
-
-
-def test_the_ear_fin_is_a_two_line_stub_between_the_ears_touching_only_at_its_ribs(built):
-    ear = [b for b in trimesh.load(built["stl"]).split() if b.bounds[0][2] > 1.0]
-    assert len(ear) == 1
-    f = ear[0]
-    assert f.is_watertight and f.bounds[0][2] == pytest.approx(1.98 + 0.2, abs=0.01) and f.bounds[1][2] == pytest.approx(18.02, abs=0.01)
-    assert 40 < f.volume < 50   # mm3: a 1.0 x 3.0 stub, its top narrowed to 0.6
-    top = f.section(plane_origin=[0, 0, 17.95], plane_normal=[0, 0, 1]).to_planar()[0]
-    assert len(top.polygons_closed) == 3   # three ribs reach the upper ear; nothing else does
-
-
+# The flat spring on the main mount's 45° rail, printed meshes in the pose used: it seats clear, cannot come off the jaw's face or
+# lift off the rail, and the tube's crown stands clear between its ears. The set is uniform along X, so its mirror seats too; the
+# ears and the tube's bay mirror onto themselves, so nothing that engages differs.
+def test_the_flat_spring_seats_on_the_mounts_rail_one_way_round(built, tmp_path):
+    w, c = printed_wiper_of(built["stl"]), cartridge_of(built["stl"])
+    assert c.is_watertight and c.bounds[0][2] == pytest.approx(0, abs=1e-6)   # on its back
+    assert seated_overlap(tmp_path, w, c, SPRING_SEATED) == pytest.approx(0, abs=0.01)
+    assert seated_overlap(tmp_path, w, c, "translate([0, 1, 0]) " + SPRING_SEATED) > 0.5   # pulled off the face
+    assert seated_overlap(tmp_path, w, c, "translate([0, 0, 0.5]) " + SPRING_SEATED) > 0.5   # lifted under the ridge
+    assert seated_overlap(tmp_path, w, c, "translate([20, 0, 0]) " + SPRING_SEATED, mirror="[1, 0, 0]") == pytest.approx(0, abs=0.01)
+    s = assembled(built["stl"])   # print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X
+    for z in (1.0, 19.0):   # an ear at each end round the M2 axis (installed Y 10.81, Z 3.05)
+        assert solid_at(s, 3.05 + 9, 10.81 + 2.6 + 1.3, z) and not solid_at(s, 3.05 + 9, 10.81 + 1.3, z)
+    assert not any(solid_at(s, 3.05 + dz + 9, 10.81 + 1.3, z) for z in (5.0, 10.0, 15.0) for dz in (2.1, 3.0))   # over the tube's crown: air
 
 
 # The brush cartridge on the screw wall: two dovetails, the same section as the spring cartridge's, at the wall's two ends. The
@@ -411,19 +369,13 @@ def test_one_gauge_for_both_cartridges(tmp_path):
     assert seated_overlap(tmp_path, jaw, band, "translate([0, -11, 2.5])") > 0.1   # pulled 1.0 off the jaw's face, each arm runs into the jaw
 
 
-def test_the_spring_print_props_its_top_arm_and_keeps_the_brim_out_of_the_w(tmp_path):
+def test_the_spring_prints_alone_on_its_back(built, tmp_path):
     for f in ("model.scad", "ref_mount.stl", "ref_spring.stl", "part-spring.scad"):
         (tmp_path / f).write_bytes((HERE / f).read_bytes())
     paths = build_scad(tmp_path / "part-spring.scad", tmp_path, "spring", render=False, threemf=True)
-    brim, part = sorted(trimesh.load(paths["stl"]).split(), key=lambda b: b.volume)
-    assert brim.is_watertight and part.is_watertight
-    assert brim.bounds[1][2] == pytest.approx(0.2, abs=0.01)   # one layer
-    assert 2500 < part.volume < 2750   # the cartridge (2300 to 2500), its ear fin and three arm fins
-    # no brim inside the foot's hull: none in the W's slots
-    from shapely.geometry import MultiPoint, Point
-    foot = part.vertices[part.vertices[:, 2] < 0.01][:, :2]
-    hull = MultiPoint(foot).convex_hull.buffer(-0.05)   # the brim's inner edge lies on the hull
-    assert not any(hull.contains(Point(*v[:2])) for v in brim.vertices)
+    bodies = trimesh.load(paths["stl"]).split()
+    assert len(bodies) == 1 and bodies[0].is_watertight and bodies[0].bounds[0][2] == pytest.approx(0, abs=1e-6)
+    assert bodies[0].volume == pytest.approx(cartridge_of(built["stl"]).volume, rel=1e-4)   # the same part as on the main plate
 
 
 def test_four_dovetails_seat_and_hold(tmp_path):
