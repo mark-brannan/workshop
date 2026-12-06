@@ -395,14 +395,14 @@ def test_exact_gcode_name_resolves_without_listing_the_folder(monkeypatch):
     assert len(calls) == 1 and "metadata" in calls[0] and "files/list" not in calls[0]
 
 
-def test_preflight_defaults_the_plate_to_epoxy_for_asa(monkeypatch, capsys):
+def test_defaults_assume_the_printer_is_set_up_for_asa():
     import argparse
 
     import shop.printwatch as pw
 
-    monkeypatch.setattr(pw, "read_job", lambda f: ASA)
-    a = argparse.Namespace(file="x.gcode", plate=None, vents=None, cfs=False, fix=False)
-    assert pw.preflight(a) == 1 and "--vents" in capsys.readouterr().out and a.plate is None
+    a = argparse.Namespace(plate=None, vents=None)
+    pw.defaults(a, ASA)
+    assert (a.plate, a.vents) == ("epoxy", "closed")
 
 
 def test_spool_job_keeps_runout_sensor_on():
@@ -481,14 +481,15 @@ def test_a_pulled_andon_cord_refuses_start_and_soak(tmp_path, monkeypatch, capsy
 
 
 @pytest.mark.parametrize(("state", "confirmed", "unattended", "passes"), [
-    ("NOT CLEAR", True, False, False),  # never, whatever the user said
+    ("NOT CLEAR", True, False, True),  # the user saw the frame and said clear: their word starts it
+    ("NOT CLEAR", False, False, False),  # evidence against: ask first
     ("NOT CLEAR", False, True, False),
-    ("CLEAR", False, False, False),  # the camera alone does not start a job: the user sees the frame and confirms
+    ("CLEAR", False, False, True),  # assumed set up: no question (owner, 2026-12-05)
     ("CLEAR", True, False, True),
-    ("UNSURE", True, False, True),  # the user saw what the camera could not settle
-    ("UNSURE", False, False, False),
-    ("CLEAR", False, True, True),  # a restart before layer 1, the start already confirmed
-    ("UNSURE", False, True, False),  # unattended, only a plain CLEAR
+    ("UNSURE", True, False, True),
+    ("UNSURE", False, False, True),  # unsure is not evidence against
+    ("CLEAR", False, True, True),  # a restart before layer 1
+    ("UNSURE", False, True, True),
 ])
 def test_the_bed_gate(monkeypatch, capsys, state, confirmed, unattended, passes):
     from shop import printwatch as pw
@@ -513,7 +514,7 @@ def test_start_on_a_full_bed_touches_nothing(monkeypatch):
     monkeypatch.setattr(pw, "preflight", never)
     monkeypatch.setattr(pw, "api", never)
     monkeypatch.setattr(pw, "gcode", never)
-    a = __import__("argparse").Namespace(file="box.gcode", plate="epoxy", vents="open", cfs=False, fix=False, bed_confirmed=True)
+    a = __import__("argparse").Namespace(file="box.gcode", plate="epoxy", vents="open", cfs=False, fix=False, bed_confirmed=False)
     assert pw.start(a) == 1
 
 

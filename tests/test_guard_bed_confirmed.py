@@ -92,9 +92,8 @@ def test_look_without_verdict_does_not_count(tmp_path):
     assert run(START, t).returncode == 2
 
 
-def test_not_clear_blocks(tmp_path):
-    r = run(START, T().look("NOT CLEAR: a part front-left").ask("Yes, clear").write(tmp_path))
-    assert r.returncode == 2 and "NOT CLEAR" in r.stderr
+def test_not_clear_then_yes_allows(tmp_path):
+    assert run(START, T().look("NOT CLEAR: a part front-left").ask("Yes, clear").write(tmp_path)).returncode == 0
 
 
 def test_no_question_blocks(tmp_path):
@@ -119,9 +118,9 @@ def test_question_before_look_blocks(tmp_path):
     assert run(START, T().ask("Yes, clear").look().write(tmp_path)).returncode == 2
 
 
-def test_not_clear_after_confirmation_blocks(tmp_path):
+def test_not_clear_after_confirmation_needs_a_fresh_yes(tmp_path):
     r = run(START, T().look().ask("Yes, clear").look("NOT CLEAR: a scraper on the bed").write(tmp_path))
-    assert r.returncode == 2 and "NOT CLEAR" in r.stderr
+    assert r.returncode == 2 and "AskUserQuestion" in r.stderr
 
 
 def test_fresh_look_needs_fresh_yes(tmp_path):
