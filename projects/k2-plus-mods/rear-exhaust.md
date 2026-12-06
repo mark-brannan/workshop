@@ -206,3 +206,27 @@ Mesh frame: x across, y toward the chute, z through the body (z -2 is probably t
 
 A new plenum or chute here is drawn from calipers, not remixed: this repo is public, 1555867 forbids
 derivatives and 1503481 has no editable source.
+
+## Screw points on the back panel (2026-12-06)
+
+Asked (owner, 2026-12-06): look again for points a screw could take on the back, beyond the magnets and the two chute
+screws; the old Exhaust Manager had a screw at the centre of each round vent, which needed the back off or a fastener
+on the other side ("if I recall correctly").
+
+Read from 1503481's meshes (agent; picture `out/rear-exhaust-1503481-centre-boss.png`): the screw main body has an
+11.2 boss at each port centre with a blind 4.1 hole, 8 deep, open toward the panel: an M3 heat-insert seat (a guess),
+so the screw came from inside the printer through the panel. The magnet main body keeps the boss but closes that hole
+and adds a pin about 2.7 across and 3 long toward the panel at each centre: it only locates. Its twelve 6 x 2 magnets
+sit round the rim, with the two chute screws.
+
+Read from other makers' pages (agent, by a research sub-agent; pages and photos not seen by the owner):
+
+| Point | What is there | Used by | Source |
+|---|---|---|---|
+| Centre of each round grille | a small hole punched in the steel panel; the grille is the panel's own perforations, a plastic fan housing behind; size unread | 1232105: 2.5 x 15 wood screws from inside, back off. 1117526: 4 x 15 self-tapper from outside, through an access hole in its duct | [1232105](https://www.printables.com/model/1232105), [1117526](https://www.printables.com/model/1117526) |
+| The grille's own perforations | small holes in the panel | 1193116: M2 x 6 through them into 1.5 holes tapped in the printed part | [1193116](https://www.printables.com/model/1193116) |
+| Back-panel perimeter screws | about 12 to 14 (a count from one photo); H2.0 and H2.5 keys take the panel off; two at the top are M3, shared by a bracket with 22 long M3 | 1232105 (top two), 1107705 and 1144308 (bottom left and bottom middle) | [Creality wiki](https://wiki.creality.com/en/k2-flagship-series/k2-plus/replace-mainboard), [1144308](https://www.printables.com/model/1144308), [1107705](https://www.printables.com/model/1107705) |
+| Chute screws | two, beside the chute hole | most chute mods | as above |
+| Rear fans' own screws | 80 mm fans in plastic housings behind the panel | none: not reachable from outside | 1193116 photos |
+
+Still unread: the centre hole's size, and what a screw from outside bites behind it (the fan housing, by the photos).
