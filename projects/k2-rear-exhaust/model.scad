@@ -46,6 +46,13 @@ mag_d = 8.2;
 mag_h = 3.2;
 mag_boss = 13;
 
+/* [Port-centre posts, mm: pencil] */
+post_d = 24;       // a solid post at each port centre, face to panel, in the fan hub's shadow
+post_gap = 0.3;    // the post stops short of the panel: the rim stays the one clamp surface
+pin_d = [2.7, 2.4]; // a pin into the hole at the grille's centre (base, tip): 1503481's magnet body uses about 2.7;
+pin_h = 3;         // the hole's size is unread. It only locates; a pin too fat is trimmed with a knife
+post_mag = 6.7;    // the post's magnet sits this far out from the pin, away from the chute
+
 /* [Hidden] */
 $fn = 96;
 e = 0.01;
@@ -91,15 +98,21 @@ module walls2d() difference() {
     }
     void2d();
 }
+module posts() for (s = [-1, 1]) translate([s * port_x, 0, 0]) {          // port-centre posts, each with its pin
+    translate([0, 0, post_gap]) cylinder(d = post_d, h = D - post_gap - e);
+    translate([0, 0, -pin_h]) cylinder(d1 = pin_d[1], d2 = pin_d[0], h = pin_h + post_gap + e);
+}
 
 module shell() color(SAND) difference() {
     union() {
         linear_extrude(D) walls2d();
         translate([0, 0, D - W]) linear_extrude(W) footprint2d();
+        posts();
     }
     translate([cx - throat/2 - groove, y_door - slot_t, -1]) cube([throat + 2 * groove, slot_t, D + 2]);   // door slot and grooves
     for (p = ear) translate([p[0], p[1], -1]) cylinder(d = screw_d, h = D + 2);
     for (p = MAGS) translate([p[0], p[1], -e]) cylinder(d = mag_d, h = mag_h);
+    for (s = [-1, 1]) translate([s * (port_x + post_mag), 0, post_gap - e]) cylinder(d = mag_d, h = mag_h);
     for (s = [-1, 1]) translate([s * port_x - 31.7, 30, -1]) cube([63.4, 30, 53.2]);                       // outlet notches, open to the rim
 }
 
@@ -113,7 +126,8 @@ module door() color(TEAL) translate([0, 0, door_pull]) {
 // (63.0 x 48.0 outside, as on the printer today; how they join the shell is not drawn yet).
 module panel_standin() color(DARK) translate([0, 0, -3]) linear_extrude(3) difference() {   // outline is a guess: only its ports and chute hole are from the mesh
     translate([-200, -140]) square([400, 290]);
-    for (s = [-1, 1]) translate([s * port_x, 0]) circle(d = 90);
+    for (s = [-1, 1]) translate([s * port_x, 0]) difference() { circle(d = 90); circle(d = 30); }  // grille: a hub to hold
+    for (s = [-1, 1]) translate([s * port_x, 0]) circle(d = 3.2);                                 // its centre hole, size a guess
     translate([18, 22]) square([46, 42]);
 }
 module outlet_standin(s) color(GREY) translate([s * port_x, 80, 28]) rotate([90, 0, 0]) linear_extrude(46) difference() {

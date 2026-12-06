@@ -30,8 +30,8 @@ def built(tmp_path_factory):
 def test_shell_bounds_volume_closed(built):
     s = built["shell"]
     assert s.is_watertight
-    assert np.allclose(s.bounds, [[-155.6, -72, 0], [155.6, -Y_END, D]], atol=0.05)   # on the bed: y is turned over
-    assert 190_000 < s.volume < 250_000
+    assert np.allclose(s.bounds, [[-155.6, -72, 0], [155.6, -Y_END, D + 3]], atol=0.05)   # on the bed: y turned over; pins on top
+    assert 240_000 < s.volume < 280_000
     assert len(s.split()) == 1
 
 
@@ -93,3 +93,13 @@ def test_each_rib_is_open_but_for_one_thin_fin(built):
         assert ys[0] - ys[1] == pytest.approx(tv, abs=0.01), dx
     for yy in (y - 6, y + run + 8):                                   # below and above it, straight across: open to the plenum
         assert all(h[0] < xi - 40 for h in ray_hits(s, (CX, yy, 28), (-1, 0, 0))), yy
+
+
+def test_each_port_centre_has_a_post_with_a_pin_and_a_magnet_pocket(built):
+    s = built["fit"]                                                   # as mounted: z = 0 is the panel, the rim's plane
+    for sx in (-1, 1):
+        first = lambda x: ray_hits(s, (sx * x, 0, -10), (0, 0, 1))[0][2]
+        assert first(105) == pytest.approx(-3, abs=0.01)              # the pin, 3 past the rim into the grille's hole
+        assert first(105 + 6.7) == pytest.approx(0.3 + 3.2, abs=0.01)  # the magnet's pocket floor, outboard of the pin
+        assert first(105 - 11) == pytest.approx(0.3, abs=0.01)        # the post's end, 0.3 shy of the panel
+        assert ray_hits(s, (sx * 105, 0, 100), (0, 0, -1))[0][2] == pytest.approx(D, abs=0.01)   # closed at the face
