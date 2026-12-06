@@ -4,8 +4,11 @@
 //   door:  a flat plate slid in through the flat face on grooves below the recess at the chute's foot.
 //   assembly (this file's default): both on a stand-in panel, as mounted, for the picture. Not a print.
 // part-shell.scad and part-door.scad select the prints.
+// parts: shell, door
 
-part = "assembly"; // [assembly, shell, door, fit, section]
+// "plate" (the default build) is the two printed parts as they print, one object each; the printer's own panel and
+// outlets are stand-ins for the pictures and the 3D view only, never in a 3MF.
+part = "plate"; // [plate, mounted, assembly, shell, door, fit, section, shell_mounted, door_mounted, panel, outlet_left, outlet_right]
 door_pull = 0;     // mm the door is drawn out through the flat face
 panel = true;      // the stand-in back panel and outlet sleeves
 
@@ -108,17 +111,16 @@ module door() color(TEAL) translate([0, 0, door_pull]) {
 
 // Stand-ins, for the picture only: the back panel with its two ports and chute hole, and the two outlet sleeves
 // (63.0 x 48.0 outside, as on the printer today; how they join the shell is not drawn yet).
-module standins() {
-    color(DARK) translate([0, 0, -3]) linear_extrude(3) difference() {
-        translate([-200, -140]) square([400, 290]);
-        for (s = [-1, 1]) translate([s * port_x, 0]) circle(d = 90);
-        translate([18, 22]) square([46, 42]);
-    }
-    color(GREY) for (s = [-1, 1]) translate([s * port_x, 80, 28]) rotate([90, 0, 0]) linear_extrude(46) difference() {
-        offset(r = 4) square([55, 40], center = true);
-        offset(r = 2.5) square([54.3, 39.3], center = true);
-    }
+module panel_standin() color(DARK) translate([0, 0, -3]) linear_extrude(3) difference() {   // outline is a guess: only its ports and chute hole are from the mesh
+    translate([-200, -140]) square([400, 290]);
+    for (s = [-1, 1]) translate([s * port_x, 0]) circle(d = 90);
+    translate([18, 22]) square([46, 42]);
 }
+module outlet_standin(s) color(GREY) translate([s * port_x, 80, 28]) rotate([90, 0, 0]) linear_extrude(46) difference() {
+    offset(r = 4) square([55, 40], center = true);
+    offset(r = 2.5) square([54.3, 39.3], center = true);
+}
+module standins() { panel_standin(); for (s = [-1, 1]) outlet_standin(s); }
 
 // Section through the foot at mid depth, seen from behind, with its dimensions.
 module dim(a, b, off, txt) {
@@ -144,7 +146,14 @@ module section() {
     }
 }
 
+if (part == "plate") { translate([0, 0, D]) rotate([180, 0, 0]) shell(); translate([-cx, D/2 + 70, y_door - door_gap]) rotate([-90, 0, 0]) door(); }   // door beside the shell, clear of it
+if (part == "mounted") rotate([90, 0, 0]) { shell(); door(); }
 if (part == "assembly") rotate([90, 0, 0]) { shell(); door(); if (panel) standins(); }
+if (part == "shell_mounted") rotate([90, 0, 0]) shell();
+if (part == "door_mounted") rotate([90, 0, 0]) door();
+if (part == "panel") rotate([90, 0, 0]) panel_standin();
+if (part == "outlet_left") rotate([90, 0, 0]) outlet_standin(-1);
+if (part == "outlet_right") rotate([90, 0, 0]) outlet_standin(1);
 if (part == "fit") { shell(); door(); }
 if (part == "shell") translate([0, 0, D]) rotate([180, 0, 0]) shell();                // flat face on the bed, a turn about x
 if (part == "door") translate([-cx, D/2, y_door - door_gap]) rotate([-90, 0, 0]) door();  // waste side on the bed, lip up

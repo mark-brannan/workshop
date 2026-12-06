@@ -10,6 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 from shop.scad import OpenSCAD
+from shop.viewer import STANDIN, scad_body, write_viewer
 
 HERE = Path(__file__).parent
 FOOT = "41,-28,-58"   # the door, in the assembly's frame (model x, -z, y)
@@ -53,7 +54,31 @@ def main():
         sheet.save(HERE / "out" / "assembly.png", optimize=True)
         Image.open(sect).convert("RGB").save(HERE / "out" / "foot-section.png", optimize=True)
     osc.cleanup()
-    print(f"   {HERE / 'out' / 'assembly.png'}\n   {HERE / 'out' / 'foot-section.png'}")
+    html = write_3d()
+    print(f"   {HERE / 'out' / 'assembly.png'}\n   {HERE / 'out' / 'foot-section.png'}\n   {html}")
+
+
+def write_3d():
+    """The rotatable view, as mounted. The panel and outlets are the printer's own, see-through, never printed."""
+    model = HERE / "model.scad"
+    sand, teal, grey = "#d9c08a", "#7fd1c7", STANDIN
+    shell = scad_body("shell (printed)", model, ['part="shell_mounted"'], sand)
+    door = scad_body("slide door (printed)", model, ['part="door_mounted"'], teal)
+    panel = scad_body("K2 back panel (printer's, not printed)", model, ['part="panel"'], grey, ghost=True)
+    left = scad_body("left outlet (printer's, not printed)", model, ['part="outlet_left"'], grey, ghost=True)
+    right = scad_body("right outlet (printer's, not printed)", model, ['part="outlet_right"'], grey, ghost=True)
+    # camera views in the viewer's frame: x across (right seen from behind), -y out from the panel, z up
+    views = {
+        "from behind": ((0, -28, 0), (150, -560, 140)),
+        "panel side": ((0, -28, 0), (150, 420, 140)),
+        "chute foot, behind": ((41, -28, -58), (-60, -270, -10)),
+        "chute foot, panel side": ((41, -28, -58), (135, 230, 10)),
+        "screw bosses": ((40.5, -28, 67), (40, 200, 110)),
+        "magnet pockets": ((0, 0, 0), (0, 380, 0)),
+    }
+    return write_viewer(HERE / "out" / "k2-rear-exhaust_3d.html", "k2-rear-exhaust, as mounted", [shell, door, panel, left, right],
+                        note="shell and door print; the see-through panel and outlets are the printer's own, drawn for place only",
+                        views=views)
 
 
 if __name__ == "__main__":
