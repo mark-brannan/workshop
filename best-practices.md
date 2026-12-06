@@ -114,12 +114,14 @@ automatically with tree and grid supports, standing a gap clear of the part and 
 | Thin fins turned to spaghetti | here, owner 2026-12-03, pencil |
 | Fins need breaks so air can flow | here, owner 2026-11-18, pencil |
 | Gussets, where they can stay, over fins | here, owner 2026-11-19, pencil |
+| A fin stands on a full brim, a painted brim or a modelled brim of its own; mouse ears are for other parts of the model (maybe), never for the fin | here, owner 2026-12-06 |
 
 Seen here:
 
 - 2026-12-03: "A single breakaway fin… better than many fins. ~0.5mm away from the part, with small ribs".
 - 2026-12-03, after the print: "we probably needed to go for ~1mm instead of a half".
 - 2026-12-03: the fins "turned into a little spaghetti".
+- 2026-12-06, after the k2-wiper-bowden-relief plate mostly failed on brim ears: "Fins need a full brim or a painted brim or a modeled brim, mouse ears are appropriate to other parts of a model (maybe) that are not the fins themselves".
 
 Mismatches, named and not settled:
 

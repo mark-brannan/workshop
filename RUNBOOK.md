@@ -61,7 +61,8 @@ under a part that would tip, that snaps off after the print.
 - A part tilted, or standing on a narrow foot, gets fins that reach to, or
   just past, the point under its centre of mass. An educated guess is enough.
 - A fin stops a gap short of the part and touches only at small ribs.
-- A fin stands on a foot, or the slicer gives it a brim.
+- A fin stands on a full brim: the slicer's, a painted one, or a foot modelled as its brim. Brim ears are not
+  enough for a fin (owner, 2026-12-06; best-practices.md, Breakaway supports).
 - The outermost fin sits just inside a free edge; the lip past the last fin
   curls.
 - Fins and part are separate objects in the 3MF, so the ribs touch the part
