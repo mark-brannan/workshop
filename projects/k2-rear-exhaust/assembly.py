@@ -65,6 +65,7 @@ def write_3d():
     shell = scad_body("shell (printed)", model, ['part="shell_mounted"'], sand)
     door = scad_body("slide door (printed)", model, ['part="door_mounted"'], teal)
     panel = scad_body("K2 back panel (printer's, not printed)", model, ['part="panel"'], grey, ghost=True)
+    panel.hidden = True   # available, unticked: it covered the parts to look at
     left = scad_body("left outlet (printer's, not printed)", model, ['part="outlet_left"'], grey, ghost=True)
     right = scad_body("right outlet (printer's, not printed)", model, ['part="outlet_right"'], grey, ghost=True)
     # camera views in the viewer's frame: x across (right seen from behind), -y out from the panel, z up
