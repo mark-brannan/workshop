@@ -36,12 +36,12 @@ class Body:
     name: str
     mesh: object                 # anything with .vertices and .faces (a trimesh.Trimesh)
     color: str = ""
-    ghost: bool = False          # start see-through
+    ghost: bool = True           # start see-through (ticked); an assembly preview opens transparent
     hidden: bool = False         # start unticked in "shown"
     extra: dict = field(default_factory=dict)
 
 
-def scad_body(name: str, scad: Path, defines: list[str] = (), color: str = "", ghost: bool = False) -> Body:
+def scad_body(name: str, scad: Path, defines: list[str] = (), color: str = "", ghost: bool = True) -> Body:
     """One body exported from ``scad`` with ``-D`` defines, e.g. ``['part="chute"']``."""
     import trimesh
 
@@ -86,4 +86,4 @@ def plate_viewer(stl: Path, scad: Path | None, out: Path, title: str) -> Path:
 
     parts = split_bodies(stl)
     names, _ = body_names(part_names(scad) if scad else [], len(parts), stl.stem)
-    return write_viewer(out, title, [Body(n, p) for n, p in zip(names, parts)], note="as printed, on the plate")
+    return write_viewer(out, title, [Body(n, p, ghost=False) for n, p in zip(names, parts)], note="as printed, on the plate")
