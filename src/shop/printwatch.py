@@ -7,9 +7,11 @@
     shop watch frame <layer> <out.jpg>   the camera frame after that layer, during or after a job
     shop watch next <file.gcode> --plate ... --vents ... [--cfs] [--frames DIR] [--taper-from 60] [--taper-to 70] [--no-taper]
 
-Start looks at the bed first (a fresh camera frame, ``shop bed-clear``): NOT CLEAR never starts;
-CLEAR or UNSURE starts only with --bed-confirmed, which the agent passes after the user has seen
-that frame and the live view and said the bed is clear. A restart before layer 1 needs a plain CLEAR.
+Start looks at the bed first (a fresh camera frame, ``shop bed-clear``) and assumes the printer is set up
+(owner, 2026-12-05): CLEAR or UNSURE starts with no question. NOT CLEAR is the evidence that earns one; it
+starts only with --bed-confirmed, which the agent passes after the user has seen that frame and said the
+bed is clear. A restart before layer 1 refuses only on NOT CLEAR. Vents default to the material's own
+(closed for ASA/ABS, open otherwise) and the plate to epoxy.
 Start then re-runs preflight, re-sends the feed setting the screen undoes on idle, and starts the job.
 Next blocks until the next checkpoint frame (after layers 2 and 10, then whenever 15 minutes of
 print time have passed since the last frame), the job's end or a fault, tapering speed (M220) on a tall part as it goes. Before layer 1 it restarts
@@ -316,10 +318,7 @@ def feed_gcode(cfs: bool) -> str:
 
 def preflight(a: argparse.Namespace, fix: bool | None = None) -> int:
     job = read_job(a.file)
-    if job.high_temp and a.vents is None:
-        print(f"preflight: {job.material} job needs --vents; it is not guessed for it")
-        return 1
-    a.plate, a.vents = a.plate or "epoxy", a.vents or "open"
+    defaults(a, job)
     macros = {o.split(" ", 1)[1] for o in api("/printer/objects/list")["objects"] if o.startswith("gcode_macro ")}
     patches = read_patches()
     print(f"preflight  {a.file}")
@@ -359,21 +358,27 @@ def andon_pulled(verb: str) -> bool:
 
 
 def bed_ok(confirmed: bool, unattended: bool = False) -> bool:
-    """Look at the bed before the bed or nozzle moves. NOT CLEAR never passes. With the user at hand,
-    CLEAR or UNSURE passes only once they have seen the frame and confirmed; unattended, only a plain CLEAR."""
+    """Look at the bed before the bed or nozzle moves, and assume it is set up (owner, 2026-12-05).
+    CLEAR or UNSURE passes. NOT CLEAR passes only on the user's word after seeing the frame (--bed-confirmed);
+    unattended, it never does."""
     v, looks = bedclear.live()
     frames = ", ".join(str(lk.frame) for lk in looks if lk.frame) or "none"
     views = ", ".join(lk.cam.live for lk in looks if lk.cam.live)
     seen = f"{v.line()}; frames {frames}; live view {views}"
-    if v.state == bedclear.NOT_CLEAR or (unattended and not v.clear) or not (unattended or confirmed):
-        why = "the bed is not clear" if v.state == bedclear.NOT_CLEAR else (
-            "unattended, only a plain CLEAR restarts" if unattended else "the user has not confirmed the bed (--bed-confirmed)")
-        print(f"start refused: {why}: bed {seen}")
+    if v.state == bedclear.NOT_CLEAR and (unattended or not confirmed):
+        why = "unattended restart" if unattended else "send the user the frame; only their yes (--bed-confirmed) starts it"
+        print(f"start refused: the bed reads NOT CLEAR ({why}): bed {seen}")
         return False
     print(f"  bed  {seen}")
     if confirmed and not unattended:  # the user has said this bed is clear: the free look's references
         bedclear.remember(looks)
     return True
+
+
+def defaults(a: argparse.Namespace, job) -> None:
+    """Assume the printer is set up for the job: the epoxy plate, vents as the material wants them."""
+    a.plate = a.plate or "epoxy"
+    a.vents = a.vents or ("closed" if job.high_temp else "open")
 
 
 def start(a: argparse.Namespace, unattended: bool = False) -> int:
@@ -610,9 +615,6 @@ def next_(a: argparse.Namespace) -> int:
                 return 1
             if andon_pulled(f"watch FAULT at layer {layer}: {why}; restart"):
                 return 1
-            if a.plate is None or a.vents is None:
-                print(f"watch FAULT at layer {layer}: {why}; a restart needs --plate and --vents, none given; touching nothing")
-                return 1
             recoveries += 1
             rec_file.write_text(str(recoveries))
             print(f"watch RECOVER {recoveries}/{MAX_RECOVERIES}: {why} before layer 1; restarting Klipper and the job", flush=True)
@@ -691,8 +693,8 @@ def main(argv: list[str]) -> int:
         watching = name == "next"  # a running job needs them only for a pre-layer-1 restart
         if not watching:  # next watches whatever is printing
             pf.add_argument("file", **({"nargs": "?"} if name == "run" else {}))
-        pf.add_argument("--plate", choices=PLATES, help="default: epoxy, the plate on the printer")
-        pf.add_argument("--vents", choices=("closed", "open"), help="default for a PETG job: open; required for ASA/ABS")
+        pf.add_argument("--plate", choices=PLATES, help="default: epoxy, assumed on the printer")
+        pf.add_argument("--vents", choices=("closed", "open"), help="default: closed for ASA/ABS, open otherwise; assumed set")
         pf.add_argument("--cfs", action="store_true", help="feed from the CFS; default is the spool")
         pf.add_argument("--fix", action="store_true", help="send the fixes the failed checks name, then re-check")
         if name in ("start", "run"):

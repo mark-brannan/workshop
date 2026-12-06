@@ -2,12 +2,12 @@
 """PreToolUse guard on Bash: `--bed-confirmed` only after a look and the user's yes.
 
 The print-watch skill's "Look before you ask": an agent passes `shop watch start|run … --bed-confirmed`
-only after it ran `shop bed-clear` (a verdict other than NOT CLEAR), sent the frame and the live view, and
+only after it ran `shop bed-clear`, sent the frame and the live view, and
 then the user answered yes in an AskUserQuestion dialog asking whether the bed is clear. This hook reads
 the session transcript and lets the command through only when that sequence is there:
 
-  1. the most recent `shop bed-clear` Bash call whose result printed a `bed <verdict>` line;
-     its verdict is not NOT CLEAR;
+  1. the most recent `shop bed-clear` Bash call whose result printed a `bed <verdict>` line
+     (in practice NOT CLEAR: CLEAR and UNSURE start without the flag, owner 2026-12-05);
   2. after that result, an AskUserQuestion whose question mentions the bed;
   3. every such answer after that look is a plain yes (yes/clear, and no "no"/"not").
 
@@ -30,8 +30,8 @@ BED_WORD = re.compile(r"\bbed\b", re.I)
 NEGATIVE = re.compile(r"\b(no|nope|not|isn't|isnt|don't|dont|wait|stop|cancel|unsure|maybe)\b", re.I)
 AFFIRMATIVE = re.compile(r"\b(yes|yep|yeah|clear|confirmed|confirm)\b", re.I)
 
-HOW = ("Run `shop bed-clear`; on CLEAR or UNSURE send the user the frame and the bare camera link, "
-       "then ask in one AskUserQuestion dialog whether the bed is clear. Only their yes, after that "
+HOW = ("CLEAR or UNSURE needs no flag: start without it. On NOT CLEAR send the user the frame and the bare "
+       "camera link, then ask in one AskUserQuestion dialog whether the bed is clear. Only their yes, after that "
        "look, lets you pass --bed-confirmed (print-watch skill: Look before you ask).")
 
 
@@ -156,8 +156,6 @@ def decide(lines: list[str]) -> str | None:
     last_look = max((i for i, e in enumerate(ev) if e[0] == "look"), default=None)
     if last_look is None:
         return "no `shop bed-clear` verdict in this session's transcript."
-    if ev[last_look][1] == "NOT CLEAR":
-        return "the latest `shop bed-clear` reads NOT CLEAR; no question, the job waits until the bed is cleared and looked at again."
     after = ev[last_look + 1:]
     asked = {e[1] for e in after if e[0] == "ask"}
     answers = [e for e in after if e[0] == "answer" and e[1] in asked]

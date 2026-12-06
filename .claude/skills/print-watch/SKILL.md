@@ -47,36 +47,43 @@ make the answer stricter. A start the user confirmed keeps its frame as the
 reference. It prints the verdict, the frame's path and the live view's
 address. Then:
 
-- **NOT CLEAR:** no question. Send the frame and say what is on the bed and
-  where; the job waits. When the user says it is cleared, look again.
-- **CLEAR or UNSURE:** send the frame, then the bare link
-  `http://192.168.0.190:4408/camera.html` with your recommendation to glance
-  at the live view (the frame is a still; the view shows the bed as it is).
-  Then one confirmation dialog (AskUserQuestion): is the bed clear? Only the
-  user's yes in that dialog, this session, after that frame, lets you pass
-  `--bed-confirmed`.
-- **No frame:** say so, send the link, and ask the same dialog.
+A print the user asked for is never blocked or delayed by a question
+(owner, 2026-12-05). Assume the printer is set up: bed clear, vents right
+for the material, epoxy plate. Ask only on evidence to the contrary, and
+the user's answer is final.
 
-`shop watch start` takes its own fresh look and refuses on NOT CLEAR
-whatever the flag says; without `--bed-confirmed` it refuses on anything.
-A restart before layer 1 (`next`) needs a plain CLEAR, since nobody confirms
-it.
+- **CLEAR, UNSURE or no frame:** no question. Start, and send the frame with
+  the start line.
+- **NOT CLEAR:** the evidence that earns a question. Send the frame, say what
+  is on the bed and where, the bare link `http://192.168.0.190:4408/camera.html`,
+  and one dialog (AskUserQuestion): is the bed clear? Their yes lets you pass
+  `--bed-confirmed`; the job starts on it.
+- **Vents and plate:** never asked. Defaults are closed for ASA/ABS, open
+  otherwise, and epoxy; ask only if something seen says otherwise. A frame
+  can show the plate, but the default holds unless it plainly reads another.
+  For the vents the evidence is heating: a bed or chamber climbing slower
+  than its usual curve during the soak or start (printer notes) may mean
+  the vents are open, and that earns one question (owner, 2026-12-05).
+
+`shop watch start` takes its own fresh look and refuses only on NOT CLEAR
+without `--bed-confirmed`. A restart before layer 1 (`next`) refuses only on
+NOT CLEAR.
 
 A hook enforces this: `scripts/hooks/guard-bed-confirmed.py` blocks any
 `--bed-confirmed` unless the session's transcript holds a `shop bed-clear`
-verdict other than NOT CLEAR and, after it, the user's yes to a question about
-the bed. A fresh look needs a fresh yes.
+verdict and, after it, the user's yes to a question about the bed. A fresh
+look needs a fresh yes.
 
 ## The loop
 
-1. **Ask once, both, unless the message says:** rear vents (`closed`, `open`),
-   feed (spool, or `--cfs`). The plate is `epoxy`, always, unless the message
-   names another (owner, 2026-12-01). The file's `curr_bed_type` label is the
-   slicer's and is not the plate on the bed; never raise it. A PETG job with
-   vents open and the spool needs no question.
+1. **No questions.** Vents follow the material (closed for ASA/ABS, open
+   otherwise), feed is the spool unless the message says CFS, and the plate is
+   `epoxy` unless the message names another (owner, 2026-12-01). The file's
+   `curr_bed_type` label is the slicer's and is not the plate on the bed;
+   never raise it.
 2. `preflight … --fix`. A FAIL with no fix goes to the user with its line. A `STALE GCODE` warning goes to the user with its line before `start`: the file on the printer was sliced before the model last changed shape.
 3. ASA or ABS: `soak` in the background; on PASS, go on.
-4. Look at the bed (Look before you ask), then `start … --bed-confirmed` on the user's yes.
+4. `start`: it looks at the bed itself. Only on NOT CLEAR, ask (Look before you ask).
 5. `next` in the background. On `CHECKPOINT`, Read the frame, send it with one
    line on what it shows (brim down or lifting, part on the bed or moved,
    spaghetti). Run `next` again. `DONE` ends it.
