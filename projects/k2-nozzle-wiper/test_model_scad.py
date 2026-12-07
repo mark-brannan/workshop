@@ -510,9 +510,9 @@ def test_each_spring_cartridge_slides_on_the_rail_and_holds(tmp_path, cart):
 
 
 # The flat spring turned round (spring_style): the S on the block's far side, a gap behind it toward the jaw. "lean": ears lean
-# back in to the tube at the README Spec's Y 3.5 and at the band's edge, 5.5, over the notched jaw; "up": the ears in the S's
-# slab, the tube over it at Y 11.5. Each seats clear and holds as "jaw" does.
-@pytest.mark.parametrize("style, tube_y", [("lean", 3.5), ("lean", 5.5), ("up", 11.5)])
+# back in to the tube at the README Spec's Y 5.5, over the notched jaw; "up": the ears in the S's slab, the tube over it at
+# Y 11.5. Each seats clear and holds as "jaw" does.
+@pytest.mark.parametrize("style, tube_y", [("lean", 5.5), ("up", 11.5)])
 def test_the_turned_springs_seat_clear_with_a_gap_behind(tmp_path, style, tube_y):
     cart = f'spring_a("{style}", {tube_y})'
     assert overlap(tmp_path, f'intersection() {{ wiper("rail"); {cart}; }}') == pytest.approx(0, abs=0.01)
@@ -525,22 +525,15 @@ def test_the_turned_springs_seat_clear_with_a_gap_behind(tmp_path, style, tube_y
         assert overlap(tmp_path, f'intersection() {{ {cart}; translate([{x - 0.1}, {tube_y - 1.9}, 2.95]) cube([0.2, 0.2, 0.2]); }}') > 0.007
 
 
-def test_the_turned_springs_share_one_plate(tmp_path):
-    for f in ("model.scad", "ref_mount.stl", "ref_spring.stl", "part-spring-ab.scad"):
-        (tmp_path / f).write_bytes((HERE / f).read_bytes())
-    paths = build_scad(tmp_path / "part-spring-ab.scad", tmp_path, "spring-ab", render=False, threemf=True)
-    bodies = trimesh.load(paths["stl"]).split()
-    assert len(bodies) == 2 and all(b.is_watertight and b.bounds[0][2] == pytest.approx(0, abs=1e-6) for b in bodies)   # each on its back
-    assert all(b.bounds[1][2] < 14 for b in bodies)   # flat: the ears' reach the tallest, 13.4 at Y 3.5
-    model = zipfile.ZipFile(paths["3mf"]).read("3D/3dmodel.model").decode()
-    assert all(f'name="{n}"' in model for n in ("spring-lean-x-7.5", "spring-lean-x-9.5"))
-
-
-# README, Spec, in the datum frame: the crown across the lip at X -9.5 to -5.5 (machine X149.7 to 153.7), top 1.9 over the main
-# edge, along the lip Y 5.2 to 13.2 (machine Y372 to 380).
+# README, Spec, in the datum frame: the crown at X -9.5 (machine X149.7), 1.7 over the main edge, the part resting in the
+# recess; invariant (owner, 2026-12-06). Along the lip it spans Y 5.2 to 13.2 (machine Y372 to 380), the wipe lines 2 each way.
 def test_the_tube_crown_sits_where_the_stock_blade_crest_stood(tmp_path):
-    crown_band = 'translate([-9.5, 5.2, 1.7]) cube([4.0, 8, 0.2])'   # the top 0.2 of the tube, inside the band
-    assert overlap(tmp_path, f'intersection() {{ to_datum() tube_standin(); {crown_band}; }}') > 0.2   # 0.51 with the tube at X -7.5
+    tube = "to_datum() tube_standin()"
+    slab = lambda x0, x1, z0, z1: f"translate([{x0}, 5.2, {z0}]) cube([{x1 - x0}, 8, {z1 - z0}])"
+    assert overlap(tmp_path, f"intersection() {{ {tube}; {slab(-9.6, -9.4, 1.6, 1.7)}; }}") > 0.01   # the crown reaches Z 1.7 at X -9.5
+    assert overlap(tmp_path, f"intersection() {{ {tube}; {slab(-12, -7, 1.7, 2.0)}; }}") == pytest.approx(0, abs=1e-6)   # and no higher
+    for x0, x1 in ((-12.0, -11.52), (-7.48, -7.0)):   # 4.0 across, centred on X -9.5
+        assert overlap(tmp_path, f"intersection() {{ {tube}; {slab(x0, x1, -3, 2)}; }}") == pytest.approx(0, abs=1e-6)
 
 
 # The lean tube over the front jaw: the notch lets the tube and both ears drop the pencil travel (2.5) with the mount untouched,

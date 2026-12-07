@@ -12,9 +12,8 @@
 // parts: brush-cartridge, nozzle-wiper, spring-cartridge
 /* [Nozzle] */
 nozzle_z = 1.4;      // datum Z: the nozzle tip over the chute's main edge at the lowest setting, the part resting in the recess (4.5 over the recess floor). Pencil: the photo read of 2026-12-01 at the wipe spot puts it at 6.0 over the recess floor (stock comb teeth tips 6.4, boot underside 7.7); the part slides up to it
-tube_x = -7.5;       // datum X of the lean tube's axis: 7.5 chute-ward of the chute wall's outer face, the README Spec's crown (machine X151.7)
-tube_alt_x = -9.5;   // the second lean on the A/B plate: the Spec band's chute-ward edge (machine X149.7)
-tube_press = 0.5;    // tube top = nozzle_z + tube_press: the spring takes it
+tube_x = -9.5;       // datum X of the tube's crown (its axis): the README Spec, where the stock blade's crest stood, 9.5 chute-ward of the datum (machine X149.7). Invariant (owner, 2026-12-06)
+tube_z = 1.7;        // datum Z of the tube's crown, the part resting in the recess: the README Spec, 1.7 over the main edge. Invariant (owner, 2026-12-06)
 /* [Mount] */
 screw_slot_w = 3.8;    // the mount screws' pills, across: the stock K2 Plus wiper's slots are 3.45 (parts.md); 0.35 more, as printed holes run small
 screw_travel = 5.0;    // the pills' length of travel: screw axes from 4.0 to 9.0 below the slot's closed end (owner, 2026-12-02: shortened from 7.5, top end kept). Best guess with the tube on the nozzle: 7.0 ± 0.9 (README)
@@ -80,7 +79,7 @@ $fn = 96;
 grow = slot_w - ref_slot;
 cut = ref_front - ref_slot / 2;   // mid slot: the back jaw moves away from here
 back_y = -(ref_front - ref_back) - grow;   // installed: the back jaw's outer face, the trough's near wall
-tube_top = nozzle_z + recess_depth + tube_press;   // construction Z: nozzle_z is over the main edge, recess_depth over the floor
+tube_top = tube_z + recess_depth;   // construction Z: tube_z is over the main edge, recess_depth over the floor
 rise = tube_top - (ref_tube[0] - ref_top + tube_d / 2);   // the spring, ears and tube, raised off the published 1.2
 ear_top = tube_top - 0.2;    // the spring is capped flat here; the ears are not
 floor_z = tube_top + tips_over_tube - bristles[2] - brush_head[2];   // head and bristles stand on it
@@ -284,11 +283,11 @@ module cartridge() difference() {
 }
 module below_seat() translate([-50, -80, box_z0 - 50]) cube([100, 160, 50]);   // the jaws' bottoms flush with the cradle's: the published front jaw's foot, 1 low, is cut here
 module ear_cap() translate([-1, trim_to, ear_top]) cube([ref_len + 2, 50, 20]);
-// The lean tube sits over the front jaw (README Spec): the deck and the jaw's top give way to the tube and its ears, at both
-// lean settings, down tube_travel from the lowest setting, notch_clear clear. Over the tube's run a channel round the tube; at
+// The lean tube sits over the front jaw (README Spec): the deck and the jaw's top give way to the tube and its ears,
+// down tube_travel from the lowest setting, notch_clear clear. Over the tube's run a channel round the tube; at
 // each end a deeper one round the ear disc and its arm out to the S. Pencil, all of it.
 notch_clear = 0.3;
-module tube_notch() if (spring_style == "lean") let (z = tube_c[1], ys = [min(lean_tube_y, lean_alt_y), max(lean_tube_y, lean_alt_y)]) {
+module tube_notch() if (spring_style == "lean") let (z = tube_c[1], ys = [lean_tube_y]) {
     along_x(-0.01, ref_len + 0.01) hull() for (y = ys, dz = [0, -tube_travel]) translate([y, z + dz]) circle(r = tube_d / 2 + notch_clear, $fn = 48);
     for (x = [[-0.01, ear_t + notch_clear], [ref_len - ear_t - notch_clear, ref_len + 0.01]]) along_x(x[0], x[1]) hull() for (y = ys, dz = [0, -tube_travel]) {
         translate([y, z + dz]) circle(r = ear_r + notch_clear, $fn = 48);
@@ -478,8 +477,7 @@ s_t = 4.0;           // the S's thickness, Y: its first layers on the bed (owner
 // behind it, ears leaning back in to a tube lean_tube_y out; "up", the S on the far side, the ears in its own slab, the tube over it.
 spring_style = "lean";  // [jaw, lean, up] lean: the README Spec's crown (owner, 2026-12-05: "do it"); jaw was the main plate's
 function lean_y(x) = lip_y0 - x;   // construction Y of a tube axis at datum X x
-lean_tube_y = lean_y(tube_x);   // "lean": the tube's axis, construction Y 3.5 (tube_x, at the top): over the front jaw, which is notched for it (tube_notch)
-lean_alt_y = lean_y(tube_alt_x);   // the second lean on the A/B plate, construction Y 5.5: a shallower notch
+lean_tube_y = lean_y(tube_x);   // "lean": the tube's axis, construction Y 5.5 (tube_x): over the front jaw, which is notched for it (tube_notch)
 tube_travel = 2.5;   // the notch lets the tube and its ears drop this far below the lowest setting. Pencil, agent's guess
 up_ear_w = 4.0;      // "up": the ear's width across, Y, from the S's far face: s_t keeps it in the S's slab, a 0.98 ring round the M2. Pencil
 module spring_a(style = spring_style, ty = lean_tube_y) let (out = style != "jaw", y0 = out ? blk[1] - s_t - 0.001 : blk[0] + 0.001, b1 = blk[3] + s_gap, bz = [for (i = [0 : s_bars - 1]) b1 + i * (s_bar + s_gap)], b3 = bz[s_bars - 1], r = ear_r,
