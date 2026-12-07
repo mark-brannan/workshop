@@ -1,5 +1,13 @@
 # Print log: k2-nozzle-wiper
 
+## 2026-12-07, k2-nozzle-wiper_bare-print (reprint), ASA, 17 min printing, failed
+![final frame](2026-12-07_k2-nozzle-wiper_bare-print-2.jpg)
+- Plate as a1a2887: the mount's modelled brim now hugs its whole outline; the S's still round its hull. Epoxy plate, spool, vents closed; soaked, chamber 49 C at start; 4.23 g sliced. Started 19:31 UTC, reported complete 19:52 at layer 100, 1.59 m filament.
+- No checkpoint frames: `shop watch next` reused the first print's frames folder and saw layers 2 and 10 as done (fixed on main, 6787032). Frames read afterwards from the printer's timelapse.
+- Layers 12 and 20: both parts on flat brims, rising clean. Layer 27: the left piece's brim lies empty on the bed and the piece sits slid right against the other (seen). Layer 35 on: spaghetti, the piece dragged left and tipped.
+  ![layer 27](2026-12-07_k2-nozzle-wiper_bare-print-2_layer27.jpg)
+- Agent's reading, pencil: the part tore off its own brim rather than the brim lifting off the bed, so the 0.1 brim gap may not fuse the brim to the part. The plate puts the S at −X, so the left piece is read as the S on its back, not the mount; unconfirmed from this camera.
+
 ## 2026-12-07, k2-nozzle-wiper_bare-print, ASA, ~29 min, failed
 ![final frame](2026-12-07_k2-nozzle-wiper_bare-print.jpg)
 - Plate: the bare mount on its Y 0 end (20 tall) and the S on its back, each in a modelled 6 mm two-layer brim round its shadow's hull, 0.1 off the part, Orca brim off (a4cf20d). Epoxy plate, spool, vents closed; the chamber 48 C after two hours' hold; 4.21 g sliced.
