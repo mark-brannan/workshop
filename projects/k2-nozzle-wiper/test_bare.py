@@ -17,12 +17,12 @@ def bare(tmp_path_factory):
     return trimesh.load(out)
 
 
-def test_one_closed_body_in_the_recess_below_the_main_edge(bare):
+def test_one_closed_body_with_the_deck_at_the_main_edge(bare):
     assert bare.is_watertight and len(bare.split()) == 1
     (x0, y0, z0), (x1, y1, z1) = bare.bounds
     assert (round(x0, 2), round(x1, 2)) == (-6.0, 2.0)
     assert (round(y0, 2), round(y1, 2)) == (0.0, 20.0)
-    assert round(z1, 2) == -1.1          # the deck's top, under the main edge
+    assert round(z1, 2) == 0.0           # the deck's top, level with the main edge
     assert 1000 < bare.volume < 1300
 
 
