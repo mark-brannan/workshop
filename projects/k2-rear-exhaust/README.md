@@ -24,6 +24,15 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 
 ![port post](out/port-post.png)
 
+## Shallower, outlets proud (drawn 2026-12-07, not chosen)
+
+Two depths, each beside 1503481's own stack, with the outlets standing out from the face on hoods as its ducts do; posts left off.
+29 is 1503481's body; 48.4 is its falling chute, 46 inside, plus our face. The recess and door set no depth.
+The model's default stays 56 with the outlets inside until one is picked (`outlets`, `posts_on`, `D`).
+Drawn by `depths.py`, which reads 1503481's 3MFs from a folder given to it; they are not kept here.
+
+![shell depths](out/shell-depths.png)
+
 ## Pencil
 
 Every position is from 1503481's mesh, unchecked on the printer; a millimetre off at the ears or ports is a reprint.

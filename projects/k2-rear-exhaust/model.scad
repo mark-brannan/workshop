@@ -11,6 +11,8 @@
 part = "plate"; // [plate, mounted, assembly, shell, door, fit, section, shell_mounted, door_mounted, panel, outlet_left, outlet_right]
 door_pull = 0;     // mm the door is drawn out through the flat face
 panel = true;      // the stand-in back panel and outlet sleeves
+outlets = "inside"; // [inside, proud] inside: sleeves within the depth, out through notches; proud: a hood on the face over each port, its outlet standing out as 1503481's ducts do
+posts_on = true;   // the port-centre posts
 
 /* [Shell, mm: 1503481's mesh, unchecked on the printer] */
 D = 56;            // depth, panel to flat face
@@ -40,6 +42,11 @@ groove = 2;        // how far the door runs into each side wall
 foot_wall = 4.4;   // side walls at the door: groove plus one wall
 stub = 12;         // U-section left below the door for whatever hangs there
 lip = [22, 6, 3];  // the door's pull, which also stops it against the face
+
+/* [Proud outlets, mm: 1503481's duct outlet] */
+outlet = [63.0, 48.0, 1.85]; // outside across, outside out from the face's back, wall: as 1503481's duct, so the risers still slide over
+outlet_top = 80;   // the outlet's mouth, y: as 1503481's duct
+hood_low = -30;    // the hood's outer wall reaches down to here; below it the hood slopes back to the port's edge
 
 /* [Magnets, mm: pencil] */
 mag_d = 8.2;
@@ -103,17 +110,38 @@ module posts() for (s = [-1, 1]) translate([s * port_x, 0, 0]) {          // por
     translate([0, 0, -pin_h]) cylinder(d1 = pin_d[1], d2 = pin_d[0], h = pin_h + post_gap + e);
 }
 
+// A hood on the face over each port: the port's circle at the face, hulled to 1503481's outlet box standing out from it,
+// open at the top. Its panel-side wall above the pill lies in the face's plane. The opening never reaches past the chute's rib.
+module hood_outer(s) hull() {
+    translate([s * port_x, 0, D - e]) cylinder(d = 90 + 2 * outlet[2], h = e);
+    translate([s * port_x - outlet[0]/2, hood_low, D - W]) cube([outlet[0], outlet_top - hood_low, outlet[1]]);
+}
+module hood_inner(s) intersection() {
+    union() {
+        hull() {
+            translate([s * port_x, 0, D - e]) cylinder(d = 90, h = 2 * e);
+            translate([s * port_x - outlet[0]/2 + outlet[2], hood_low + outlet[2], D])
+                cube([outlet[0] - 2 * outlet[2], outlet_top - hood_low - outlet[2] + 1, outlet[1] - W - outlet[2]]);
+        }
+        translate([s * port_x, 0, D - W - 1]) cylinder(d = 90, h = W + 1 + e);   // through the face
+    }
+    x0 = s > 0 ? cx + chute_w/2 + W + 0.5 : -500; x1 = s > 0 ? 500 : cx - chute_w/2 - W - 0.5;
+    translate([x0, -500, -1]) cube([x1 - x0, 1000, 500]);
+}
+
 module shell() color(SAND) difference() {
     union() {
         linear_extrude(D) walls2d();
         translate([0, 0, D - W]) linear_extrude(W) footprint2d();
-        posts();
+        if (posts_on) posts();
+        if (outlets == "proud") for (s = [-1, 1]) hood_outer(s);
     }
+    if (outlets == "proud") for (s = [-1, 1]) hood_inner(s);
     translate([cx - throat/2 - groove, y_door - slot_t, -1]) cube([throat + 2 * groove, slot_t, D + 2]);   // door slot and grooves
     for (p = ear) translate([p[0], p[1], -1]) cylinder(d = screw_d, h = D + 2);
     for (p = MAGS) translate([p[0], p[1], -e]) cylinder(d = mag_d, h = mag_h);
-    for (s = [-1, 1]) translate([s * (port_x + post_mag), 0, post_gap - e]) cylinder(d = mag_d, h = mag_h);
-    for (s = [-1, 1]) translate([s * port_x - 31.7, 30, -1]) cube([63.4, 30, 53.2]);                       // outlet notches, open to the rim
+    if (posts_on) for (s = [-1, 1]) translate([s * (port_x + post_mag), 0, post_gap - e]) cylinder(d = mag_d, h = mag_h);
+    if (outlets == "inside") for (s = [-1, 1]) translate([s * port_x - 31.7, 30, -1]) cube([63.4, 30, 53.2]);                       // outlet notches, open to the rim
 }
 
 module door() color(TEAL) translate([0, 0, door_pull]) {
@@ -134,7 +162,7 @@ module outlet_standin(s) color(GREY) translate([s * port_x, 80, 28]) rotate([90,
     offset(r = 4) square([55, 40], center = true);
     offset(r = 2.5) square([54.3, 39.3], center = true);
 }
-module standins() { panel_standin(); for (s = [-1, 1]) outlet_standin(s); }
+module standins() { panel_standin(); if (outlets == "inside") for (s = [-1, 1]) outlet_standin(s); }
 
 // Section through the foot at mid depth, seen from behind, with its dimensions.
 module dim(a, b, off, txt) {

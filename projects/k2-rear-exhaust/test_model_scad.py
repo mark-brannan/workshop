@@ -103,3 +103,17 @@ def test_each_port_centre_has_a_post_with_a_pin_and_a_magnet_pocket(built):
         assert first(105 + 6.7) == pytest.approx(0.3 + 3.2, abs=0.01)  # the magnet's pocket floor, outboard of the pin
         assert first(105 - 11) == pytest.approx(0.3, abs=0.01)        # the post's end, 0.3 shy of the panel
         assert ray_hits(s, (sx * 105, 0, 100), (0, 0, -1))[0][2] == pytest.approx(D, abs=0.01)   # closed at the face
+
+
+@pytest.mark.parametrize("depth", [29, 48.4])
+def test_shallow_shell_with_proud_outlets_is_one_closed_body_open_at_each_outlet(tmp_path, depth):
+    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
+    (tmp_path / "part-v.scad").write_text(f'include <model.scad>\npart = "fit";\nD = {depth};\noutlets = "proud";\nposts_on = false;\n')
+    (tmp_path / "part-w.scad").write_text((tmp_path / "part-v.scad").read_text().replace('"fit"', '"shell"'))
+    alone = trimesh.load(build_scad(tmp_path / "part-w.scad", tmp_path, "w", render=False)["stl"])
+    assert alone.is_watertight and len(alone.split()) == 1
+    s = trimesh.load(build_scad(tmp_path / "part-v.scad", tmp_path, "v", render=False)["stl"])
+    assert s.bounds[1][2] == pytest.approx(depth - 2.4 + 48, abs=0.05)               # the outlets stand 48 out from the face's back
+    assert len(ray_hits(s, (CX, 40, 200), (0, 0, -1))) == 2                          # the face still closes the chute
+    for sx in (-1, 1):
+        assert ray_hits(s, (sx * 105, 200, depth + 20), (0, -1, 0))[0][1] < -20      # down the outlet's mouth into the hood
