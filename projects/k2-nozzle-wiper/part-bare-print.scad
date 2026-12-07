@@ -1,7 +1,7 @@
 // The bare mount and its S as they print, no props. The mount on its Y 0 end: every profile (deck, plates, the L's foot and
 // tail, shelf and rail) lies flat in the layers. The S on its back (X -7.5), its socket's floor a 6.0 bridge. Turns only.
-// Each stands in a modelled brim, two layers, round the hull of its shadow on the bed and brim_gap off it: an Orca brim follows the outline
-// into the S's folds and the mount's slot over the chute wall, so Orca's brim is off and this one spans their mouths instead.
+// Each stands in a modelled brim, two layers, brim_gap off it, Orca's brim off. The S's runs round the hull of its shadow,
+// spanning its folds' mouths; the mount's hugs its whole outline but for the slot over the chute wall (mount_brim below).
 // parts: bare-mount-brim, s-spring-brim, bare-mount, s-spring
 use <part-bare.scad>
 
@@ -18,6 +18,15 @@ module brim() linear_extrude(brim_t) difference() {
     offset(r = brim_w) hull() projection() children();
     offset(delta = brim_gap) hull() projection() children();
 }
+// The mount's brim hugs its whole outline (2026-12-07: the hull ring touched it only at corners, and it tipped). Into the slot
+// over the chute wall it runs only slot_brim past the slot's mouth (print Y 18.8, the shelf's foot), so the slip faces stay clean.
+slot_brim = 1.0;
+slot_mouth = 18.8;
+module mount_brim() linear_extrude(brim_t) difference() {
+    offset(r = brim_w) projection() mount_pose();
+    offset(delta = brim_gap) projection() mount_pose();
+    translate([-4, -1]) square([4, 1 + slot_mouth - slot_brim]);   // the slot, X -4 to 0, but for its mouth
+}
 
 if (brims != "only") { mount_pose(); s_pose(); }
-if (brims != "off") { brim() mount_pose(); brim() s_pose(); }
+if (brims != "off") { mount_brim(); brim() s_pose(); }
