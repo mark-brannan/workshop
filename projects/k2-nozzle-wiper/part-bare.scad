@@ -21,6 +21,7 @@ tap_wall = 0.9;                // left at the inner plate's chute face
 
 x_in = -slot_w;                // the inner plate's wall-side face
 deck_top = 0;                  // level with the chute's main edge (owner, 2026-12-07)
+deck_r = 2.0;                  // the deck's chute-side top edge rounded (owner, 2026-12-07)
 
 // S spring, pencil: sized off photos/bambu-spring-tube-face.png with its tube taken as our 16 bay
 tube_x = -9.5;                 // the tube's axis at the Spec (crown X -9.5, Z 1.7)
@@ -38,16 +39,19 @@ bar1 = tube_z - ear_d / 2;     // top of the tube bar
 bar2 = bar1 - s_t - s_gap;     // top of the middle bar
 base_top = bar2 - s_t - s_gap; // the S's foot: the hook band's top
 
-// The 45° rail: the brush cartridge's, as model.scad draws it (rail2d, bt_rail, bt_pass, bt_hook_top), turned to face chute-ward
-// off the inner plate's chute face at its foot. u: out from that face, into the chute. The same profile, so its rail gauge
-// (part-gauge-dovetail.scad) proves this joint too. The piece slides on along Y; its lip under the lean takes the wipe's pull
-// off the face, the plate's face its push toward it, the shelf the nozzle's push down.
-rail_w = 3.0;          // model.scad rail_w
-rail_h = 2.0;          // model.scad rail_h
+// The 45° rail, turned to face chute-ward off the inner plate's chute face at its foot: the brush cartridge's shape (model.scad
+// rail2d, bt_rail, bt_pass, bt_hook_top), smaller and pulled in under the S, so the hook band and the shelf stop flush with the S's
+// chute face and the chute side drops as one vertical cliff, no ledge for purge to land on (owner, 2026-12-07: "a clear cliff
+// going downward"). u: out from that face, into the chute. The piece slides on along Y, no end stop (owner, 2026-12-07: "No stop.
+// We don't need it"); its lip under the lean takes the wipe's pull off the face, the plate's face its push toward it, the shelf
+// the nozzle's push down. The brush cartridge is to take this same rail so one gauge proves both; until then they differ.
+rail_w = 2.0;          // across, level; model.scad 3.0. Pencil
+rail_h = 1.5;          // up from the seat; model.scad 2.0. Pencil
 rail_clear = 0.2;      // model.scad rail_clear: slip on every face
 seat_h = 2.5;          // the shelf, model.scad seat_h
-reach = 9.8;           // the shelf out from the face, model.scad bt_reach
-ru = 5.9;              // the rail's middle at its foot, out from the face, model.scad bt_ru
+reach = x_in - wall_t - (tube_x - s_depth / 2);      // 5.5: the shelf and band out from the face, to the S's chute face
+cliff_foot = 0.5;      // the band's chute-side wall at its foot, beside the groove; it widens 45° upward. Pencil
+ru = reach - cliff_foot - rail_clear - rail_w / 2;   // 3.8: the rail's middle at its foot, out from the face
 band_h = 2 * rail_clear + rail_h + 2.0;   // the hook band: 2.0 over the groove's roof, as model.scad bt_hook_top
 x_face = x_in - wall_t;              // the inner plate's chute face, X -6
 seat_top = base_top - band_h;        // the band's top is the S's foot, so the shelf stands that far under it
@@ -95,6 +99,7 @@ module mount() difference() {
         translate([x_face, 0, deck_top - wall_t]) cube([wall_t - x_face, len, wall_t]);                  // deck, top at the main edge
         if (spring) xz(0, len) { shelf2d(); rail2d(); }                                                  // the shelf and 45° rail at the inner plate's foot
     }
+    xz(-1, len + 1) translate([x_face, deck_top]) difference() { translate([-0.01, -deck_r]) square(deck_r + 0.01); translate([deck_r, -deck_r]) circle(r = deck_r, $fn = 64); }   // the deck's round
     for (y = screws_y) translate([0, y, 0]) {
         translate([wall_t / 2, 0, 0]) scale([wall_t + 0.2, 1, 1]) pill(screw_slot_w);
         csk();
