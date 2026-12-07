@@ -30,7 +30,7 @@ def built(tmp_path_factory):
 def test_shell_bounds_volume_closed(built):
     s = built["shell"]
     assert s.is_watertight
-    assert np.allclose(s.bounds, [[-155.6, -72, 0], [155.6, -Y_END, D + 3]], atol=0.05)   # on the bed: y turned over; pins on top
+    assert np.allclose(s.bounds, [[-155.6, -86.6, 0], [155.6, -Y_END, D + 3]], atol=0.05)   # on the bed: y turned over; pins on top
     assert 240_000 < s.volume < 280_000
     assert len(s.split()) == 1
 

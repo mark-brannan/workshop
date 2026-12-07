@@ -178,7 +178,7 @@ Mesh frame: x across, y toward the chute, z through the body (z -2 is probably t
 | Port centres | (+-105, 0): 210 apart, 90 across each |
 | Centre screws | 4.1 hole in an 11.2 boss, at each port centre |
 | Seal groove | 2.5 wide, a ring around the opening, z -2 to 2.5 |
-| Chute opening | 46 x 42, centre near x 41; y 64 at one face to 54 at the other (it tapers) |
+| Chute opening | 46 x 42, x 17.5 to 63.5; y 43 to 85 at the panel face, leaning down to y 31 to 73 at the outer face (read again 2026-12-07) |
 | Chute screw ears | 3.6 at (15.0, 67.1) and (66.0, 67.1): 51.0 apart, centred on x 40.5 |
 | Top rim | four 36 x 30 tabs around each port at z 26.5, probably the gate rails |
 

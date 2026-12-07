@@ -6,10 +6,11 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 
 ![assembly](out/assembly.png)
 ![foot section](out/foot-section.png)
+![overlay on 1503481](out/overlay-1503481.png)
 
 ## Drawn
 
-- Shell 311.2 x 157.2 x 56, flat face on the bed, open side up; the printer's back panel closes it.
+- Shell 311.2 x 171.8 x 56, flat face on the bed, open side up; the printer's back panel closes it.
 - Chute between two full-depth ribs, 44.76 apart: the inside of the chute cover on the printer today.
 - Below the chute hole each rib is open but for one fin, 1.3 thick, leaning 45 degrees into the chute over the recess.
   A piece that strays past it sits in the plenum until it is cleared out.

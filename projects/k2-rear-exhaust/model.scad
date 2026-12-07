@@ -17,7 +17,7 @@ D = 56;            // depth, panel to flat face
 W = 2.4;           // walls and face
 port_x = 105;      // port centres
 pill_d = 101.2;    // stadium's height
-bump = [10.5, 70.5, 72]; // x from, x to, top: the cover over the chute hole and its screw ears
+bump = [10.5, 70.5, 86.6]; // x from, x to, top: the cover over the chute hole and its screw ears; top as 1503481s chute box
 ear = [[15, 67.1], [66, 67.1]];
 screw_d = 3.6;
 boss_d = 8.6;      // stays inside the bump's wall, which stops 3 short of the riser
@@ -128,7 +128,7 @@ module panel_standin() color(DARK) translate([0, 0, -3]) linear_extrude(3) diffe
     translate([-200, -140]) square([400, 290]);
     for (s = [-1, 1]) translate([s * port_x, 0]) difference() { circle(d = 90); circle(d = 30); }  // grille: a hub to hold
     for (s = [-1, 1]) translate([s * port_x, 0]) circle(d = 3.2);                                 // its centre hole, size a guess
-    translate([18, 22]) square([46, 42]);
+    translate([17.5, 43]) square([46, 42]);                                                      // as 1503481s chute box meets the panel
 }
 module outlet_standin(s) color(GREY) translate([s * port_x, 80, 28]) rotate([90, 0, 0]) linear_extrude(46) difference() {
     offset(r = 4) square([55, 40], center = true);
