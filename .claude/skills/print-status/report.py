@@ -1,5 +1,8 @@
 """Print print-status.md as a report: a summary line, the active short list, lint, then a one-line backlog.
 
+The active list holds what is printable or printed and waiting, plus every row the user called high
+priority, even while its design is still changing: a design being tweaked between test prints and a
+finished design never test-printed are near enough the same thing. High-priority rows sort first.
 Done and low-priority rows are counted, never listed; deferred projects never appear.
 
 Read-only. Run from the repo root: uv run python .claude/skills/print-status/report.py
@@ -19,6 +22,9 @@ STATUS = ROOT / "print-status.md"
 LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STALE_PRINTING_DAYS = 2
+TOP_N = 5
+# The user's own words for "high priority", found in State or Next; a "not" before one cancels it.
+HIGH = re.compile(r"(?<!not )\b(top priority|near the top|important|priority 1|high priority)\b")
 
 
 def parse(text: str):
@@ -34,11 +40,17 @@ def parse(text: str):
     return rows, deferred
 
 
-def bucket(state: str) -> str:
+def high(cells) -> bool:
+    return bool(HIGH.search(f"{cells[1]} {cells[4]}".lower()))
+
+
+def bucket(cells) -> str:
     """active: on the short list. backlog: not printable yet. quiet: counted, not listed."""
-    s = state.lower()
+    s = cells[1].lower()
     if "done" in s or "low priority" in s:
         return "quiet"
+    if high(cells):
+        return "active"
     if re.search(r"\b(not|never) (yet )?printed\b|not ready|design|draft|prototype|\bdrawn|needs|needed", s):
         return "backlog"
     return "active"
@@ -109,7 +121,8 @@ def main() -> int:
     today = dt.date.today()
     groups: dict[str, list] = {"active": [], "backlog": [], "quiet": []}
     for cells in rows:
-        groups[bucket(cells[1])].append(cells)
+        groups[bucket(cells)].append(cells)
+    groups["active"].sort(key=lambda c: not high(c))  # stable: file order within each
     m = re.search(r"Updated (\d{4}-\d{2}-\d{2})", text)
     print(f"# Print status, {today}" + (f" (file updated {m.group(1)})" if m else ""))
     print()
@@ -120,9 +133,14 @@ def main() -> int:
     print()
     print("| Project | State | Last print | Next |")
     print("|---|---|---|---|")
-    for project, state, last, problems, notes in groups["active"]:
+    for cells in groups["active"]:
+        project, state, last, problems, notes = cells
         nxt = short(notes or problems)
-        print(f"| {slug_link(project)} | {state} | {last} | {nxt} |")
+        mark = "**high** · " if high(cells) else ""
+        print(f"| {slug_link(project)} | {mark}{state} | {last} | {nxt} |")
+    if len(groups["active"]) < TOP_N:
+        print()
+        print(f"Fewer than {TOP_N} active: the top {TOP_N} fills from Not printed yet.")
     print()
     findings = lint(rows, deferred, today)
     print("## Lint" if findings else "## Lint: clean")

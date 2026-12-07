@@ -2,6 +2,7 @@
 
 Purpose: wipe the K2 Plus nozzle across a short sprung PTFE tube over the chute, then through a brass brush past the chute's lip.
 This variant drops the silicone. A variant that keeps the silicone beside the brush is not designed yet.
+Reference photos (the Bambu wiper, the inside of the machine): [photos/INDEX.md](photos/INDEX.md).
 
 ## Frame
 

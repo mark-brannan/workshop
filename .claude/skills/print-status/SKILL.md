@@ -80,7 +80,9 @@ print-watch leaves frames in `~/.local/state/print-watch/<job>/layer-NNNN.jpg`, 
 
 Short list first, long list last.
 
-1. **Top 5 to print next**: your pick, one line each, reason in a few words. Weigh what the rows say (priority, `next`, waiting on a print), what is quick, and what shares a material or plate. Pick only from the script's Active table.
+1. **Top 5 to print next**: your pick, one line each, reason in a few words. Always at least 5 lines while 5 projects outside done, low priority and deferred remain. Weigh what the rows say (priority, `next`, waiting on a print), what is quick, and what shares a material or plate. Pick from the script's Active table; fill from Not printed yet only when Active holds fewer than 5.
+
+   **High-priority projects lead, whatever their design stage.** A design still being tweaked between test prints and a design called done but never test-printed are near enough the same thing: both wait on a print to learn whether the part prints well and fits. So a row the user called high priority (the script marks it **high** and sorts it first) goes in the top 5 even while its state says drawing, draft or not ready; its line says what stands between it and a print ("design still changing: …"). Record priority in the user's words in State or Next ("top priority", "near the top", "important", "high priority"); the script reads those words, and a "not" before one cancels it.
 2. **The script's output**, pasted as it comes (markdown renders). It prints a one-line summary, the Active table, Lint, and one line of projects not printed yet. Done rows are counted only; low-priority and deferred projects close it as one line of names each. Don't expand them.
 
    ```bash
@@ -94,9 +96,9 @@ Short list first, long list last.
 Top 5 to print next
 1. photocell-flame-pod: "next, priority 1"; fit proven, finish reprint, one plate
 2. k2-plus-y: reprint with the new foot and brim, sliced, 1 h 38, ASA
-3. k2-drag-chain-link: fit untested; a second link only if the first fits
-4. onefinity-probe-holder: never printed, small
-5. k2-nozzle-wiper: springs printed, waiting on your read
+3. k2-rear-exhaust: high; design still changing (chute cover), not ready to print
+4. k2-nozzle-wiper: high; confidence plate printed, waiting on your read
+5. onefinity-probe-holder: never printed, small
 ```
 
 Nothing else. No recap.
