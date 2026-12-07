@@ -12,7 +12,7 @@ pytestmark = pytest.mark.skipif(shutil.which("openscad") is None, reason="no ope
 
 @pytest.fixture(scope="module")
 def bare(tmp_path_factory):
-    return _build(tmp_path_factory, "spring=false")
+    return _build(tmp_path_factory, "spring=false", "brush=false")
 
 
 @pytest.fixture(scope="module")
@@ -20,9 +20,10 @@ def sprung(tmp_path_factory):
     return _build(tmp_path_factory, 'piece="spring"')
 
 
-def _build(tmp_path_factory, define):
+def _build(tmp_path_factory, *defines):
     out = tmp_path_factory.mktemp("bare") / "bare.stl"
-    subprocess.run(["openscad", "-q", "--backend=manifold", "-D", define, "-o", str(out), str(HERE / "part-bare.scad")], check=True)
+    defs = [a for d in defines for a in ("-D", d)]
+    subprocess.run(["openscad", "-q", "--backend=manifold", *defs, "-o", str(out), str(HERE / "part-bare.scad")], check=True)
     return trimesh.load(out)
 
 
@@ -91,3 +92,58 @@ def test_the_chute_side_drops_as_one_cliff_under_the_ears(mount, sprung):
 def test_the_spring_piece_rides_the_rail(tmp_path, mount, sprung, move, engaged):
     from shop.testing import seated_overlap
     assert (seated_overlap(tmp_path, mount, sprung, move) > 0.001) == engaged
+
+
+@pytest.fixture(scope="module")
+def holder(tmp_path_factory):
+    return _build(tmp_path_factory, 'piece="brush"')
+
+
+@pytest.fixture(scope="module")
+def brush(tmp_path_factory):
+    return _build(tmp_path_factory, 'piece="brush_standin"')
+
+
+def test_the_brush_holder_is_one_closed_body_off_the_screw_plate(holder):
+    assert holder.is_watertight and len(holder.split()) == 1
+    (x0, y0, _), (x1, y1, _) = holder.bounds
+    assert (round(x0, 2), round(x1, 2)) == (2.2, 42.4)   # 0.2 off the plate's outer face; the head's 40 and 0.4 end play
+    assert (round(y0, 2), round(y1, 2)) == (0.0, 20.0)   # the hook band, the mount's length
+    assert 2000 < holder.volume < 3500
+
+
+def test_the_brush_head_touches_the_screw_plate_with_its_tips_5_over_the_crown(brush):
+    (x0, _, _), (_, _, z1) = brush.bounds
+    assert round(x0, 2) == 2.0                            # the plate's outer face; the M3 heads flush in their countersinks
+    assert round(z1 - 1.7, 2) == 5.0                      # over the tube's crown at the Spec
+
+
+@pytest.mark.parametrize("move, engaged", [
+    ("", False),                         # seated: on its floor and the rail's top, clear on every other face
+    ("translate([0, 0, -0.3])", True),   # down: the floor
+    ("translate([0, 0.2, 0])", True),    # across: a cradle wall (0.1 a side)
+    ("translate([0, 0, 0.6])", True),    # lifted: the lips' chamfers
+    ("translate([0, 0, 0.6]) translate([0, 0, 50])", False),   # out the top, clear (control)
+])
+def test_the_brush_head_sits_in_its_cradle(tmp_path, holder, brush, move, engaged):
+    from shop.testing import seated_overlap
+    assert (seated_overlap(tmp_path, holder, brush, move) > 0.001) == engaged
+
+
+@pytest.mark.parametrize("move, engaged", [
+    ("", False),                         # seated: clear on every face
+    ("translate([0.5, 0, 0])", True),    # the wipe's pull off the plate: the lip catches under the lean
+    ("translate([0, 0, 0.5])", True),    # lifted: the lip again
+    ("translate([-0.5, 0, 0])", True),   # toward the plate: its face
+    ("translate([0, 0, -0.5])", True),   # the nozzle's push down: the shelf
+    ("translate([0, 25, 0])", False),    # slid off along Y, its one way off
+])
+def test_the_brush_holder_rides_the_rail(tmp_path, mount, holder, move, engaged):
+    from shop.testing import seated_overlap
+    assert (seated_overlap(tmp_path, mount, holder, move) > 0.001) == engaged
+
+
+def test_the_head_rests_on_the_rail_and_clears_the_rest_of_the_mount(tmp_path, mount, brush):
+    from shop.testing import seated_overlap
+    assert seated_overlap(tmp_path, mount, brush, "") < 0.001
+    assert seated_overlap(tmp_path, mount, brush, "translate([0, 0, -0.3])") > 0.001   # the rail's top under it

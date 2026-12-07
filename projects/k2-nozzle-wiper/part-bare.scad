@@ -1,6 +1,6 @@
 // k2-nozzle-wiper, bare mount (temporary study): the two plates either side of the chute wall and the deck, nothing round the front wall.
 // Datum frame (README ## Frame): origin the datum, +X outward from the chute, +Y toward the back, Z 0 the main edge.
-// parts: bare-mount, s-spring, brush-holder
+// parts: bare-mount, brush-holder, s-spring
 
 spring = true;         // a Bambu-style S spring and tube ears under the tube, inside the chute (photos/bambu-spring-tube-*.png), its own piece on a 45° rail at the inner plate's foot
 piece = "both";        // [both, mount, spring, brush, brush_standin] which bodies; both: mount, spring and brush holder
@@ -110,12 +110,13 @@ module yz(x0, x1) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - 
 module brush_holder() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, xn = x_out + rail_clear, xf = x_out + chan, zt = head_z + head_slot[1], c = lip_chamfer) {
     difference() {
         union() {
-            translate([xn, y0 - cradle_wall_t, head_z - base_t]) cube([xf - xn, w + 2 * cradle_wall_t, cradle_top - head_z + base_t]);   // the cradle
-            xz(0, len) band2d(b_seat, x_out, 1);                                                                     // the hook band, the mount's length
+            translate([xn - 1, y0 - cradle_wall_t, head_z - base_t]) cube([xf - xn + 1, w + 2 * cradle_wall_t, cradle_top - head_z + base_t]);   // the cradle, trimmed at xn below
+            xz(0, len) { band2d(b_seat, x_out, 1); translate([x_out - 1, b_seat + rail_clear]) square([2, band_h - rail_clear]); }   // the hook band, the mount's length; carried past xn to its trim
         }
         translate([xn - 1, y0, head_z]) cube([xf - xn + 2, w, head_slot[1]]);                                       // the head, open at both ends
         translate([xn - 1, y0 + lip_in, head_z]) cube([xf - xn + 2, w - 2 * lip_in, 20]);                           // the bristles' way out, between the lips
         xz(-1, len + 1) pass2d(b_seat, x_out, 1);                                                                   // the shelf and rail with their slip
+        translate([xn - 5, -1, b_seat - 5]) cube([5, len + 2, 30]);                                                // its near end, one plane rail_clear off the plate
         yz(xn - 1, xf + 1) {
             for (e = [[y0 - cradle_wall_t, 1], [y1 + cradle_wall_t, -1]]) translate([e[0], cradle_top]) mask2(1.0, e[1], -1);   // the cradle's top outside edges
             for (e = [[y0 + lip_in, -1], [y1 - lip_in, 1]]) translate([e[0], cradle_top]) mask2(0.6, e[1], -1);               // the lips' inner top edges
