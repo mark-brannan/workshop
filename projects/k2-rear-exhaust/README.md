@@ -37,10 +37,14 @@ Disliked (owner, 2026-12-07): the outlets sit too far from the panel. Flat face,
 
 ![52 against 56](out/shell-52-vs-56.png)
 
-Thin shell with outlet inserts (2026-12-07, drawn, not chosen): at 29 deep, the outline raised flat to the pill's top over each port, a slot in that top 3 in from rim and face, and a separate insert in each: a spigot 0.3 slip in the slot, 8 below the top, flaring between y 52.6 and 64 to 1503481's outlet, 63 x 48 at 4 to 52 from the panel, straight to y 80. The right slot starts clear of the chute's rib. How an insert holds to the shell (flat to flat, or a screwed L on the edge) is next. `outlets = "insert"`.
+Thin shell with flat outlet brackets (2026-12-07, drawn, not chosen): at 29 deep, the outline raised flat to the pill's top over each port, and on each a flat bracket: 1503481's outlet (63 x 48 outside, 1.85 wall, 4 to 52 out from the panel, mouth at y 80) standing straight up from a 3 floor that lies on the raised top, no tapers. The flared inserts drawn before it were too bulky (owner, 2026-12-07).
+Two M3 self-tapping screws hold each one, inside the outlet 26.5 each side of the port centre, driven down its mouth into a 6 x 12 pad under the raised top (pilot 2.6, hole 3.6). Outside the outlet there is no room on the right: the chute's cover stands 3 from the outlet's wall.
+Air rises through an opening in the top and floor, the outlet's inside as far as the shell runs (59.3 x 20 less the pads): about 1,000 mm², against the outlet's own 2,630 and a port's 6,360 (computed from the model). Past the face the floor closes the outlet. Brackets print floor down, no overhang. `outlets = "bracket"`; in the 3D view, to the right of the 56.
 
 ![raised outline](out/raised-outline.png)
-![outlet inserts](out/outlet-inserts.png)
+![outlet brackets](out/outlet-brackets.png)
+![bracket screws](out/outlet-bracket-screws.png)
+![brackets as they print](out/outlet-brackets-print.png)
 
 ## Pencil
 
@@ -64,6 +68,7 @@ Every position is from 1503481's mesh, unchecked on the printer; a millimetre of
 | Shell on the panel | the rim is the one clamp surface; magnets sit 0 to 0.2 under it | unproven |
 | Pin in the grille's centre hole | slip, loose; locates only | unproven: hole size unread |
 | Post end on the panel | none: it stops short | 0.3 |
+| Outlet bracket on the raised top | flat on flat, screwed: the raised top is its clamp surface | screw 3.6 in the floor, 2.6 pilot in the pad (pencil) |
 
 Gauge before any full print: the foot alone (ribs, recess, slot, stub) with the door.
 
