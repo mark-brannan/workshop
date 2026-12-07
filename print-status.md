@@ -1,6 +1,6 @@
 # Print status
 
-One row per project: where it stands, from the user's word. Updated 2026-12-05.
+One row per project: where it stands, from the user's word. Updated 2026-12-07.
 Evidence for "printed" is the K2 Plus job history; a project is never done on a guess.
 Kept by the `print-status` skill; `uv run python .claude/skills/print-status/report.py` prints the report and its lint.
 
