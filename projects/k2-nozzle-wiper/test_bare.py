@@ -70,7 +70,14 @@ def mount(tmp_path_factory):
 def test_the_mount_with_its_rail_is_one_closed_body(mount):
     assert mount.is_watertight and len(mount.split()) == 1
     (x0, _, z0), _ = mount.bounds
-    assert (round(x0, 2), round(z0, 2)) == (-15.8, -19.15)   # the shelf, 9.8 out from the inner plate's chute face, at its foot
+    assert (round(x0, 2), round(z0, 2)) == (-11.5, -18.65)   # the shelf, flush with the S's chute face, at the inner plate's foot
+
+
+def test_the_chute_side_drops_as_one_cliff_under_the_ears(mount, sprung):
+    under_ears = 1.7 - 2.0 - 6.7 / 2 - 0.01                   # below the ears' bottoms, nothing reaches past the S's chute face
+    for m in (mount, sprung):
+        below = m.slice_plane([0, 0, under_ears], [0, 0, -1])
+        assert round(below.bounds[0][0], 2) == -11.5
 
 
 @pytest.mark.parametrize("move, engaged", [
