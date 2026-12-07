@@ -50,9 +50,13 @@ module s_spring() let (x0 = tube_x - s_depth / 2, ly = s_y[1] - s_y[0]) {
     }
 }
 
+screw_heads = false;   // true: only the two M3 countersunk heads, standing proud of the screw plate at the slots' top ends (stand-ins for the 3D view)
+head_d = 6.0;          // ISO 7046 M3 countersunk, pencil; its cone sinks into the 3.8 slot and stands (6.0 - 3.8) / 2 = 1.1 proud
+
 module pill(w) hull() for (z = pill_z) translate([0, 0, z]) rotate([0, 90, 0]) cylinder(d = w, h = 1, center = true, $fn = 40);
 
-difference() {
+if (screw_heads) for (y = screws_y) translate([wall_t, y, pill_z[1]]) rotate([0, 90, 0]) cylinder(d1 = screw_slot_w, d2 = head_d, h = (head_d - screw_slot_w) / 2, $fn = 40);
+else difference() {
     union() {
         if (spring) s_spring();
         translate([0, 0, plate_bottom]) cube([wall_t, len, deck_top - plate_bottom]);                     // outer plate, screw side

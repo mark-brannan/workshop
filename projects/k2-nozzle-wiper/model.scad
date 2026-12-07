@@ -25,7 +25,7 @@ slot_w = 4.0;        // slot over the lip. Pen (owner, 2026-12-01): the wall is 
 /* [Brush: head 40 long, 10.5 wide, 7.4 thick; bristles 32 long, 8 wide, 14 tall (owner, 2026-11-30). Head again, 2026-12-01: width 10.5, "varies by ~.3mm at least"; thickness ~7] */
 // The head lies along the wipe, uncut, in a cradle (brush-head-holder session, owner 2026-12-01): floor, a wall each long side with a
 // lip over the head's top edges, the far end open so the head slides in; its near end butts the back jaw's face. Held by friction.
-brush_head = [40, 10.5, 7.0];   // thickness: the thinner reading, so the tips stand at least 2 over the tube either way (7.4: 2.4)
+brush_head = [40, 10.5, 7.0];   // thickness: the thinner reading, so the tips stand at least tips_over_tube over the tube either way (7.4: 0.4 more)
 bristles = [32, 8, 14];
 head_slot = [10.7, 7.5];   // across the head, and its thickness (owner, 2026-12-03: 11.0 x 7.8 printed "too loose of a slip fit"; walls in). Pencil: 0.1 a side on the 10.5 width, 0.1 over the 7.4 reading
 lip_t = 2.0;         // the lip over the head's top edges: the walls' thickness (owner, 2026-12-01; was 0.8)
@@ -42,7 +42,8 @@ ear_run = 8.0;       // the ears' run out from the wall's face into the cradle's
 keeper_inset = 0;    // no pocket: the head's end butts the back jaw's flat face, clear of the screw heads; friction holds it (owner, 2026-12-01)
 base_t = 2.0;        // the cradle's floor (owner, 2026-12-01: thin everything for consistency; was 2.5)
 cradle_wall_t = 2.0; // the cradle's long walls, outside the head's slot (owner, 2026-12-01; were 4.5, out to the part's ends)
-tips_over_tube = 2.0;   // bristle tips above the tube's top: at least 2 (owner)
+brush_dx = 0;           // datum X shift of the brush stand-in alone (part = brush), for the bare-mount view; the cartridge does not follow
+tips_over_tube = 5.0;   // bristle tips above the tube's top: "a little higher than that, say 5mm give or take a few" (owner, 2026-12-07); was 2.0, "at least 2"
 /* [Print] */
 // Every part prints as installed, its foot on the bed: the mount on the jaws' feet, the deck a 4.0 bridge over the slot; the
 // brush cartridge on its floor (owner, 2026-12-03: "model it and just try it"). The flat spring (spring_a) on its back.
@@ -405,7 +406,7 @@ else if (part == "cartridge") to_datum() spring_a();
 else if (part == "brush_cartridge") to_datum() brush_cartridge();
 else if (part == "dovetail_gauge") dovetail_gauge();
 else if (part == "tube") to_datum() tube_standin();
-else if (part == "brush") to_datum() brush_seated();
+else if (part == "brush") translate([brush_dx, 0, 0]) to_datum() brush_seated();
 else if (part == "print") {
     translate([0, 0, -box_z0]) { wiper(); translate([0, -12, 0]) { brush_cartridge(); if (with_supports) brush_fin(); } }   // 12 toward you: clear of the end rails' shelves
     spring_a_print();
