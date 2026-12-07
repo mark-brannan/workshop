@@ -50,12 +50,15 @@ module s_spring() let (x0 = tube_x - s_depth / 2, ly = s_y[1] - s_y[0]) {
     }
 }
 
-screw_heads = false;   // true: only the two M3 countersunk heads, standing proud of the screw plate at the slots' top ends (stand-ins for the 3D view)
-head_d = 6.0;          // ISO 7046 M3 countersunk, pencil; its cone sinks into the 3.8 slot and stands (6.0 - 3.8) / 2 = 1.1 proud
+screw_heads = false;   // true: only the two M3 countersunk heads, flush in their countersinks at the slots' top ends (stand-ins for the 3D view)
+head_d = 6.0;          // ISO 7046 M3 countersunk, pencil
+csk_d = head_d + 0.4;  // the countersink's mouth at the outer face, 90°, the whole slot's length, so the heads sit flush and the brush can touch the plate (owner, 2026-12-07)
+csk_h = (csk_d - screw_slot_w) / 2;   // 1.3 of the plate's 2.0
 
+module csk() hull() for (z = pill_z) translate([wall_t - csk_h, 0, z]) rotate([0, 90, 0]) cylinder(d1 = screw_slot_w, d2 = csk_d, h = csk_h + 0.01, $fn = 40);
 module pill(w) hull() for (z = pill_z) translate([0, 0, z]) rotate([0, 90, 0]) cylinder(d = w, h = 1, center = true, $fn = 40);
 
-if (screw_heads) for (y = screws_y) translate([wall_t, y, pill_z[1]]) rotate([0, 90, 0]) cylinder(d1 = screw_slot_w, d2 = head_d, h = (head_d - screw_slot_w) / 2, $fn = 40);
+if (screw_heads) for (y = screws_y) translate([wall_t - (head_d - screw_slot_w) / 2, y, pill_z[1]]) rotate([0, 90, 0]) cylinder(d1 = screw_slot_w, d2 = head_d, h = (head_d - screw_slot_w) / 2, $fn = 40);
 else difference() {
     union() {
         if (spring) s_spring();
@@ -65,6 +68,7 @@ else difference() {
     }
     for (y = screws_y) translate([0, y, 0]) {
         translate([wall_t / 2, 0, 0]) scale([wall_t + 0.2, 1, 1]) pill(screw_slot_w);
+        csk();
         translate([x_in - (wall_t - tap_wall) / 2 + 0.01, 0, 0]) scale([wall_t - tap_wall + 0.02, 1, 1]) pill(screw_tap_w);
     }
 }

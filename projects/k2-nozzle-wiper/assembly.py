@@ -78,9 +78,9 @@ if __name__ == "__main__":
                                     views={"datum corner": ((-2, -1.8, -3.1), (26, -34.8, 24.9))}, start="datum corner")))
     tube, chute = bodies[3], bodies[5]
     bare = scad_body("bare mount", HERE / "part-bare.scad", color="#b9a8e0", ghost=False)
-    # the head's end against the M3 countersunk heads standing proud of the screw plate (plain slots, no countersink): their cones sunk in the 3.8 slots, faces 1.1 proud of the plate's X 2.0 (ISO 7046, pencil)
+    # the head's end against the screw plate's outer face, X 2.0: the M3 heads sit flush in their countersinks
     heads = scad_body("M3 heads", HERE / "part-bare.scad", ["screw_heads=true"], "#c0c4c8")
-    brush = scad_body("brush", scad, ['part="brush"', "brush_dx=-0.95"], "#b08d3c")
+    brush = scad_body("brush", scad, ['part="brush"', "brush_dx=-2.05"], "#b08d3c")
     print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_bare_3d.html", "bare mount on the chute stand-in", [bare, heads, tube, brush, chute],
                                     note="as installed · origin at the datum, machine axes: +X outward from the chute, +Y toward the back of the chamber, Z up",
                                     views={"datum corner": ((-2, 10, -6), (26, -24, 18)), "along the wipe": ((20, 10, -4), (20, -60, 10))}, start="datum corner")))

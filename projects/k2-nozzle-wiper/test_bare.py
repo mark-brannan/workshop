@@ -45,6 +45,12 @@ def test_two_screw_pills_through_the_outer_plate(bare):
     assert len(s.discrete) == 3          # the plate's outline and two pills
 
 
+def test_the_slots_are_countersunk_so_an_m3_head_sits_flush(bare):
+    s = bare.section(plane_origin=[1.99, 0, 0], plane_normal=[1, 0, 0])
+    pills = sorted(s.discrete, key=lambda d: (d[:, 1].max() - d[:, 1].min()))[:2]
+    assert all(d[:, 1].max() - d[:, 1].min() >= 6.0 for d in pills)   # an M3 countersunk head, 6.0, fits in at the face
+
+
 def test_s_spring_holds_the_tube_at_the_spec_between_its_ears(sprung):
     assert sprung.is_watertight and len(sprung.split()) == 1
     (x0, y0, z0), (x1, y1, z1) = sprung.bounds
