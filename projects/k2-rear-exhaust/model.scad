@@ -141,7 +141,7 @@ module shell() color(SAND) difference() {
     for (p = ear) translate([p[0], p[1], -1]) cylinder(d = screw_d, h = D + 2);
     for (p = MAGS) translate([p[0], p[1], -e]) cylinder(d = mag_d, h = mag_h);
     if (posts_on) for (s = [-1, 1]) translate([s * (port_x + post_mag), 0, post_gap - e]) cylinder(d = mag_d, h = mag_h);
-    if (outlets == "inside") for (s = [-1, 1]) translate([s * port_x - 31.7, 30, -1]) cube([63.4, 30, 53.2]);                       // outlet notches, open to the rim
+    if (outlets == "inside") for (s = [-1, 1]) translate([s * port_x - 31.7, 30, -1]) cube([63.4, 30, 4 + outlet[1] + 1.2 >= D - W ? D + 2 : D - 2.8]);                     // outlet notches, open to the rim
 }
 
 module door() color(TEAL) translate([0, 0, door_pull]) {

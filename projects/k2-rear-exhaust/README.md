@@ -33,6 +33,10 @@ Drawn by `depths.py`, which reads 1503481's 3MFs from a folder given to it; they
 
 ![shell depths](out/shell-depths.png)
 
+Disliked (owner, 2026-12-07): the outlets sit too far from the panel. Flat face, same outlets: 4 behind each for the riser plus 48 of outlet puts the floor at 52, the outlet's front wall in the face; drawn beside the 56:
+
+![52 against 56](out/shell-52-vs-56.png)
+
 ## Pencil
 
 Every position is from 1503481's mesh, unchecked on the printer; a millimetre off at the ears or ports is a reprint.
