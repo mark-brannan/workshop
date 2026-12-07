@@ -39,19 +39,18 @@ bar1 = tube_z - ear_d / 2;     // top of the tube bar
 bar2 = bar1 - s_t - s_gap;     // top of the middle bar
 base_top = bar2 - s_t - s_gap; // the S's foot: the hook band's top
 
-// The 45° rail, turned to face chute-ward off the inner plate's chute face at its foot: the brush cartridge's shape (model.scad
-// rail2d, bt_rail, bt_pass, bt_hook_top), smaller and pulled in under the S, so the hook band and the shelf stop flush with the S's
-// chute face and the chute side drops as one vertical cliff, no ledge for purge to land on (owner, 2026-12-07: "a clear cliff
-// going downward"). u: out from that face, into the chute. The piece slides on along Y, no end stop (owner, 2026-12-07: "No stop.
-// We don't need it"); its lip under the lean takes the wipe's pull off the face, the plate's face its push toward it, the shelf
-// the nozzle's push down. The brush cartridge is to take this same rail so one gauge proves both; until then they differ.
-rail_w = 2.0;          // across, level; model.scad 3.0. Pencil
-rail_h = 1.5;          // up from the seat; model.scad 2.0. Pencil
+// The 45° rail: the brush cartridge's, as model.scad draws it (rail2d, bt_rail, bt_pass, bt_hook_top), turned to face chute-ward
+// off the inner plate's chute face at its foot; the proven shape, never resized (owner, 2026-12-07). u: out from that face, into
+// the chute. The piece slides on along Y, no end stop (owner: "No stop. We don't need it"); its lip under the lean takes the wipe's
+// pull off the face, the plate's face its push toward it, the shelf the nozzle's push down. Past the S the band's top falls at
+// 45° to its end, so nothing flat stands chute-ward for purge to land on (owner: "a clear cliff going downward").
+rail_w = 3.0;          // model.scad rail_w
+rail_h = 2.0;          // model.scad rail_h
 rail_clear = 0.2;      // model.scad rail_clear: slip on every face
 seat_h = 2.5;          // the shelf, model.scad seat_h
-reach = x_in - wall_t - (tube_x - s_depth / 2);      // 5.5: the shelf and band out from the face, to the S's chute face
-cliff_foot = 0.5;      // the band's chute-side wall at its foot, beside the groove; it widens 45° upward. Pencil
-ru = reach - cliff_foot - rail_clear - rail_w / 2;   // 3.8: the rail's middle at its foot, out from the face
+reach = 9.8;           // the shelf out from the face, model.scad bt_reach
+ru = 5.9;              // the rail's middle at its foot, out from the face, model.scad bt_ru
+s_face = x_in - wall_t - (tube_x - s_depth / 2);   // 5.5: the S's chute face, out from the plate's face, where the slope starts
 band_h = 2 * rail_clear + rail_h + 2.0;   // the hook band: 2.0 over the groove's roof, as model.scad bt_hook_top
 x_face = x_in - wall_t;              // the inner plate's chute face, X -6
 seat_top = base_top - band_h;        // the band's top is the S's foot, so the shelf stands that far under it
@@ -66,7 +65,9 @@ module pass2d() union() {   // the shelf and rail with their slip: the band slid
     offset(r = rail_clear) rail2d();
     polygon(ux([[ru - rail_w / 2 - rail_clear, seat_top - 2], [ru + rail_w / 2 + rail_clear, seat_top - 2], [ru + rail_w / 2 + rail_clear, seat_top], [ru - rail_w / 2 - rail_clear, seat_top]]));
 }
-module band2d() polygon(ux([[rail_clear, seat_top + rail_clear], [reach, seat_top + rail_clear], [reach, base_top], [rail_clear, base_top]]));   // the face to the shelf's edge
+module band2d() let (z0 = seat_top + rail_clear, u_end = min(reach, s_face + base_top - z0))   // the face to the shelf's edge, its top falling 45° past the S
+    polygon(ux(u_end < reach ? [[rail_clear, z0], [u_end, z0], [s_face, base_top], [rail_clear, base_top]]
+                             : [[rail_clear, z0], [reach, z0], [reach, base_top - (reach - s_face)], [s_face, base_top], [rail_clear, base_top]]));
 
 module s_spring() let (x0 = tube_x - s_depth / 2, ly = s_y[1] - s_y[0]) {
     translate([x0, s_y[0], bar1 - s_t]) cube([s_depth, ly, s_t]);                                    // tube bar
