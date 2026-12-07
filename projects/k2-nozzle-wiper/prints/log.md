@@ -1,5 +1,12 @@
 # Print log: k2-nozzle-wiper
 
+## 2026-12-07, k2-nozzle-wiper_bare-print, ASA, ~29 min, failed
+![final frame](2026-12-07_k2-nozzle-wiper_bare-print.jpg)
+- Plate: the bare mount on its Y 0 end (20 tall) and the S on its back, each in a modelled 6 mm two-layer brim round its shadow's hull, 0.1 off the part, Orca brim off (a4cf20d). Epoxy plate, spool, vents closed; the chamber 48 C after two hours' hold; 4.21 g sliced.
+- Frames at layers 2 and 10: both brims flat, both parts rising clean. The watch's next checkpoint came back DONE at layer 98, so no frame between 10 and 98.
+- Final frame: spaghetti over most of the bed; one flat brim outline left at the back right (agent's reading, pencil). Which part let go first, and when, is unread: the printer's timelapse would say.
+- Agent's guess, pencil: the mount, 20 tall on a 6.5 mean foot, held by a brim that touched it only at its hull's corners (deck top, shelf end, foot, tail), came loose and was dragged.
+
 ## 2026-12-06, k2-wiper-confidence, ASA, 60 min, finished
 ![final frame](2026-12-06_k2-wiper-confidence.jpg)
 - Plate `plates/k2-wiper-confidence.plate` (b1d7e37): mount, brush cartridge tilted 45° on four brimmed fins, brush cartridge upright with its lip over a brimmed block, dovetail gauge (hook slice and rail slice tilted, rail slice upright). Spool dried by the user before loading; epoxy plate, rear vents closed, soak 5 min with the chamber already hot; 19.37 g sliced, 7.32 m used; completed at layer 119 in 1h00m of ~1h13m.
