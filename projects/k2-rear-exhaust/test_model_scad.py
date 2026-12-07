@@ -117,3 +117,21 @@ def test_shallow_shell_with_proud_outlets_is_one_closed_body_open_at_each_outlet
     assert len(ray_hits(s, (CX, 40, 200), (0, 0, -1))) == 2                          # the face still closes the chute
     for sx in (-1, 1):
         assert ray_hits(s, (sx * 105, 200, depth + 20), (0, -1, 0))[0][1] < -20      # down the outlet's mouth into the hood
+
+
+def test_thin_shell_takes_outlet_inserts_that_end_in_1503481s_outlet(tmp_path):
+    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
+    head = 'include <model.scad>\nD = 29;\noutlets = "insert";\nposts_on = false;\n'
+    m = {}
+    for n in ("shell", "fit", "insert_left", "insert_right"):
+        (tmp_path / f"part-{n}.scad").write_text(head + f'part = "{n}";\n')
+        m[n] = trimesh.load(build_scad(tmp_path / f"part-{n}.scad", tmp_path, n, render=False)["stl"])
+    assert m["shell"].is_watertight and len(m["shell"].split()) == 1
+    assert ray_hits(m["fit"], (145, 100, 1.5), (0, -1, 0))[0][1] == pytest.approx(50.6, abs=0.01)    # raised flat out to the end, beside the slot
+    for n, sx in (("insert_left", -1), ("insert_right", 1)):
+        i = m[n]                                                     # mounted frame: x across, -y out from the panel, z up
+        assert i.is_watertight and len(i.split()) == 1
+        top = i.section(plane_origin=[0, 0, 75], plane_normal=[0, 0, 1]).bounds
+        assert np.allclose(top, [[sx * 105 - 31.5, -52, 75], [sx * 105 + 31.5, -4, 75]], atol=0.05)   # 63 x 48, 4 off the panel
+        assert i.bounds[1][2] == pytest.approx(80, abs=0.01)
+    assert m["insert_right"].bounds[0][0] > CX + 22.38 + 2.4                  # clear of the chute's rib

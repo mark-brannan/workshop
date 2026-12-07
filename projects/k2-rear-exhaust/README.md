@@ -37,6 +37,11 @@ Disliked (owner, 2026-12-07): the outlets sit too far from the panel. Flat face,
 
 ![52 against 56](out/shell-52-vs-56.png)
 
+Thin shell with outlet inserts (2026-12-07, drawn, not chosen): at 29 deep, the outline raised flat to the pill's top over each port, a slot in that top 3 in from rim and face, and a separate insert in each: a spigot 0.3 slip in the slot, 8 below the top, flaring between y 52.6 and 64 to 1503481's outlet, 63 x 48 at 4 to 52 from the panel, straight to y 80. The right slot starts clear of the chute's rib. How an insert holds to the shell (flat to flat, or a screwed L on the edge) is next. `outlets = "insert"`.
+
+![raised outline](out/raised-outline.png)
+![outlet inserts](out/outlet-inserts.png)
+
 ## Pencil
 
 Every position is from 1503481's mesh, unchecked on the printer; a millimetre off at the ears or ports is a reprint.
