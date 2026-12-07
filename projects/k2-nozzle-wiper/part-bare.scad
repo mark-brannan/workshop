@@ -2,6 +2,8 @@
 // Datum frame (README ## Frame): origin the datum, +X outward from the chute, +Y toward the back, Z 0 the main edge.
 // parts: bare-mount
 
+spring = true;         // a Bambu-style S spring and tube ears under the tube, inside the chute (photos/bambu-spring-tube-*.png)
+
 wall_t = 2.0;          // both plates and the deck (walls 1.5 to 2.0)
 chute_wall = 3.6;      // the wall pinched: "a little over 3.5" (owner, 2026-12-01)
 slot_w = 4.0;          // the slot over the wall, pen (owner, 2026-12-01): 0.4 slack on the chute side
@@ -17,10 +19,42 @@ tap_wall = 0.9;                // left at the inner plate's chute face
 x_in = -slot_w;                // the inner plate's wall-side face
 deck_top = 0;                  // level with the chute's main edge (owner, 2026-12-07)
 
+// S spring, pencil: sized off photos/bambu-spring-tube-face.png with its tube taken as our 16 bay
+tube_x = -9.5;                 // the tube's axis at the Spec (crown X -9.5, Z 1.7)
+tube_d = 4.0;
+tube_y = [2.2, 18.2];
+tube_z = 1.7 - tube_d / 2;
+ear_d = 6.7;                   // full discs round an M2, as the current ears
+ear_t = 2.0;
+ear_hole = 2.05;
+s_t = 1.8;                     // the S's limbs
+s_gap = 2.5;                   // between limbs: the tube's travel down
+s_depth = tube_d;              // across the chute, under the tube
+s_y = [tube_y[0] - ear_t, tube_y[1] + ear_t];
+bar1 = tube_z - ear_d / 2;     // top of the tube bar
+bar2 = bar1 - s_t - s_gap;     // top of the middle bar
+base_top = bar2 - s_t - s_gap;
+
+module s_spring() let (x0 = tube_x - s_depth / 2, ly = s_y[1] - s_y[0]) {
+    translate([x0, s_y[0], bar1 - s_t]) cube([s_depth, ly, s_t]);                                    // tube bar
+    translate([x0, s_y[1] - s_t, bar2 - s_t]) cube([s_depth, s_t, bar1 - bar2 + s_t]);                // turn, back end
+    translate([x0, s_y[0], bar2 - s_t]) cube([s_depth, ly, s_t]);                                    // middle bar
+    translate([x0, s_y[0], base_top - 0.01]) cube([s_depth, s_t, bar2 - base_top + 0.01]);            // turn, front end
+    translate([x0, s_y[0], plate_bottom]) cube([x_in - wall_t - x0 + 0.01, ly, base_top - plate_bottom]);   // base, into the inner plate
+    for (y = [s_y[0], tube_y[1]]) translate([0, y, 0]) difference() {                                // ears
+        hull() {
+            translate([tube_x, 0, tube_z]) rotate([-90, 0, 0]) cylinder(d = ear_d, h = ear_t, $fn = 64);
+            translate([x0, 0, bar1 - 0.01]) cube([s_depth, ear_t, 0.01]);
+        }
+        translate([tube_x, -1, tube_z]) rotate([-90, 0, 0]) cylinder(d = ear_hole, h = ear_t + 2, $fn = 32);
+    }
+}
+
 module pill(w) hull() for (z = pill_z) translate([0, 0, z]) rotate([0, 90, 0]) cylinder(d = w, h = 1, center = true, $fn = 40);
 
 difference() {
     union() {
+        if (spring) s_spring();
         translate([0, 0, plate_bottom]) cube([wall_t, len, deck_top - plate_bottom]);                     // outer plate, screw side
         translate([x_in - wall_t, 0, plate_bottom]) cube([wall_t, len, deck_top - plate_bottom]);       // inner plate, chute side
         translate([x_in - wall_t, 0, deck_top - wall_t]) cube([wall_t - x_in + wall_t, len, wall_t]);     // deck, top at the main edge

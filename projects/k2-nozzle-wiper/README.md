@@ -63,6 +63,8 @@ stand 2.0 over the tube's top (2.4 if it is 7.4).
 This print is the test and the gauge (owner, 2026-11-30). Held in reserve: a spring more like Bambu's, a different slot
 width, different hole spacing.
 
+Bambu-style spring and tube, the owner's pictures of 2026-12-01: `photos/bambu-*`.
+
 Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wiper.stl`; its two shells are
 `ref_mount.stl` and `ref_spring.stl`).
 
