@@ -2,10 +2,11 @@
 // Datum frame (README ## Frame): origin the datum, +X outward from the chute, +Y toward the back, Z 0 the main edge.
 // parts: bare-mount, brush-holder, s-spring
 
-spring = true;         // a Bambu-style S spring and tube ears under the tube, inside the chute (photos/bambu-spring-tube-*.png), its own piece on a 45° rail at the inner plate's foot
+spring = true;         // a Bambu-style S spring and tube ears under the tube, inside the chute (photos/bambu-spring-tube-*.png), its own piece on a flared-tail dovetail at the inner plate's foot
 piece = "both";        // [both, mount, spring, brush, brush_standin] which bodies; both: mount, spring and brush holder
-explode = 0;           // the spring piece slid this far along +Y, its way off the rail, for the exploded view
+explode = 0;           // the spring piece slid this far along +Y, its way off the dovetail, for the exploded view
 with_tube = false;     // the PTFE tube at the Spec, a stand-in for the views
+plate_apart = 3;       // in "both", the S this far chute-ward off its seat: it touches the foot as used, and the 3MF keeps it its own object
 
 wall_t = 2.0;          // both plates and the deck (walls 1.5 to 2.0)
 chute_wall = 3.6;      // the wall pinched: "a little over 3.5" (owner, 2026-12-01)
@@ -39,49 +40,60 @@ bar1 = tube_z - ear_d / 2;     // top of the tube bar
 bar2 = bar1 - s_t - s_gap;     // top of the middle bar
 base_top = bar2 - s_t - s_gap; // the S's foot: the hook band's top
 
-// The 45° rail: the brush cartridge's, as model.scad draws it (rail2d, bt_rail, bt_pass, bt_hook_top), turned to face chute-ward
-// off the inner plate's chute face at its foot; the proven shape, never resized (owner, 2026-12-07). u: out from that face, into
-// the chute. The piece slides on along Y, no end stop (owner: "No stop. We don't need it"); its lip under the lean takes the wipe's
-// pull off the face, the plate's face its push toward it, the shelf the nozzle's push down. Past the S the band's top falls at
-// 45° to its end, so nothing flat stands chute-ward for purge to land on (owner: "a clear cliff going downward").
+// The brush side's 45° rail: the brush cartridge's, as model.scad draws it (rail2d, bt_rail, bt_pass, bt_hook_top), the proven shape,
+// never resized (owner, 2026-12-07). u: out from a plate's face. The holder slides on along Y, no end stop; its lip under the
+// lean takes the wipe's pull off the face, the plate's face its push toward it, the shelf the nozzle's push down.
 rail_w = 3.0;          // model.scad rail_w
 rail_h = 2.0;          // model.scad rail_h
 rail_clear = 0.2;      // model.scad rail_clear: slip on every face
 seat_h = 2.5;          // the shelf, model.scad seat_h
 reach = 9.8;           // the shelf out from the face, model.scad bt_reach
 ru = 5.9;              // the rail's middle at its foot, out from the face, model.scad bt_ru
-s_face = x_in - wall_t - (tube_x - s_depth / 2);   // 5.5: the S's chute face, out from the plate's face, where the slope starts
 band_h = 2 * rail_clear + rail_h + 2.0;   // the hook band: 2.0 over the groove's roof, as model.scad bt_hook_top
 x_face = x_in - wall_t;              // the inner plate's chute face, X -6
-seat_top = base_top - band_h;        // the band's top is the S's foot, so the shelf stands that far under it
-shelf_bottom = seat_top - seat_h;    // the inner plate carried down to here
 function ux(pts, face = x_face, s = -1) = [for (p = pts) [face + s * p[0], p[1]]];   // (u, Z) to (X, Z): u out from a plate's face, s the way out in X
 module xz(y0, y1) translate([0, y1, 0]) rotate([90, 0, 0]) linear_extrude(y1 - y0) children();   // an (X, Z) profile run along Y, y0 to y1
-module rail2d(z = seat_top, face = x_face, s = -1) let (n = rail_w / 2) offset(r = 0.3) offset(delta = -0.3)
+module rail2d(z, face = x_face, s = -1) let (n = rail_w / 2) offset(r = 0.3) offset(delta = -0.3)
     polygon(ux(face = face, s = s, pts = [[ru - n, z - 1], [ru + n, z - 1], [ru + n, z], [ru + n - rail_h, z + rail_h], [ru - n - rail_h, z + rail_h], [ru - n, z]]));   // leans toward the face; its foot buried in the shelf
-module shelf2d(z = seat_top, face = x_face, s = -1) polygon(ux(face = face, s = s, pts = [[-wall_t, z - seat_h], [reach, z - seat_h], [reach, z], [-wall_t, z]]));   // under the plate too: one foot, no faces shared
-module pass2d(z = seat_top, face = x_face, s = -1) union() {   // the shelf and rail with their slip: the band slides over both
+module shelf2d(z, face = x_face, s = -1) polygon(ux(face = face, s = s, pts = [[-wall_t, z - seat_h], [reach, z - seat_h], [reach, z], [-wall_t, z]]));   // under the plate too: one foot, no faces shared
+module pass2d(z, face = x_face, s = -1) union() {   // the shelf and rail with their slip: the band slides over both
     offset(delta = rail_clear) polygon(ux(face = face, s = s, pts = [[-1, z - seat_h - 1], [reach, z - seat_h - 1], [reach, z], [-1, z]]));
     offset(r = rail_clear) rail2d(z, face, s);
     polygon(ux(face = face, s = s, pts = [[ru - rail_w / 2 - rail_clear, z - 2], [ru + rail_w / 2 + rail_clear, z - 2], [ru + rail_w / 2 + rail_clear, z], [ru - rail_w / 2 - rail_clear, z]]));
 }
-module band2d() let (z0 = seat_top + rail_clear, u_end = min(reach, s_face + base_top - z0))   // the face to the shelf's edge, its top falling 45° past the S
-    polygon(ux(u_end < reach ? [[rail_clear, z0], [u_end, z0], [s_face, base_top], [rail_clear, base_top]]
-                             : [[rail_clear, z0], [reach, z0], [reach, base_top - (reach - s_face)], [s_face, base_top], [rail_clear, base_top]]));
-module band_rect2d(z = seat_top, face = x_face, s = -1) polygon(ux(face = face, s = s, pts = [[rail_clear, z + rail_clear], [reach, z + rail_clear], [reach, z + band_h], [rail_clear, z + band_h]]));   // the face to the shelf's edge, band_h tall
+module band_rect2d(z, face = x_face, s = -1) polygon(ux(face = face, s = s, pts = [[rail_clear, z + rail_clear], [reach, z + rail_clear], [reach, z + band_h], [rail_clear, z + band_h]]));   // the face to the shelf's edge, band_h tall
+
+// The spring side, option A (owner, 2026-12-07: "Let's go with A for now"): the inner plate a backwards L, its foot carried
+// chute-ward to the S's back and ending in a flared-tail dovetail into the S's thickened base. The S's back and the foot's end
+// face meet in full contact on one plane (the clamp face); the slip is on the flanks and the tip. The S slides on along Y.
+s_back = tube_x + s_depth / 2;       // -7.5: the S's back, the foot's end face; nothing of the S stands past it
+base_h = 9.31;                       // the S's base and the foot, base_top down
+base_bottom = base_top - base_h;     // -21.56
+tail_neck = 3.0;                     // at the foot's end face
+tail_d = 2.0;                        // into the S's base
+tail_a = 30;                         // each flank off X (best-practices.md: machine slides), pencil
+tail_slip = 0.2;                     // flanks and tip, pencil
+tail_z = (base_top + base_bottom) / 2;                // -16.9
+tail_tip = tail_neck + 2 * tail_d * tan(tail_a);     // 5.31
+module tail2d(d = tail_d) let (n = tail_neck / 2, t = n + d * tan(tail_a))    // from inside the foot to the tip, wider at the tip
+    polygon([[s_back + 1, tail_z - n], [s_back, tail_z - n], [s_back - d, tail_z - t], [s_back - d, tail_z + t], [s_back, tail_z + n], [s_back + 1, tail_z + n]]);
 
 module s_spring() let (x0 = tube_x - s_depth / 2, ly = s_y[1] - s_y[0]) {
     translate([x0, s_y[0], bar1 - s_t]) cube([s_depth, ly, s_t]);                                    // tube bar
     translate([x0, s_y[1] - s_t, bar2 - s_t]) cube([s_depth, s_t, bar1 - bar2 + s_t]);                // turn, back end
     translate([x0, s_y[0], bar2 - s_t]) cube([s_depth, ly, s_t]);                                    // middle bar
     translate([x0, s_y[0], base_top - 0.01]) cube([s_depth, s_t, bar2 - base_top + 0.01]);            // turn, front end
-    xz(s_y[0], s_y[1]) difference() { band2d(); pass2d(); }                                        // the hook band over the rail, the S's foot; its lip under the lean
-    for (y = [s_y[0], tube_y[1]]) translate([0, y, 0]) difference() {                                // ears
+    xz(s_y[0], s_y[1]) difference() {                                                                // the base, its socket round the tail
+        translate([x0, base_bottom]) square([s_depth, base_h + 0.01]);
+        offset(delta = tail_slip) tail2d();
+    }
+    for (y = [s_y[0], tube_y[1]]) translate([0, y, 0]) difference() {                                // ears, trimmed flat on the S's back
         hull() {
             translate([tube_x, 0, tube_z]) rotate([-90, 0, 0]) cylinder(d = ear_d, h = ear_t, $fn = 64);
             translate([x0, 0, bar1 - 0.01]) cube([s_depth, ear_t, 0.01]);
         }
         translate([tube_x, -1, tube_z]) rotate([-90, 0, 0]) cylinder(d = ear_hole, h = ear_t + 2, $fn = 32);
+        translate([s_back, -1, tube_z - ear_d]) cube([5, ear_t + 2, 2 * ear_d]);
     }
 }
 
@@ -139,14 +151,14 @@ csk_h = (csk_d - screw_slot_w) / 2;   // 1.3 of the plate's 2.0
 module csk() hull() for (z = pill_z) translate([wall_t - csk_h, 0, z]) rotate([0, 90, 0]) cylinder(d1 = screw_slot_w, d2 = csk_d, h = csk_h + 0.01, $fn = 40);
 module pill(w) hull() for (z = pill_z) translate([0, 0, z]) rotate([0, 90, 0]) cylinder(d = w, h = 1, center = true, $fn = 40);
 
-inner_bottom = spring ? seat_top - 0.5 : plate_bottom;   // with the spring, down into the shelf
+inner_bottom = spring ? base_top - 0.5 : plate_bottom;   // with the spring, down into the L's foot
 outer_bottom = brush ? min(plate_bottom, b_seat - 0.5) : plate_bottom;   // with the brush, down into its shelf
 module mount() difference() {
     union() {
         translate([0, 0, outer_bottom]) cube([wall_t, len, deck_top - outer_bottom]);                     // outer plate, screw side
         translate([x_face, 0, inner_bottom]) cube([wall_t, len, deck_top - inner_bottom]);               // inner plate, chute side
         translate([x_face, 0, deck_top - wall_t]) cube([wall_t - x_face, len, wall_t]);                  // deck, top at the main edge
-        if (spring) xz(0, len) { shelf2d(); rail2d(); }                                                  // the shelf and 45° rail at the inner plate's foot
+        if (spring) xz(0, len) { translate([s_back, base_bottom]) square([x_in - s_back, base_h]); tail2d(); }   // the L's foot, under the plate too, and its dovetail
         if (brush) xz(0, len) { shelf2d(b_seat, x_out, 1); rail2d(b_seat, x_out, 1); }                   // and at the screw plate's, facing out
     }
     xz(-1, len + 1) translate([x_face, deck_top]) difference() { translate([-0.01, -deck_r]) square(deck_r + 0.01); translate([deck_r, -deck_r]) circle(r = deck_r, $fn = 64); }   // the deck's round
@@ -163,6 +175,6 @@ else {
     if (piece == "brush_standin") brush_standin();
     if (piece == "both" || piece == "mount") color("#b9a8e0") mount();
     if (brush && (piece == "both" || piece == "brush")) color("#7ec8a0") brush_holder();
-    if (spring && (piece == "both" || piece == "spring")) translate([0, explode, 0]) color("#e0a050") s_spring();
+    if (spring && (piece == "both" || piece == "spring")) translate([piece == "both" ? -plate_apart : 0, explode, 0]) color("#e0a050") s_spring();
     if (with_tube) translate([0, spring ? explode : 0, 0]) tube();
 }

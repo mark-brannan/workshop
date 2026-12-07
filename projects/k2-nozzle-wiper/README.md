@@ -84,23 +84,44 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 | Front jaw's top edge | published; stands 1.3 above the slot's closed end, 3.7 under the tube's top | on the wipe line between tube and brush | nothing: the nozzle clears it |
 | Room past the lip | "there is depth" (owner) | channel floor 14.4 below the slot's closed end; the channel ends 27.8 back from the lip's front face, the uncut brush 48; room back along the wipe unmeasured | under 48: cut the head, the easy cut. Under 28: a reprint with a shorter channel |
 
-Flagged, the bare mount's tube ears (`part-bare.scad`): they ride 0.15 off the inner plate's face, a rub accepted on two
-replaceable parts (owner, 2026-12-07). If both faces print fat it is an interference and the ears bind: sand the ears.
+The bare mount's tube ears (`part-bare.scad`) are trimmed flat on the S's back, X -7.5, 1.0 left beside the M2, so they
+stand 1.5 off the inner plate's face; the 0.15 rub accepted earlier (owner, 2026-12-07) is gone.
+
+### The bare mount's S on a flared-tail dovetail (2026-12-07)
+
+![section at Y 10: the L's foot, its tail in the S's base](out/bare-s-dovetail.png)
+
+Option A (owner, 2026-12-07: "Let's go with A for now"): the inner plate is a backwards L. Its foot runs chute-ward to X -7.5,
+Z -12.25 to -21.56, and ends in a flared tail 2.0 deep: neck 3.0 at the foot, tip 5.31, flanks 30° off X. The S's base,
+X -11.5 to -7.5 and the same 9.31 tall, holds the socket. The S slides on along Y, no end stop. Limbs, base and ears all end
+on X -7.5, so the S prints flat on its back.
+
+| Pair | Fit | Number | If it is off |
+|---|---|---|---|
+| S's back on the foot's end face | full contact, the clamp face (owner: "two mating surfaces making full contact"): the nozzle's push toward the plate lands here | 0 by design | fat faces: the tail binds in Z first; sand the S's back |
+| Tail in the S's socket | slip on the flanks and the tip; the flare takes the wipe's pull chute-ward after 0.4 of play | 0.2 square to each face, pencil; 30° from best-practices.md, pencil | tight: sand the flanks. Loose: it rattles chute-ward up to the flare |
+| Room under the foot | the foot's bottom at Z -21.56, 2.4 under the old shelf's -19.15 | chute depth there unmeasured | if the chute's floor or a rib meets it, a reprint with the base shorter |
+
+The tip clears by 0.2 rather than touching, so the stack keeps one clamp face (an agent's call; the brief said flanks only).
+
+At the print stage, notes not work: the mount as modelled starts the tail's underside in mid-air at its tip (Z -19.56,
+flank 30° off flat): a breakaway fin. The S on its back bridges the socket's floor, 6.0 across. No gauge of this joint
+exists yet; the rail gauge proves only the brush side now.
 
 ### The bare mount's brush holder (2026-12-07)
 
 ![section at Y 10 and through a cradle wall](out/bare-brush-holder.png)
 
 The brush head's end touches the screw plate's outer face (X 2.0), over the M3 heads flush in their countersinks; the bristle
-tips stand 5.0 over the tube's crown (Z 6.7). The holder is `model.scad`'s cradle (the same slot, lips and chamfers) on the S
-spring's rail: the same 45° profile, size and slip, turned to face out from the screw plate's foot, so one rail gauge proves
-both joints. It slides on along Y, no end stop, as the S does. The head rests on the rail's top, then on a 2.0 floor past the
-shelf. The screw plate now runs down to its shelf, foot at Z -18.8 (the S's side is at -19.15). 3.0 cm3.
+tips stand 5.0 over the tube's crown (Z 6.7). The holder is `model.scad`'s cradle (the same slot, lips and chamfers) on the brush
+cartridge's 45° rail: the same profile, size and slip, turned to face out from the screw plate's foot, so the rail gauge proves
+it. It slides on along Y, no end stop, as the S does. The head rests on the rail's top, then on a 2.0 floor past the
+shelf. The screw plate now runs down to its shelf, foot at Z -18.8 (the S's side is at -21.56). 3.0 cm3.
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
 | Brush head in the holder | friction at the head's top long edges, as `model.scad`'s cradle | slot 10.7 x 7.5, pencil | loose: a shim. Tight: shave the chamfers |
-| Holder on the screw plate's rail | slip; its lip under the lean takes the wipe's pull off the plate | 0.2 every face, the S's rail, pencil | tight: sand the lean. Loose: it rocks; friction and the nozzle's push hold it |
+| Holder on the screw plate's rail | slip; its lip under the lean takes the wipe's pull off the plate | 0.2 every face, the brush rail's, pencil | tight: sand the lean. Loose: it rocks; friction and the nozzle's push hold it |
 | Bristle tips | 5.0 over the crown with the 7.0 head | head 7.0 to 7.4 + bristles 14 (owner, both ~) | a 7.4 head: 5.4, inside "give or take a few" |
 | Room under the screw plate | the shelf's foot at Z -18.8, 9.8 out from the plate | pencil: `model.scad`'s foot at -18.5 was confirmed | a millimetre: nothing to the fit; if the chute's outside meets it, a reprint with the shelf shallower |
 

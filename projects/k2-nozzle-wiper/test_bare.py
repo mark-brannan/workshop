@@ -68,29 +68,40 @@ def mount(tmp_path_factory):
     return _build(tmp_path_factory, 'piece="mount"')
 
 
-def test_the_mount_with_its_rail_is_one_closed_body(mount):
+BASE_TOP = 1.7 - 2.0 - 6.7 / 2 - 2 * (1.8 + 2.5)    # -12.25: the S's base and the L's foot, from here down 9.31
+
+
+def test_the_mount_is_one_closed_body_with_its_tail_2_past_the_foot(mount):
     assert mount.is_watertight and len(mount.split()) == 1
     (x0, _, z0), _ = mount.bounds
-    assert (round(x0, 2), round(z0, 2)) == (-15.8, -19.15)   # the shelf, 9.8 out from the inner plate's chute face, at its foot
+    assert (round(x0, 2), round(z0, 2)) == (-9.5, round(BASE_TOP - 9.31, 2))   # the tail's tip; the foot's bottom
 
 
-@pytest.mark.parametrize("drop", [0.0, 1.0, 2.5, 4.0])
-def test_past_the_s_the_band_falls_at_45_so_nothing_flat_faces_up(sprung, drop):
-    base_top = 1.7 - 2.0 - 6.7 / 2 - 2 * (1.8 + 2.5)          # the S's foot, the band's top
-    z = base_top - drop
-    s = sprung.slice_plane([0, 0, z], [0, 0, -1]).slice_plane([0, 0, z - 0.05], [0, 0, 1])
-    assert s.bounds[0][0] >= -11.5 - drop - 0.06              # the S's chute face at X -11.5, then 45° down and out
+def _z_span(mesh, x):
+    s = mesh.section(plane_origin=[x, 0, 0], plane_normal=[1, 0, 0])
+    return s.bounds[1][2] - s.bounds[0][2]
+
+
+def test_the_tail_flares_so_the_s_cannot_pull_off_chute_ward(mount):
+    assert round(_z_span(mount, -7.55), 1) == 3.1     # the neck, at the foot's end face
+    assert round(_z_span(mount, -9.45), 1) == 5.3     # the tip
+
+
+def test_the_s_stands_wholly_on_its_back_plane(sprung):
+    assert round(sprung.bounds[1][0], 2) == -7.5       # limbs, base and trimmed ears all end on X -7.5: it prints flat
+    base = sprung.slice_plane([0, 0, BASE_TOP - 0.1], [0, 0, -1])
+    assert round(base.bounds[0][0], 2) == -11.5        # nothing chute-ward of the base
 
 
 @pytest.mark.parametrize("move, engaged", [
-    ("", False),                         # seated: clear on every face
-    ("translate([-0.5, 0, 0])", True),   # the wipe's pull off the face: the lip catches under the lean
-    ("translate([0, 0, 0.5])", True),    # lifted: the lip again
-    ("translate([0.5, 0, 0])", True),    # toward the plate: its face
-    ("translate([0, 0, -0.5])", True),   # the nozzle's push down: the shelf
-    ("translate([0, 25, 0])", False),    # slid off along Y, its one way off
+    ("", False),                          # seated: the back face in contact, clear on flanks and tip
+    ("translate([0.05, 0, 0])", True),    # toward the plate: the full-contact face takes it at once
+    ("translate([-0.5, 0, 0])", True),    # the wipe's pull chute-ward: the flare catches (0.4 of play)
+    ("translate([0, 0, 0.5])", True),     # lifted: the upper flank
+    ("translate([0, 0, -0.5])", True),    # the nozzle's push down: the lower flank
+    ("translate([0, 25, 0])", False),     # slid off along Y, its one way off
 ])
-def test_the_spring_piece_rides_the_rail(tmp_path, mount, sprung, move, engaged):
+def test_the_spring_piece_rides_the_dovetail(tmp_path, mount, sprung, move, engaged):
     from shop.testing import seated_overlap
     assert (seated_overlap(tmp_path, mount, sprung, move) > 0.001) == engaged
 
