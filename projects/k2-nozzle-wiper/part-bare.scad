@@ -1,9 +1,9 @@
 // k2-nozzle-wiper, bare mount (temporary study): the two plates either side of the chute wall and the deck, nothing round the front wall.
 // Datum frame (README ## Frame): origin the datum, +X outward from the chute, +Y toward the back, Z 0 the main edge.
-// parts: bare-mount, s-spring
+// parts: bare-mount, s-spring, brush-holder
 
 spring = true;         // a Bambu-style S spring and tube ears under the tube, inside the chute (photos/bambu-spring-tube-*.png), its own piece on a 45° rail at the inner plate's foot
-piece = "both";        // [both, mount, spring] which bodies
+piece = "both";        // [both, mount, spring, brush, brush_standin] which bodies; both: mount, spring and brush holder
 explode = 0;           // the spring piece slid this far along +Y, its way off the rail, for the exploded view
 with_tube = false;     // the PTFE tube at the Spec, a stand-in for the views
 
@@ -52,17 +52,17 @@ band_h = 2 * rail_clear + rail_h + 2.0;   // the hook band: 2.0 over the groove'
 x_face = x_in - wall_t;              // the inner plate's chute face, X -6
 seat_top = base_top - band_h;        // the band's top is the S's foot, so the shelf stands that far under it
 shelf_bottom = seat_top - seat_h;    // the inner plate carried down to here
-function ux(pts) = [for (p = pts) [x_face - p[0], p[1]]];   // (u, Z) to (X, Z)
+function ux(pts, face = x_face, s = -1) = [for (p = pts) [face + s * p[0], p[1]]];   // (u, Z) to (X, Z): u out from a plate's face, s the way out in X
 module xz(y0, y1) translate([0, y1, 0]) rotate([90, 0, 0]) linear_extrude(y1 - y0) children();   // an (X, Z) profile run along Y, y0 to y1
-module rail2d() let (n = rail_w / 2, z = seat_top) offset(r = 0.3) offset(delta = -0.3)
-    polygon(ux([[ru - n, z - 1], [ru + n, z - 1], [ru + n, z], [ru + n - rail_h, z + rail_h], [ru - n - rail_h, z + rail_h], [ru - n, z]]));   // leans toward the face; its foot buried in the shelf
-module shelf2d() polygon(ux([[-wall_t, shelf_bottom], [reach, shelf_bottom], [reach, seat_top], [-wall_t, seat_top]]));   // under the inner plate too: one foot, no faces shared
-module pass2d() union() {   // the shelf and rail with their slip: the band slides over both
-    offset(delta = rail_clear) polygon(ux([[-1, shelf_bottom - 1], [reach, shelf_bottom - 1], [reach, seat_top], [-1, seat_top]]));
-    offset(r = rail_clear) rail2d();
-    polygon(ux([[ru - rail_w / 2 - rail_clear, seat_top - 2], [ru + rail_w / 2 + rail_clear, seat_top - 2], [ru + rail_w / 2 + rail_clear, seat_top], [ru - rail_w / 2 - rail_clear, seat_top]]));
+module rail2d(z = seat_top, face = x_face, s = -1) let (n = rail_w / 2) offset(r = 0.3) offset(delta = -0.3)
+    polygon(ux(face = face, s = s, pts = [[ru - n, z - 1], [ru + n, z - 1], [ru + n, z], [ru + n - rail_h, z + rail_h], [ru - n - rail_h, z + rail_h], [ru - n, z]]));   // leans toward the face; its foot buried in the shelf
+module shelf2d(z = seat_top, face = x_face, s = -1) polygon(ux(face = face, s = s, pts = [[-wall_t, z - seat_h], [reach, z - seat_h], [reach, z], [-wall_t, z]]));   // under the plate too: one foot, no faces shared
+module pass2d(z = seat_top, face = x_face, s = -1) union() {   // the shelf and rail with their slip: the band slides over both
+    offset(delta = rail_clear) polygon(ux(face = face, s = s, pts = [[-1, z - seat_h - 1], [reach, z - seat_h - 1], [reach, z], [-1, z]]));
+    offset(r = rail_clear) rail2d(z, face, s);
+    polygon(ux(face = face, s = s, pts = [[ru - rail_w / 2 - rail_clear, z - 2], [ru + rail_w / 2 + rail_clear, z - 2], [ru + rail_w / 2 + rail_clear, z], [ru - rail_w / 2 - rail_clear, z]]));
 }
-module band2d() polygon(ux([[rail_clear, seat_top + rail_clear], [reach, seat_top + rail_clear], [reach, base_top], [rail_clear, base_top]]));   // the face to the shelf's edge
+module band2d(z = seat_top, face = x_face, s = -1) polygon(ux(face = face, s = s, pts = [[rail_clear, z + rail_clear], [reach, z + rail_clear], [reach, z + band_h], [rail_clear, z + band_h]]));   // the face to the shelf's edge, band_h tall
 
 module s_spring() let (x0 = tube_x - s_depth / 2, ly = s_y[1] - s_y[0]) {
     translate([x0, s_y[0], bar1 - s_t]) cube([s_depth, ly, s_t]);                                    // tube bar
@@ -79,6 +79,51 @@ module s_spring() let (x0 = tube_x - s_depth / 2, ly = s_y[1] - s_y[0]) {
     }
 }
 
+// The brush holder (owner, 2026-12-07): the brush head's end against the screw plate's outer face, over the M3 heads flush in
+// their countersinks, the bristle tips tips_over_tube over the tube's crown. The cradle is model.scad's (head_slot, lip_*,
+// cradle_wall_t): a wall each long side of the head with a lip over its shoulder, open at both ends, friction holding the head.
+// Its joint is the spring side's: the same 45° rail, shelf and hook band (rail_*, seat_h, reach, ru, band_h), turned to face out
+// from the screw plate's foot, so one rail gauge proves both. It slides on along Y; the rail's top is the head's floor.
+brush = true;                  // the shelf and rail at the screw plate's foot, and the holder on it
+brush_head = [40, 10.5, 7.0];  // model.scad: along the wipe, across, thick (the thinner reading; 7.4 lifts the tips 0.4)
+bristles = [32, 8, 14];        // model.scad
+head_slot = [10.7, 7.5];       // model.scad: across, thick (owner, 2026-12-03: 11.0 x 7.8 "too loose"). Pencil
+lip_t = 2.0;                   // model.scad
+lip_in = 1.35;                 // model.scad: the gap between the lips the bristles' 8.0
+lip_chamfer = 0.5;             // model.scad: 45° under each lip, bearing on the head's top long edges
+cradle_wall_t = 2.0;           // model.scad
+base_t = 2.0;                  // the cradle's floor past the shelf (model.scad's base_t)
+tips_over_tube = 5.0;          // "say 5mm give or take a few" (owner, 2026-12-07)
+brush_y = len / 2;             // the head centred on the mount
+x_out = wall_t;                // the screw plate's outer face: the head's end touches it
+head_z = tube_z + tube_d / 2 + tips_over_tube - bristles[2] - brush_head[2];   // -14.3: the head's underside, on the rail's top
+b_seat = head_z - rail_h;      // the brush shelf's top
+chan = brush_head[0] + 0.4;    // the cradle, the head's length and 0.4 end play, from the plate's face
+cradle_top = head_z + head_slot[1] + lip_t;
+
+module mask2(r, sa, sb) scale([sa, sb]) difference() { translate([-0.01, -0.01]) square(r + 0.01); translate([r, r]) circle(r, $fn = 32); }   // model.scad's
+module yz(x0, x1) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children();   // a (Y, Z) profile run along X, x0 to x1
+module brush_holder() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, xn = x_out + rail_clear, xf = x_out + chan, zt = head_z + head_slot[1], c = lip_chamfer) {
+    difference() {
+        union() {
+            translate([xn, y0 - cradle_wall_t, head_z - base_t]) cube([xf - xn, w + 2 * cradle_wall_t, cradle_top - head_z + base_t]);   // the cradle
+            xz(0, len) band2d(b_seat, x_out, 1);                                                                     // the hook band, the mount's length
+        }
+        translate([xn - 1, y0, head_z]) cube([xf - xn + 2, w, head_slot[1]]);                                       // the head, open at both ends
+        translate([xn - 1, y0 + lip_in, head_z]) cube([xf - xn + 2, w - 2 * lip_in, 20]);                           // the bristles' way out, between the lips
+        xz(-1, len + 1) pass2d(b_seat, x_out, 1);                                                                   // the shelf and rail with their slip
+        yz(xn - 1, xf + 1) {
+            for (e = [[y0 - cradle_wall_t, 1], [y1 + cradle_wall_t, -1]]) translate([e[0], cradle_top]) mask2(1.0, e[1], -1);   // the cradle's top outside edges
+            for (e = [[y0 + lip_in, -1], [y1 - lip_in, 1]]) translate([e[0], cradle_top]) mask2(0.6, e[1], -1);               // the lips' inner top edges
+        }
+    }
+    yz(xn, xf) for (e = [[y0, 1], [y1, -1]]) polygon([[e[0] - 0.01 * e[1], zt + 0.01], [e[0] + c * e[1], zt + 0.01], [e[0] - 0.01 * e[1], zt - c]]);   // the chamfers under the lips
+}
+module brush_standin() let (y = brush_y) {   // the brush, its head's end on the plate's face
+    color("#33373d") translate([x_out, y - brush_head[1] / 2, head_z]) cube(brush_head);
+    color("#b08d3c") translate([x_out + (brush_head[0] - bristles[0]) / 2, y - bristles[1] / 2, head_z + brush_head[2]]) cube(bristles);
+}
+
 screw_heads = false;   // true: only the two M3 countersunk heads, flush in their countersinks at the slots' top ends (stand-ins for the 3D view)
 head_d = 6.0;          // ISO 7046 M3 countersunk, pencil
 csk_d = head_d + 0.4;  // the countersink's mouth at the outer face, 90°, the whole slot's length, so the heads sit flush and the brush can touch the plate (owner, 2026-12-07)
@@ -88,12 +133,14 @@ module csk() hull() for (z = pill_z) translate([wall_t - csk_h, 0, z]) rotate([0
 module pill(w) hull() for (z = pill_z) translate([0, 0, z]) rotate([0, 90, 0]) cylinder(d = w, h = 1, center = true, $fn = 40);
 
 inner_bottom = spring ? seat_top - 0.5 : plate_bottom;   // with the spring, down into the shelf
+outer_bottom = brush ? min(plate_bottom, b_seat - 0.5) : plate_bottom;   // with the brush, down into its shelf
 module mount() difference() {
     union() {
-        translate([0, 0, plate_bottom]) cube([wall_t, len, deck_top - plate_bottom]);                     // outer plate, screw side
+        translate([0, 0, outer_bottom]) cube([wall_t, len, deck_top - outer_bottom]);                     // outer plate, screw side
         translate([x_face, 0, inner_bottom]) cube([wall_t, len, deck_top - inner_bottom]);               // inner plate, chute side
         translate([x_face, 0, deck_top - wall_t]) cube([wall_t - x_face, len, wall_t]);                  // deck, top at the main edge
         if (spring) xz(0, len) { shelf2d(); rail2d(); }                                                  // the shelf and 45° rail at the inner plate's foot
+        if (brush) xz(0, len) { shelf2d(b_seat, x_out, 1); rail2d(b_seat, x_out, 1); }                   // and at the screw plate's, facing out
     }
     for (y = screws_y) translate([0, y, 0]) {
         translate([wall_t / 2, 0, 0]) scale([wall_t + 0.2, 1, 1]) pill(screw_slot_w);
@@ -105,7 +152,9 @@ module tube() color("#f2f2f2") translate([tube_x, tube_y[0], tube_z]) rotate([-9
 
 if (screw_heads) for (y = screws_y) translate([wall_t - (head_d - screw_slot_w) / 2, y, pill_z[1]]) rotate([0, 90, 0]) cylinder(d1 = screw_slot_w, d2 = head_d, h = (head_d - screw_slot_w) / 2, $fn = 40);
 else {
-    if (piece != "spring") color("#b9a8e0") mount();
-    if (spring && piece != "mount") translate([0, explode, 0]) color("#e0a050") s_spring();
+    if (piece == "brush_standin") brush_standin();
+    if (piece == "both" || piece == "mount") color("#b9a8e0") mount();
+    if (brush && (piece == "both" || piece == "brush")) color("#7ec8a0") brush_holder();
+    if (spring && (piece == "both" || piece == "spring")) translate([0, explode, 0]) color("#e0a050") s_spring();
     if (with_tube) translate([0, spring ? explode : 0, 0]) tube();
 }
