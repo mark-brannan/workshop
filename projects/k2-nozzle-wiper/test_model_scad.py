@@ -1,5 +1,6 @@
 """Tests for the nozzle wiper: bounding box, volume window, feature counts."""
 
+import re
 import zipfile
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import pytest
 import trimesh
 from shapely.geometry import Point, box
 from shop.overhang import flat_spans
-from shop.scad import OpenSCAD, build_scad, find_openscad
+from shop.scad import OpenSCAD, build_scad, find_openscad, split_bodies
 from shop.testing import seated_overlap
 from shop.thinwall import section
 
@@ -385,15 +386,62 @@ def test_each_cartridge_lip_has_one_breakaway_fin(built, printed, window, x, y_f
     assert not section(without, 1.0).contains(Point(x, y_fin))
 
 
-def test_one_gauge_for_both_cartridges(tmp_path):
-    for f in ("model.scad", "ref_mount.stl", "ref_spring.stl", "part-gauge-dovetail.scad"):
+def part_built(tmp_path, name):
+    for f in ("model.scad", "ref_mount.stl", "ref_spring.stl", f"part-{name}.scad"):
         (tmp_path / f).write_bytes((HERE / f).read_bytes())
-    paths = build_scad(tmp_path / "part-gauge-dovetail.scad", tmp_path, "gauge-dovetail", render=False, threemf=True)
-    jaw, band = sorted(trimesh.load(paths["stl"]).split(), key=lambda b: b.bounds[0][1])
-    assert jaw.is_watertight and band.is_watertight
-    from shop.testing import seated_overlap
-    assert seated_overlap(tmp_path, jaw, band, "translate([0, -12, 2.5])") == pytest.approx(0, abs=0.01)   # down onto the seat
-    assert seated_overlap(tmp_path, jaw, band, "translate([0, -11, 2.5])") > 0.1   # pulled 1.0 off the jaw's face, each arm runs into the jaw
+    paths = build_scad(tmp_path / f"part-{name}.scad", tmp_path, name, render=False, threemf=True)
+    model = zipfile.ZipFile(paths["3mf"]).read("3D/3dmodel.model").decode()
+    return dict(zip(re.findall(r'<object [^>]*name="([^"]+)"', model), split_bodies(paths["stl"])))
+
+
+UNTILT = "rotate([0, 45, 0]) translate([0, 0, -12.7815])"   # a tilted piece back as installed: 18.5 / sqrt(2) less the 0.3 sink
+
+
+# The 45° rail's gauge (README, The rail gauge): slices of the mount's rail and the cartridge's hook cut from the model itself, the
+# hook and one rail tilted 45° on brimmed fins. The printed hook, turned back, seats on each printed rail with the model's
+# clearance, cannot pull off the wall's face or lift under the lean, and slides. Uniform along the slide: its mirror is itself.
+def test_the_rail_gauge_is_the_models_own_rail_and_hook(tmp_path):
+    g = part_built(tmp_path, "gauge-dovetail")
+    assert list(g) == ["hook-props", "hook-slice", "rail-props", "rail-slice-upright", "rail-slice-tilted"]
+    assert all(b.is_watertight for b in g.values())
+    hook, upright, leaning = g["hook-slice"], g["rail-slice-upright"], g["rail-slice-tilted"]
+    assert upright.extents == pytest.approx([12.0, 13.6, 8.9], abs=0.05) and 740 < upright.volume < 800
+    assert hook.bounds[1][2] == pytest.approx((12 + 6.9) / 2 ** 0.5 - 0.3, abs=0.05) and 750 < hook.volume < 800
+    assert leaning.volume == pytest.approx(upright.volume, abs=2) and hook.bounds[0][2] == leaning.bounds[0][2] == 0
+    for props, window, top in (("hook-props", (150, 220), 3.0), ("rail-props", (180, 280), 6.5)):   # mm3: two fins and a brim each
+        assert window[0] < g[props].volume < window[1] and g[props].bounds[1][2] < top
+    assert section(g["hook-props"], 0.3).buffer(-2.4).area > 0   # the brim, 5 wider than its fins all round
+    for mate, on_upright in ((upright, f"translate([0, 0, 18.5]) {UNTILT} translate([-14, 0, 0])"), (leaning, "translate([20, 0, 0])")):
+        assert seated_overlap(tmp_path, mate, hook, on_upright) == pytest.approx(0, abs=0.01)
+    seat = f"{UNTILT} translate([-14, 0, 0])"
+    assert seated_overlap(tmp_path, upright, hook, f"translate([0, -1, 18.5]) {seat}") > 0.5   # pulled 1.0 off the wall's face
+    assert seated_overlap(tmp_path, upright, hook, f"translate([0, 0, 19.0]) {seat}") > 0.5    # lifted under the rail's lean
+    assert seated_overlap(tmp_path, upright, hook, f"translate([6, 0, 18.5]) {seat}") == pytest.approx(0, abs=0.01)   # slid along
+    assert seated_overlap(tmp_path, g["hook-props"], hook, "translate([0, 0, 0])") == pytest.approx(0, abs=0.01)   # ribs touch, never weld
+    assert seated_overlap(tmp_path, g["rail-props"], leaning, "translate([0, 0, 0])") == pytest.approx(0, abs=0.01)
+
+
+# The brush cartridge's two print poses for the confidence plate (README, Supports): tilted 45° on four brimmed fins, and as
+# installed over a brimmed block. Each is the cartridge as used, turned, and seats on the printed mount; its props are a body apart.
+@pytest.mark.parametrize("name, part, props, place, lost", [
+    ("brush-tilted", "brush-cartridge-tilted", "brush-tilted-props", f"translate([21.5, 0, 18.5]) rotate([0, 0, 180]) {UNTILT}", 3.0),
+    ("brush-upright", "brush-cartridge-upright", "brush-upright-block", "translate([0, 0, 0])", 0.1)])
+def test_each_brush_print_pose_is_the_cartridge_turned_on_props_of_its_own(built, tmp_path, name, part, props, place, lost):
+    g = part_built(tmp_path, name)
+    assert list(g) == sorted([part, props], key=[props, part].index if name == "brush-tilted" else [part, props].index)
+    brush, wiper = g[part], printed_wiper_of(built["stl"])
+    assert brush.is_watertight and g[props].is_watertight and brush.bounds[0][2] == pytest.approx(0, abs=1e-6)
+    as_used = trimesh.load(built["stl"].with_name(BRUSH_INSTALLED))
+    assert 0 <= as_used.volume - brush.volume < lost   # the tilted one loses its bed edge's 0.6 flat, nothing else
+    assert seated_overlap(tmp_path, wiper, brush, place) == pytest.approx(0, abs=0.01)
+    assert seated_overlap(tmp_path, wiper, brush, "translate([0, 0, 0.5]) " + place) > 0.5   # lifted under the rail's lean
+    assert seated_overlap(tmp_path, g[props], brush, "translate([0, 0, 0])") == pytest.approx(0, abs=0.01)
+    assert section(g[props], 0.3).buffer(-2.4).area > 0 and g[props].volume < 1100
+
+
+def test_the_mount_prints_alone_as_on_the_main_plate(built, tmp_path):
+    g = part_built(tmp_path, "mount")
+    assert list(g) == ["nozzle-wiper"] and g["nozzle-wiper"].volume == pytest.approx(printed_wiper_of(built["stl"]).volume, abs=0.5)
 
 
 def test_the_spring_prints_alone_on_its_back(built, tmp_path):

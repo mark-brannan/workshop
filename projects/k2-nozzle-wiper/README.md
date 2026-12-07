@@ -54,7 +54,7 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 | Tube height | sprung against the nozzle, set by touch | top 5.0 resting on the lip (`nozzle_z` 4.5 + `tube_press` 0.5), the published 1.2 raised 3.8; 6.0 more up the screws' pills | the travel and the spring take it |
 | Spring's give | published: "initially quite strong", softens after a few prints, 150 hours in PETG; no number | legs 1.45 thick, as published | too stiff: the reserve spring; a reprint |
 | Brush head in its channel | friction: a light press at the head's two top long edges, by design (owner, 2026-12-03: 11.0 x 7.8 printed "too loose of a slip fit") | slot 10.7 x 7.5 for a 10.5 x 7.0 to 7.4 head: 0.1 a side, 0.1 to 0.5 over; a 0.5 chamfer at 45° under each lip presses a 7.4 head's edges 0.2 and just meets a 7.0 one; lips 1.35 over, the gap between them the bristles' 8.0. Pencil | loose: a shim. Tight: the head will not slide in, a reprint; the chamfer is the first thing to shave |
-| Brush cartridge on the screw wall | slip, down a dovetail at each end, onto a floor | the spring cartridge's section, 0.2 on every face (`dt_clear`, pencil); the arms stand on the notch floors, the ears 0.2 off the face | tight: it will not slide, the gauge says first. Loose: it rocks; friction and the nozzle's push are all that hold it down |
+| Brush cartridge on the screw wall | slip, along the 45° rail at the wall's foot, its lip under the rail's lean | 0.2 on every face (`rail_clear`, `dt_clear`, pencil) | tight: it will not slide, the rail gauge says first. Loose: it rocks; friction and the nozzle's push are all that hold it down |
 | Bristle tips | 2.0 above the tube's top, 3.9 above the deck (owner: "at LEAST 2mm higher" than the tube's top); they ride up with the part | head 7.4 + bristles 14 (owner, both ~) | low: shim under the head. High: trim the bristles |
 | Front jaw's top edge | published; stands 1.3 above the slot's closed end, 3.7 under the tube's top | on the wipe line between tube and brush | nothing: the nozzle clears it |
 | Room past the lip | "there is depth" (owner) | channel floor 14.4 below the slot's closed end; the channel ends 27.8 back from the lip's front face, the uncut brush 48; room back along the wipe unmeasured | under 48: cut the head, the easy cut. Under 28: a reprint with a shorter channel |
@@ -360,12 +360,84 @@ Each cartridge hooks under its rail's 45° lean by a lip, and on the plate each 
 
 Fins: 58 mm3 on the brush cartridge (4.73 to 4.78 cm3), 121 on the spring (1.66 to 1.78). The plate slices clean: 13.04 g, 53 min (12.84 g, 52 min with the floats). The spring's ribs touch the face that bears on the rail's lean, at its tip: file the nubs flush.
 
+## The rail gauge (2026-12-06)
+
+![the hook slice seated on the rail slice, as used](out/gauge-dovetail-seated.png)
+
+Did the old gauge match the model? No. `part-gauge-dovetail.scad`, `part-gauge-dovetails.scad` and `plates/k2-wiper-dovetail-test.plate` gauge the end-notch dovetail of 2026-12-03 (`dt_*`), which neither cartridge has used since 2026-12-04: both ride a 45° rail. No gauge of the rail existed.
+
+`part-gauge-dovetail.scad` is now the rail's gauge: a 12 slice of the mount (screw wall, shelf, rail) and a 12 slice of the brush cartridge (hook band, lip, base plate), each cut from `wiper()` and `brush_cartridge()` themselves at X -1, so the lip, the rail and the 0.2 clearances are the model's and follow it. The comparison gauge and its plate are left as they were, history.
+
+| Piece | Pose | Stands on |
+|---|---|---|
+| `rail-slice-upright` | as the mount prints, feet on the bed | its foot |
+| `hook-slice` | turned 45° about the across-the-slide axis, the slide rising | its foot's low end edge, two fins, one brim |
+| `rail-slice-tilted` | the same turn | its foot's low end edge, two fins, one brim |
+
+The turn is about the axis across the slide, not along it: turned about the slide's own axis the lip either starts as an island its whole length or carries the rest of the part on a flat ceiling. Turned this way each layer of the lip stands on the one below from the low end up, and the layers cross the lip's neck and the rail's foot at 45°.
+
+Overhangs in the tilted pose (print stage):
+
+| Face | Angle | Rung | Held by |
+|---|---|---|---|
+| Foot's underside, lip's and band's underside, groove's roof, the low end face | 45° | 1 | bare |
+| Rail's undercut flank, the groove's two leaning walls | 30° past upright | 1 | bare |
+| Hook: the lip's low end edge, 3.7 long, 1.6 up, an island for its first 7 layers | starts from an edge | 3 | the lip fin, three ribs |
+| Hook: the band's low end edge past the groove, 2.5 long, joined to the base plate at one end | starts from an edge | 3 | the same fin, two ribs |
+| Each tilted piece, 13.1 and 14.5 tall on a line: tipping | | 3 | a fin under the foot's underside, 2.6 out from the bed edge; the rail, with no lip fin, a second 6.0 out |
+| Flat overhangs | none | | |
+
+The upright rail slice's flank is the mount's: 45°, bare, printed clean on 2026-12-05.
+
+Props, all pencil:
+
+| | |
+|---|---|
+| Fin | 1.6 thick (four lines; the 1.0 footless one left the bed), 0.6 at its top, 1.4, 1.8 and 5.2 tall |
+| Gap | 0.2 under the part; ribs 0.5 x 0.6, cut 0.03 short of it |
+| Brim | modelled, one sheet per piece under its fins: 5 wider all round, 0.4 thick (two layers), 0.1 off the part's foot |
+| Bed edge | sunk 0.3 and cut off: a 0.6 flat on the foot's low end edge. Orca refuses a part whose first layer is a bare edge. Not on the lip or the rail |
+| Tip rule | hook 13.1 tall over props 6.1 wide, 2.1; tilted rail 14.5 over 6.8, 2.1 |
+| Volume | hook 0.78 cm3 and props 0.19; tilted rail 0.77 and props 0.26; upright rail 0.77 |
+
+Sliced alone (`plates/k2-wiper-rail-gauge.plate`, ASA, 0.20 Strength, Orca's outer brim): 3.12 g, 25 min, no warnings.
+
+Proves: whether the hook slides on the rail and holds at 0.2, printed upright and printed tilted; whether the tilted pose, its fins and brims print. Does not prove: the 27.5 slide's length, the brush head's slot, the mount on the chute, the spring.
+
+Bridges: asked for at 25 mm/s with thick bridges on. Not applied: `shop slice` takes its settings whole from a saved Orca project, and none here carries them (every one reads 50, off). The tilted pieces have no bridge; the mount's deck does. A project saved from Orca with the two set is the way in.
+
+## The confidence plate (owner, 2026-12-06)
+
+`plates/k2-wiper-confidence.plate`: the mount, the brush cartridge twice, the rail gauge. 19.37 g, 1 h 13 min, no Orca warnings. `plates/k2-wiper-confidence-lean.plate` drops the upright cartridge: 14.44 g, 1 h 1 min.
+
+| Object | Pose | Supports |
+|---|---|---|
+| `nozzle-wiper` | as installed, as on 2026-12-05, when it printed clean; its rail's foot is 3.0 wide on the shelf, not turned | none |
+| `brush-cartridge-tilted` | the gauge hook's turn, its X 21.5 end low; 24.0 tall | four fins on one brim: lip, the cradle's low edge, two under the cradle; 0.95 cm3 |
+| `brush-cartridge-upright` | as installed, as on 2026-12-05 | a block under the whole lip, 3.0 x 26.3 x 2.5, ten ribs across it, on a brim; 0.35 cm3 |
+| gauge | above | above |
+
+The tilted cartridge's overhangs beyond the gauge's:
+
+| Face | Rung | Held by |
+|---|---|---|
+| The cradle's low long edge past the base plate, 22.6 long, 2.9 up, rounded 1.0 | 3 | a fin under it, eight ribs |
+| The high wall's lip over the head's slot: its inner lower edge, 40 long, starts 1.9 out from the wall and joins it three layers on | 1 | bare; Orca does not flag it |
+| The chamfer under that lip, 0.7 flat | 1 | bare |
+| Tipping: 24.0 tall on a line | 3 | fins 5.6 and 9.6 out from the bed edge, 4.8 and 8.8 tall: props 11.5 wide, 2.1 |
+
+Spacing: each pair stands apart by at least the taller one's height (30 or more), so one that tips cannot reach a neighbour; the two cartridges are the outermost. No brim is shared across objects.
+
+Not on it: the spring cartridge. Its lip still starts from an edge on a 1.0 fin with a 1.6 foot, the scheme that left the bed. The main plate (`out/k2-nozzle-wiper_scad.3mf`) still draws the footless fin under the brush lip; it is not the one to print.
+
 ## Files
 
 - `out/k2-nozzle-wiper_scad.3mf`: three objects: `nozzle-wiper`, `brush-cartridge`, `spring-cartridge` (the flat spring, on its back).
 - `out/k2-nozzle-wiper_spring.3mf`: the flat spring alone, from `part-spring.scad`.
 - `out/k2-nozzle-wiper_spring-ab.3mf`: the turned springs, `lean` and `up`, from `part-spring-ab.scad`.
-- `out/k2-nozzle-wiper_gauge-dovetail.3mf`: `dovetail-socket` and `dovetail-key`, the one dovetail both cartridges ride on. Prints first.
+- `out/k2-nozzle-wiper_gauge-dovetail.3mf`: the rail gauge: `rail-slice-upright`, `hook-slice`, `rail-slice-tilted`, `hook-props`, `rail-props`. Prints first.
+- `out/k2-nozzle-wiper_brush-tilted.3mf`, `_brush-upright.3mf`, `_mount.3mf`: the confidence plate's parts, each alone.
+- `plates/out/k2-wiper-confidence.gcode`, `k2-wiper-confidence-lean.gcode`, `k2-wiper-rail-gauge.gcode`: sliced, not printed.
 - `out/k2-nozzle-wiper_gauge-wall.3mf`: the wall gauge alone, from `part-gauge-wall.scad` (owner, 2026-12-01: its own model, off the main part's views).
 
 ## Datum session, 2026-12-01 (in progress)

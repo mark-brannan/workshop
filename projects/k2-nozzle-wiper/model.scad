@@ -377,20 +377,7 @@ module chute_standin() {
     }
 }
 
-// The gauge, one for both cartridges: both walls take the same end bevel (dt_*) and the same wrap, so one short wall with that
-// bevel at each end, on a floor, and one band (two arms and the web) that drops over it. The wall is the front jaw's 3.9; the screw
-// wall is 3.8. part-gauge-dovetail.scad.
-gauge_len = 12;
-gauge_h = 6;
-module gauge_wall2d() difference() { square([gauge_len, face_y]); for (e = [[0, 1], [gauge_len, -1]]) polygon(dt_notch(e[0], e[1])); }
-module dovetail_gauge() {
-    cube([gauge_len, face_y + dt_clear + web_t, seat_h]);   // the floor the band lands on
-    translate([0, 0, seat_h - 0.01]) linear_extrude(gauge_h + 0.01) gauge_wall2d();
-    translate([0, 12, 0]) linear_extrude(gauge_h) {   // the band, 12 toward you: lift it onto the floor
-        for (e = [[0, 1], [gauge_len, -1]]) intersection() { offset(delta = -dt_clear) polygon(dt_notch(e[0], e[1])); translate([0, -10]) square([gauge_len, face_y + 10 + 0.3]); }
-        translate([0, face_y + dt_clear]) square([gauge_len, web_t]);
-    }
-}
+gauge_h = 6;   // the old comparison gauge's height (dovetail_compare)
 // The spring's test print: the whole spring cartridge as it prints, its ear fin, and the mount between the jaw's ends, which hooks
 // over the chute wall, to slide it onto. part-gauge-spring.scad.
 module spring_gauge() {
@@ -570,3 +557,96 @@ module springs_gauge() {
 }
 module spring_b_foot() projection(cut = true) translate([0, 0, -0.1]) rotate([0, -90, 0]) spring_b();
 module spring_b_brim() linear_extrude(brim_h) difference() { offset(r = brim_w) spring_b_foot(); offset(delta = brim_gap) spring_b_foot(); hull() spring_b_foot(); }   // one layer, outside the foot's hull only, as the last spring's
+// The rail gauge: a short slice of the mount's 45° rail (screw wall, shelf, rail) and a short slice of the brush cartridge's hook
+// (band, lip, base plate), each the model's own section at X rg_at, where both are nothing else. part-gauge-dovetail.scad.
+rg_len = 12;         // each slice, along the slide. Pencil
+rg_at = -1;          // in the forward wall's slot: the mount is wall, shelf and rail there, the cartridge hook band and base plate
+rg_top = bt_hook_top + 2;   // the wall slice's top, 2 over the hook band's
+rg_dx = [14, 34];    // on the plate: the tilted hook and the tilted rail, beside the upright rail
+module x_section(x) projection(cut = true) translate([0, 0, -x]) rotate([-90, 0, 0]) rotate([0, 0, -90]) children();   // a part's (Y, Z) at X = x; along_x() puts it back
+module rg_rail() along_x(0, rg_len) intersection() { x_section(rg_at) wiper(); translate([back_y - bt_reach - 1, box_z0 - 1]) square([bt_reach + 1 + jaw_t, rg_top - box_z0 + 1]); }
+module rg_hook() along_x(0, rg_len) x_section(rg_at) brush_cartridge();
+// The tilted print pose: a turn of 45° about Y, the slide's axis rising, the foot's low end edge (X x0, Z box_z0) on the bed.
+// Every face of the rail and hook is then at 45° or steeper, and each layer of the lip stands on the one below.
+tilt_fin_t = 1.6;    // four lines. Pencil: the 1.0 footless fin of 2026-12-05 left the bed
+tilt_brim = [5, 0.4];   // each fin's own modelled brim: this much wider all round, two layers
+tilt_rib_w = 0.6;    // a rib, across the fin: its top
+function tilt_x(X, Z) = (X - Z) / sqrt(2);            // print x of installed (X, Z), X from the low end
+tilt_sink = 0.3;     // the low end edge sunk this far into the bed and cut off there: a 0.6 flat, the least Orca takes as a first layer. Pencil
+function tilt_z(X, Z) = (X + Z - box_z0) / sqrt(2) - tilt_sink;   // and its height off the bed
+tilt_edge = tilt_x(0, box_z0);                        // the bed edge's print x
+module tilted(x0 = 0) intersection() { translate([0, 0, -box_z0 / sqrt(2) - tilt_sink]) rotate([0, -45, 0]) translate([-x0, 0, 0]) children(); translate([-200, -200, 0]) cube(400); }
+// A fin along Y under the tilted part (children), its 0.6 top at `top`; ribs at the given Y, each cut 0.03 short of the part so
+// fin and part stay two bodies.
+module tilt_fin(xc, y0, y1, top, ribs) {
+    hull() {
+        translate([xc - tilt_fin_t / 2, y0, 0]) cube([tilt_fin_t, y1 - y0, max(0.4, top - 1.0)]);
+        translate([xc - fin_top[0] / 2, y0, 0]) cube([fin_top[0], y1 - y0, top]);
+    }
+    difference() {
+        for (y = ribs) translate([xc - tilt_rib_w / 2, y - fin_rib / 2, top - 0.01]) cube([tilt_rib_w, fin_rib, 0.9]);
+        translate([0, 0, -0.03]) children();
+        translate([0, 0, 0.3]) children();   // nothing of a rib left above the part's skin
+    }
+}
+// The fins' brim: one sheet under them, 0.1 off the part's own foot, so it serves as the part's brim too.
+module tilt_sheet(x0, x1, y0, y1) linear_extrude(tilt_brim[1]) difference() {
+    offset(r = tilt_brim[0]) translate([x0, y0]) square([x1 - x0, y1 - y0]);
+    offset(delta = brim_gap) projection(cut = true) translate([0, 0, -tilt_brim[1] + 0.001]) children();
+}
+rg_base_fin = 2.6;   // the fin under the foot's 45° underside, out from the bed edge: just past the point under the centre of mass (2.1 at most). Pencil
+rg_far_fin = 6.0;    // the tilted rail's second fin: with no lip fin behind its bed edge, the props then span 6.8 under 14.5 (the tip rule's 2.5). Pencil
+module tilt_base_fin(s, y0, y1, ribs) tilt_fin(tilt_edge + s, y0, y1, s - fin_top[0] / 2 - tilt_sink - fin_gap, ribs) children();
+// The hook's props: a fin under the low end edge of the lip and of the band past the groove, which start in mid-air there, and
+// one under the base plate's underside against tipping. yu: print Y of a point u out from the screw wall's face.
+rg_lip_x = tilt_x(0, seat_top + rail_clear);
+hook_rib_u = [0.7, 2.05, 3.4, 8.1, 9.2];   // three under the lip, two under the band past the groove
+plate_rib_u = [11.2, 13.9, 16.6];
+module hook_fins(yu, base = true) let (ya = yu(brush_lip_u[0] + 0.3), yb = yu(bt_reach + rail_clear - fin_side), yc = yu(bt_reach + rail_clear + 0.6), yd = yu(bt_reach + bt_plate - 0.6)) {
+    tilt_fin(rg_lip_x, min(ya, yb), max(ya, yb), tilt_z(0, seat_top + rail_clear) - fin_gap, [for (u = hook_rib_u) yu(u)]) children();
+    if (base) tilt_base_fin(rg_base_fin, min(yc, yd), max(yc, yd), [for (u = plate_rib_u) yu(u)]) children();
+}
+function gy(u) = back_y - u;   // the gauge's slices lie as installed
+module rg_hook_props() {
+    hook_fins(function (u) gy(u)) tilted() rg_hook();
+    tilt_sheet(rg_lip_x - tilt_fin_t / 2, tilt_edge + rg_base_fin + tilt_fin_t / 2, gy(bt_reach + bt_plate), gy(brush_lip_u[0])) tilted() rg_hook();
+}
+module rg_rail_props() {
+    tilt_base_fin(rg_base_fin, gy(bt_reach - 0.6), gy(-jaw_t + 0.6), [for (u = [-2.6, 0.4, 3.0, 5.8, 8.6]) gy(u)]) tilted() rg_rail();
+    tilt_base_fin(rg_far_fin, gy(bt_reach - 0.6), gy(-jaw_t + 0.6), [for (u = [-2.6, 0.4, 3.0, 5.8, 8.6]) gy(u)]) tilted() rg_rail();
+    tilt_sheet(tilt_edge - 0.5, tilt_edge + rg_far_fin + tilt_fin_t / 2, gy(bt_reach), gy(-jaw_t)) tilted() rg_rail();
+}
+// The brush cartridge tilted as the gauge's hook, turned half round about Z first so its X xg end is the low one: the end that
+// trails as it slides on. part-brush-tilted.scad. Its hook's low end stands on the gauge's lip fin; the cradle's low long edge,
+// which starts in mid-air past the base plate, on a second; a third and a fourth under the cradle's underside, past the point under the centre of mass.
+function cy(u) = u - back_y;
+bc_low = xg - (slot_x + head_slot[0] + cradle_wall_t);   // the cradle's low side, from the low end
+bc_fin_u = [bt_reach + bt_plate + 0.6, chan - 0.6];
+bc_tip_fin = 5.6;    // the third fin, out from the bed edge: the centre of mass is about 3.8 out. Pencil
+bc_far_fin = 9.6;    // a fourth, further out and taller, so the props span 11.5 under a part 24 tall (the tip rule's 2.5). Pencil
+module brush_tilted() tilted() rotate([0, 0, 180]) translate([-xg, 0, 0]) brush_cartridge();
+module brush_tilted_props() {
+    hook_fins(function (u) cy(u), base = false) brush_tilted();   // no fin under the base plate: the cradle's two stand closer under the centre of mass
+    tilt_fin(tilt_x(bc_low, box_z0), cy(bc_fin_u[0]), cy(bc_fin_u[1]), tilt_z(bc_low + edge_r, box_z0 + edge_r) - edge_r - fin_gap,
+        [for (i = [0 : 7]) cy(bc_fin_u[0] + 0.5 + i * (bc_fin_u[1] - bc_fin_u[0] - 1) / 7)]) brush_tilted();
+    tilt_base_fin(bc_tip_fin, cy(bc_fin_u[0]), cy(bc_fin_u[1]), [for (i = [0 : 4]) cy(bc_fin_u[0] + 0.5 + i * (bc_fin_u[1] - bc_fin_u[0] - 1) / 4)]) brush_tilted();
+    tilt_base_fin(bc_far_fin, cy(bc_fin_u[0]), cy(bc_fin_u[1]), [for (i = [0 : 4]) cy(bc_fin_u[0] + 0.5 + i * (bc_fin_u[1] - bc_fin_u[0] - 1) / 4)]) brush_tilted();
+    tilt_sheet(rg_lip_x - tilt_fin_t / 2, tilt_edge + bc_far_fin + tilt_fin_t / 2, cy(brush_lip_u[0]), cy(chan)) brush_tilted();
+}
+module brush_tilted_print(fins = "on") { if (fins != "only") brush_tilted(); if (fins != "off") brush_tilted_props(); }
+// The brush cartridge as installed, its foot on the bed, the hook lip over a block: the lip's whole width less fin_side each
+// side, a gap under it, a rib across it every 2.9, on a brim of its own. part-brush-upright.scad.
+block_u = [brush_lip_u[0] + fin_side, brush_lip_u[1] - fin_side];
+block_ribs = [for (i = [0 : 9]) xf + 0.85 + i * (xg - xf - 1.7) / 9];
+module brush_upright() translate([0, 0, -box_z0]) brush_cartridge();
+module brush_block() let (y0 = back_y - block_u[1], y1 = back_y - block_u[0], top = seat_top + rail_clear - box_z0 - fin_gap) {
+    translate([xf + 0.6, y0, 0]) cube([xg - xf - 1.2, y1 - y0, top]);
+    difference() { for (x = block_ribs) translate([x - fin_rib / 2, y0, top - 0.01]) cube([fin_rib, y1 - y0, 0.5]); translate([0, 0, -0.03]) brush_upright(); translate([0, 0, 0.3]) brush_upright(); }
+    tilt_sheet(xf + 0.6, xg - 0.6, y0, y1) brush_upright();
+}
+module brush_upright_print(fins = "on") { if (fins != "only") brush_upright(); if (fins != "off") brush_block(); }
+// On the plate: the rail slice as the mount prints, feet on the bed; the hook slice tilted; the rail slice tilted.
+module dovetail_gauge(fins = "on") {
+    if (fins != "only") { translate([0, 0, -box_z0]) rg_rail(); translate([rg_dx[0], 0, 0]) tilted() rg_hook(); translate([rg_dx[1], 0, 0]) tilted() rg_rail(); }
+    if (fins != "off") { translate([rg_dx[0], 0, 0]) rg_hook_props(); translate([rg_dx[1], 0, 0]) rg_rail_props(); }
+}
