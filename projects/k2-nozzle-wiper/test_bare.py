@@ -1,4 +1,5 @@
 """part-bare.scad: the two plates and the deck, 2.0 thick, clear of the tube at the Spec."""
+import math
 import shutil
 import subprocess
 from pathlib import Path
@@ -74,11 +75,21 @@ def test_the_mount_with_its_rail_is_one_closed_body(mount):
 
 
 @pytest.mark.parametrize("drop", [0.0, 1.0, 2.5, 4.0])
-def test_past_the_s_the_band_falls_at_45_so_nothing_flat_faces_up(sprung, drop):
+def test_past_the_s_the_band_falls_at_30_so_nothing_flat_faces_up(sprung, drop):
     base_top = 1.7 - 2.0 - 6.7 / 2 - 2 * (1.8 + 2.5)          # the S's foot, the band's top
     z = base_top - drop
     s = sprung.slice_plane([0, 0, z], [0, 0, -1]).slice_plane([0, 0, z - 0.05], [0, 0, 1])
-    assert s.bounds[0][0] >= -11.5 - drop - 0.06              # the S's chute face at X -11.5, then 45° down and out
+    assert s.bounds[0][0] >= max(-15.8, -11.5 - drop / math.tan(math.radians(30))) - 0.1   # the S's chute face at X -11.5, then 30° down and out
+
+
+def test_the_spring_lies_flat_on_its_back(sprung):
+    back = sprung.bounds[1][0]
+    assert abs(back + 6.2) <= 0.011                           # 0.2 off the inner plate's chute face
+    s = sprung.section(plane_origin=[back - 0.05, 0, 0], plane_normal=[1, 0, 0])
+    lying = s.to_2D()[0]
+    (_, z0), (_, z1) = s.bounds[:, [1, 2]]
+    assert abs(z0 + 16.45) < 0.05 and z1 > -0.5               # band foot to the ears all on the bed
+    assert lying.area > 0.6 * 20 * 4.2                        # the band's whole back and the S's on the bed, not a few points
 
 
 @pytest.mark.parametrize("move, engaged", [

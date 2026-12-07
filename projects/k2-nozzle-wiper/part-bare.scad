@@ -34,6 +34,9 @@ ear_hole = 2.05;
 s_t = 1.8;                     // the S's limbs
 s_gap = 2.5;                   // between limbs: the tube's travel down
 s_depth = tube_d;              // across the chute, under the tube
+s_thick = false;               // the alternative to the slope: the S's chute face out to the band's end, 9.8 out (about twice as stiff)
+s_back_flat = true;            // the S's back out to the band's back, 0.2 off the plate, so the piece prints flat on its back, ears up, as spring A did (pencil)
+band_slope = 30;               // past the S the band's top falls at this angle below level to its end: between flat and 45° (owner, 2026-12-07: "a shallower angle")
 s_y = [tube_y[0] - ear_t, tube_y[1] + ear_t];
 bar1 = tube_z - ear_d / 2;     // top of the tube bar
 bar2 = bar1 - s_t - s_gap;     // top of the middle bar
@@ -43,14 +46,16 @@ base_top = bar2 - s_t - s_gap; // the S's foot: the hook band's top
 // off the inner plate's chute face at its foot; the proven shape, never resized (owner, 2026-12-07). u: out from that face, into
 // the chute. The piece slides on along Y, no end stop (owner: "No stop. We don't need it"); its lip under the lean takes the wipe's
 // pull off the face, the plate's face its push toward it, the shelf the nozzle's push down. Past the S the band's top falls at
-// 45° to its end, so nothing flat stands chute-ward for purge to land on (owner: "a clear cliff going downward").
+// band_slope to its end, so nothing flat stands chute-ward for purge to land on (owner: "a clear cliff going downward").
 rail_w = 3.0;          // model.scad rail_w
 rail_h = 2.0;          // model.scad rail_h
 rail_clear = 0.2;      // model.scad rail_clear: slip on every face
 seat_h = 2.5;          // the shelf, model.scad seat_h
 reach = 9.8;           // the shelf out from the face, model.scad bt_reach
 ru = 5.9;              // the rail's middle at its foot, out from the face, model.scad bt_ru
-s_face = x_in - wall_t - (tube_x - s_depth / 2);   // 5.5: the S's chute face, out from the plate's face, where the slope starts
+s_face = s_thick ? reach : x_in - wall_t - (tube_x - s_depth / 2);   // the S's chute face out from the plate's face: 5.5, where the slope starts; 9.8 thick
+s_x0 = x_in - wall_t - s_face;       // the S's chute face in X
+s_x1 = s_back_flat ? x_in - wall_t - rail_clear + 0.01 : tube_x + s_depth / 2;   // the S's back in X: the band's back (0.01 proud: coplanar faces mesh badly), or under the tube only
 band_h = 2 * rail_clear + rail_h + 2.0;   // the hook band: 2.0 over the groove's roof, as model.scad bt_hook_top
 x_face = x_in - wall_t;              // the inner plate's chute face, X -6
 seat_top = base_top - band_h;        // the band's top is the S's foot, so the shelf stands that far under it
@@ -65,21 +70,22 @@ module pass2d() union() {   // the shelf and rail with their slip: the band slid
     offset(r = rail_clear) rail2d();
     polygon(ux([[ru - rail_w / 2 - rail_clear, seat_top - 2], [ru + rail_w / 2 + rail_clear, seat_top - 2], [ru + rail_w / 2 + rail_clear, seat_top], [ru - rail_w / 2 - rail_clear, seat_top]]));
 }
-module band2d() let (z0 = seat_top + rail_clear, u_end = min(reach, s_face + base_top - z0))   // the face to the shelf's edge, its top falling 45° past the S
+module band2d() let (z0 = seat_top + rail_clear, t = tan(band_slope), u_end = min(reach, s_face + (base_top - z0) / t))   // the face to the shelf's edge, its top falling past the S
     polygon(ux(u_end < reach ? [[rail_clear, z0], [u_end, z0], [s_face, base_top], [rail_clear, base_top]]
-                             : [[rail_clear, z0], [reach, z0], [reach, base_top - (reach - s_face)], [s_face, base_top], [rail_clear, base_top]]));
+             : s_face < reach ? [[rail_clear, z0], [reach, z0], [reach, base_top - (reach - s_face) * t], [s_face, base_top], [rail_clear, base_top]]
+                              : [[rail_clear, z0], [reach, z0], [reach, base_top], [rail_clear, base_top]]));
 
-module s_spring() let (x0 = tube_x - s_depth / 2, ly = s_y[1] - s_y[0]) {
-    translate([x0, s_y[0], bar1 - s_t]) cube([s_depth, ly, s_t]);                                    // tube bar
-    translate([x0, s_y[1] - s_t, bar2 - s_t]) cube([s_depth, s_t, bar1 - bar2 + s_t]);                // turn, back end
-    translate([x0, s_y[0], bar2 - s_t]) cube([s_depth, ly, s_t]);                                    // middle bar
-    translate([x0, s_y[0], base_top - 0.01]) cube([s_depth, s_t, bar2 - base_top + 0.01]);            // turn, front end
+module s_spring() let (x0 = s_x0, w = s_x1 - s_x0, ly = s_y[1] - s_y[0]) {
+    translate([x0, s_y[0], bar1 - s_t]) cube([w, ly, s_t]);                                          // tube bar
+    translate([x0, s_y[1] - s_t, bar2 - s_t]) cube([w, s_t, bar1 - bar2 + s_t]);                      // turn, back end
+    translate([x0, s_y[0], bar2 - s_t]) cube([w, ly, s_t]);                                          // middle bar
+    translate([x0, s_y[0], base_top - 0.01]) cube([w, s_t, bar2 - base_top + 0.01]);                  // turn, front end
     xz(s_y[0], s_y[1]) difference() { band2d(); pass2d(); }                                        // the hook band over the rail, the S's foot; its lip under the lean
-    for (y = [s_y[0], tube_y[1]]) translate([0, y, 0]) difference() {                                // ears
-        hull() {
+    for (y = [s_y[0], tube_y[1]]) translate([0, y, 0]) difference() {                                // ears, trimmed to the S's back
+        intersection() { translate([x0 - 5, -1, bar1 - 1]) cube([w + 5, ear_t + 2, ear_d + 2]); hull() {
             translate([tube_x, 0, tube_z]) rotate([-90, 0, 0]) cylinder(d = ear_d, h = ear_t, $fn = 64);
-            translate([x0, 0, bar1 - 0.01]) cube([s_depth, ear_t, 0.01]);
-        }
+            translate([x0, 0, bar1 - 0.01]) cube([w, ear_t, 0.01]);                              // the bar's full depth: no step under the ear on the back
+        }}
         translate([tube_x, -1, tube_z]) rotate([-90, 0, 0]) cylinder(d = ear_hole, h = ear_t + 2, $fn = 32);
     }
 }
