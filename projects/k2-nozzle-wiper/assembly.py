@@ -3,6 +3,7 @@
 out/assembly.png  as installed, props off, with the PTFE tube (white) and the brass brush (dark head, brass bristles)
 out/seated.png    the same, seated on the chute stand-in (grey; the inserts brass)
 out/k2-nozzle-wiper_3d.html  rotatable: the wiper, tube and brush on the chute stand-in, each toggled and see-through
+out/k2-nozzle-wiper_bare_3d.html  rotatable: the bare mount, tube and brush on the chute stand-in
 """
 
 import tempfile
@@ -75,9 +76,9 @@ if __name__ == "__main__":
     print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_3d.html", "k2-nozzle-wiper on the chute stand-in", bodies,
                                     note="as installed · origin at the datum, machine axes: +X outward from the chute, +Y toward the back of the chamber, Z up",
                                     views={"datum corner": ((-2, -1.8, -3.1), (26, -34.8, 24.9))}, start="datum corner")))
-    tube, chute = bodies[3], bodies[5]
+    tube, brush, chute = bodies[3], bodies[4], bodies[5]
     bare = scad_body("bare mount", HERE / "part-bare.scad", color="#b9a8e0", ghost=False)
-    print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_bare_3d.html", "bare mount on the chute stand-in", [bare, tube, chute],
+    print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_bare_3d.html", "bare mount on the chute stand-in", [bare, tube, brush, chute],
                                     note="as installed · origin at the datum, machine axes: +X outward from the chute, +Y toward the back of the chamber, Z up",
-                                    views={"datum corner": ((-2, 10, -6), (26, -24, 18))}, start="datum corner")))
+                                    views={"datum corner": ((-2, 10, -6), (26, -24, 18)), "along the wipe": ((20, 10, -4), (20, -60, 10))}, start="datum corner")))
     osc.cleanup()
