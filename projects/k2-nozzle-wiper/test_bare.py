@@ -17,7 +17,7 @@ def bare(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def sprung(tmp_path_factory):
-    return _build(tmp_path_factory, "spring=true")
+    return _build(tmp_path_factory, 'piece="spring"')
 
 
 def _build(tmp_path_factory, define):
@@ -54,8 +54,33 @@ def test_the_slots_are_countersunk_so_an_m3_head_sits_flush(bare):
 def test_s_spring_holds_the_tube_at_the_spec_between_its_ears(sprung):
     assert sprung.is_watertight and len(sprung.split()) == 1
     (x0, y0, z0), (x1, y1, z1) = sprung.bounds
-    assert round(x0, 2) == round(-9.5 - 6.7 / 2, 2)      # the ears, centred on the tube's axis
-    assert (round(y0, 2), round(y1, 2)) == (0.0, 20.2)
+    assert (round(y0, 2), round(y1, 2)) == (0.2, 20.2)
     assert round(z1, 2) == round(1.7 - 2.0 + 6.7 / 2, 2)  # ear tops over the crown
+    ears = sprung.slice_plane([0, 0, -0.3], [0, 0, 1])
+    assert round(ears.bounds[0][0], 2) == round(-9.5 - 6.7 / 2, 2)   # the ears, centred on the tube's axis
     bay = sprung.slice_plane([-7.5, 0, 0], [-1, 0, 0]).slice_plane([0, 2.3, 0], [0, 1, 0]).slice_plane([0, 18.1, 0], [0, -1, 0])
     assert bay.bounds[1][2] < -0.3 - 2.0 - 1.0           # nothing in the bay under a 1.0 drop of the tube
+
+
+@pytest.fixture(scope="module")
+def mount(tmp_path_factory):
+    return _build(tmp_path_factory, 'piece="mount"')
+
+
+def test_the_mount_with_its_rail_is_one_closed_body(mount):
+    assert mount.is_watertight and len(mount.split()) == 1
+    (x0, _, z0), _ = mount.bounds
+    assert (round(x0, 2), round(z0, 2)) == (-15.8, -19.15)   # the shelf, 9.8 out from the inner plate's chute face, at its foot
+
+
+@pytest.mark.parametrize("move, engaged", [
+    ("", False),                         # seated: clear on every face
+    ("translate([-0.5, 0, 0])", True),   # the wipe's pull off the face: the lip catches under the lean
+    ("translate([0, 0, 0.5])", True),    # lifted: the lip again
+    ("translate([0.5, 0, 0])", True),    # toward the plate: its face
+    ("translate([0, 0, -0.5])", True),   # the nozzle's push down: the shelf
+    ("translate([0, 25, 0])", False),    # slid off along Y, its one way off
+])
+def test_the_spring_piece_rides_the_rail(tmp_path, mount, sprung, move, engaged):
+    from shop.testing import seated_overlap
+    assert (seated_overlap(tmp_path, mount, sprung, move) > 0.001) == engaged
