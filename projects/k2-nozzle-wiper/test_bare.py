@@ -17,7 +17,12 @@ def bare(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def sprung(tmp_path_factory):
-    return _build(tmp_path_factory, "spring=true")
+    return _build(tmp_path_factory, 'piece="spring"')
+
+
+@pytest.fixture(scope="module")
+def mount(tmp_path_factory):
+    return _build(tmp_path_factory, 'piece="mount"')
 
 
 def _build(tmp_path_factory, define):
@@ -53,3 +58,29 @@ def test_s_spring_holds_the_tube_at_the_spec_between_its_ears(sprung):
     assert round(z1, 2) == round(1.7 - 2.0 + 6.7 / 2, 2)  # ear tops over the crown
     bay = sprung.slice_plane([-7.5, 0, 0], [-1, 0, 0]).slice_plane([0, 2.3, 0], [0, 1, 0]).slice_plane([0, 18.1, 0], [0, -1, 0])
     assert bay.bounds[1][2] < -0.3 - 2.0 - 1.0           # nothing in the bay under a 1.0 drop of the tube
+    assert 900 < sprung.volume < 1150
+
+
+def test_the_mount_has_a_dovetail_notch_down_each_plate_end_to_a_floor(mount):
+    assert mount.is_watertight and len(mount.split()) == 1
+    from shapely.geometry import Point, Polygon
+
+    def solid(x, y, z):
+        loops = mount.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1]).discrete
+        return any(Polygon(loop[:, :2]).contains(Point(x, y)) for loop in loops)
+    assert not solid(-4.5, 1.0, -8) and not solid(-4.5, 19.0, -8)   # inside each notch, behind the chute face
+    assert solid(-5.0, 1.0, -15)                                      # the floor under it
+    assert solid(-6.0 + 0.1, 1.6, -8)                                 # the plate's end at the chute face, past the 1.4 set-in
+
+
+# The S on the mount, the meshes that get printed, as installed. The arms wrap both ends of one plate, so the joint is its own
+# mirror left to right; what engages is probed instead: each arm caught behind its neck pulled into the chute, both ends
+# caught along the wipe, the floors under it, and nothing over it.
+def test_the_s_seats_clear_and_holds_on_its_dovetails(tmp_path, mount, sprung):
+    from shop.testing import seated_overlap
+    assert seated_overlap(tmp_path, mount, sprung, "translate([0, 0, 0])") == 0
+    assert seated_overlap(tmp_path, mount, sprung, "translate([-0.5, 0, 0])") > 1      # pulled 0.5 into the chute: caught behind the neck
+    assert seated_overlap(tmp_path, mount, sprung, "translate([0, 0.5, 0])") > 1       # along the wipe, each way
+    assert seated_overlap(tmp_path, mount, sprung, "translate([0, -0.5, 0])") > 1
+    assert seated_overlap(tmp_path, mount, sprung, "translate([0, 0, -0.1])") > 0.1    # stands on the floors
+    assert seated_overlap(tmp_path, mount, sprung, "translate([0, 0, 5])") == 0        # lifts off up its notches
