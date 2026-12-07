@@ -54,6 +54,17 @@ def plate(path, parts, settings=None, overrides=None):
     return path
 
 
+def unshared(m):
+    """The same mesh with every face's vertices written apart, as an STL-derived 3MF has them."""
+    return trimesh.Trimesh(**trimesh.triangles.to_kwargs(m.triangles), process=False)
+
+
+def test_reader_joins_a_mesh_written_with_unshared_vertices(tmp_path):
+    (o,) = threemf.objects(plate(tmp_path / "p.3mf", [("mount", unshared(solid(L, 10)))]))
+    assert len(o.mesh.split(only_watertight=False)) == 1
+    assert footing.refusals(tmp_path / "p.3mf") == []
+
+
 def test_the_l_tips():
     assert footing.tips(L, HEIGHT)
 
@@ -92,12 +103,38 @@ def test_modelled_ring_round_the_hull_is_refused(tmp_path):
     """Today's failure: a ring 0.1 off the hull of the shadow grips the outer edges and leaves the crotch bare."""
     p = plate(tmp_path / "p.3mf", [("mount", solid(L, HEIGHT)), ("mount-brim", ring(L.convex_hull))])
     (r,) = footing.refusals(p)
-    assert "modelled brim grips 56%" in r
+    assert "objects beside it on the bed grip 56%" in r
 
 
 def test_modelled_brim_hugging_the_outline_passes(tmp_path):
     p = plate(tmp_path / "p.3mf", [("mount", solid(L, HEIGHT)), ("mount-brim", ring(L))])
     assert footing.refusals(p) == []
+
+
+def test_modelled_foot_of_any_height_hugging_the_outline_passes(tmp_path):
+    """RUNBOOK's "a foot modelled as its brim": a frame 8 tall round the part holds it as a brim does."""
+    p = plate(tmp_path / "p.3mf", [("mount", solid(L, HEIGHT)), ("mount-foot", ring(L, width=3).apply_scale((1, 1, 20)))])
+    assert footing.refusals(p) == []
+
+
+def test_a_part_resting_on_another_object_is_not_judged_on_its_own_foot(tmp_path):
+    raft = solid(box(-10, -10, 40, 40), 0.4)
+    mount = solid(L, HEIGHT).apply_translation((0, 0, 0.4))
+    assert footing.refusals(plate(tmp_path / "p.3mf", [("raft", raft), ("mount", mount)])) == []
+
+
+def test_an_object_is_judged_whole_not_by_its_mesh_fragments(tmp_path):
+    """Two boxes written as one object, touching but sharing no vertices: the L they make stands (10 tall, 5.7 foot)."""
+    pieces = trimesh.util.concatenate([solid(box(0, 0, 30, 3), 10), solid(box(0, 3, 3, 30), 10)])
+    assert footing.refusals(plate(tmp_path / "p.3mf", [("mount", pieces)])) == []
+
+
+def test_a_part_on_an_edge_says_so(tmp_path):
+    slab = trimesh.creation.box((30, 3, 20))
+    slab.apply_transform(trimesh.transformations.rotation_matrix(0.785398, (1, 0, 0)))
+    slab.apply_translation((0, 0, -slab.bounds[0, 2]))
+    (r,) = footing.refusals(plate(tmp_path / "p.3mf", [("slab", slab)]))
+    assert "touching the bed only along an edge or at points" in r
 
 
 def test_override_passes_and_echoes_the_users_words(tmp_path, capsys):

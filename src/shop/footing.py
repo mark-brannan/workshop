@@ -16,8 +16,8 @@ from .thinwall import LINE, section
 RATIO = 2.5   # height over mean foot width; the k2-plus-y that tipped was 3.0, its fix 1.5; the wiper that stood beside it, 2.6
 
 # The slice guard (`shop slice`): a part over RATIO is refused without a full brim. Pencil thresholds, 2026-12-07.
-GRIP = 0.90            # share of the part's first-layer outline a modelled brim must lie within one line (LINE) of
-BRIM_TOP = 0.5         # an object no taller than this, on the bed, is a modelled brim
+GRIP = 0.90            # share of the part's first-layer outline a modelled brim or foot must lie within one line (LINE) of
+ON_BED = 0.1           # an object starting higher than this rests on another; it is not judged on its own foot
 BRIM_WIDTH = 5.0       # Orca's brim_width at least this, mm
 FULL_BRIMS = ("outer_only", "outer_and_inner")   # Orca brim types that run the whole outer outline; ears and auto do not
 
@@ -58,15 +58,15 @@ def first_layer(body):
     return section(body, z0 + 0.1)
 
 
-def grip(contact, brims) -> float:
-    """Share of the contact's outer outline that lies within one line of a modelled brim's first layer."""
+def grip(contact, holders) -> float:
+    """Share of the contact's outer outline that lies within one line of the holders' first layer."""
     from shapely.geometry import MultiLineString
 
     polys = getattr(contact, "geoms", [contact])
     outline = MultiLineString([p.exterior for p in polys if not p.is_empty])
-    if outline.length <= 0 or brims.is_empty:
+    if outline.length <= 0 or holders.is_empty:
         return 0.0
-    return outline.intersection(brims.buffer(LINE)).length / outline.length
+    return outline.intersection(holders.buffer(LINE)).length / outline.length
 
 
 def orca_brim(settings: dict, overrides: dict) -> tuple[str, float]:
@@ -78,38 +78,38 @@ def orca_brim(settings: dict, overrides: dict) -> tuple[str, float]:
 
 
 def refusals(threemf: Path | str) -> list[str]:
-    """Each part in a sliced 3MF over the tip ratio with no full brim: a line naming it, its height, mean foot, ratio and brim."""
+    """Each part in a sliced 3MF over the tip ratio with no full brim: a line naming it, its height, mean foot, ratio and brim.
+
+    Each object is judged whole, as the slicer places it: ``shop build`` writes separate bodies as separate objects,
+    and a mesh's own fragments are not parts. An object whose first layer floats above the bed rests on another and
+    is not judged on its own foot. Any other object on the bed may hold a part: a modelled brim, or a modelled foot
+    of any height, counts when its first layer lies within one line of GRIP of the part's outline.
+    """
     from shapely import unary_union
 
     from . import threemf as mf
 
     with zipfile.ZipFile(threemf) as z:
         settings = mf.read_settings(z)
-    parts, brims = [], []
+    placed = []
     for obj in mf.objects(threemf):
-        bodies = obj.mesh.split(only_watertight=False) or [obj.mesh]
-        for i, body in enumerate(bodies):
-            name = obj.name if len(bodies) == 1 else f"{obj.name} body {i + 1}"
-            z0, z1 = (float(v) for v in body.bounds[:, 2])
-            if z0 <= 0.1 and z1 <= BRIM_TOP:
-                brims.append(first_layer(body))
-            else:
-                parts.append((name, obj.settings, body, z1 - z0))
-    ring = unary_union(brims) if brims else None
+        z0, z1 = (float(v) for v in obj.mesh.bounds[:, 2])
+        placed.append((obj, z0, z1, first_layer(obj.mesh) if z0 <= ON_BED else None))
     out = []
-    for name, overrides, body, height in parts:
-        contact = first_layer(body)
-        if not tips(contact, height):
+    for i, (obj, z0, z1, contact) in enumerate(placed):
+        if contact is None or not tips(contact, z1 - z0):
             continue
-        kind, width = orca_brim(settings, overrides)
+        kind, width = orca_brim(settings, obj.settings)
         if kind in FULL_BRIMS and width >= BRIM_WIDTH:
             continue
-        g = grip(contact, ring) if ring is not None else 0.0
+        others = [c for j, (*_, c) in enumerate(placed) if j != i and c is not None and not c.is_empty]
+        g = grip(contact, unary_union(others)) if others else 0.0
         if g >= GRIP:
             continue
-        foot = mean_width(contact)
-        ratio = height / foot if foot else float("inf")
-        out.append(f"{name}: {height:.1f} mm tall on a {foot:.1f} mm mean foot, ratio {ratio:.1f} (limit {RATIO}); "
+        height, foot = z1 - z0, mean_width(contact)
+        stands = (f"on a {foot:.1f} mm mean foot, ratio {height / foot:.1f}" if foot >= LINE else
+                  f"touching the bed only along an edge or at points (mean foot {foot:.1f} mm)")
+        out.append(f"{obj.name}: {height:.1f} mm tall {stands} (limit {RATIO}); "
                    f"Orca brim {kind} {width:g} mm (needs {' or '.join(FULL_BRIMS)}, width >= {BRIM_WIDTH:g}); "
-                   f"modelled brim grips {g:.0%} of its first-layer outline (needs {GRIP:.0%} within {LINE} mm)")
+                   f"objects beside it on the bed grip {g:.0%} of its first-layer outline (needs {GRIP:.0%} within {LINE} mm)")
     return out

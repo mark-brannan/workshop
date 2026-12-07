@@ -102,5 +102,7 @@ def objects(path: Path | str) -> list[Placed]:
             m = meta.get(oid, {})
             name = m.get("name") or files[ROOT_MODEL][oid].get("name") or f"object {oid}"
             settings = {k: v for k, v in m.items() if k not in ("name", "extruder")}
-            out.append(Placed(name, trimesh.Trimesh(np.vstack(vs), np.vstack(fs), process=False), settings))
+            mesh = trimesh.Trimesh(np.vstack(vs), np.vstack(fs), process=False)
+            mesh.merge_vertices()  # a file that repeats vertices per face would otherwise split into one body per triangle
+            out.append(Placed(name, mesh, settings))
         return out
