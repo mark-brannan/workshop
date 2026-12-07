@@ -13,15 +13,17 @@ Every installed output (`part` = assembly, wiper, cartridge, brush_cartridge, ch
 
 ## Spec: where the tube's crown sits (invariant)
 
-Holds until the owner changes it or the stock blade is remeasured (owner, 2026-12-04). The crown stands where the stock blade's crest stood.
+Invariant (owner, 2026-12-06): the PTFE tube's crown stands exactly where the stock wiper's metal blade crest stood, fixed to the datum. It moves only when the owner remeasures; the design works around it, never the reverse.
 
-| | Machine | From the datum (X159.2, Y366.8, the wall's outer face at the chute's main edge) | Model |
+The datum (owner, 2026-12-01): "the front, right edge of the chute, at the same vertical height as the main edge of both edges of the chute (i.e. not the level of any hypothetical cutout in the lip)": the chute wall's top outside corner at the main edge's height, machine X159.2, Y366.8. The model's origin; its axes run the machine's (## Frame).
+
+| | Machine | From the datum | Model |
 |---|---|---|---|
-| Across the lip | X151.7, from X149.7 to 153.7 | 7.5 chute-ward, 5.5 to 9.5 | X -7.5, -9.5 to -5.5 |
-| Height, the part at its lowest setting | | 1.9 over the main edge (blade 1.4 to 1.9) | Z 1.9 |
-| Along the lip | the crown clear between its ears over Y372 to 380 | the wipe lines Y374 and Y378, 2 each way | Y 5.2 to 13.2 |
+| Across | X149.7 | 9.5 chute-ward | X -9.5 |
+| Height, the part resting in the recess (its lowest setting) | | 1.7 over the main edge | Z 1.7 (tube axis Z -0.3) |
+| Along | the crown clear between its ears over Y372 to 380 | the wipe lines Y374 and Y378, 2 each way | Y 5.2 to 13.2 |
 
-Agent's best guess, pencil: the stock blade's crest is "about 10mm in front of the face that the screw heads rest against" (owner), that face outboard of the wall by the stock body's thickness under the heads, t, read nowhere: guessed 2.5 (0.5 to 4.5). One caliper reading of t, or of the crest from the wall's outer face, replaces the guess. Heights: the stock crest 4.5 to 5.0 over the cut-out floor (owner), the cut-out 3.1 below the main edge (photo read). `test_the_tube_crown_sits_where_the_stock_blade_crest_stood` checks the shipped tube against the across-the-lip row; it passes since the lean spring holds the tube at Y 3.5 (below).
+From the owner's readings of the stock wiper (2026-12-01, parts.md): "The crest of the metal ridge/blade (silver) is about 10mm in front of the face that the screw heads rest against", less the body, "the thin metal plate forming the body", which "appears to be 0.5mm thick": 9.5. Height, up from the recess floor 3.1 below the main edge (photo read): body 0.5, rubber pad "~2.9mm thick", "the blade rises ~1.4mm above that": 1.7 over the main edge. "In front of" read as chute-ward. Drawn to scale: [out/stock-wiper-on-chute.png](out/stock-wiper-on-chute.png).
 
 ![sections through the tube and an ear, both lean settings](out/crown-spec-sections.png)
 
