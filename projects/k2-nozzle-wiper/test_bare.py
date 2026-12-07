@@ -169,12 +169,23 @@ def print_plate(tmp_path_factory):
 
 
 def test_the_print_poses_are_the_parts_turned_each_on_the_bed(print_plate, mount, sprung):
-    bodies = sorted(print_plate.split(), key=lambda b: b.volume)
+    bodies = sorted([b for b in print_plate.split() if b.bounds[1][2] > 0.5], key=lambda b: b.volume)   # the brims aside
     assert [round(b.volume, 1) for b in bodies] == [round(sprung.volume, 1), round(mount.volume, 1)]   # turns only: no prop, nothing lost
     s, m = bodies
     assert round(s.bounds[0][2], 2) == 0 and round(s.bounds[1][2], 2) == round(-7.5 + 9.5 + 6.7 / 2, 2)   # the S on its back, ears 5.35 up
     assert round(m.bounds[0][2], 2) == 0 and round(m.bounds[1][2], 2) == 20.0                             # the mount on its end, 20 tall
     assert s.bounds[1][0] < m.bounds[0][0] - 4.9                                                          # apart on the plate
+
+
+def test_each_part_stands_in_its_own_brim_clear_of_it(print_plate):
+    bodies = print_plate.split()
+    brims = sorted([b for b in bodies if b.bounds[1][2] <= 0.5], key=lambda b: b.bounds[0][0])
+    parts = sorted([b for b in bodies if b.bounds[1][2] > 0.5], key=lambda b: b.bounds[0][0])
+    assert len(brims) == len(parts) == 2                                                       # each its own object: nothing fused
+    for b, p in zip(brims, parts):
+        assert round(b.bounds[1][2], 2) == 0.4                                                 # two layers
+        assert (b.bounds[0][:2] < p.bounds[0][:2] - 5.9).all() and (b.bounds[1][:2] > p.bounds[1][:2] + 5.9).all()   # 6 out all round
+    assert brims[0].bounds[1][0] < brims[1].bounds[0][0] - 3.9                                 # the brims 4 apart
 
 
 def test_the_mounts_end_on_the_bed_is_its_whole_profile(print_plate, mount):

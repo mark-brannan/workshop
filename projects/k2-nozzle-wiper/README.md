@@ -110,18 +110,18 @@ No gauge of this joint exists yet; the rail gauge proves only the brush side now
 
 ![the S on its back, the mount on its end](out/k2-nozzle-wiper_bare-print_pv_views.png)
 
-`part-bare-print.scad`, `out/k2-nozzle-wiper_bare-print.3mf`: both turned, no props. ASA, 0.20 Strength: 3.84 g, 27 min.
+`part-bare-print.scad`, `out/k2-nozzle-wiper_bare-print.3mf`: both turned, no props, each in a modelled brim (6 out, two layers, 0.1 off the part) round the hull of its shadow on the bed, so it spans the S's folds and the mount's slot over the chute wall instead of filling them; Orca's brim off. ASA, 0.20 Strength: 4.21 g, 29 min.
 
 | Part | Pose | Why |
 |---|---|---|
 | Mount | on its Y 0 end, 20 tall | every profile (tail, rail, shelf, deck) is flat in each layer, and the joints' necks don't cross layers |
 | S | on its back, X -7.5 | flat, as the owner asked; the clamp face is the bed face |
-| Brush holder | not yet: the rail gauge's 45° tilt | (owner: "diagonal print was the best") |
+| Brush holder | not printed: the 2026-12-06 tilted cartridge is used | its cradle, rail groove, shelf and band are the same numbers (`rail_*`, `seat_h`, `reach` 9.8, `ru` 5.9, `head_slot`, lips): the head rests on the rail's top either way, so the tips stand where this mount's rail puts them, 5.0 over the crown. Its base plate hangs 8 out past the shelf, as on the old mount (agent's reading of the parameters, not a mesh test) |
 
 | Overhang | Rung | Held by |
 |---|---|---|
 | Mount: the screw slots' roofs, 5.1 flat across a 2.0 plate (the tap pilots' 1.1) | 1 | bare; a rough roof, filed if the screw drags |
-| Mount: tipping, 20 tall on a 6.5 mean foot | 3 | a full outer brim, set in Orca (the borrowed settings carry ears) |
+| Mount: tipping, 20 tall on a 6.5 mean foot | 3 | the modelled brim; it grips the deck's top, the shelf's end, the foot and the tail |
 | S: the socket's floor, 5.7 across, 2.2 up, clear of the tail's tip by 0.2 | 1 | bare; a sag that meets the tip is sanded |
 
 The S's socket mouth is on the bed: elephant's foot narrows the neck's 0.2 slip, so Orca's compensation stays on.
