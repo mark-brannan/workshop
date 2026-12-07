@@ -567,6 +567,25 @@ def running_file() -> str | None:
     return ps.get("filename") if ps["state"] in ("printing", "paused") and ps.get("filename") else None
 
 
+def job_id() -> str:
+    """Moonraker's id for the newest job, '' when it cannot say."""
+    try:
+        jobs = api("/server/history/list?limit=1&order=desc").get("jobs") or []
+    except OSError:
+        return ""
+    return str(jobs[0].get("job_id", "")) if jobs else ""
+
+
+def fresh_frames(frames: Path, jid: str) -> None:
+    """Forget an earlier job's checkpoints in a reused frames folder, or a reprint of the same file gets none."""
+    marker = frames / "job"
+    if not jid or (marker.exists() and marker.read_text() == jid):
+        return
+    for f in [*frames.glob("layer-*.jpg"), frames / "last-duration", frames / "final.jpg"]:
+        f.unlink(missing_ok=True)
+    marker.write_text(jid)
+
+
 def next_(a: argparse.Namespace) -> int:
     a.file = running_file()
     if a.file is None:
@@ -575,6 +594,7 @@ def next_(a: argparse.Namespace) -> int:
     print(f"watching {a.file}")
     frames = Path(a.frames or Path.home() / ".local/state/print-watch" / Path(a.file).stem)
     frames.mkdir(parents=True, exist_ok=True)
+    fresh_frames(frames, job_id())
     done = {int(f.stem.split("-")[1]) for f in frames.glob("layer-*.jpg")}
     rec_file = frames / "recoveries"
     at_file = frames / "last-duration"  # print_duration at the last checkpoint frame
