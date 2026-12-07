@@ -129,11 +129,13 @@ def main(argv: list[str]) -> int:
         quote = ledger.format_quote(ledger.gcode_quote(f))
     if quote:
         print("  " + quote)
+    tipped = tip_guard(kept, gcode, a.tip_ok)
+    if tipped:
+        return 1
     warns = orcacheck.warnings(kept)
     for w in warns:
         print(f"  warning: {w}")
-    tipped = tip_guard(kept, gcode, a.tip_ok)
-    return 1 if tipped or any(w.startswith("Orca: Orca could not slice it") for w in warns) else 0
+    return 1 if any(w.startswith("Orca: Orca could not slice it") for w in warns) else 0
 
 
 def tip_guard(kept: Path, gcode: Path, tip_ok: str | None) -> bool:
