@@ -95,14 +95,14 @@ The brush head's end touches the screw plate's outer face (X 2.0), over the M3 h
 tips stand 5.0 over the tube's crown (Z 6.7). The holder is `model.scad`'s cradle (the same slot, lips and chamfers) on the S
 spring's rail: the same 45° profile, size and slip, turned to face out from the screw plate's foot, so one rail gauge proves
 both joints. It slides on along Y, no end stop, as the S does. The head rests on the rail's top, then on a 2.0 floor past the
-shelf. The screw plate now runs down to its shelf, foot at Z -18.3 (the S's side is at -18.65). 2.9 cm3.
+shelf. The screw plate now runs down to its shelf, foot at Z -18.8 (the S's side is at -19.15). 3.0 cm3.
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
 | Brush head in the holder | friction at the head's top long edges, as `model.scad`'s cradle | slot 10.7 x 7.5, pencil | loose: a shim. Tight: shave the chamfers |
 | Holder on the screw plate's rail | slip; its lip under the lean takes the wipe's pull off the plate | 0.2 every face, the S's rail, pencil | tight: sand the lean. Loose: it rocks; friction and the nozzle's push hold it |
 | Bristle tips | 5.0 over the crown with the 7.0 head | head 7.0 to 7.4 + bristles 14 (owner, both ~) | a 7.4 head: 5.4, inside "give or take a few" |
-| Room under the screw plate | the shelf's foot at Z -18.3, 5.5 out from the plate | pencil: `model.scad`'s foot at -18.5 was confirmed | a millimetre: nothing to the fit; if the chute's outside meets it, a reprint with the shelf shallower |
+| Room under the screw plate | the shelf's foot at Z -18.8, 9.8 out from the plate | pencil: `model.scad`'s foot at -18.5 was confirmed | a millimetre: nothing to the fit; if the chute's outside meets it, a reprint with the shelf shallower |
 
 Flagged, the slot over the lip: it could land in a transition fit. The comb proved 4.0 on a slot 3 thick; the part's is
 20 long and 7.8 deep, over a wall that may bulge at its inserts. Snug: file the front jaw's slot face. Stuck: 4.5 and a reprint.

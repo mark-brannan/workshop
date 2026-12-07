@@ -71,14 +71,15 @@ def mount(tmp_path_factory):
 def test_the_mount_with_its_rail_is_one_closed_body(mount):
     assert mount.is_watertight and len(mount.split()) == 1
     (x0, _, z0), _ = mount.bounds
-    assert (round(x0, 2), round(z0, 2)) == (-11.5, -18.65)   # the shelf, flush with the S's chute face, at the inner plate's foot
+    assert (round(x0, 2), round(z0, 2)) == (-15.8, -19.15)   # the shelf, 9.8 out from the inner plate's chute face, at its foot
 
 
-def test_the_chute_side_drops_as_one_cliff_under_the_ears(mount, sprung):
-    under_ears = 1.7 - 2.0 - 6.7 / 2 - 0.01                   # below the ears' bottoms, nothing reaches past the S's chute face
-    for m in (mount, sprung):
-        below = m.slice_plane([0, 0, under_ears], [0, 0, -1])
-        assert round(below.bounds[0][0], 2) == -11.5
+@pytest.mark.parametrize("drop", [0.0, 1.0, 2.5, 4.0])
+def test_past_the_s_the_band_falls_at_45_so_nothing_flat_faces_up(sprung, drop):
+    base_top = 1.7 - 2.0 - 6.7 / 2 - 2 * (1.8 + 2.5)          # the S's foot, the band's top
+    z = base_top - drop
+    s = sprung.slice_plane([0, 0, z], [0, 0, -1]).slice_plane([0, 0, z - 0.05], [0, 0, 1])
+    assert s.bounds[0][0] >= -11.5 - drop - 0.06              # the S's chute face at X -11.5, then 45° down and out
 
 
 @pytest.mark.parametrize("move, engaged", [
