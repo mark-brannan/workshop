@@ -13,20 +13,35 @@ Every installed output (`part` = assembly, wiper, cartridge, brush_cartridge, ch
 
 ## Spec: where the tube's crown sits (invariant)
 
-Invariant (owner, 2026-12-06): the PTFE tube's crown stands exactly where the stock wiper's metal blade crest stood, fixed to the datum. It moves only when the owner remeasures; the design works around it, never the reverse.
+Invariant (owner, 2026-12-06): the PTFE tube's crown stands exactly where the crown of the stock wiper's silver scraper stood, fixed to the datum. It moves only when the owner remeasures; the design works around it, never the reverse.
 
-The datum (owner, 2026-12-01): "the front, right edge of the chute, at the same vertical height as the main edge of both edges of the chute (i.e. not the level of any hypothetical cutout in the lip)": the chute wall's top outside corner at the main edge's height, machine X159.2, Y366.8. The model's origin; its axes run the machine's (## Frame).
+**The crown sits inside the chute**: over the chute's opening, where the purge falls, about 6 mm past the chute wall's inner face. Not over the wall, and not outside the chute.
 
-| | Machine | From the datum | Model |
+### Words, defined once
+
+- **The chute wall**: the wall the wiper clamps over, "a little over 3.5" thick (owner, dial calipers, 2026-11-30). Its outer face looks away from the chute; its inner face looks into it.
+- **Chute-ward**: from the datum toward the chute and into it, across the wall and past its inner face, over the opening the purge falls through.
+- **Outward**: the opposite way, away from the chute, toward the stock wiper's wings and comb.
+- **The scraper**: the "huge piece of silver metal folded back on itself" (owner, 2026-12-06), called the "blade" in earlier entries and parts.md. **Its crown** is "the highest point in the curve, towards the middle biased slightly on the chuteward side" (owner).
+- **The datum** (owner, 2026-12-01): "the front, right edge of the chute, at the same vertical height as the main edge of both edges of the chute (i.e. not the level of any hypothetical cutout in the lip)". This is the chute wall's top outside corner at the main edge's height, machine X159.2, Y366.8, and the model's origin. The model's axes run the machine's (## Frame), so chute-ward is machine and model −X.
+
+### Where the crown is
+
+| | From the datum | Machine | Model |
 |---|---|---|---|
-| Across | X149.7 | 9.5 chute-ward | X -9.5 |
-| Height, the part resting in the recess (its lowest setting) | | 1.7 over the main edge | Z 1.7 (tube axis Z -0.3) |
-| Along | the crown clear between its ears over Y372 to 380 | the wipe lines Y374 and Y378, 2 each way | Y 5.2 to 13.2 |
+| Across | 9.5 chute-ward: across the 3.6 wall, then about 6 further, inside the chute | X149.7 | X −9.5 |
+| Height, the part resting in the recess (its lowest setting) | 1.7 over the main edge | | Z 1.7 (tube axis Z −0.3) |
+| Along | the wipe lines Y374 and Y378, 2 each way | crown clear between its ears over Y372 to 380 | Y 5.2 to 13.2 |
 
-From the owner's readings of the stock wiper (2026-12-01, parts.md): "The crest of the metal ridge/blade (silver) is about 10mm in front of the face that the screw heads rest against", less the body, "the thin metal plate forming the body", which "appears to be 0.5mm thick": 9.5. Height, up from the recess floor 3.1 below the main edge (photo read): body 0.5, rubber pad "~2.9mm thick", "the blade rises ~1.4mm above that": 1.7 over the main edge. "In front of" read as chute-ward. Drawn to scale: [out/stock-wiper-on-chute.png](out/stock-wiper-on-chute.png).
+### Where the numbers come from
 
-![sections through the tube and an ear, both lean settings](out/crown-spec-sections.png)
+- **Across, from the owner's words** (2026-12-01, parts.md): "The crest of the metal ridge/blade (silver) is about 10mm in front of the face that the screw heads rest against". The agent reads "in front of" as chute-ward and takes off the body, "the thin metal plate forming the body", which "appears to be 0.5mm thick": 10 − 0.5 = 9.5.
+- **Across, checked on the photo** (2026-12-06): the owner marked the scraper in the photo below. In it, chute-ward is to the **left** and outward to the **right**. Black line: the scraper's chute-ward edge. Red vertical line: its edge on the screw side. Grey tick on the red horizontal line: the owner's estimate of the crown. The second copy adds the agent's marks. The datum is the green vertical line, at the wing's chute-ward edge, where the outer plate meets the chute wall; the wing spans the owner's 8.0 mm, giving 82.5 px/mm. The crown reads **10.6 chute-ward** of the datum, ±15% for perspective, which agrees with 9.5. The comb's outer end reads 7.5 outward.
+- **Height** is built up from the recess floor, 3.1 below the main edge (a photo read): body 0.5, rubber pad "~2.9mm thick", then "the blade rises ~1.4mm above that". That puts the crown 1.7 over the main edge. The owner's marked photo agrees to within its perspective.
 
+![the owner's marks on the stock scraper: black, its chute-ward edge; red, its screw-side edge; grey tick, the crown](photos/stock-scraper-crown-marked-2026-12-06.jpg)
+
+![the same photo with the datum (green) placed from the owner's 8.0 mm wing reading, and the crown 10.6 chute-ward of it (magenta)](photos/stock-scraper-crown-datum-2026-12-06.jpg)
 
 ![as installed, with the tube and the brush it holds](out/assembly.png)
 
