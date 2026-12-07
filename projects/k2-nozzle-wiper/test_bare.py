@@ -159,3 +159,26 @@ def test_the_head_rests_on_the_rail_and_clears_the_rest_of_the_mount(tmp_path, m
     from shop.testing import seated_overlap
     assert seated_overlap(tmp_path, mount, brush, "") < 0.001
     assert seated_overlap(tmp_path, mount, brush, "translate([0, 0, -0.3])") > 0.001   # the rail's top under it
+
+
+@pytest.fixture(scope="module")
+def print_plate(tmp_path_factory):
+    out = tmp_path_factory.mktemp("bare") / "print.stl"
+    subprocess.run(["openscad", "-q", "--backend=manifold", "-o", str(out), str(HERE / "part-bare-print.scad")], check=True)
+    return trimesh.load(out)
+
+
+def test_the_print_poses_are_the_parts_turned_each_on_the_bed(print_plate, mount, sprung):
+    bodies = sorted(print_plate.split(), key=lambda b: b.volume)
+    assert [round(b.volume, 1) for b in bodies] == [round(sprung.volume, 1), round(mount.volume, 1)]   # turns only: no prop, nothing lost
+    s, m = bodies
+    assert round(s.bounds[0][2], 2) == 0 and round(s.bounds[1][2], 2) == round(-7.5 + 9.5 + 6.7 / 2, 2)   # the S on its back, ears 5.35 up
+    assert round(m.bounds[0][2], 2) == 0 and round(m.bounds[1][2], 2) == 20.0                             # the mount on its end, 20 tall
+    assert s.bounds[1][0] < m.bounds[0][0] - 4.9                                                          # apart on the plate
+
+
+def test_the_mounts_end_on_the_bed_is_its_whole_profile(print_plate, mount):
+    m = max(print_plate.split(), key=lambda b: b.volume)
+    foot = m.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1])
+    profile = mount.section(plane_origin=[0, 0.1, 0], plane_normal=[0, 1, 0])
+    assert abs(foot.to_planar()[0].area - profile.to_planar()[0].area) < 1.0   # every layer is the profile: nothing starts in mid-air

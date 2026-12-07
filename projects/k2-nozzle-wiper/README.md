@@ -104,9 +104,27 @@ on X -7.5, so the S prints flat on its back.
 
 The tip clears by 0.2 rather than touching, so the stack keeps one clamp face (an agent's call; the brief said flanks only).
 
-At the print stage, notes not work: the mount as modelled starts the tail's underside in mid-air at its tip (Z -19.56,
-flank 30° off flat): a breakaway fin. The S on its back bridges the socket's floor, 6.0 across. No gauge of this joint
-exists yet; the rail gauge proves only the brush side now.
+No gauge of this joint exists yet; the rail gauge proves only the brush side now.
+
+### The bare mount's print poses (2026-12-07)
+
+![the S on its back, the mount on its end](out/k2-nozzle-wiper_bare-print_pv_views.png)
+
+`part-bare-print.scad`, `out/k2-nozzle-wiper_bare-print.3mf`: both turned, no props. ASA, 0.20 Strength: 3.84 g, 27 min.
+
+| Part | Pose | Why |
+|---|---|---|
+| Mount | on its Y 0 end, 20 tall | every profile (tail, rail, shelf, deck) is flat in each layer, and the joints' necks don't cross layers |
+| S | on its back, X -7.5 | flat, as the owner asked; the clamp face is the bed face |
+| Brush holder | not yet: the rail gauge's 45° tilt | (owner: "diagonal print was the best") |
+
+| Overhang | Rung | Held by |
+|---|---|---|
+| Mount: the screw slots' roofs, 5.1 flat across a 2.0 plate (the tap pilots' 1.1) | 1 | bare; a rough roof, filed if the screw drags |
+| Mount: tipping, 20 tall on a 6.5 mean foot | 3 | a full outer brim, set in Orca (the borrowed settings carry ears) |
+| S: the socket's floor, 5.7 across, 2.2 up, clear of the tail's tip by 0.2 | 1 | bare; a sag that meets the tip is sanded |
+
+The S's socket mouth is on the bed: elephant's foot narrows the neck's 0.2 slip, so Orca's compensation stays on.
 
 ### The bare mount's brush holder (2026-12-07)
 
