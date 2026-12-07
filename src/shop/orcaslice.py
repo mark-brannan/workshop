@@ -1,6 +1,6 @@
 """Slice a model 3MF headless with the resolved settings of a saved OrcaSlicer project.
 
-    shop slice <settings.3mf> <model.3mf> <outdir> [--bed "Textured PEI Plate"] [--arrange auto|0|1]
+    shop slice <settings.3mf> <model.3mf> <outdir> [--bed "Textured PEI Plate"] [--arrange auto|0|1] [--tip-ok "<words>"]
 
 The CLI cannot resolve a preset's ``inherits`` from the packed system bundles, so it can't use a
 user preset file directly. A project 3MF saved from the GUI carries every setting already
@@ -14,7 +14,9 @@ resolved; this grafts that project's settings onto the model, slices it, and lea
   then a quote: its grams, cost at the filament profile's price, and estimated time.
 
 Then the kept 3MF is sliced again as ``shop build`` would (``shop.orcacheck``) and Orca's warnings
-printed. Orca runs in a throwaway directory with its own ``--datadir``, so it never touches a GUI's
+printed. A part taller than ``footing.RATIO`` times its mean foot, with no full brim (Orca's outer
+brim, or a modelled one hugging its first-layer outline), is refused: exit 1, its g-code deleted,
+unless ``--tip-ok "<the user's words, date>"``. Orca runs in a throwaway directory with its own ``--datadir``, so it never touches a GUI's
 config. ``--arrange auto`` arranges a model whose build items carry no placement (a 3MF straight
 from ``shop build``) and keeps the placement of one that has it (a plate's ``at X Y``).
 """
@@ -31,7 +33,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from . import ledger, orcacheck
+from . import footing, ledger, orcacheck
 
 SETTINGS = "Metadata/project_settings.config"
 ITEM = re.compile(r"<item\b[^>]*>")
@@ -104,7 +106,11 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--bed", help="override curr_bed_type, e.g. 'Textured PEI Plate'")
     ap.add_argument("--arrange", choices=("auto", "0", "1"), default="auto",
                     help="auto: arrange an unplaced model, keep a placed plate (default)")
+    ap.add_argument("--tip-ok", metavar="WORDS",
+                    help="the user's own words, with a date, letting a part over the tip ratio print without a full brim")
     a = ap.parse_args(argv)
+    if a.tip_ok is not None and not a.tip_ok.strip():
+        ap.error("--tip-ok needs the user's words, not an empty string")
     exe = shutil.which("orca-slicer")
     if exe is None:
         print("no orca-slicer on PATH: scripts/install-orcaslicer-linux or -mac", file=sys.stderr)
@@ -126,4 +132,26 @@ def main(argv: list[str]) -> int:
     warns = orcacheck.warnings(kept)
     for w in warns:
         print(f"  warning: {w}")
-    return 1 if any(w.startswith("Orca: Orca could not slice it") for w in warns) else 0
+    tipped = tip_guard(kept, gcode, a.tip_ok)
+    return 1 if tipped or any(w.startswith("Orca: Orca could not slice it") for w in warns) else 0
+
+
+def tip_guard(kept: Path, gcode: Path, tip_ok: str | None) -> bool:
+    """Refuse a part over the tip ratio without a full brim (AGENTS.md: a part stands on its foot).
+
+    Refused, the g-code is deleted so nothing uploads it; only the user's words in ``--tip-ok`` let it through.
+    """
+    refused = footing.refusals(kept)
+    if not refused:
+        return False
+    for r in refused:
+        print(f"  tips: {r}", file=sys.stderr)
+    if tip_ok:
+        print(f"  tip check overridden by the user: {tip_ok}")
+        return False
+    gcode.unlink(missing_ok=True)
+    print(f"refused: a part over the tip ratio {footing.RATIO} has no full brim gripping its whole outline. "
+          f"Give it an Orca outer brim >= {footing.BRIM_WIDTH:g} mm, or a modelled brim hugging its first-layer "
+          f"outline; or, on the user's word only, --tip-ok \"<their words, date>\". {gcode.name} deleted.",
+          file=sys.stderr)
+    return True
