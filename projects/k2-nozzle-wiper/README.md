@@ -3,6 +3,12 @@
 Purpose: wipe the K2 Plus nozzle across a short sprung PTFE tube over the chute, then through a brass brush past the chute's lip.
 This variant drops the silicone. A variant that keeps the silicone beside the brush is not designed yet.
 
+## Frame
+
+The model's zero is the datum (owner, 2026-12-01; "zero it please", owner, 2026-12-06): the top outside corner of the chute wall at the forward wall's end, at the chute's main edge, not the recess floor. Its axes are the K2 Plus machine's: +X outward from the chute, +Y toward the back of the chamber, Z up. Machine X, Y = model X, Y + (159.2, 366.8).
+
+Every installed output (`part` = assembly, wiper, cartridge, brush_cartridge, chute, tube, brush) and every position set in `model.scad` (`nozzle_z`, `tube_x`, `tube_alt_x`) is in this frame. Inside, `model.scad` draws in a construction frame and turns it once (`to_datum()`): construction X along the chute wall from the part's front end, Y chute-ward, Z 0 the recess floor. "The X 0 end", "the X 20 end" and coordinates in dated entries below are in that construction frame; the datum there is X -0.2, Y -4.0, Z 3.1.
+
 ![the part in print pose](out/k2-nozzle-wiper_scad_pv_views.png)
 
 ## Spec: where the tube's crown sits (invariant)
@@ -11,9 +17,9 @@ Holds until the owner changes it or the stock blade is remeasured (owner, 2026-1
 
 | | Machine | From the datum (X159.2, Y366.8, the wall's outer face at the chute's main edge) | Model |
 |---|---|---|---|
-| Across the lip | X151.7, from X149.7 to 153.7 | 7.5 chute-ward, 5.5 to 9.5 | Y 3.5, 1.5 to 5.5 |
-| Height, the part at its lowest setting | | 1.9 over the main edge (blade 1.4 to 1.9) | Z 5.0 |
-| Along the lip | the crown clear between its ears over Y372 to 380 | the wipe lines Y374 and Y378, 2 each way | X 5.0 to 13.0 |
+| Across the lip | X151.7, from X149.7 to 153.7 | 7.5 chute-ward, 5.5 to 9.5 | X -7.5, -9.5 to -5.5 |
+| Height, the part at its lowest setting | | 1.9 over the main edge (blade 1.4 to 1.9) | Z 1.9 |
+| Along the lip | the crown clear between its ears over Y372 to 380 | the wipe lines Y374 and Y378, 2 each way | Y 5.2 to 13.2 |
 
 Agent's best guess, pencil: the stock blade's crest is "about 10mm in front of the face that the screw heads rest against" (owner), that face outboard of the wall by the stock body's thickness under the heads, t, read nowhere: guessed 2.5 (0.5 to 4.5). One caliper reading of t, or of the crest from the wall's outer face, replaces the guess. Heights: the stock crest 4.5 to 5.0 over the cut-out floor (owner), the cut-out 3.1 below the main edge (photo read). `test_the_tube_crown_sits_where_the_stock_blade_crest_stood` checks the shipped tube against the across-the-lip row; it passes since the lean spring holds the tube at Y 3.5 (below).
 
@@ -51,7 +57,7 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 | Spring cartridge on the front jaw | slip along a 45° rail on the seat across the jaw's foot (owner, 2026-12-04: the flat spring is the winner); its back 0.2 off the jaw's chute face; it slides on from the X 20 end. No end stop yet (owner's call): the chute's forward wall stops the X 0 end at 0.2 | rail clearance 0.2, pencil | tight: sand the rail's lean; loose: it rattles, a reprint of the spring alone |
 | Mount screws | vertical pills, 3.8 across, countersunk; axes from 4.0 to 11.5 below the slot's closed end (7.5 of travel); a millimetre scale between them on the head face, grooves at 4 to 11, wider at 5 and 10. The front jaw's self-tapped 2.8 pills are kept for a chute without inserts | 10 apart (stock slots ~10.05, owner); holes guessed 6.1 ± 0.7 below the edge, 7.0 ± 0.9 below the slot's closed end with the tube on the nozzle | the travel covers 3 below the guess and 4.5 above |
 | Tube between its ears | held by an M2 in the bore at each end | 16.0 bay, 2.05 holes, as published | loose: one M2 x 20 right through |
-| Tube height | sprung against the nozzle, set by touch | top 5.0 resting on the lip (`nozzle_z` 4.5 + `tube_press` 0.5), the published 1.2 raised 3.8; 6.0 more up the screws' pills | the travel and the spring take it |
+| Tube height | sprung against the nozzle, set by touch | top 5.0 resting on the lip (`nozzle_z` 1.4 over the main edge, 4.5 over the recess floor, + `tube_press` 0.5), the published 1.2 raised 3.8; 6.0 more up the screws' pills | the travel and the spring take it |
 | Spring's give | published: "initially quite strong", softens after a few prints, 150 hours in PETG; no number | legs 1.45 thick, as published | too stiff: the reserve spring; a reprint |
 | Brush head in its channel | friction: a light press at the head's two top long edges, by design (owner, 2026-12-03: 11.0 x 7.8 printed "too loose of a slip fit") | slot 10.7 x 7.5 for a 10.5 x 7.0 to 7.4 head: 0.1 a side, 0.1 to 0.5 over; a 0.5 chamfer at 45° under each lip presses a 7.4 head's edges 0.2 and just meets a 7.0 one; lips 1.35 over, the gap between them the bristles' 8.0. Pencil | loose: a shim. Tight: the head will not slide in, a reprint; the chamfer is the first thing to shave |
 | Brush cartridge on the screw wall | slip, along the 45° rail at the wall's foot, its lip under the rail's lean | 0.2 on every face (`rail_clear`, `dt_clear`, pencil) | tight: it will not slide, the rail gauge says first. Loose: it rocks; friction and the nozzle's push are all that hold it down |
@@ -202,13 +208,13 @@ Built, 2026-12-01 (owner: "The deck should raise to the height of the wall. The 
 | Gusset | upright against the screw wall, on the forward wall's outside face, across the lip's line (the orientation of 1dccb77): a triangle, its long edge from the deck's top at the chute-side edge (the front jaw's chute face) down to the screw wall's bottom; 7.9 across, 19.1 tall, 2.0 along the lip (owner, 2026-12-01: thin everything for consistency; was 3.8 like the screw wall); its face whole against the forward wall's outside face, no cut-back (owner: "There should be no gap between any surface of the chute, near the datum and the part") | owner: "Locate the point on the top of the deck, at the furthest forward edge (closest to ptfe tube in X) ... trace an edge down to the bottom of the screw wall". The flat plate (7ecb605) and the 6-deep wall (33c3c37) were misreadings |
 | Screw wall | carried 6.0 past the front end outside the lip's line (owner: "past the datum, past the vertical corner's edge"), its whole height, 18.5 below the floor (16.0 until 2026-12-04) | whole height the agent's reading of "the bottom of the screw wall", pencil; was 6 |
 
-Axes: the model's X is the printer's Y, along the lip; the model's +Y is the printer's -X, toward the tube (`wipe_overlay.py`). The owner's X and Y are the printer's.
+Axes: the model's are the printer's (Frame, above). The owner's X and Y are the printer's.
 
 Screw wall, gusset, mound and front jaw are one shape round the post, as the jaws are round the lip. Near the datum the part's walls lie on the chute's on all three planes; the only openings are the slots for the lip and the forward wall, and their slip (0.3 gusset to forward wall, 0.2 front end to forward wall, 0.3 mound to its top). Supports and print orientation are set aside for now (owner): the gusset's face is a flat overhang on the part's end as printed, nothing holds it up yet. With `with_mound=false` nothing joins it to the front jaw.
 
 Flagged: the screw wall and gusset now reach 6.0 past the front end and 18.5 below the cut-out's floor, into room outside the chute that is unread. `shop build` flags that face: a flat overhang, 5.3 unsupported.
 
-The mound's crown, 4.4, is 0.6 under the tube's top and 2.0 under the ears' tops; it lies past the tube's end, 7 from the nearer recorded wipe line (model X 7.1). Flagged: the nozzle's diagonal into the wipe is unread against it.
+The mound's crown, 4.4, is 0.6 under the tube's top and 2.0 under the ears' tops; it lies past the tube's end, 7 from the nearer recorded wipe line (model Y 7.2, machine Y374). Flagged: the nozzle's diagonal into the wipe is unread against it.
 
 ## The chute stand-in (agent, 2026-12-01, every number pencil)
 
@@ -219,7 +225,7 @@ The mound's crown, 4.4, is 0.6 under the tube's top and 2.0 under the ears' tops
 | Piece | Drawn | From |
 |---|---|---|
 | Lip the jaws pinch | 3.6 thick, its outer face against the back jaw | owner, dial calipers: "a little over 3.5 mm" |
-| Cut-out the part rests in | floor at the model's Z 0, 3.1 below the main edge, 20.4 long, the 20.0 part midway | photo reads (Datum session) |
+| Cut-out the part rests in | floor at the model's Z -3.1, 3.1 below the main edge, 20.4 long, the 20.0 part midway | photo reads (Datum session) |
 | Forward wall, the post its corner | 3.5 thick, to the main edge, its outer face in line with the lip's, run 26 into the chute | owner: "~3 to 3.5mm (hard to measure)"; the run is drawn, not read |
 | Lip past the step | to the main edge, 10 drawn | photo read |
 | Inserts | 4.8 and 14.8 past the post's cut-out side, 3.9 below the floor | photo reads |
@@ -240,8 +246,8 @@ What seating the part on it shows (agent's read):
 "the front, right edge of the chute, at the same vertical height as the main edge of both edges of the chute (i.e. not the
 level of any hypothetical cutout in the lip)."
 
-Heights are read up from that edge. The model's Z 0, the slot's closed end, sits on it unless the lip is cut down where the
-part rests; then the cut's depth is the one offset between them. The one reading that has to be right: the nozzle tip above
+Heights are read up from that edge, the model's Z 0. The slot's closed end rests on the recess floor, 3.1 below it (a photo
+read), the one offset between them. The one reading that has to be right: the nozzle tip above
 that edge. `out/wipe_overlay.png` draws the edge as a white line and the tip as a band.
 
 ## What stands highest (owner, 2026-12-01)

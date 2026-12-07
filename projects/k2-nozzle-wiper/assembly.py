@@ -14,19 +14,26 @@ from shop.scad import OpenSCAD
 from shop.viewer import scad_body, write_viewer
 
 HERE = Path(__file__).parent
-AT = "10,-18,-9"   # the middle of the part, as installed
-# label, camera eye; the nozzle wipes along Y: chute (+Y), tube, lip, brush (-Y)
+DATUM_C = (-0.2, -4.0, 3.1)   # model.scad's datum_c: the datum in its construction frame
+
+
+def d(x, y, z):   # a construction-frame point in the installed (datum) frame, as model.scad's to_datum(): origin at the datum, machine axes
+    return f"{-(y - DATUM_C[1]):g},{x - DATUM_C[0]:g},{z - DATUM_C[2]:g}"
+
+
+AT = d(10, -18, -9)   # the middle of the part, as installed
+# label, camera eye; the nozzle wipes along machine X: chute (-X), tube, chute wall, brush (+X)
 SHOTS = [
-    ("One side: the brush in its cradle, the far end open, the head butting the jaw", "100,-95,75"),
-    ("Side on: the cradle's wall and the brush above it", "-170,-18,-5"),
-    ("From above: chute side at the top", "10,-18.1,160"),
-    ("The other side: the clear run in front of the mount screws", "-80,-95,60"),
+    ("One side: the brush in its cradle, the far end open, the head butting the jaw", d(100, -95, 75)),
+    ("Side on: the cradle's wall and the brush above it", d(-170, -18, -5)),
+    ("From above: chute side at the top", d(10, -18.1, 160)),
+    ("The other side: the clear run in front of the mount screws", d(-80, -95, 60)),
 ]
-SEATED = [   # the front end, X 0, is where the chute's forward wall stands
-    ("Front end, from outside the chute: the screw wall beside the forward wall", "-55,-75,45"),
-    ("Front end, from inside the chute: the forward wall, the gap, the deck past it", "-55,60,45"),
-    ("From above: chute side at the top, the forward wall on the left", "10,-18.1,160"),
-    ("Along the lip from the front end: the part in the cut-out, below the main edge", "-150,-4,6"),
+SEATED = [   # the forward wall stands at the part's front end, toward the printer's front door
+    ("Front end, from outside the chute: the screw wall beside the forward wall", d(-55, -75, 45)),
+    ("Front end, from inside the chute: the forward wall, the gap, the deck past it", d(-55, 60, 45)),
+    ("From above: chute side at the top, the forward wall on the left", d(10, -18.1, 160)),
+    ("Along the lip from the front end: the part in the cut-out, below the main edge", d(-150, -4, 6)),
 ]
 SIZE = (1000, 760)
 BG = (29, 31, 33)
@@ -66,6 +73,6 @@ if __name__ == "__main__":
             ("wiper", "wiper", "#b9a8e0"), ("spring cartridge", "cartridge", "#e0a050"), ("brush cartridge", "brush_cartridge", "#7ec8a0"), ("PTFE tube", "tube", "#f2f2f2"),
             ("brush", "brush", "#b08d3c"), ("chute stand-in", "chute", "#7d858f")]))
     print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_3d.html", "k2-nozzle-wiper on the chute stand-in", bodies,
-                                    note="as installed · X along the lip, Y to the chute, Z up",
-                                    views={"datum corner": ((-2, -2, 0), (-35, -30, 28))}, start="datum corner")))
+                                    note="as installed · origin at the datum, machine axes: +X outward from the chute, +Y toward the back of the chamber, Z up",
+                                    views={"datum corner": ((-2, -1.8, -3.1), (26, -34.8, 24.9))}, start="datum corner")))
     osc.cleanup()

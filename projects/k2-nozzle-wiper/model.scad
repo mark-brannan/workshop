@@ -1,11 +1,19 @@
 // A sprung nozzle wiper for the K2 Plus: Paul Dryden's "K2 (STANDARD) Filament Wiper Mod", Printables 1739044 (CC BY-NC 4.0),
 // with its spring and tube holder as published, the slot over the lip widened, and a brass brush channel behind the back jaw.
 // The published mesh is two shells: ref_spring.stl (spring, tube ears, the front jaw's chute half) and ref_mount.stl (the rest).
-// Installed: X along the lip and the tube, toward the back of the chamber; +Y the chute side; Z up, Z 0 the slot's closed end.
+// Frame of every installed output (part = assembly, wiper, cartridge, brush_cartridge, chute, tube, brush) and of every position
+// set below: the origin is the datum (owner, 2026-12-01), the top outside corner of the chute wall at the forward wall's end, at
+// the chute's main edge, not the recess floor; the axes are the K2 Plus machine's. +X outward from the chute, +Y toward the back
+// of the chamber, along the chute wall; Z up. Machine X, Y = datum X, Y + (159.2, 366.8) (pen).
+// The modules below are drawn in a construction frame, turned into the datum frame once by to_datum(): construction X along the
+// chute wall toward the back of the chamber, +Y chute-ward, Z 0 the recess floor (the slot's closed end), recess_depth under the
+// main edge. Print poses are built from the construction frame and do not change with it.
 // Printed as installed, feet on the bed; the flat spring on its back, its ears standing up.
 // parts: brush-cartridge, nozzle-wiper, spring-cartridge
 /* [Nozzle] */
-nozzle_z = 4.5;      // the nozzle tip above the lip's top at the lowest setting, the part resting on the lip. Pencil: the photo read of 2026-12-01 at the wipe spot puts it at 6.0 (stock comb teeth tips 6.4, boot underside 7.7); the part slides up to it
+nozzle_z = 1.4;      // datum Z: the nozzle tip over the chute's main edge at the lowest setting, the part resting in the recess (4.5 over the recess floor). Pencil: the photo read of 2026-12-01 at the wipe spot puts it at 6.0 over the recess floor (stock comb teeth tips 6.4, boot underside 7.7); the part slides up to it
+tube_x = -7.5;       // datum X of the lean tube's axis: 7.5 chute-ward of the chute wall's outer face, the README Spec's crown (machine X151.7)
+tube_alt_x = -9.5;   // the second lean on the A/B plate: the Spec band's chute-ward edge (machine X149.7)
 tube_press = 0.5;    // tube top = nozzle_z + tube_press: the spring takes it
 /* [Mount] */
 screw_slot_w = 3.8;    // the mount screws' pills, across: the stock K2 Plus wiper's slots are 3.45 (parts.md); 0.35 more, as printed holes run small
@@ -72,7 +80,7 @@ $fn = 96;
 grow = slot_w - ref_slot;
 cut = ref_front - ref_slot / 2;   // mid slot: the back jaw moves away from here
 back_y = -(ref_front - ref_back) - grow;   // installed: the back jaw's outer face, the trough's near wall
-tube_top = nozzle_z + tube_press;
+tube_top = nozzle_z + recess_depth + tube_press;   // construction Z: nozzle_z is over the main edge, recess_depth over the floor
 rise = tube_top - (ref_tube[0] - ref_top + tube_d / 2);   // the spring, ears and tube, raised off the published 1.2
 ear_top = tube_top - 0.2;    // the spring is capped flat here; the ears are not
 floor_z = tube_top + tips_over_tube - bristles[2] - brush_head[2];   // head and bristles stand on it
@@ -109,7 +117,7 @@ module ears() for (x = [0, ref_len - ear_t + 0.02]) translate([x, 0, 0]) rotate(
 module installed() translate([ref_len, -ref_front, -ref_top]) rotate([0, 0, 180]) rotate([90, 0, 0]) children();   // a turn, never a mirror
 
 // The mount screws run in vertical pills, as on the stock wiper, not round holes. Published frame: the screw along Z, the pill
-// along Y (installed Z).
+// along Y (construction Z).
 screw_at = [[5, 17.75], [15, 17.75]];   // from the published mesh
 cs_face = ref_back - grow;              // the back jaw's outer face, moved with it
 module pill(w) hull() for (t = [pill_up, pill_up - screw_travel]) translate([0, t]) circle(d = w);
@@ -176,15 +184,15 @@ module ticks() for (z = [-9 : 1 : -4]) let (wd = (z == -5) ? 3 : 2) translate([r
 // Here one flat deck closes the slot over its whole length at the front jaw's published top, and nothing of the mount stands above
 // it: on its end every layer of the mount stands on the one below, and the nozzle crosses one flat face.
 deck_top = recess_depth;   // the deck's top: the chute's main edge, the forward wall's height (owner, 2026-12-01: "raise to the height of the wall"); was 2.0. 1.9 under the tube's top
-trim_to = 4.25;      // installed Y: the tall end wall reaches 4.0; the spring and ears lie past 4.3
+trim_to = 4.25;      // construction Y: the tall end wall reaches 4.0; the spring and ears lie past 4.3
 module deck() translate([0, back_y, -0.01]) cube([ref_len, deck_y1 - back_y, deck_top + 0.01]);   // into the front jaw's flat top, past its rounded edge
 // The head's slot carried into the back jaw's face; its roof is the keeper, between the mount screws' countersinks.
 module keeper_pocket() translate([slot_x, back_y - 0.1, head_z]) cube([head_slot[0], keeper_inset + 0.1, head_slot[1]]);
 module above_deck() translate([-front_wall_gap - gusset_run - 1, -50, deck_top]) cube([ref_len + front_wall_gap + gusset_run + 2, 50 + trim_to, 10]);
 
-// The front end (owner, 2026-12-01). Printer axes: the model's X is the printer's Y, along the lip; the model's +Y is the printer's -X, toward the tube.
+// The front end (owner, 2026-12-01). Construction X is the machine's +Y, along the chute wall; construction +Y is the machine's -X, chute-ward (to_datum()).
 // The deck is one flat rectangle at the chute's main edge, the forward wall's own height, so the wall cuts through it: a slot the
-// wall's width at installed X 0, open to the chute side. The screw wall is carried on past the corner outside the lip's line, its
+// wall's width at construction X 0, open to the chute side. The screw wall is carried on past the corner outside the lip's line, its
 // whole height. Past the slot a gusset stands against it, on the forward wall's outside face: upright, across the lip's line, a
 // triangle whose long edge runs from the deck's top at its chute-side edge down to the screw wall's bottom. A mound, a smooth ridge
 // over the slot, its ceiling flush with the wall's top, joins it to the deck and the front jaw inside the chute.
@@ -238,9 +246,9 @@ module mound() let (x1 = -front_wall_gap, x2 = x1 - gusset_run + 0.01, xe = moun
 // dovetail"): an arm at each end slides down a dovetail notch in the jaw's end, a web across the jaw's face ties the arms its whole
 // height, and the cartridge's rim lands on a seat across the jaw's foot, so the nozzle's push down on the tube lands on the seat and
 // the wipe's pull off the face on the dovetails. No screw, no pins: friction holds it down. 0.2 off the jaw on every face. The arms lie inside the jaw's 20, flush with its ends: the forward wall stands 0.2 off the X 0 end.
-face_y = jaw_front;   // installed Y of the front jaw's chute face: 3.9
+face_y = jaw_front;   // construction Y of the front jaw's chute face: 3.9
 plate_t = 2.5;        // across, from the chute face. Pencil
-plate_z = [box_z0, -12.0];   // installed Z: the jaw's foot up into the spring's root bar (-13.6 to -12.0); the front wall stands on the seat. Pencil
+plate_z = [box_z0, -12.0];   // construction Z: the jaw's foot up into the spring's root bar (-13.6 to -12.0); the front wall stands on the seat. Pencil
 dt_face = 1.4;        // the dovetail is the wall's whole end edge (owner, 2026-12-03: "let the bevel be the whole thing, the whole
 dt_root = 2.9;        // edge"): the end set in least, dt_face, at the face the cartridge sits on and most, dt_root, at the far face,
                       // so the wall is widest where the arm passes it: the arm necks to 1.2 there and widens behind, and cannot pull
@@ -297,7 +305,7 @@ ear_fin_t = fin_t;         // two lines
 ear_fin_r = ear_r - 0.6;   // outer face: 0.6 in from the ear's free edge; the inner face 0.65 clear of the M2 hole
 ear_fin_len = 3.0;         // along the edge: 15.6 tall is 5.2 times it
 ear_fin_ribs = [-1.0, 0, 1.0];   // along the stub from its middle: three, the fewest RUNBOOK gives a fin
-ear_axis = [recess[1] - lift_in - ref_front + dt_clear, recess[0] + rise - ref_top];   // installed (Y, Z) of the ears' M2 axis
+ear_axis = [recess[1] - lift_in - ref_front + dt_clear, recess[0] + rise - ref_top];   // construction (Y, Z) of the ears' M2 axis
 ear_fin_h = (ref_len - ear_t + 0.02) - (ear_t - 0.02) - 2 * fin_gap;   // between the ears, less a gap at each end
 ear_fin_c = -ear_fin_r + ear_fin_t / 2;   // the stub's mid-thickness, local
 module ear_fin() translate([ear_t - 0.02 + fin_gap, ear_axis[0], ear_axis[1]]) rotate([0, 90, 0]) {   // local -u is installed +Z
@@ -314,7 +322,7 @@ module ear_fin() translate([ear_t - 0.02 + fin_gap, ear_axis[0], ear_axis[1]]) r
 dt_k = (dt_root - dt_face) / face_y;                       // the slant: across X per Y
 function arm_face(y) = dt_root - dt_k * y - dt_clear * sqrt(1 + dt_k * dt_k);   // the X 0 arm's slanted face, X at Y
 arm_fin_y = [dt_clear + 0.3, face_y + dt_clear - 0.35];    // the fins' run across the arm, Y
-arm_fin_z = [seat_top + 0.6, (seat_top + deck_top - fin_t) / 2, deck_top - 0.6 - fin_t];   // each fin's low face, installed Z
+arm_fin_z = [seat_top + 0.6, (seat_top + deck_top - fin_t) / 2, deck_top - 0.6 - fin_t];   // each fin's low face, construction Z
 arm_fin_ribs = [0.9, 2.1, 3.3];                            // along each fin's top, Y
 function arm_fin2d(top_less) = [for (y = arm_fin_y) [arm_face(y) + fin_gap, y], for (y = [arm_fin_y[1], arm_fin_y[0]]) [ref_len - arm_face(y) - fin_gap - top_less, y]];
 module arm_fins() for (z = arm_fin_z) translate([0, 0, z]) {
@@ -358,10 +366,13 @@ module brush_standin(l = brush_head[0]) {   // on its back, its length along X f
 module brush_seated() translate([ref_len / 2, back_y + keeper_inset - 0.25, head_z]) rotate([0, 0, -90]) brush_standin();
 
 // The chute where the part sits, as installed, from what is known: the lip the jaws pinch, its outer face against the back jaw;
-// the cut-out in it, whose floor is Z 0; the forward wall at the part's front end, standing to the main edge; the lip past the
+// the cut-out in it, whose floor is construction Z 0; the forward wall at the part's front end, standing to the main edge; the lip past the
 // step at the far end; the two inserts. The part lies midway along the cut-out. A stand-in for seating, never a printed part.
-recess_x0 = (ref_len - recess_len) / 2;   // the post's cut-out side
-lip_y0 = back_y + jaw_t;                  // the lip's outer face, clamped to the back jaw
+recess_x0 = (ref_len - recess_len) / 2;   // the post's cut-out side: the datum's place along the chute wall
+lip_y0 = back_y + jaw_t;                  // the chute wall's outer face, clamped to the outer plate
+// The datum in the construction frame, and the one turn into the datum frame: a quarter turn about Z, never a mirror.
+datum_c = [recess_x0, lip_y0, recess_depth];
+module to_datum() rotate([0, 0, 90]) translate(-datum_c) children();
 module chute_standin() {
     color("#4a4f55") difference() {
         union() {
@@ -385,16 +396,17 @@ module spring_gauge() {
     translate([50, -30, 0]) rotate([0, -90, 0]) { cartridge(); ear_fin(); }
 }
 // Print pose: the mount and the brush cartridge as installed, feet on the bed; the flat spring on its back behind them.
-module spring_a_print() if (spring_style == "jaw") translate([45, 25, -blk[0]]) rotate([90, 0, 0]) spring_a(); else translate([45, 25, 0]) { spring_out_print(spring_style); if (with_supports) spring_lip_fin(); }   // a turn: its back (installed Y blk[0]) on the bed
-module spring_out_print(style, ty = lean_tube_y) translate([0, 0, blk[1]]) rotate([-90, 0, 0]) spring_a(style, ty);   // a turn: the S's far face (installed Y blk[1]) on the bed
-if (part == "assembly") { color("#b9a8e0") wiper(); color("#e0a050") spring_a(); color("#7ec8a0") brush_cartridge(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
-else if (part == "chute") chute_standin();
-else if (part == "wiper") wiper();
-else if (part == "cartridge") spring_a();
-else if (part == "brush_cartridge") brush_cartridge();
+module spring_a_print() if (spring_style == "jaw") translate([45, 25, -blk[0]]) rotate([90, 0, 0]) spring_a(); else translate([45, 25, 0]) { spring_out_print(spring_style); if (with_supports) spring_lip_fin(); }   // a turn: its back (construction Y blk[0]) on the bed
+module spring_out_print(style, ty = lean_tube_y) translate([0, 0, blk[1]]) rotate([-90, 0, 0]) spring_a(style, ty);   // a turn: the S's far face (construction Y blk[1]) on the bed
+// Installed outputs in the datum frame; print poses in their own.
+if (part == "assembly") to_datum() { color("#b9a8e0") wiper(); color("#e0a050") spring_a(); color("#7ec8a0") brush_cartridge(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
+else if (part == "chute") to_datum() chute_standin();
+else if (part == "wiper") to_datum() wiper();
+else if (part == "cartridge") to_datum() spring_a();
+else if (part == "brush_cartridge") to_datum() brush_cartridge();
 else if (part == "dovetail_gauge") dovetail_gauge();
-else if (part == "tube") tube_standin();
-else if (part == "brush") brush_seated();
+else if (part == "tube") to_datum() tube_standin();
+else if (part == "brush") to_datum() brush_seated();
 else if (part == "print") {
     translate([0, 0, -box_z0]) { wiper(); translate([0, -12, 0]) { brush_cartridge(); if (with_supports) brush_fin(); } }   // 12 toward you: clear of the end rails' shelves
     spring_a_print();
@@ -432,7 +444,7 @@ module dovetail_compare() for (i = [0 : len(dtc) - 1]) let (x = i * 22, L = dtc_
 // ways: feet down on the mount, A flat on its back, B on its end. A dovetail undercut both ways starts a lip in mid-air on one part
 // or the other (Orca, 2026-12-03).
 rail_w = 3.0;        // across, level (owner, 2026-12-04: thicker; was 2.4). Pencil
-rail_y = 9.8;        // its middle at the seat, installed Y: 2.0 of block left between the jaw-side flank and the block's back (owner, 2026-12-04: the arms wide)
+rail_y = 9.8;        // its middle at the seat, construction Y: 2.0 of block left between the jaw-side flank and the block's back (owner, 2026-12-04: the arms wide)
 rail_clear = 0.2;    // slip on every face. Pencil
 rail_seat_y = 13.7;  // the seat runs out under the whole block
 s_bar = 1.4;         // each bar, Z: three lines
@@ -455,7 +467,7 @@ module bt_shelves() if (!brush_notches) {   // the shelf the wall's whole length
     along_x(xf, xg) polygon(bt_uz([[-0.01, box_z0], [bt_reach, box_z0], [bt_reach, seat_top], [-0.01, seat_top]]));
     for (s = bt_segs) along_x(s[0], s[1]) bt_rail();
 }
-tube_c = [ear_axis[0], ear_axis[1]];   // the tube's axis, installed (Y, Z), where today's cartridge holds it
+tube_c = [ear_axis[0], ear_axis[1]];   // the tube's axis, construction (Y, Z), where today's cartridge holds it
 module along_x(x0, x1) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children();   // (Y, Z) run along X
 module rail2d() let (n = rail_w / 2, z = seat_top) offset(r = 0.3) offset(delta = -0.3) polygon([[rail_y - n, z - 1], [rail_y + n, z - 1], [rail_y + n, z], [rail_y + n - rail_h, z + rail_h], [rail_y - n - rail_h, z + rail_h], [rail_y - n, z]]);   // its tips rounded 0.3; its foot buried in the seat
 module block2d() difference() { translate([blk[0], blk[2]]) square([blk[1] - blk[0], blk[3] - blk[2]]); union() { offset(r = rail_clear) rail2d(); translate([rail_y - rail_w / 2 - rail_clear, seat_top - 2]) square([rail_w + 2 * rail_clear, 2]); } }   // the groove's corners rounded 0.5, where the arms meet the block; its mouth square
@@ -465,8 +477,9 @@ s_t = 4.0;           // the S's thickness, Y: its first layers on the bed (owner
 // spring_style: "jaw", the S against the jaw's face, ears reaching out to the tube; "lean", the S on the block's far side, a gap
 // behind it, ears leaning back in to a tube lean_tube_y out; "up", the S on the far side, the ears in its own slab, the tube over it.
 spring_style = "lean";  // [jaw, lean, up] lean: the README Spec's crown (owner, 2026-12-05: "do it"); jaw was the main plate's
-lean_tube_y = 3.5;   // "lean": the tube's axis, installed Y: the README Spec's crown, over the front jaw, which is notched for it (tube_notch). Was 8.0
-lean_alt_y = 5.5;    // the second lean on the A/B plate: the Spec band's chute-side edge, a shallower notch
+function lean_y(x) = lip_y0 - x;   // construction Y of a tube axis at datum X x
+lean_tube_y = lean_y(tube_x);   // "lean": the tube's axis, construction Y 3.5 (tube_x, at the top): over the front jaw, which is notched for it (tube_notch)
+lean_alt_y = lean_y(tube_alt_x);   // the second lean on the A/B plate, construction Y 5.5: a shallower notch
 tube_travel = 2.5;   // the notch lets the tube and its ears drop this far below the lowest setting. Pencil, agent's guess
 up_ear_w = 4.0;      // "up": the ear's width across, Y, from the S's far face: s_t keeps it in the S's slab, a 0.98 ring round the M2. Pencil
 module spring_a(style = spring_style, ty = lean_tube_y) let (out = style != "jaw", y0 = out ? blk[1] - s_t - 0.001 : blk[0] + 0.001, b1 = blk[3] + s_gap, bz = [for (i = [0 : s_bars - 1]) b1 + i * (s_bar + s_gap)], b3 = bz[s_bars - 1], r = ear_r,
@@ -501,7 +514,7 @@ module brush_fin() let (yc = back_y - (brush_lip_u[0] + brush_lip_u[1]) / 2, zu 
     }
     for (x = brush_fin_ribs) translate([x - fin_rib / 2, yc - fin_top[0] / 2, zt - 0.01]) cube([fin_rib, fin_top[0], fin_gap + 0.02]);
 }
-// The spring's lip, in its print frame (spring_out_print: print Y = installed Z, print Z = blk[1] - installed Y): the block's
+// The spring's lip, in its print frame (spring_out_print: print Y = construction Z, print Z = blk[1] - construction Y): the block's
 // groove opens on its foot face (print Y blk[2]), and the lip under the rail's lean is a 45° wedge that starts at that face from
 // an edge, its tip at print Z 5.7. A fin stands on the bed fin_side outside the face, leans in at 45° over the groove's mouth to a
 // flat top a gap under the tip, and ribs fill the gap onto the wedge's first 0.5. A foot on its outer side; the block is the other.
@@ -571,7 +584,7 @@ module rg_hook() along_x(0, rg_len) x_section(rg_at) brush_cartridge();
 tilt_fin_t = 1.6;    // four lines. Pencil: the 1.0 footless fin of 2026-12-05 left the bed
 tilt_brim = [5, 0.4];   // each fin's own modelled brim: this much wider all round, two layers
 tilt_rib_w = 0.6;    // a rib, across the fin: its top
-function tilt_x(X, Z) = (X - Z) / sqrt(2);            // print x of installed (X, Z), X from the low end
+function tilt_x(X, Z) = (X - Z) / sqrt(2);            // print x of construction (X, Z), X from the low end
 tilt_sink = 0.3;     // the low end edge sunk this far into the bed and cut off there: a 0.6 flat, the least Orca takes as a first layer. Pencil
 function tilt_z(X, Z) = (X + Z - box_z0) / sqrt(2) - tilt_sink;   // and its height off the bed
 tilt_edge = tilt_x(0, box_z0);                        // the bed edge's print x

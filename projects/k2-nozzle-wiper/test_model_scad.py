@@ -51,10 +51,23 @@ def printed_brush_of(path):   # the brush cartridge on the plate, 12 toward you 
     return min(trimesh.load(path).split(), key=lambda b: b.bounds[0][1])
 
 
+# The installed outputs (part="wiper" and the rest) are in the datum frame: origin at the datum, machine axes (+X outward from the
+# chute, +Y toward the back of the chamber). model.scad draws them in a construction frame and turns them once (to_datum()). These
+# tests measure in the construction frame, as do the module calls below: "installed X, Y, Z" in them means construction X, Y, Z.
+DATUM_C = (-0.2, -4.0, 3.1)   # the datum in the construction frame: the post's cut-out side, the chute wall's outer face, the main edge
+
+
+def construction(m):   # an installed (datum-frame) mesh turned back into the construction frame: a quarter turn, never a mirror
+    m = m.copy()
+    v = m.vertices
+    m.vertices = np.column_stack([v[:, 1] + DATUM_C[0], -v[:, 0] + DATUM_C[1], v[:, 2] + DATUM_C[2]])
+    return m
+
+
 def wiper_of(path, name=AS_INSTALLED):
     # The wiper stood on its end, the frame these tests measure in: x = installed Z + 9, y = installed Y + 1.3, z = 20 - installed X.
     # A turn of the installed part, never a mirror. test_the_printed_wiper_is_the_installed_one_turned ties it to the printed mesh.
-    m = trimesh.load(Path(path).with_name(name))
+    m = construction(trimesh.load(Path(path).with_name(name)))
     v = m.vertices
     m.vertices = np.column_stack([v[:, 2] + 9, v[:, 1] + 1.3, 20 - v[:, 0]])
     return m
@@ -102,7 +115,7 @@ def crossings(m, z, x0):
 
 @pytest.mark.parametrize("printed, name, dy", [(printed_wiper_of, AS_INSTALLED, 0.0), (printed_brush_of, BRUSH_INSTALLED, -12.0)])
 def test_each_part_prints_as_installed(built, printed, name, dy):
-    p, m = printed(bare(built)), trimesh.load(built["stl"].with_name(name))
+    p, m = printed(bare(built)), construction(trimesh.load(built["stl"].with_name(name)))
     assert p.is_watertight and m.is_watertight and len(m.split()) == 1
     assert p.volume == pytest.approx(m.volume, rel=1e-4)
     assert p.bounds[0][2] == pytest.approx(0, abs=0.01)
@@ -299,7 +312,20 @@ def chute(tmp_path_factory):
     scad = (d / "model.scad").read_text()
     assert 'part = "print";' in scad
     (d / "model.scad").write_text(scad.replace('part = "print";', 'part = "chute";'))
-    return trimesh.load(build_scad(d / "model.scad", d, "chute", render=False)["stl"])
+    return construction(trimesh.load(build_scad(d / "model.scad", d, "chute", render=False)["stl"]))
+
+
+def test_the_installed_frame_is_the_datum_in_machine_directions(chute):
+    # README, Frame: the datum, the top outside corner of the chute wall at the forward wall's end, at the main edge, is the
+    # origin; +X outward from the chute (machine +X), +Y toward the back of the chamber (machine +Y).
+    d = chute.copy()   # the fixture turned it into the construction frame; turned forward again here, as model.scad's to_datum()
+    v = d.vertices - DATUM_C
+    d.vertices = np.column_stack([-v[:, 1], v[:, 0], v[:, 2]])
+    assert np.allclose(d.bounds[1][[0, 2]], [0, 0], atol=1e-6)            # nothing outward of the wall's outer face or over the main edge
+    assert solid_at(d, -1.0, -1.0, -0.2)                                  # the forward wall, chute-ward of the datum, toward the front door
+    assert not solid_at(d, 0.2, -1.0, -0.2)                               # outward of the chute wall's outer face
+    assert not solid_at(d, -1.0, 0.2, -0.2) and solid_at(d, -1.0, 0.2, -3.3)   # past the corner: the recess, its floor 3.1 down
+    assert not solid_at(d, -1.0, -1.0, 0.2)                               # over the main edge
 
 
 def test_the_part_seats_on_the_chute_stand_in(built, chute, tmp_path):
@@ -507,13 +533,14 @@ def test_the_turned_springs_share_one_plate(tmp_path):
     assert len(bodies) == 2 and all(b.is_watertight and b.bounds[0][2] == pytest.approx(0, abs=1e-6) for b in bodies)   # each on its back
     assert all(b.bounds[1][2] < 14 for b in bodies)   # flat: the ears' reach the tallest, 13.4 at Y 3.5
     model = zipfile.ZipFile(paths["3mf"]).read("3D/3dmodel.model").decode()
-    assert all(f'name="{n}"' in model for n in ("spring-lean-3.5", "spring-lean-5.5"))
+    assert all(f'name="{n}"' in model for n in ("spring-lean-x-7.5", "spring-lean-x-9.5"))
 
 
-# README, Spec: the crown across the lip at model Y 1.5 to 5.5 (machine X149.7 to 153.7), top at Z 5.0.
+# README, Spec, in the datum frame: the crown across the lip at X -9.5 to -5.5 (machine X149.7 to 153.7), top 1.9 over the main
+# edge, along the lip Y 5.2 to 13.2 (machine Y372 to 380).
 def test_the_tube_crown_sits_where_the_stock_blade_crest_stood(tmp_path):
-    crown_band = 'translate([5, 1.5, 4.8]) cube([8, 4.0, 0.2])'   # the top 0.2 of the tube, inside the band
-    assert overlap(tmp_path, f'intersection() {{ tube_standin(); {crown_band}; }}') > 0.2   # 0.51 with the tube at Y 3.5
+    crown_band = 'translate([-9.5, 5.2, 1.7]) cube([4.0, 8, 0.2])'   # the top 0.2 of the tube, inside the band
+    assert overlap(tmp_path, f'intersection() {{ to_datum() tube_standin(); {crown_band}; }}') > 0.2   # 0.51 with the tube at X -7.5
 
 
 # The lean tube over the front jaw: the notch lets the tube and both ears drop the pencil travel (2.5) with the mount untouched,
