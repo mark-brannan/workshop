@@ -1,5 +1,12 @@
 # Print log: k2-nozzle-wiper
 
+## 2026-12-06, k2-wiper-confidence, ASA, 60 min, finished
+![final frame](2026-12-06_k2-wiper-confidence.jpg)
+- Plate `plates/k2-wiper-confidence.plate` (b1d7e37): mount, brush cartridge tilted 45° on four brimmed fins, brush cartridge upright with its lip over a brimmed block, dovetail gauge (hook slice and rail slice tilted, rail slice upright). Spool dried by the user before loading; epoxy plate, rear vents closed, soak 5 min with the chamber already hot; 19.37 g sliced, 7.32 m used; completed at layer 119 in 1h00m of ~1h13m.
+- Frames at layers 2, 10, 38, 64, 68 and 119: every piece on a flat brim, the tilted pieces on standing fins, nothing loose on the bed. The final frame shows two or three loose loops of strand at the near-left foot of the centre piece, read as the upright cartridge (agent's reading, pencil); nothing else visible at this camera's scale.
+- Bridges were sliced at 50 mm/s, thick bridges off: the 25 mm/s the user agreed to is not in any saved Orca project `shop slice` reads.
+- Not yet looked at by the user.
+
 ## 2026-12-05, k2-wiper-bowden-relief, ASA, 40 min, finished
 ![final frame](2026-12-05_k2-wiper-bowden-relief.jpg)
 - Plate `plates/k2-wiper-bowden-relief.plate`: mount, brush cartridge, spring cartridge with lean spring and the new breakaway fins (db49ba6), plus k2-bowden-strain-relief. Epoxy plate, spool, rear vents closed; 13.04 g sliced; completed at layer 114 in 0h40m of ~0h53m.
