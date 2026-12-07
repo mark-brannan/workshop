@@ -73,6 +73,7 @@ ref_back = -6.5;     // back jaw's outer face (Z): what lies beyond it is the sh
 ref_top = 24;        // slot's closed end (Y)
 ref_foot = 7;        // jaws' open end (Y)
 ref_tube = [23.2, 11.05];   // tube axis (Y, Z)
+recess = [23.25, 11.13];  // the ears' M2 hole, from the published mesh
 tube_d = 4.0;
 $fn = 96;
 
@@ -80,7 +81,7 @@ grow = slot_w - ref_slot;
 cut = ref_front - ref_slot / 2;   // mid slot: the back jaw moves away from here
 back_y = -(ref_front - ref_back) - grow;   // installed: the back jaw's outer face, the trough's near wall
 tube_top = tube_z + recess_depth;   // construction Z: tube_z is over the main edge, recess_depth over the floor
-rise = tube_top - (ref_tube[0] - ref_top + tube_d / 2);   // the spring, ears and tube, raised off the published 1.2
+rise = tube_top - (recess[0] - ref_top + tube_d / 2);   // the spring, ears and tube, raised off the published 1.2: the ears' M2 axis holds the tube, so the crown lands on tube_top
 ear_top = tube_top - 0.2;    // the spring is capped flat here; the ears are not
 floor_z = tube_top + tips_over_tube - bristles[2] - brush_head[2];   // head and bristles stand on it
 lift_in = 0.02;      // the raised spring sits this far into the front jaw's face, so no face is shared
@@ -106,7 +107,6 @@ module core() {   // in the published frame, the slot widened by moving the back
 }
 // The published tube ears exist only at each end, so on its end the upper one starts in mid-air. Under it, one small
 // breakaway stub standing on the lower ear (`ear_fin`, below). It snaps out before the tube goes in.
-recess = [23.25, 11.13];  // the ears' M2 hole, from the published mesh
 ear_r = 3.35;        // the ears drawn out to a full disc
 ear_t = 2.0;         // as published
 // The published ears are flat-topped, with a 1.0 deep screw-head recess at each end. Here each is a full disc round the M2 hole,
@@ -213,7 +213,7 @@ module yz(x, pts) translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(0.01) 
 function rect(y0, y1, z0, z1) = [[y0, z0], [y1, z0], [y1, z1], [y0, z1]];
 module front_end() let (x1 = -front_wall_gap, x2 = x1 - gusset_run, yi = back_y + jaw_t, zb = -wrap_drop, zt = deck_top + 1) {   // like all here, 1 over the deck's top, trimmed with it
     translate([x2, back_y, zb]) cube([-x2 + 0.01, jaw_t, zt - zb]);    // the screw wall
-    translate([x2, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x2) polygon([[yi - 0.01, zb], [deck_y1, deck_top], [deck_y1, zt], [yi - 0.01, zt]]);   // the gusset, in (Y, Z)
+    translate([x2, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x2) polygon([[yi - 0.01, zb - 0.1], [deck_y1, deck_top], [deck_y1, zt], [yi - 0.01, zt]]);   // the gusset, in (Y, Z); its foot 0.1 under the base, so below_seat trims it and no edge lies on that plane
 }
 // The mound joins the three walls for strength (owner, 2026-12-02): the front jaw and deck inside the chute, the screw wall, the
 // gusset. It sits straight on them, its ceiling over the slot flush with the datum (the forward wall's top, the lip's top edge), and
@@ -355,8 +355,8 @@ module wiper(joint = "rail") union() {   // "rail": a 45° rail along the front 
 }
 
 // Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) in its channel, bristles up.
-module tube_standin(ty = lean_tube_y) if (spring_style == "lean") translate([ear_t, ty, tube_c[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
-    else if (spring_style == "up") translate([ear_t, blk[1] - up_ear_w / 2, tube_c[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
+module tube_standin(ty = lean_tube_y) if (spring_style == "lean") translate([ear_t, ty, tube_c[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t, $fn = 96);
+    else if (spring_style == "up") translate([ear_t, blk[1] - up_ear_w / 2, tube_c[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t, $fn = 96);
     else translate([0, dt_clear, 0]) installed() lift() translate([ear_t, ref_tube[0], ref_tube[1]]) rotate([0, 90, 0]) cylinder(d = tube_d, h = ref_len - 2 * ear_t);
 module brush_standin(l = brush_head[0]) {   // on its back, its length along X from the origin, centred on Y
     color("#33373d") translate([0, -brush_head[1] / 2, 0]) cube([l, brush_head[1], brush_head[2]]);

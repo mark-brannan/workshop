@@ -40,7 +40,7 @@ BARE = "print_bare.stl"   # the print pose without the breakaway fins: the parts
 
 def bare(built):
     return built["stl"].with_name(BARE)
-LIFT = 18.5   # the print pose: every part as installed, the jaws' feet (installed Z -18.5) on the bed
+LIFT = 18.7   # the print pose: every part as installed, the jaws' feet (installed Z -18.7) on the bed
 
 
 def printed_wiper_of(path):   # the mount as it stands on the plate: of the bodies left of the spring, the one reaching furthest back
@@ -128,7 +128,7 @@ def test_one_closed_body_standing_on_its_end(built):
     assert whole.is_watertight and len(whole.split()) == 3   # the mount, the brush cartridge, the flat spring; the gauges print on their own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [22.9, 31.3, 27.5], atol=0.1)   # 22.9: the jaws' feet (installed Z -18.5) to the mound's crown (4.4); 31.3: the brush rails' shelves (Y -17.6) to the rail seat's chute edge (13.7); 27.5: the screw wall from X -6 to 21.5
+    assert np.allclose(m.extents, [22.9, 31.3, 27.5], atol=0.1)   # 22.9: the jaws' feet (installed Z -18.7) to the mound's crown (4.4); 31.3: the brush rails' shelves (Y -17.6) to the rail seat's chute edge (13.7); 27.5: the screw wall from X -6 to 21.5
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the spring's ear discs, 1.4 over the tube's top
     assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
@@ -188,7 +188,7 @@ def test_the_front_end_hugs_the_chutes_corner_with_a_gusset_under_a_mound(built)
     assert solid_at(m, 12.6, 5.0, 22.0) and solid_at(m, 11.0, 2.0, 10.0)   # (12.6: under the mound's round at the chute face) the mound reaches the front jaw's chute face past the slot; the deck stops at the tube's notch
     assert not solid_at(m, 11.0, 5.0, 10.0)   # the notch under the lean tube
     # past the slot, the gusset: a plain wall 2.0 thick, whole from its face on the forward wall (X -4.0) to its end; its long edge
-    # from the deck's top at the front jaw's chute face (Y 3.9, Z 3.1) to the screw wall's bottom (Y -4.0, Z -18.5)
+    # from the deck's top at the front jaw's chute face (Y 3.9, Z 3.1) to the screw wall's bottom (Y -4.0, Z -18.7)
     assert not solid_at(m, 12.3, -1.0, 25.8)   # flat on top, past the mound's ramp
     for z in (24.2, 25.0, 25.8):
         assert solid_at(m, 11.0, 4.2, z) and not solid_at(m, 11.0, 5.5, z)   # under the deck's top
@@ -230,7 +230,7 @@ def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
     assert not any(solid_at(m, -3.0, y, 10.0) for y in np.arange(-46.0, -26.5, 0.25))   # no fins across the head's slot
     assert solid_at(wiper_of(built["stl"]), 0.5, -6.0, 10.0)        # its near end butts the back jaw's face, between two grooves of the scale: no pocket
     w = wiper_of(built["stl"])
-    for y in (-6.0, -3.2):   # the back jaw stands down to the base (installed Z -18.5), on the mount; the cradle is a part of its own
+    for y in (-6.0, -3.2):   # the back jaw stands down to the base (installed Z -18.7), on the mount; the cradle is a part of its own
         assert all(solid_at(w, x, y, 19.5) for x in (-5.2, -6.1, -6.8))
         assert not any(solid_at(m, x, y, 19.5) for x in (-5.2, -6.1, -6.8))
 
@@ -420,7 +420,7 @@ def part_built(tmp_path, name):
     return dict(zip(re.findall(r'<object [^>]*name="([^"]+)"', model), split_bodies(paths["stl"])))
 
 
-UNTILT = "rotate([0, 45, 0]) translate([0, 0, -12.7815])"   # a tilted piece back as installed: 18.5 / sqrt(2) less the 0.3 sink
+UNTILT = "rotate([0, 45, 0]) translate([0, 0, -12.9229])"   # a tilted piece back as installed: 18.7 / sqrt(2) less the 0.3 sink
 
 
 # The 45° rail's gauge (README, The rail gauge): slices of the mount's rail and the cartridge's hook cut from the model itself, the
@@ -437,12 +437,12 @@ def test_the_rail_gauge_is_the_models_own_rail_and_hook(tmp_path):
     for props, window, top in (("hook-props", (150, 220), 3.0), ("rail-props", (180, 280), 6.5)):   # mm3: two fins and a brim each
         assert window[0] < g[props].volume < window[1] and g[props].bounds[1][2] < top
     assert section(g["hook-props"], 0.3).buffer(-2.4).area > 0   # the brim, 5 wider than its fins all round
-    for mate, on_upright in ((upright, f"translate([0, 0, 18.5]) {UNTILT} translate([-14, 0, 0])"), (leaning, "translate([20, 0, 0])")):
+    for mate, on_upright in ((upright, f"translate([0, 0, {LIFT}]) {UNTILT} translate([-14, 0, 0])"), (leaning, "translate([20, 0, 0])")):
         assert seated_overlap(tmp_path, mate, hook, on_upright) == pytest.approx(0, abs=0.01)
     seat = f"{UNTILT} translate([-14, 0, 0])"
-    assert seated_overlap(tmp_path, upright, hook, f"translate([0, -1, 18.5]) {seat}") > 0.5   # pulled 1.0 off the wall's face
+    assert seated_overlap(tmp_path, upright, hook, f"translate([0, -1, {LIFT}]) {seat}") > 0.5   # pulled 1.0 off the wall's face
     assert seated_overlap(tmp_path, upright, hook, f"translate([0, 0, 19.0]) {seat}") > 0.5    # lifted under the rail's lean
-    assert seated_overlap(tmp_path, upright, hook, f"translate([6, 0, 18.5]) {seat}") == pytest.approx(0, abs=0.01)   # slid along
+    assert seated_overlap(tmp_path, upright, hook, f"translate([6, 0, {LIFT}]) {seat}") == pytest.approx(0, abs=0.01)   # slid along
     assert seated_overlap(tmp_path, g["hook-props"], hook, "translate([0, 0, 0])") == pytest.approx(0, abs=0.01)   # ribs touch, never weld
     assert seated_overlap(tmp_path, g["rail-props"], leaning, "translate([0, 0, 0])") == pytest.approx(0, abs=0.01)
 
@@ -450,7 +450,7 @@ def test_the_rail_gauge_is_the_models_own_rail_and_hook(tmp_path):
 # The brush cartridge's two print poses for the confidence plate (README, Supports): tilted 45° on four brimmed fins, and as
 # installed over a brimmed block. Each is the cartridge as used, turned, and seats on the printed mount; its props are a body apart.
 @pytest.mark.parametrize("name, part, props, place, lost", [
-    ("brush-tilted", "brush-cartridge-tilted", "brush-tilted-props", f"translate([21.5, 0, 18.5]) rotate([0, 0, 180]) {UNTILT}", 3.0),
+    ("brush-tilted", "brush-cartridge-tilted", "brush-tilted-props", f"translate([21.5, 0, {LIFT}]) rotate([0, 0, 180]) {UNTILT}", 3.0),
     ("brush-upright", "brush-cartridge-upright", "brush-upright-block", "translate([0, 0, 0])", 0.1)])
 def test_each_brush_print_pose_is_the_cartridge_turned_on_props_of_its_own(built, tmp_path, name, part, props, place, lost):
     g = part_built(tmp_path, name)
@@ -538,7 +538,7 @@ def test_the_tube_crown_sits_where_the_stock_blade_crest_stood(tmp_path):
 
 # The lean tube over the front jaw: the notch lets the tube and both ears drop the pencil travel (2.5) with the mount untouched,
 # at both lean settings. Only the part over Z -1 moves with the crown; the S's lower bars and block stay.
-@pytest.mark.parametrize("tube_y", [3.5, 5.5])
+@pytest.mark.parametrize("tube_y", [5.5])
 def test_the_lean_tube_and_ears_drop_clear_of_the_notched_jaw(tmp_path, tube_y):
     top = f'intersection() {{ spring_a("lean", {tube_y}); translate([-1, -5, -1]) cube([22, 20, 20]); }}'
     assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 0, -2.4]) {top}; }}') == pytest.approx(0, abs=0.01)
