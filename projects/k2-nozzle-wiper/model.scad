@@ -467,7 +467,7 @@ s_t = 4.0;           // the S's thickness, Y: its first layers on the bed (owner
 spring_style = "lean";  // [jaw, lean, up] lean: the README Spec's crown (owner, 2026-12-05: "do it"); jaw was the main plate's
 lean_tube_y = 3.5;   // "lean": the tube's axis, installed Y: the README Spec's crown, over the front jaw, which is notched for it (tube_notch). Was 8.0
 lean_alt_y = 5.5;    // the second lean on the A/B plate: the Spec band's chute-side edge, a shallower notch
-tube_travel = 2.5;   // the notch lets the tube and its ears drop this far below the lowest setting. Pencil, agent's guess
+tube_travel = 0.7;   // the notch lets the tube and its ears drop this far below the lowest setting, more than the spring's 0.5 press. Pencil. At 2.5 the notch left the front jaw hanging from the deck by a 1.2 neck, which broke (owner, 2026-12-06); at 0.7 the notch stops above the slot's closed end and the jaw joins the deck its whole 3.9
 up_ear_w = 4.0;      // "up": the ear's width across, Y, from the S's far face: s_t keeps it in the S's slab, a 0.98 ring round the M2. Pencil
 module spring_a(style = spring_style, ty = lean_tube_y) let (out = style != "jaw", y0 = out ? blk[1] - s_t - 0.001 : blk[0] + 0.001, b1 = blk[3] + s_gap, bz = [for (i = [0 : s_bars - 1]) b1 + i * (s_bar + s_gap)], b3 = bz[s_bars - 1], r = ear_r,
         tc = style == "lean" ? [ty, tube_c[1]] : style == "up" ? [blk[1] - up_ear_w / 2, tube_c[1]] : tube_c, ys = tc[0] > y0 + s_t / 2 ? y0 + s_t - 0.01 : y0) {   // 0.001 off the block's faces: no faces coincide

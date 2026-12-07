@@ -516,10 +516,17 @@ def test_the_tube_crown_sits_where_the_stock_blade_crest_stood(tmp_path):
     assert overlap(tmp_path, f'intersection() {{ tube_standin(); {crown_band}; }}') > 0.2   # 0.51 with the tube at Y 3.5
 
 
-# The lean tube over the front jaw: the notch lets the tube and both ears drop the pencil travel (2.5) with the mount untouched,
+# The lean tube over the front jaw: the notch lets the tube and both ears drop the pencil travel (0.7) with the mount untouched,
 # at both lean settings. Only the part over Z -1 moves with the crown; the S's lower bars and block stay.
 @pytest.mark.parametrize("tube_y", [3.5, 5.5])
 def test_the_lean_tube_and_ears_drop_clear_of_the_notched_jaw(tmp_path, tube_y):
     top = f'intersection() {{ spring_a("lean", {tube_y}); translate([-1, -5, -1]) cube([22, 20, 20]); }}'
-    assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 0, -2.4]) {top}; }}') == pytest.approx(0, abs=0.01)
-    assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 0, -2.4]) tube_standin({tube_y}); }}') == pytest.approx(0, abs=0.01)
+    assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 0, -0.6]) {top}; }}') == pytest.approx(0, abs=0.01)
+    assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 0, -0.6]) tube_standin({tube_y}); }}') == pytest.approx(0, abs=0.01)
+
+
+# The front jaw hangs from the deck: just above the slot's closed end it is whole across its 3.9, chute face to slot, over the
+# middle of its run, never the 1.2 neck the deeper tube notch left (broke in print, 2026-12-06).
+def test_the_front_jaw_joins_the_deck_its_whole_width(tmp_path):
+    joint = 'translate([3, 0.1, 0.05]) cube([14, 3.7, 0.3])'
+    assert overlap(tmp_path, f'intersection() {{ wiper("rail"); {joint}; }}') == pytest.approx(14 * 3.7 * 0.3, rel=0.01)
