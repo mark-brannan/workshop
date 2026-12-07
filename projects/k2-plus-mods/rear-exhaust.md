@@ -235,3 +235,5 @@ Still unread: the centre hole's size, and what a screw from outside bites behind
 
 - 2026-12-07: "let's use 6mm magnets to start" (owner); 1503481's magnet body has fifteen 6 mm, in small ears just outside the rim at the panel face (mesh, agent).
 - 2026-12-07: no screws for now; "I'd like the option to perhaps have screws in the center of the fans the way we did with the other version. Deferrable" (owner).
+- 2026-12-07, on the outlets: "I do not think it is necessary for the mounts for the outlets need to be so far back. I do not like the design" (owner, of the proud hoods at 29 and 48.4); keep "the flat back that we intended to print the shell on".
+- 2026-12-07: "then we need inserts for them to mount on that are the 52/48 on one end, and the narrower dimension on the other. I want to stay with the assumption that we WILL find a way to make the shell thinner yet accomodate the right size of mounts. The mounts do not have to mate with the shell at exactly the same depth, they can use a transition piece of some kind" (owner).
