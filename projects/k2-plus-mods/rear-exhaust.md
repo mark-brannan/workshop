@@ -230,3 +230,8 @@ Read from other makers' pages (agent, by a research sub-agent; pages and photos 
 | Rear fans' own screws | 80 mm fans in plastic housings behind the panel | none: not reachable from outside | 1193116 photos |
 
 Still unread: the centre hole's size, and what a screw from outside bites behind it (the fan housing, by the photos).
+
+## Mounts (2026-12-07)
+
+- 2026-12-07: "let's use 6mm magnets to start" (owner); 1503481's magnet body has fifteen 6 mm, in small ears just outside the rim at the panel face (mesh, agent).
+- 2026-12-07: no screws for now; "I'd like the option to perhaps have screws in the center of the fans the way we did with the other version. Deferrable" (owner).
