@@ -8,7 +8,7 @@
 
 // "plate" (the default build) is the two printed parts as they print, one object each; the printer's own panel and
 // outlets are stand-ins for the pictures and the 3D view only, never in a 3MF.
-part = "plate"; // [plate, mounted, assembly, shell, door, fit, section, shell_mounted, door_mounted, panel, outlet_left, outlet_right, bracket_left, bracket_right, brackets_mounted, brackets, zoom_shell, zoom_bracket]
+part = "plate"; // [plate, mounted, assembly, shell, door, fit, section, shell_mounted, door_mounted, panel, outlet_left, outlet_right, bracket_left, bracket_right, brackets_mounted, brackets, zoom_shell, zoom_bracket, joint_cut]
 door_pull = 0;     // mm the door is drawn out through the flat face
 panel = true;      // the stand-in back panel and outlet sleeves
 outlets = "inside"; // [inside, proud, bracket, cutaway] bracket: the outline raised flat over each port, a slot in that top, and a flat bracket screwed on it carrying the outlet; inside: sleeves within the depth, out through notches; proud: a hood on the face over each port, its outlet standing out as 1503481's ducts do;
@@ -60,13 +60,14 @@ pilot = 2.6;       // in the shell's pad, for an M3 self-tapping screw
 pad = [6, 12, 10]; // the pad under the raised top that takes a screw: across, down, and where it starts out from the panel
 
 /* [Cutaway outlets, mm: pencil] */
-joint = "lap";     // [lap, lip] lap: a flange round the box lies on the back, screwed through it into bosses inside;
+joint = "press";   // [lap, lip, press, press_lip] press: the box's walls pressed into the window, line on line, through the back only, held by the two top screws, welded if wanted; press_lip: the same and a thin lip round the window inside, a stop; lap: a flange round the box lies on the back, screwed through it into bosses inside;
                    // lip: the box's walls pass through the window to an inside lip round it, screwed through or solvent welded
 win_h = 30;        // the box's inside, down from the back's upper edge
 lap = [9, 3];      // the flange: out from the box's walls, thick
 lap_boss = 8;      // each boss inside the back, under a flange screw
 in_lip = [3, 6];   // the inside lip: thick, in from the back's inner face
 lip_gap = 0.3;     // between the box's walls and the lip
+thin_lip = [1.2, 3]; // press_lip: the lip, thick and in from the back's inner face
 joint_y = [5, 7];  // the joint's screws, each side: up from the box's inside bottom, down from the back's upper edge
 
 /* [Magnets, mm: pencil] */
@@ -177,23 +178,26 @@ module opening(s, y, h, z1 = cut ? D + 1 : D - slot_z) difference() {
 yt = pill_d/2;                               // the back's upper edge
 ybi = yt - win_h;                            // the box's inside bottom
 zf = oz + outlet[1];                         // the outlet's front
-z_in = D - W - in_lip[1];                    // lip: where the box's walls and the lip end, inside the shell
+press = joint == "press" || joint == "press_lip";
+lipd = joint == "press_lip" ? thin_lip : press ? [0, 0] : in_lip;   // the lip drawn, thick and in
+gap = press ? 0 : lip_gap;
+z_in = D - W - lipd[1];                    // lip: where the box's walls and the lip end, inside the shell
 lap_j = joint == "lap";
 function ox(s) = s * port_x - outlet[0]/2;
 function joint_x(s) = lap_j ? [ox(s) - lap[0]/2, ox(s) + outlet[0] + lap[0]/2] : [ox(s), ox(s) + outlet[0]];
 joint_ys = [ybi + joint_y[0], yt - joint_y[1]];
-lip_z = D - W - in_lip[1]/2;
+lip_z = D - W - lipd[1]/2;
 module window(s) difference() {
-    g = lap_j ? outlet[2] : -lip_gap;
-    b = lap_j ? ybi : ybi - outlet[2] - lip_gap;
+    g = lap_j ? outlet[2] : -gap;
+    b = lap_j ? ybi : ybi - outlet[2] - gap;
     translate([ox(s) + g, b, D - W - 1]) cube([outlet[0] - 2 * g, yt + 1 - b, W + 2]);
     for (x = screw_x(s)) let(w = pad[0] + (lap_j ? 1 : 0))                           // the pads stay; lap: out to the edge
         translate([x - pad[0]/2 - (lap_j && x < s * port_x ? 1 : 0), yt - pad[1], pad[2]]) cube([w, pad[1] + 2, D]);
 }
 module lip_ring(s) difference() {
-    o = lip_gap + in_lip[0]; b = ybi - outlet[2] - o;
-    translate([ox(s) - o, b, z_in]) cube([outlet[0] + 2 * o, yt - e - b, in_lip[1] + e]);
-    translate([ox(s) - lip_gap, b + in_lip[0], z_in - 1]) cube([outlet[0] + 2 * lip_gap, yt, in_lip[1] + 2]);
+    o = gap + lipd[0]; b = ybi - outlet[2] - o;
+    translate([ox(s) - o, b, z_in]) cube([outlet[0] + 2 * o, yt - e - b, lipd[1] + e]);
+    translate([ox(s) - gap, b + lipd[0], z_in - 1]) cube([outlet[0] + 2 * gap, yt, lipd[1] + 2]);
 }
 module bracket(s) color(TEAL) {
     y0 = pill_d/2; g = outlet[2];
@@ -202,7 +206,7 @@ module bracket(s) color(TEAL) {
             translate([ox(s), y0, oz]) cube([outlet[0], outlet_top - y0, outlet[1]]);
             if (cut) translate([ox(s), ybi - g, D - (lap_j ? 0 : W)]) cube([outlet[0], yt - ybi + g + e, zf - D + (lap_j ? 0 : W)]);
             if (cut && lap_j) translate([ox(s) - lap[0], ybi - g - lap[0], D]) cube([outlet[0] + 2 * lap[0], yt - ybi + g + lap[0], lap[1]]);
-            if (cut && !lap_j) translate([ox(s), ybi - g, z_in]) cube([outlet[0], yt - W - lip_gap - ybi + g, in_lip[1] + e]);
+            if (cut && !lap_j) translate([ox(s), ybi - g, z_in]) cube([outlet[0], yt - W - gap - ybi + g, lipd[1] + e]);
         }
         translate([ox(s) + g, y0 + plate_t, oz + g]) cube([outlet[0] - 2 * g, outlet_top, outlet[1] - 2 * g]);
         opening(s, y0 - 1, plate_t + 2, cut ? D + 1 : D - slot_z);
@@ -210,7 +214,7 @@ module bracket(s) color(TEAL) {
         if (cut) {
             translate([ox(s) + g, ybi, z_in - 1]) cube([outlet[0] - 2 * g, yt - ybi + e, zf - g - z_in + 1]);   // the box, open at the back
             translate([ox(s) + g, yt - 1, D]) cube([outlet[0] - 2 * g, outlet_top, zf - g - D]);                // and up into the outlet
-            for (x = joint_x(s), y = joint_ys)
+            if (!press) for (x = joint_x(s), y = joint_ys)
                 if (lap_j) translate([x, y, D - 1]) cylinder(d = screw_hole, h = lap[1] + 2);
                 else translate([x - 1 - (x > ox(s) ? g : 0), y, lip_z]) rotate([0, 90, 0]) cylinder(d = screw_hole, h = g + 2);
         }
@@ -224,15 +228,15 @@ module shell() color(SAND) difference() {
         if (posts_on) posts();
         if (brk) for (s = [-1, 1], x = screw_x(s)) translate([x - pad[0]/2, pill_d/2 - pad[1], pad[2]]) cube([pad[0], pad[1], D - pad[2] - e]);
         if (cut) for (s = [-1, 1]) if (lap_j) for (x = joint_x(s), y = joint_ys) translate([x, y, D - W - lap_boss]) cylinder(d = boss_d, h = lap_boss + e);
-                                   else lip_ring(s);
+                                   else if (lipd[1] > 0) lip_ring(s);
         if (outlets == "proud") for (s = [-1, 1]) hood_outer(s);
     }
     if (outlets == "proud") for (s = [-1, 1]) hood_inner(s);
     if (cut) for (s = [-1, 1]) {
         window(s);
-        for (x = joint_x(s), y = joint_ys)
+        if (!press) for (x = joint_x(s), y = joint_ys)
             if (lap_j) translate([x, y, D - W - lap_boss + 1.5]) cylinder(d = pilot, h = lap_boss + W);
-            else translate([x > ox(s) ? x + lip_gap - e : x - lip_gap - in_lip[0] - 1, y, lip_z]) rotate([0, 90, 0]) cylinder(d = pilot, h = in_lip[0] + 1 + e);
+            else translate([x > ox(s) ? x + gap - e : x - gap - lipd[0] - 1, y, lip_z]) rotate([0, 90, 0]) cylinder(d = pilot, h = lipd[0] + 1 + e);
     }
     if (brk) for (s = [-1, 1]) {
         opening(s, pill_d/2 - W - 1, W + 2);
@@ -309,4 +313,6 @@ if (part == "section") section();
 explode = 0;
 module zoom_box() translate([port_x - 60, pill_d/2 - 50, -1]) cube([120, 50 + outlet_top + 1, 80]);
 if (part == "zoom_shell") rotate([90, 0, 0]) translate([-port_x, -pill_d/2, 0]) intersection() { shell(); zoom_box(); }
+// the joint cut through the right outlet's middle, flat: x out from the panel, y up
+if (part == "joint_cut") for (m = [0, 1]) color(m ? TEAL : SAND) linear_extrude(m ? 1.1 : 1) projection(cut = true) rotate([0, 90, 0]) translate([-port_x, 0, 0]) if (m) bracket(1); else shell();
 if (part == "zoom_bracket") rotate([90, 0, 0]) translate([-port_x, -pill_d/2 + explode, 0]) bracket(1);

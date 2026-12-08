@@ -144,7 +144,7 @@ def test_thin_shell_takes_flat_brackets_screwed_on_that_carry_1503481s_outlet(tm
     assert len(m["brackets"].split()) == 2
 
 
-@pytest.mark.parametrize("joint", ["lap", "lip"])
+@pytest.mark.parametrize("joint", ["lap", "lip", "press", "press_lip"])
 def test_cutaway_opens_the_back_under_each_outlet_and_the_box_bracket_seats_over_it(tmp_path, joint):
     shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
     head = f'include <model.scad>\nD = 29;\noutlets = "cutaway";\nposts_on = false;\njoint = "{joint}";\n'
@@ -164,6 +164,6 @@ def test_cutaway_opens_the_back_under_each_outlet_and_the_box_bracket_seats_over
         assert b.is_watertight and len(b.split()) == 1
         assert b.bounds[0][2] == pytest.approx(50.6 - 30 - 1.85 - (9 if joint == "lap" else 0), abs=0.05)   # the box, down the back
         assert b.bounds[1][2] == pytest.approx(80, abs=0.05) and b.bounds[0][1] == pytest.approx(-52, abs=0.05)
-        assert seated_overlap(tmp_path, m["shell_mounted"], b, "translate([0, 0, 0])") == 0
+        assert seated_overlap(tmp_path, m["shell_mounted"], b, "translate([0, 0, 0])") == pytest.approx(0, abs=1e-6)   # press: line on line
         down = [h[2] for h in ray_hits(b, (sx * 105, -40, 100), (0, 0, -1))]   # down the outlet past the back: no floor
         assert len(down) == 2 and down[0] == pytest.approx(50.6 - 30, abs=0.01), down   # only the box's own bottom

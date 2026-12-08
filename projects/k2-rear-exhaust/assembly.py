@@ -60,28 +60,43 @@ def main():
 
 
 def write_outlets_3d():
-    """The three outlet designs side by side, right outlet only: assembled in front, pulled apart behind."""
+    """The two cutaway joints side by side, the printer's right outlet only: assembled above, the bracket lifted off below;
+    and out/outlet-joint-section.png, each cut through the outlet's middle."""
     model = HERE / "model.scad"
     sand, teal = "#d9c08a", "#7fd1c7"
-    designs = [("bracket", ['outlets="bracket"']),
-               ("lap", ['outlets="cutaway"', 'joint="lap"']),
-               ("lip", ['outlets="cutaway"', 'joint="lip"'])]
+    designs = [("press fit", "press"), ("press fit + thin lip", "press_lip")]
     bodies, views = [], {}
-    for k, (name, d) in enumerate(designs):
-        base = ['D=29', 'posts_on=false', *d]
+    for k, (name, j) in enumerate(designs):
+        base = ['D=29', 'posts_on=false', 'outlets="cutaway"', f'joint="{j}"']
         x = 160 * k
         for row, (ex, z) in enumerate(((0, 0), (70, -200))):
-            tag = "assembled" if row == 0 else "apart"
-            for b in (scad_body(f"{name}, {tag}: shell", model, base + ['part="zoom_shell"'], sand, ghost=False),
-                      scad_body(f"{name}, {tag}: bracket", model, base + ['part="zoom_bracket"', f"explode={ex}"], teal, ghost=False)):
+            tag = "fitted" if row == 0 else "lifted off"
+            pair = (scad_body(f"{name}, {tag}: shell", model, base + ['part="zoom_shell"'], sand, ghost=False),
+                    scad_body(f"{name}, {tag}: bracket", model, base + ['part="zoom_bracket"', f"explode={ex}"], teal, ghost=False))
+            for b in pair:
                 b.mesh.apply_translation((x, 0, z))
                 bodies.append(b)
         views[f"{name}, behind"] = ((x, -28, 0), (x + 90, -260, 60))
-        views[f"{name} apart, behind"] = ((x, -28, -200), (x + 90, -260, -150))
-        views[f"{name} apart, panel side"] = ((x, -28, -200), (x + 70, 230, -240))
-    views["all three, behind"] = ((160, -28, -90), (160, -680, 40))
-    return write_viewer(HERE / "out" / "k2-rear-exhaust_outlets_3d.html", "k2-rear-exhaust outlets: bracket, lap, lip", bodies,
-                        note="right outlet only, left to right: today's bracket, cutaway lap, cutaway lip; top row assembled, bottom row pulled apart",
+        views[f"{name}, lifted, behind"] = ((x, -28, -200), (x + 90, -260, -150))
+        views[f"{name}, lifted, panel side"] = ((x, -28, -200), (x + 70, 230, -240))
+    views["both, behind"] = ((80, -28, -90), (80, -560, 40))
+    # the joint cut flat through the outlet's middle, close on the window's lower edge
+    osc, font = OpenSCAD(), ImageFont.load_default(26)
+    sheet = Image.new("RGB", (2 * 900, 900 + 44), BG)
+    draw = ImageDraw.Draw(sheet)
+    with tempfile.TemporaryDirectory() as tmp:
+        for k, (name, j) in enumerate(designs):
+            png = Path(tmp) / f"{j}.png"
+            osc.run(model, png, "--imgsize=900,900", "--colorscheme=Tomorrow Night", "--projection=ortho",
+                    "--camera=29,19,70,29,19,0", "-D", "D=29", "-D", "posts_on=false", "-D", 'outlets="cutaway"',
+                    "-D", f'joint="{j}"', "-D", 'part="joint_cut"')
+            sheet.paste(Image.open(png).convert("RGB"), (900 * k, 44))
+            draw.text((900 * k + 16, 8), f"{name}: the box bottom through the back, from the printer's left", fill=(240, 240, 240), font=font)
+    draw.text((16, 900), "sand: shell (its back, 2.4 thick, running down)   teal: the box   panel to the left, up is up", fill=(200, 200, 200), font=font)
+    sheet.save(HERE / "out" / "outlet-joint-section.png", optimize=True)
+    osc.cleanup()
+    return write_viewer(HERE / "out" / "k2-rear-exhaust_outlets_3d.html", "k2-rear-exhaust cutaway joints: press fit, press fit + thin lip", bodies,
+                        note="the printer's right outlet, seen from behind; left: press fit, right: press fit + thin lip; top row fitted, bottom row the bracket lifted off",
                         views=views)
 
 
