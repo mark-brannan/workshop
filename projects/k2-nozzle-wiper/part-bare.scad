@@ -116,7 +116,7 @@ brush_y = len / 2;             // the head centred on the mount
 x_out = wall_t;                // the screw plate's outer face: the head's end touches it
 head_z = tube_z + tube_d / 2 + tips_over_tube - bristles[2] - brush_head[2];   // -14.3: the head's underside, on the rail's top
 b_seat = head_z - rail_h;      // the brush shelf's top
-chan = brush_head[0] + 0.4;    // the cradle, the head's length and 0.4 end play, from the plate's face
+chan = 30;                     // the cradle from the plate's face: the head's far 10 stands past it (owner, 2026-12-08: "probably doesn't need to extend the full" head). Pencil
 cradle_top = head_z + head_slot[1] + lip_t;
 // The high grip (owner, 2026-12-08: the brush "still sagging a little low"; "a dovetail similar to the spring, but then put
 // that dove tail a higher point", the cradle "up alongside the bristles a little further to hold them in and brace itself").
@@ -145,7 +145,7 @@ module brush_holder() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, 
             if (low_hook) xz(0, len) { band_rect2d(b_seat, x_out, 1); translate([x_out - 1, b_seat + rail_clear]) square([2, band_h - rail_clear]); }
             if (brace) {
                 for (e = [y0 + lip_in - brace_wall, y1 - lip_in]) translate([xn - 1, e, cradle_top - 0.01]) cube([xf - xn + 1, brace_wall, brace_top - cradle_top + 0.01]);   // walls beside the bristles
-                translate([xn - 1, y0 - cradle_wall_t, zt]) cube([bristle_x0 - 0.4 - xn + 1, w + 2 * cradle_wall_t, brace_top - zt]);   // the block over the head's near end
+                translate([xn - 1, 0, zt]) cube([bristle_x0 - 0.4 - xn + 1, len, brace_top - zt]);   // the block over the head's near end, the mount's full length (owner, 2026-12-08)
             }   // the hook band, the mount's length; carried past xn to its trim
         }
         translate([xn - 1, y0, head_z]) cube([xf - xn + 2, w, head_slot[1]]);                                       // the head, open at both ends
@@ -170,7 +170,7 @@ screw_heads = false;   // true: only the two M3 countersunk heads, flush in thei
 head_d = 6.0;          // ISO 7046 M3 countersunk, pencil
 csk_d = head_d + 0.4;  // the countersink's mouth at the outer face, 90°, the whole slot's length, so the heads sit flush and the brush can touch the plate (owner, 2026-12-07)
 csk_h = (csk_d - screw_slot_w) / 2;   // 1.3 of the plate's 2.0
-hi_y = [screws_y[0] + csk_d / 2 + 0.3, screws_y[1] - csk_d / 2 - 0.3];   // the brush holder's high tenon, between the countersinks' mouths: 8.7 to 11.7
+hi_ys = [[0, screws_y[0] - csk_d / 2 - 0.3], [screws_y[0] + csk_d / 2 + 0.3, screws_y[1] - csk_d / 2 - 0.3], [screws_y[1] + csk_d / 2 + 0.3, len]];   // the high tenons, clear of the countersinks' mouths: each end and between (owner, 2026-12-08)
 
 module csk() hull() for (z = pill_z) translate([wall_t - csk_h, 0, z]) rotate([0, 90, 0]) cylinder(d1 = screw_slot_w, d2 = csk_d, h = csk_h + 0.01, $fn = 40);
 module pill(w) hull() for (z = pill_z) translate([0, 0, z]) rotate([0, 90, 0]) cylinder(d = w, h = 1, center = true, $fn = 40);
@@ -184,7 +184,7 @@ module mount() difference() {
         translate([x_face, 0, deck_top - wall_t]) cube([wall_t - x_face, len, wall_t]);                  // deck, top at the main edge
         if (spring) xz(0, len) { translate([s_back, base_bottom]) square([x_in - s_back, base_h]); tail2d(); }   // the L's foot, under the plate too, and its dovetail
         if (brush && low_hook) xz(0, len) { shelf2d(b_seat, x_out, 1); rail2d(b_seat, x_out, 1); }                   // and at the screw plate's, facing out
-        if (brush && brace) xz(hi_y[0], hi_y[1]) hi2d();                                                 // the brush holder's high tenon
+        if (brush && brace) for (y = hi_ys) xz(y[0], y[1]) hi2d();                                                 // the brush holder's high tenon
     }
     xz(-1, len + 1) translate([x_face, deck_top]) difference() { translate([-0.01, -deck_r]) square(deck_r + 0.01); translate([deck_r, -deck_r]) circle(r = deck_r, $fn = 64); }   // the deck's round
     for (y = screws_y) translate([0, y, 0]) {
