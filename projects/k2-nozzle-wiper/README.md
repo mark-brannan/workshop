@@ -534,3 +534,18 @@ Not on it: the spring cartridge. Its lip still starts from an edge on a 1.0 fin 
 - Y, step 2, agent's read of the owner's next photo, pencil: the nozzle moved along the lip, so the photo's left-to-right is machine Y. At **Y366.8** the nozzle's axis reads 0.3 before the post's cut-out side and the needle's tip 0.5 past it; the agent cannot tell which way a further step should go.  Same photo: the block's outer end about 2.3 before the nozzle (Y364.5); insert centres 4.8 and 14.8 past the post's cut-out side; cut-out length 20.9 (20.4 by the earlier read); tip about 1.9 above the post's top. The stock wipe line Y374 is then 7.2 into the cut-out and Y378 11.2, near its middle. `wipe_overlay.py`'s anchor along the lip moved to match (Y374 at model X 7.1, was 10); its anchor across the lip is unchanged and does not yet use X159.2.
 - Klipper limits Y to 352 until `SET_LIMITS MAXY=400`; the head reaches Y374 after it.
 - Photo reads, agent, pencil (±1, scaled on the 10.05 screw spacing; the X read from the same photos was off by ~5, so trust them loosely): cut-out depth below the main edge 3.1-3.2; cut-out length post to step ~20.4 (the part is 20.0: a snug slip, flagged); insert centres ~3.9 below the cut-out floor; nozzle tip ~2 above the main edge, ~5 above the cut-out floor.
+
+## The stock wipe on the installed wiper (2026-12-08)
+
+The PTFE-tube and brass-brush wiper is installed. `BOX_NOZZLE_CLEAN` ran twice, cold, then twice as a 10 mm/s replay
+of its recorded path (`stock-wipe-slow-replay.gcode`; Y past 352 needs `SET_LIMITS MAXY=400`, then `RESTORE_LIMITS`).
+The owner filmed both replays.
+
+- Owner: "the circles are in the wrong spot"; "the brush is too high for sure", rubbing the bottom of the hot end (not the
+  nozzle), which would wear it over time. The tube could move slightly left; less important.
+- The stock order is circles first (centred X166.5 then X163.5, Y374, radius 4, so X159–171 by Y370–378), then three
+  swings X160 to 133 along Y378. That scrubs the brush before the tube scrapes. The owner wants tube first, then brush.
+- Next test only after: the brush dropped (a mount change), and a stored routine that wipes on the tube, then brushes,
+  with the circles moved onto the bristles.
+- The camera's WebRTC stream (port 8000) stalls at DTLS even after a `webrtc_local` restart; stills run 0.5 fps. Video is
+  the owner's phone for now.
