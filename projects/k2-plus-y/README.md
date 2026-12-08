@@ -6,19 +6,11 @@ The Y hangs inline on its tubes, with no mount. Printables 1166317 does not hang
 through a printed screw adapter on an M3 × 35 (the page, read 2026-12-08). Why our own Y and not a published one:
 [small-mods.md](../k2-plus-mods/small-mods.md), the Y row.
 
-No PTFE runs through the Y: the two paths share one 2.5 mm bore where they merge, so each tube stops in a pocket and
-bare filament crosses the middle. The variants differ in how deep those pockets go. Two variants, one plate
-(`out/k2-plus-y_scad.3mf`), to try side by side:
-
-| Object | PTFE stops | Printed bore the filament rubs |
-|---|---|---|
-| `y-printed-bore` | 3 mm past each fitting, on the step into the 2.5 bore | about 95 mm |
-| `y-ptfe-deep` | inlets run in about 30 mm, to where the legs crowd; the outlet runs back to just past the merge | about 33 mm, through the merge only |
-
-Tell them apart by the V-rings round the outlet: one is printed bore, two is PTFE deep.
-
-![bore cut](out/k2-plus-y-bore-cut.png)
-![rings](out/k2-plus-y-rings.png)
+No PTFE runs through the merge: the two paths share one 2.5 mm bore there. The PTFE runs on through the fittings,
+deep into the body, to where the legs crowd (inlets about 30 mm in), and the outlet's runs back to just past the merge,
+so the filament rubs about 33 mm of printed bore, through the merge only. One part, `y-coupler`
+(`out/k2-plus-y_scad.3mf`). A printed-bore variant (PTFE stopping 3 mm past each fitting, about 95 mm of printed bore)
+was dropped, with its marking rings, after the 2026-12-04 print (owner, 2026-12-08: "I only want the one with a deep seat").
 
 ## Shape (from the meshes, 2026-12-01)
 
@@ -27,8 +19,9 @@ Tell them apart by the V-rings round the outlet: one is printed bore, two is PTF
 - Curved leg: a 100 mm radius arc turning 25°, then 13.5 mm straight to its socket. 1166317 puts its inlets 11 mm
   apart; two M10 fittings need more, so the sockets sit 15 mm apart, as on
   [Printables 1109060](https://www.printables.com/model/1109060). The body is 98.5 mm long, against 1166317's 80 mm.
-- Body: 10 mm round tubes, swelling into 16 mm bosses round each socket, with a keel under each tube and a 2 mm web
-  in the crotch. About 15.8 cm³ each (1166317: 16.2).
+- Body: 7.5 mm round tubes (1.6 mm round the 4.3 PTFE pocket), swelling into 14 mm bosses (2 mm round the M10),
+  on a 6 mm foot, with a 2 mm web in the crotch and two zip-tie notches (Mounting). 10.8 cm³. Walls were 3 mm and more (10 mm tubes, 16 mm bosses,
+  8 mm foot, 17.5 cm³) until 2026-12-08, when the owner found it "nice and heavy but ... too thick".
 
 ## Fits (all pencil)
 
@@ -37,8 +30,8 @@ Tell them apart by the V-rings round the outlet: one is printed bore, two is PTF
 | PC4-M10 fitting in socket | thread, slip | M10 × 1, BOSL2 `$slop` 0.1, 8 mm deep | loose: tape or glue; tight: run the fitting in hard, or reprint |
 | PTFE 4 mm OD in pocket | slip | 4.3 | loose: harmless; tight: sand or drill 4.3 |
 
-- Assumed, not checked: the PTFE passes through the fittings (the PC4-M10s, not the Y) into the Y's pockets. If a fitting stops the tube, `y-printed-bore` has a
-  3 mm gap under it and `y-ptfe-deep` can't work. Check one fitting when they arrive. The fittings bought
+- The PTFE passes through the fittings (the PC4-M10s, not the Y) into the Y's pockets: the tube went in about 30 mm
+  on the printed Y (tube depth, below). The fittings bought
   (2026-12-01) are listed as "Thread 10mm, core diameter 4mm" and sold for E3D-V6 Bowden, where the tube does
   pass through: pencil, but it points the right way.
 - Hex clearance: the inlet mouths sit 19.8 mm apart, centre to centre, and lean apart, so the hexes clear up to
@@ -51,15 +44,23 @@ Tell them apart by the V-rings round the outlet: one is printed bore, two is PTF
 
 ## Print
 
-Lying flat, as printed, ASA, epoxy plate, 5 mm outer brim (`out/k2-plus-y_scad.gcode`, 1 h 38, 30.9 g). Every
+Lying flat, as printed, ASA, epoxy plate, 5 mm outer brim. Not yet sliced since thinning; the two thick Ys were 30.9 g together, so about 10 g is expected (a guess, from volume). Every
 tube section is round on top and leans in to an 8 mm foot at 45° or steeper; the bosses' undersides lean in at 47°.
 The threads and bores print sideways, as on 1109060.
 
 First print, 2026-12-01, on the `k2-wiper-y-asa` plate: both Ys let go between layers 42 and 50 and one was knocked
 over. They stood 16 mm tall on a 3 mm keel (about 520 mm² on the bed each) with brim ears only at the tips. Now an
-8 mm foot (about 1120 mm², +1.4 cm³ each) and a full outer brim.
+8 mm foot and a full outer brim; since 2026-12-08 a 6 mm foot, still with the full brim.
 
 `shop build` warnings, read:
-- flat overhang at z 10.13: the top facet of the deep variant's horizontal 4.3 pocket. That is a round hole's roof.
+- flat overhang at z 10.13: the top facet of the horizontal 4.3 PTFE pocket. That is a round hole's roof.
 - thin sliver 0.42 mm near x -22.7: the plastic wedge where the two 2.5 bores part. The slicer drops its first
   sliver, so the merge slot prints about 1 mm longer. Harmless.
+
+## Mounting
+
+Two zip ties onto two adhesive tie mounts (owner, 2026-12-08). Each tie runs under a bar in the foot, a notch 5.2 mm
+along the tube (ties up to 4.8 wide) and 2.8 mm up from the bed, then down both sides and round its mount; nothing
+goes over the top. The bar's outer corners are rounded 1.2 mm where the tie turns down. Notch A sits on the outlet
+waist, 5 mm past the merge; notch B 40 mm upstream, under both legs, turned to split the angle between them. The bar
+leaves 2 mm under the PTFE pocket. At the print stage, each notch's roof is a 5.5 mm flat span (`shop build` warns).

@@ -1,13 +1,10 @@
 // K2 Plus Y: the spool and the CFS into one PTFE run to the printer. Hangs inline on its tubes; no mount.
 // Paths after Printables 1166317 (one straight 2.5 bore, one gently curved leg merging into it);
 // sockets M10 x 1 threaded for PC4-M10 screw-in fittings, as on Printables 1109060.
-// Two variants, one plate:
-//   y-printed-bore  each PTFE tube stops at the bottom of its fitting's socket; filament runs printed bore between.
-//   y-ptfe-deep     the PTFE runs on through the fittings, deep into the body, to where the legs crowd;
-//                   only the merge (~33 mm) is printed bore, so ASA-CF rubs less plastic.
-// Marked: one ring round the outlet = printed bore, two = PTFE deep.
+// The PTFE runs on through the fittings, deep into the body, to where the legs crowd;
+// only the merge (~33 mm) is printed bore, so ASA-CF rubs less plastic.
 // Print pose lying flat. Both published Ys say print vertically (their pages, read 2026-12-08). Origin: the merge point on the straight bore, +X to the printer.
-// parts: y-printed-bore, y-ptfe-deep
+// parts: y-coupler
 
 include <BOSL2/std.scad>
 include <BOSL2/threading.scad>
@@ -26,16 +23,21 @@ m10_p    = 1;
 m10_l    = 8;      // thread depth; 1109060 uses 5-6
 slop     = 0.1;    // BOSL2 $slop for the internal thread; part-gauge.scad tries 0.05 / 0.1 / 0.2
 ptfe_hole = 4.3;   // 4 mm OD PTFE, slip
-seat     = 3;      // PTFE pocket below each socket (printed-bore variant): tube end bottoms on the 2.5 step
+seat     = 3;      // PTFE pocket below each socket's thread
 /* [Body] */
-tube_w   = 10;     // tube diameter away from the sockets
-boss_w   = 16;     // around an M10 socket (3 mm wall)
-zc       = 8;      // bore height above the bed: half the boss
-foot     = 4;      // half-width of the foot under each tube: 8 mm on the bed, and the boss's underside leans in at 47°
-                   // (3 mm, 2026-12-01, let the Ys be knocked over at layer ~45)
+tube_w   = 7.5;    // tube diameter away from the sockets: 1.6 mm round the 4.3 PTFE pocket
+boss_w   = 14;     // around an M10 socket (2 mm wall)
+zc       = 7;      // bore height above the bed: half the boss
+foot     = 3;      // half-width of the foot under each tube: 6 mm on the bed, with a full outer brim
+                   // (a 3 mm foot and brim ears only, 2026-12-01, let the Ys be knocked over at layer ~45)
 web_h    = 2;      // the web between the legs
-crowd    = 5.1;    // deep PTFE pockets stop where the legs' centres are this close (4.3 + 0.8 wall)
-gap      = 6;      // between the two variants on the plate
+/* [Zip-tie notches: each tie runs under a bar in the foot and round an adhesive tie mount] */
+tie_w    = 5.2;    // along the tube: ties up to 4.8 wide
+tie_z1   = 2.8;    // the bar's underside: 2 mm under the PTFE pocket
+tie_a_x  = 5;      // notch A: outlet waist, past the merge
+tie_b_x  = -40;    // notch B: under both legs, upstream
+tie_wall = 3.4;    // a tube's wall, off its axis, at the bar's height (from a section)
+crowd    = 5.1;    // the PTFE pockets stop where the legs' centres are this close (4.3 + 0.8 wall)
 
 $fn = 48;
 e = 0.01;
@@ -69,22 +71,22 @@ module sweep(ss) { for (i = [0:len(ss) - 2]) hull() { station(ss[i]); station(ss
 function at(p, r) = [p[0], p[1], r];
 function lerp(a, b, t) = a + (b - a) * t;
 
-rt = tube_w / 2;        // tube radius away from the sockets
 rb = boss_w / 2;        // boss radius round a socket
 swell = 10;             // tube to boss, along the path
 
 // The tube swells into each socket's boss and rounds off at the mouth; the mouth face is cut flat after.
-function leg_end(floor_pt, d) = [
+function leg_end(floor_pt, d, rt) = [
   at(floor_pt - swell * d, rt), at(floor_pt - 0.5 * swell * d, (rt + rb) / 2 + 0.6), at(floor_pt, rb),
   at(floor_pt + (sock_l - 3) * d, rb), at(floor_pt + (sock_l + 0.6) * d, rb - 1.2)];
 
 module body() {
+  rt = tube_w / 2;   // tube radius away from the sockets
   // straight leg: inlet mouth to outlet mouth
   sweep(concat(
-    [for (s = [len(leg_end([x_in, 0], [-1, 0])) - 1:-1:0]) leg_end([x_in, 0], [-1, 0])[s]],
-    leg_end([x_out, 0], [1, 0])));
+    [for (s = [len(leg_end([x_in, 0], [-1, 0], rt)) - 1:-1:0]) leg_end([x_in, 0], [-1, 0], rt)[s]],
+    leg_end([x_out, 0], [1, 0], rt)));
   // curved leg: from the merge along the arc, then swelling into its socket
-  sweep(concat([for (i = [0:24]) at(arc_steps[i], rt)], leg_end(lead_end, dir_c)));
+  sweep(concat([for (i = [0:24]) at(arc_steps[i], rt)], leg_end(lead_end, dir_c, rt)));
   // a thin web fills the crotch between the legs, as 1166317's does
   linear_extrude(web_h) offset(r = -4) offset(r = 4) {
     stroke([[x_in, 0], [x_out, 0]], 2 * foot - 0.4);
@@ -98,7 +100,7 @@ module mouth_cut(floor_pt, ang) {
 }
 
 // one socket: floor at the origin, mouth along -X
-module socket(deep_ptfe = false) {
+module socket() {
   // M10 internal thread, mouth chamfered for a lead-in
   translate([-m10_l / 2 - seat - e, 0, 0]) rotate([0, 90, 0])
     threaded_rod(d = m10_d, l = m10_l + 2 * e, pitch = m10_p, internal = true, bevel = false, $slop = slop, $fn = 64);
@@ -110,13 +112,13 @@ module socket(deep_ptfe = false) {
 module rod(a, b, d) { hull() { translate(a) sphere(d = d, $fn = 24); translate(b) sphere(d = d, $fn = 24); } }
 function p3(p) = [p[0], p[1], zc];
 
-module bores(deep) {
+module bores() {
   // straight bore, inlet floor to outlet floor
   rod(p3([x_in, 0]), p3([x_out, 0]), bore);
   // curved leg
   for (i = [0:23]) rod(p3(arc_steps[i]), p3(arc_steps[i + 1]), bore);
   rod(p3(arc_steps[24]), p3(lead_end), bore);
-  if (deep) {
+  {
     // PTFE pockets: straight inlet to where the legs crowd; curved from its socket back along the arc to the same place;
     // outlet from its socket to just past the merge
     rod(p3([x_in, 0]), p3([-d_crowd, 0]), ptfe_hole);
@@ -127,26 +129,35 @@ module bores(deep) {
   }
 }
 
-// Tell them apart by touch: V-rings round the outlet boss, one on the printed bore, two on PTFE deep. 45° flanks, no overhang.
-module rings(n) {
-  for (i = [1:n]) translate(p3([x_out + 3 * i - 0.5, 0])) rotate([0, 90, 0])
-    rotate_extrude($fn = 64) polygon([[rb + 1, -1.8], [rb - 0.8, 0], [rb + 1, 1.8]]);
+// One tie notch across the foot, a bar over a recess, between the walls ya < yb at the bar's height (at its middle), turned by ang about Z.
+// The tie runs under the bar and down each side to the mount; the bar's outer corners are rounded where it bends.
+module tie_notch(x, ya, yb, ang) {
+  r = 1.2;
+  translate([x, 0, 0]) rotate([0, 0, ang]) rotate([90, 0, 90])
+    linear_extrude(tie_w, center = true) {
+      translate([ya - 5, -1]) square([yb - ya + 10, tie_z1 + 1]);
+      for (side = [[ya, 1], [yb, -1]]) let (y = side[0], k = side[1]) difference() {
+        translate([min(y + k * r, y - k * 5), tie_z1 - e]) square([5 + r, r]);
+        translate([y + k * r, tie_z1 + r]) circle(r = r, $fn = 24);
+      }
+    }
 }
+function arc_y(x) = hand * (R - sqrt(R * R - x * x));   // the curved leg's centreline over the straight bore at x
+b_ang = -hand * asin(-tie_b_x / R) / 2;                 // notch B splits the angle between the legs
 
-module y(deep) {
+module y() {
   difference() {
     body();
     mouth_cut([x_in, 0], 0);
     mouth_cut(lead_end, -hand * theta);
     mouth_cut([x_out, 0], 180);
-    bores(deep);
-    rings(deep ? 2 : 1);
+    bores();
+    tie_notch(tie_a_x, -tie_wall, tie_wall, 0);
+    tie_notch(tie_b_x, min(arc_y(tie_b_x), 0) - tie_wall, max(arc_y(tie_b_x), 0) + tie_wall, b_ang);
     translate(p3([x_in, 0])) socket();
     translate(p3(lead_end)) rotate([0, 0, -hand * theta]) socket();
     translate(p3([x_out, 0])) rotate([0, 0, 180]) socket();
   }
 }
 
-// plate: printed-bore in front, deep-PTFE behind
-y(false);
-translate([0, -hand * (abs(curved_mouth[1]) + boss_w + gap), 0]) y(true);
+y();
