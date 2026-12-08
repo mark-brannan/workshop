@@ -146,13 +146,14 @@ def test_the_brush_head_sits_in_its_cradle(tmp_path, holder, brush, move, engage
 
 @pytest.mark.parametrize("move, engaged", [
     ("", False),                         # seated: clear on every face
-    ("translate([0.5, 0, 0])", True),    # the wipe's pull off the plate: the high tenon's flanks
-    ("translate([0, 0, 0.5])", True),    # lifted: the tenon's top flank
+    ("translate([0.5, 0, 0])", True),    # the wipe's pull off the plate: the tongue on the bevel
     ("translate([-0.5, 0, 0])", True),   # toward the plate: its face
-    ("translate([0, 0, -0.5])", True),   # the nozzle's push down: the tenon's lower flank
-    ("translate([0, 25, 0])", False),    # slid off along Y, its one way off
+    ("translate([0, 0, -0.5])", True),   # the nozzle's push down: the bevel
+    ("translate([0.4, 0, -0.4])", True), # rolled out and down: the bevel
+    ("translate([3, 0, 3])", False),     # up and out along the bevel, its way off
+    ("translate([0, 25, 0])", False),    # slid off along Y
 ])
-def test_the_brush_holder_hangs_on_the_high_tenon(tmp_path, mount, holder, move, engaged):
+def test_the_brush_holder_hangs_on_the_cleat(tmp_path, mount, holder, move, engaged):
     from shop.testing import seated_overlap
     assert (seated_overlap(tmp_path, mount, holder, move) > 0.001) == engaged
 
