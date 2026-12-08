@@ -125,11 +125,12 @@ cradle_top = head_z + head_slot[1] + lip_t;
 // the top; the holder's foot then pushes on the plate. A block over the head's near end carries its socket, and the cradle's
 // walls rise beside the bristles to brace_top. All pencil.
 brace = true;                  // the high tenon, its socket block and the walls beside the bristles
-brace_top = deck_top - 0.5;    // the walls' and the block's top: under the deck, 2.2 under the tube's crown, 4.2 under the tips
-hi_neck = 2.0;                 // the tenon's height at the plate's face
-hi_d = 1.8;                    // out from the face
-hi_z = -3.6;                   // its middle: the tip's top 1.4 under brace_top, the socket's floor 1.0 over the head's slot
-hi_slip = 0.2;                 // as the spring's tail
+brace_top = deck_top + 0.6;    // the walls' and the block's top: 1.1 under the tube's crown, 3.1 under the tips, 1.15 over the socket
+hi_neck = tail_neck;           // the spring's tail, the same size (owner, 2026-12-08)
+hi_d = tail_d;                 // out from the face
+hi_z = -3.4;                   // its middle: the socket's floor 0.55 over the head's slot, the tip's top 0.75 under the plate's
+hi_slip = tail_slip;           // as the spring's tail
+low_hook = !brace;             // the shelf, rail and hook band at the foot: gone with the high tenon (owner, 2026-12-08: skeptical it is needed); the foot bears on the plate
 brace_wall = 2.0;              // the walls beside the bristles
 bristle_x0 = x_out + (brush_head[0] - bristles[0]) / 2;   // 6.0: where the bristles start; the block stops 0.4 short
 module hi2d(d = hi_d) let (n = hi_neck / 2, t = n + d * tan(tail_a))   // (X, Z), from inside the plate to the tip, wider at the tip
@@ -141,7 +142,7 @@ module brush_holder() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, 
     difference() {
         union() {
             translate([xn - 1, y0 - cradle_wall_t, head_z - base_t]) cube([xf - xn + 1, w + 2 * cradle_wall_t, cradle_top - head_z + base_t]);   // the cradle, trimmed at xn below
-            xz(0, len) { band_rect2d(b_seat, x_out, 1); translate([x_out - 1, b_seat + rail_clear]) square([2, band_h - rail_clear]); }
+            if (low_hook) xz(0, len) { band_rect2d(b_seat, x_out, 1); translate([x_out - 1, b_seat + rail_clear]) square([2, band_h - rail_clear]); }
             if (brace) {
                 for (e = [y0 + lip_in - brace_wall, y1 - lip_in]) translate([xn - 1, e, cradle_top - 0.01]) cube([xf - xn + 1, brace_wall, brace_top - cradle_top + 0.01]);   // walls beside the bristles
                 translate([xn - 1, y0 - cradle_wall_t, zt]) cube([bristle_x0 - 0.4 - xn + 1, w + 2 * cradle_wall_t, brace_top - zt]);   // the block over the head's near end
@@ -150,7 +151,7 @@ module brush_holder() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, 
         translate([xn - 1, y0, head_z]) cube([xf - xn + 2, w, head_slot[1]]);                                       // the head, open at both ends
         translate([brace ? bristle_x0 - 0.4 : xn - 1, y0 + lip_in, head_z]) cube([xf - xn + 2, w - 2 * lip_in, 20]);   // the bristles' way out, between the lips
         if (brace) xz(-1, len + 1) offset(delta = hi_slip) hi2d();                                                  // the high tenon's socket, open along Y
-        xz(-1, len + 1) pass2d(b_seat, x_out, 1);                                                                   // the shelf and rail with their slip
+        if (low_hook) xz(-1, len + 1) pass2d(b_seat, x_out, 1);                                                                   // the shelf and rail with their slip
         translate([xn - 5, -1, b_seat - 5]) cube([5, len + 2, 30]);                                                // its near end, one plane rail_clear off the plate
         yz(xn - 1, xf + 1) {
             for (e = [[y0 - cradle_wall_t, 1], [y1 + cradle_wall_t, -1]]) translate([e[0], cradle_top]) mask2(1.0, e[1], -1);   // the cradle's top outside edges
@@ -175,14 +176,14 @@ module csk() hull() for (z = pill_z) translate([wall_t - csk_h, 0, z]) rotate([0
 module pill(w) hull() for (z = pill_z) translate([0, 0, z]) rotate([0, 90, 0]) cylinder(d = w, h = 1, center = true, $fn = 40);
 
 inner_bottom = spring ? base_top - 0.5 : plate_bottom;   // with the spring, down into the L's foot
-outer_bottom = brush ? min(plate_bottom, b_seat - 0.5) : plate_bottom;   // with the brush, down into its shelf
+outer_bottom = brush ? min(plate_bottom, low_hook ? b_seat - 0.5 : head_z - base_t) : plate_bottom;   // with the brush, down into its shelf
 module mount() difference() {
     union() {
         translate([0, 0, outer_bottom]) cube([wall_t, len, deck_top - outer_bottom]);                     // outer plate, screw side
         translate([x_face, 0, inner_bottom]) cube([wall_t, len, deck_top - inner_bottom]);               // inner plate, chute side
         translate([x_face, 0, deck_top - wall_t]) cube([wall_t - x_face, len, wall_t]);                  // deck, top at the main edge
         if (spring) xz(0, len) { translate([s_back, base_bottom]) square([x_in - s_back, base_h]); tail2d(); }   // the L's foot, under the plate too, and its dovetail
-        if (brush) xz(0, len) { shelf2d(b_seat, x_out, 1); rail2d(b_seat, x_out, 1); }                   // and at the screw plate's, facing out
+        if (brush && low_hook) xz(0, len) { shelf2d(b_seat, x_out, 1); rail2d(b_seat, x_out, 1); }                   // and at the screw plate's, facing out
         if (brush && brace) xz(hi_y[0], hi_y[1]) hi2d();                                                 // the brush holder's high tenon
     }
     xz(-1, len + 1) translate([x_face, deck_top]) difference() { translate([-0.01, -deck_r]) square(deck_r + 0.01); translate([deck_r, -deck_r]) circle(r = deck_r, $fn = 64); }   // the deck's round
