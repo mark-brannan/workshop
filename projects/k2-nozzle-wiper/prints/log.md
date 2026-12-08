@@ -1,5 +1,11 @@
 # Print log: k2-nozzle-wiper
 
+## 2026-12-08, k2-nozzle-wiper_bare-print (brush 3 mm lower), ASA, ~29 min, finished
+![final frame](2026-12-08_k2-nozzle-wiper_bare-print-brush-lowered.jpg)
+- Plate `plates/out/k2-wiper-bare.gcode` (4ab90fe): the mount with its brush rail 3.0 lower (tips 2.0 over the crown) and an unchanged S as a spare. Epoxy plate, spool, vents closed; soak PASS at 53 min, chamber 49.2 C; 4.39 g sliced. Start wipe: `box.cfg` circles moved onto the tube (X140-150, Y377) for this print, backup `box.cfg.bak-20261208-wiper`.
+- Frames at layers 2 and 10 (agent's reading, pencil): both brims flat, rising clean. Then DONE at layer 100.
+- Final frame (agent's reading, pencil): the mount upright, the S flat, both on their brims; nothing loose. Not yet looked at by the user.
+
 ## 2026-12-07, k2-nozzle-wiper_bare-print (third try, modelled brims fused to the parts), ASA, ~21 min, finished
 ![final frame](2026-12-07_k2-nozzle-wiper_bare-print-3.jpg)
 - Plate `plates/out/k2-wiper-bare.gcode`: the mount and the S, each in a modelled brim fused to the part; part fan capped at 30%. Epoxy plate (the user washed it with soap and water), spool, vents closed; soaked 11 min, chamber 49 C at start; 4.26 g sliced. Started 03:33 UTC (2026-12-08), complete at layer 100, 1.60 m filament, print time 16.5 min of a 20.6 min job. The user declared the bed clear; `shop bed-clear` read UNSURE (dark plate, faint arc and smudge possible), so the start went on the owner's word.
