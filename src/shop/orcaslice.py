@@ -18,8 +18,9 @@ printed. A part taller than ``footing.RATIO`` times its mean foot, with no full 
 brim, or a modelled one hugging its first-layer outline), is refused: exit 1, its g-code deleted,
 unless ``--tip-ok "<the user's words, date>"``. ASA and ABS have their part fan capped at ``FAN_CAP``
 percent, whatever the borrowed project says (best-practices.md, Part fan). Orca runs in a throwaway directory with its own ``--datadir``, so it never touches a GUI's
-config. ``--arrange auto`` arranges a model whose build items carry no placement (a 3MF straight
-from ``shop build``) and keeps the placement of one that has it (a plate's ``at X Y``).
+config. ``--arrange auto`` arranges a one-object model with no placement (a 3MF straight from ``shop build``),
+keeps the placement of one that has it (any ``shop plate``), and refuses a model of several objects with
+none: Orca arranges each object on its own, and a modelled brim or fin lands away from its part.
 """
 
 from __future__ import annotations
@@ -74,6 +75,11 @@ def placed(model: Path) -> bool:
     return bool(items) and all("transform=" in i for i in items)
 
 
+def objects(model: Path) -> int:
+    with zipfile.ZipFile(model) as z:
+        return len(ITEM.findall(z.read("3D/3dmodel.model").decode()))
+
+
 def graft(settings: dict, model: Path, dest: Path) -> None:
     """``model`` with ``settings`` as its project settings, written to ``dest``."""
     with zipfile.ZipFile(model) as zin, zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as zout:
@@ -94,6 +100,10 @@ def error(tmp: Path, r: subprocess.CompletedProcess) -> str:
 def slice_model(settings_3mf: Path, model: Path, outdir: Path, bed: str | None = None,
                 arrange: str = "auto", exe: str = "orca-slicer") -> tuple[Path, Path]:
     """Graft, slice and keep; returns the kept 3MF and the g-code. Raises RuntimeError on a failed slice."""
+    if arrange == "auto" and not placed(model) and objects(model) > 1:
+        raise RuntimeError(f"{model.name}: {objects(model)} objects with no placement; arranging moves each on its own, "
+                           "a modelled brim or fin off its part. Place them: a plate line `<stl> at X Y` (shop plate), "
+                           "then slice the plate; or --arrange 1 where the objects are free to move apart.")
     settings = read_settings(settings_3mf)
     for c in cap_fan(settings):
         print(f"  part fan capped for {'/'.join(FAN_CAPPED)}: {c}")
@@ -128,7 +138,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("outdir", type=Path, help="where the kept 3MF and g-code go, e.g. projects/<slug>/out")
     ap.add_argument("--bed", help="override curr_bed_type, e.g. 'Textured PEI Plate'")
     ap.add_argument("--arrange", choices=("auto", "0", "1"), default="auto",
-                    help="auto: arrange an unplaced model, keep a placed plate (default)")
+                    help="auto: arrange one unplaced object, keep a plate, refuse several unplaced (default)")
     ap.add_argument("--tip-ok", metavar="WORDS",
                     help="the user's own words, with a date, letting a part over the tip ratio print without a full brim")
     a = ap.parse_args(argv)

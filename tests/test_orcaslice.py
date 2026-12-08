@@ -96,6 +96,27 @@ def test_real_slice_survives_a_build_and_orcacheck(tmp_path):
     assert orcacheck.warnings(kept) == []
 
 
+def two_bodies(path: Path, on_bed: bool) -> Path:
+    import trimesh
+    from shop.plate import Placed, write_3mf
+    write_3mf([Placed("brim", trimesh.creation.box((20, 20, 0.4))), Placed("part", trimesh.creation.box((5, 5, 20)))],
+              path, on_bed=on_bed)
+    return path
+
+
+def test_several_unplaced_objects_are_not_arranged_apart(tmp_path, monkeypatch):
+    seen = fake_orca(tmp_path, monkeypatch, {"return_code": 0})
+    with pytest.raises(RuntimeError, match="arranging moves each on its own"):
+        orcaslice.slice_model(SAVED, two_bodies(tmp_path / "m.3mf", on_bed=False), tmp_path / "out")
+    assert "cmd" not in seen
+
+
+def test_a_plate_keeps_its_placement_whatever_its_lines_say(tmp_path, monkeypatch):
+    seen = fake_orca(tmp_path, monkeypatch, {"return_code": 0})
+    orcaslice.slice_model(SAVED, two_bodies(tmp_path / "p.3mf", on_bed=True), tmp_path / "out")
+    assert seen["cmd"][seen["cmd"].index("--arrange") + 1] == "0"
+
+
 def test_asa_and_abs_part_fan_is_capped_per_filament():
     s = {"filament_type": ["ASA", "PETG", "ABS"], "fan_max_speed": ["80", "80", "20"],
          "overhang_fan_speed": ["100", "100", "100"], "fan_min_speed": ["10", "10", "10"]}

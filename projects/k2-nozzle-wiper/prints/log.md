@@ -6,7 +6,7 @@
 - No checkpoint frames: `shop watch next` reused the first print's frames folder and saw layers 2 and 10 as done (fixed on main, 6787032). Frames read afterwards from the printer's timelapse.
 - Layers 12 and 20: both parts on flat brims, rising clean. Layer 27: the left piece's brim lies empty on the bed and the piece sits slid right against the other (seen). Layer 35 on: spaghetti, the piece dragged left and tipped.
   ![layer 27](2026-12-07_k2-nozzle-wiper_bare-print-2_layer27.jpg)
-- Agent's reading, pencil: the part tore off its own brim rather than the brim lifting off the bed, so the 0.1 brim gap may not fuse the brim to the part. The plate puts the S at −X, so the left piece is read as the S on its back, not the mount; unconfirmed from this camera.
+- Agent's reading, pencil, corrected 2026-12-07 from the g-code: the brim was never joined to the part, so nothing tore. The modelled gap 0.1 printed 0.4 mm of air on layer 1 (elephant-foot compensation 0.15 on each side) and 0.1 on layer 2. The S, at −X, not the mount, let go between layers 20 and 27, after its solid slab at layers 12 to 20 on thin layer-1 strips.
 
 ## 2026-12-07, k2-nozzle-wiper_bare-print, ASA, ~29 min, failed
 ![final frame](2026-12-07_k2-nozzle-wiper_bare-print.jpg)

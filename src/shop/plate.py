@@ -81,14 +81,15 @@ def pack(parts: list[tuple[str, trimesh.Trimesh]], bed=BED, margin=MARGIN, gap=G
     return placed
 
 
-def write_3mf(placed: list[Placed], path: Path) -> None:
+def write_3mf(placed: list[Placed], path: Path, on_bed: bool = False) -> None:
+    """``on_bed``: the meshes sit in bed coordinates, so each item says so and ``shop slice`` keeps it there."""
     objs, items = [], []
     for i, p in enumerate(placed, start=1):
         v = "".join(f'<vertex x="{a:.4f}" y="{b:.4f}" z="{c:.4f}"/>' for a, b, c in p.mesh.vertices)
         t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in p.mesh.faces)
         objs.append(f'<object id="{i}" name="{p.name}" type="model"><mesh><vertices>{v}</vertices>'
                     f"<triangles>{t}</triangles></mesh></object>")
-        items.append(f'<item objectid="{i}"/>')
+        items.append(f'<item objectid="{i}"' + (' transform="1 0 0 0 1 0 0 0 1 0 0 0"' if on_bed else "") + "/>")
     model = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" '
              'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
              f'<resources>{"".join(objs)}</resources><build>{"".join(items)}</build></model>')
@@ -161,7 +162,7 @@ def build(plate: Path) -> Path:
     tmf = out / f"{plate.stem}.3mf"
     if tmf.exists() and "Metadata/project_settings.config" in zipfile.ZipFile(tmf).namelist():
         raise SystemExit(f"{tmf.relative_to(ROOT)} holds your slicer settings; move it aside to rebuild")
-    write_3mf(placed, tmf)
+    write_3mf(placed, tmf, on_bed=True)
     stl = out / f"{plate.stem}.stl"
     trimesh.util.concatenate([p.mesh for p in placed]).export(stl)
     render_png(stl, out / f"{plate.stem}.png")

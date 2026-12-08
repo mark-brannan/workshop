@@ -288,6 +288,53 @@ Seen here:
 
 - 2026-11-17: watertight PETG "failed miserably, even with fairly low water pressures".
 
+## Brims
+
+A skirt of one or two layers round a part's first layer, so the part has more bed to hold it down.
+It holds only where it is joined to the part: a brim beside the part, not touching it, holds nothing.
+
+| Practice | Source |
+|---|---|
+| The brim's lines fuse with the part's first-layer outline; peel or trim it after | borrowed |
+| A full brim round the whole outline for a tall or narrow foot; ears only at sharp corners | here, AGENTS.md |
+| Orca's outer-only brim, gap 0.1, held the 2026-12-06 plate | here, 2026-12-06, pencil |
+| A modelled brim's gap counts elephant-foot compensation twice: it shrinks the part and widens the brim's hole | here, 2026-12-07, pencil |
+| A modelled brim overlaps its part by about 0.1 on each layer, measured in the g-code | here, 2026-12-07, pencil |
+
+Seen here:
+
+- 2026-12-07: a modelled brim at gap 0.1 printed 0.4 mm of air on layer 1 (0.15 compensation each side) and 0.1 on layer 2; the S came off its brim between layers 20 and 27.
+- 2026-12-07: a modelled brim that overlaps its part is unioned into it by OpenSCAD; drawn as `breakaway_fins`, the build keeps it its own object.
+- 2026-12-07: Orca's auto-arrange moved each modelled brim away from its part. `shop slice` now refuses to arrange several unplaced objects; slice a plate (`at X Y`).
+
+## Part fan on ASA and ABS
+
+Styrenic plastics shrink as they cool, so a strong draught curls edges and opens the bond between layers.
+
+| Practice | Source |
+|---|---|
+| Part fan low on ASA and ABS, about 30% at most; more only for bridges and steep overhangs | borrowed |
+| A warm, closed chamber and no draught | borrowed |
+| `shop slice` caps the part fan of ASA and ABS at 30% | here, 2026-12-07, pencil |
+
+Seen here:
+
+- 2026-12-07: the Generic ASA @K2 Plus profile ran the fan at 80% from layer 3 on a small plate: its 40 s layer-time threshold catches every layer.
+
+## Standing on a foot (tip ratio)
+
+A tall part on a narrow foot is levered off the bed by the nozzle's drag or a curling layer.
+
+| Practice | Source |
+|---|---|
+| Height no more than about 2.5 times the foot's mean width, or a wider foot | here, AGENTS.md, pencil |
+| Over that ratio, a full brim joined to the whole outline | here, AGENTS.md |
+| Turn the part so a longer face lies on the bed | borrowed |
+
+Seen here:
+
+- 2026-12-07: the bare wiper mount, 20 tall on a 6.5 foot (ratio 3.1), on a brim touching it only at corners; the plate went to spaghetti (which part let go first: unread).
+
 ## Mismatches without an entry
 
 - Material: PETG the default (2026-11-19); ASA "for now" (2026-12-01).
