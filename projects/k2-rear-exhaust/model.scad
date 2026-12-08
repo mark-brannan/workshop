@@ -57,17 +57,17 @@ screw_dx = 26.5;   // two M3 screws inside the outlet, each side of the port cen
                    // the chute's cover leaves 3 between itself and the right outlet
 screw_hole = 3.6;  // through the floor: printed holes run small
 pilot = 2.6;       // in the shell's pad, for an M3 self-tapping screw
-pad = [6, 12, 10]; // the pad under the raised top that takes a screw: across, down, and where it starts out from the panel
+pad = [6, 12, 10]; // the screw's boss under the raised top: round, across; down; where its keep-out starts out from the panel
 
 /* [Cutaway outlets, mm: pencil] */
-joint = "press";   // [lap, lip, press, press_lip] press: the box's walls pressed into the window, line on line, through the back only, held by the two top screws, welded if wanted; press_lip: the same and a thin lip round the window inside, a stop; lap: a flange round the box lies on the back, screwed through it into bosses inside;
+joint = "friction";   // [lap, lip, friction, friction_lip] friction: the box's walls fitted into the window, line on line, through the back only, held by the two top screws, welded if wanted; friction_lip: the same and a thin lip round the window inside, a stop; lap: a flange round the box lies on the back, screwed through it into bosses inside;
                    // lip: the box's walls pass through the window to an inside lip round it, screwed through or solvent welded
 win_h = 30;        // the box's inside, down from the back's upper edge
 lap = [9, 3];      // the flange: out from the box's walls, thick
 lap_boss = 8;      // each boss inside the back, under a flange screw
 in_lip = [3, 6];   // the inside lip: thick, in from the back's inner face
 lip_gap = 0.3;     // between the box's walls and the lip
-thin_lip = [1.2, 3]; // press_lip: the lip, thick and in from the back's inner face
+thin_lip = [1.2, 3]; // friction_lip: the lip, thick and in from the back's inner face
 joint_y = [5, 7];  // the joint's screws, each side: up from the box's inside bottom, down from the back's upper edge
 
 /* [Magnets, mm: pencil] */
@@ -178,9 +178,9 @@ module opening(s, y, h, z1 = cut ? D + 1 : D - slot_z) difference() {
 yt = pill_d/2;                               // the back's upper edge
 ybi = yt - win_h;                            // the box's inside bottom
 zf = oz + outlet[1];                         // the outlet's front
-press = joint == "press" || joint == "press_lip";
-lipd = joint == "press_lip" ? thin_lip : press ? [0, 0] : in_lip;   // the lip drawn, thick and in
-gap = press ? 0 : lip_gap;
+friction = joint == "friction" || joint == "friction_lip";
+lipd = joint == "friction_lip" ? thin_lip : friction ? [0, 0] : in_lip;   // the lip drawn, thick and in
+gap = friction ? 0 : lip_gap;
 z_in = D - W - lipd[1];                    // lip: where the box's walls and the lip end, inside the shell
 lap_j = joint == "lap";
 function ox(s) = s * port_x - outlet[0]/2;
@@ -191,7 +191,7 @@ module window(s) difference() {
     g = lap_j ? outlet[2] : -gap;
     b = lap_j ? ybi : ybi - outlet[2] - gap;
     translate([ox(s) + g, b, D - W - 1]) cube([outlet[0] - 2 * g, yt + 1 - b, W + 2]);
-    for (x = screw_x(s)) let(w = pad[0] + (lap_j ? 1 : 0))                           // the pads stay; lap: out to the edge
+    if (!friction) for (x = screw_x(s)) let(w = pad[0] + (lap_j ? 1 : 0))              // the pads stay; lap: out to the edge
         translate([x - pad[0]/2 - (lap_j && x < s * port_x ? 1 : 0), yt - pad[1], pad[2]]) cube([w, pad[1] + 2, D]);
 }
 module lip_ring(s) difference() {
@@ -214,7 +214,7 @@ module bracket(s) color(TEAL) {
         if (cut) {
             translate([ox(s) + g, ybi, z_in - 1]) cube([outlet[0] - 2 * g, yt - ybi + e, zf - g - z_in + 1]);   // the box, open at the back
             translate([ox(s) + g, yt - 1, D]) cube([outlet[0] - 2 * g, outlet_top, zf - g - D]);                // and up into the outlet
-            if (!press) for (x = joint_x(s), y = joint_ys)
+            if (!friction) for (x = joint_x(s), y = joint_ys)
                 if (lap_j) translate([x, y, D - 1]) cylinder(d = screw_hole, h = lap[1] + 2);
                 else translate([x - 1 - (x > ox(s) ? g : 0), y, lip_z]) rotate([0, 90, 0]) cylinder(d = screw_hole, h = g + 2);
         }
@@ -226,7 +226,7 @@ module shell() color(SAND) difference() {
         linear_extrude(D) walls2d();
         translate([0, 0, D - W]) linear_extrude(W) footprint2d();
         if (posts_on) posts();
-        if (brk) for (s = [-1, 1], x = screw_x(s)) translate([x - pad[0]/2, pill_d/2 - pad[1], pad[2]]) cube([pad[0], pad[1], D - pad[2] - e]);
+        if (brk) for (s = [-1, 1], x = screw_x(s)) translate([x, pill_d/2, screw_z]) rotate([90, 0, 0]) cylinder(d = pad[0], h = pad[1]);   // walls round the pilot, no solid block
         if (cut) for (s = [-1, 1]) if (lap_j) for (x = joint_x(s), y = joint_ys) translate([x, y, D - W - lap_boss]) cylinder(d = boss_d, h = lap_boss + e);
                                    else if (lipd[1] > 0) lip_ring(s);
         if (outlets == "proud") for (s = [-1, 1]) hood_outer(s);
@@ -234,7 +234,7 @@ module shell() color(SAND) difference() {
     if (outlets == "proud") for (s = [-1, 1]) hood_inner(s);
     if (cut) for (s = [-1, 1]) {
         window(s);
-        if (!press) for (x = joint_x(s), y = joint_ys)
+        if (!friction) for (x = joint_x(s), y = joint_ys)
             if (lap_j) translate([x, y, D - W - lap_boss + 1.5]) cylinder(d = pilot, h = lap_boss + W);
             else translate([x > ox(s) ? x + gap - e : x - gap - lipd[0] - 1, y, lip_z]) rotate([0, 90, 0]) cylinder(d = pilot, h = lipd[0] + 1 + e);
     }
