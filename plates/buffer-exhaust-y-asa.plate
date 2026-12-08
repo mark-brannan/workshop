@@ -1,0 +1,5 @@
+# Buffer side mount (holes behind the buffer), the rear exhaust's test plate (bracket + shell piece), and the
+# revised Y: one ASA job (owner, 2026-12-08). Rebuild with: shop plate plates/buffer-exhaust-y-asa.plate
+projects/k2-clip-in-filament-buffer-side-mount/out/k2-clip-in-filament-buffer-side-mount_under.stl
+projects/k2-rear-exhaust/out/k2-rear-exhaust_test-plate.stl
+projects/k2-plus-y/out/k2-plus-y_scad.stl
