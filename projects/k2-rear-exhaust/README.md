@@ -58,11 +58,33 @@ Plastic, solid volume, shell and both brackets (measured from the model): flat b
 | Friction (`joint = "friction"`) | the window is the box's outside, line on line; the walls pass through the back's 2.4 and stop at its inner face | the two top screws only; acetone weld if wanted. Contact 2.4 deep round three sides |
 | Friction, thin lip (`joint = "friction_lip"`) | as friction, the walls 3 further in, inside a 1.2 x 3 lip round the window | the two top screws; acetone weld. Contact 5.4 deep, and the lip stiffens the cut edge |
 
-The lip prints upright on the shell; the lap's bosses do too. No box's print pose is drawn yet. `outlets = "cutaway"`; in the main 3D view, lap then lip; the two friction joints side by side in `out/k2-rear-exhaust_outlets_3d.html`.
-Fit: friction, not a machined press fit. The box is drawn at the window's size, nothing over or under; sanding or an acetone weld finishes it, or a second bracket a hair over (+0.1 a side) is sanded down to a close friction fit (owner, 2026-12-08). Unproven, so a gauge slice of the window and box prints first.
+The lip prints upright on the shell; the lap's bosses do too. `outlets = "cutaway"`; in the main 3D view, lap then lip; the two friction joints side by side in `out/k2-rear-exhaust_outlets_3d.html`.
+Fit: friction, not a machined press fit. The box is drawn at the window's size, nothing over or under; sanding or an acetone weld finishes it, or a second bracket a hair over (+0.1 a side) is sanded down to a close friction fit (owner, 2026-12-08). Unproven, so a gauge slice of the window and box prints first (below).
 Screw bosses: a 6 round boss round each pilot, hanging 12 from the top, not a solid block; wall strength over bulk (owner, 2026-12-08). Friction, thin lip, measured from the model: 195.1 cm³ solid, shell and both brackets.
 
 ![screw bosses, panel side](out/screw-bosses.png)
+
+### Gauge: the friction joint, thin lip (`part-gauge.scad`, ASA)
+
+Three pieces, cut from the parts that print, in their print poses:
+
+| Piece | What it is | Volume (model) |
+|---|---|---|
+| `gauge-window` | the back round the left window, 10 kept beyond its lip, with the 1.2 x 3 lip; back on the bed, as the shell prints | 4.6 cm³ |
+| `gauge-box` | the box's three walls at size, through the back and lip and 6 on; a 3 x 4 strap ties the open top as the outlet does; outer end on the bed, the inserting end up | 3.3 cm³ |
+| `gauge-box-plus0.1` | the same, 0.1 over each side and the bottom, marked by a flat tab on its right; for sanding down | 3.5 cm³ |
+
+Sliced with the last ASA job's settings (Generic ASA, 0.20 Strength, High Temp Plate, no brim): 11.59 g, 47 min.
+The window's edges meet the bed as the shell's do, so the gauge reads the first-layer squish the shell will have.
+Test (`test_gauge_...`): the at-size box seats line on line, 0.5 off it rubs; the +0.1 box overlaps by design, a small sandable amount.
+
+What it answers: the at-size box slides in, is snug, or binds; whether the +0.1 box sands down to a close fit; whether the lip stops the walls square.
+
+### Bracket print pose (drawn, not printed)
+
+The outlet's front face on the bed, every wall upright. One roof: the outlet's back wall, 59.3 x 29.4 at 46.2, about 1,740 mm² each, to weigh at the print stage. Besides it, the two 3.6 screw holes run sideways, and each floor tab's end is a 6 x 3 ledge.
+
+![brackets as they print](out/bracket-print-pose.png)
 
 ![outlet cutaway](out/outlet-cutaway.png)
 ![friction joints cut](out/outlet-joint-section.png)
@@ -90,6 +112,7 @@ Every position is from 1503481's mesh, unchecked on the printer; a millimetre of
 | Pin in the grille's centre hole | slip, loose; locates only | unproven: hole size unread |
 | Post end on the panel | none: it stops short | 0.3 |
 | Outlet bracket on the raised top | flat on flat, screwed: the raised top is its clamp surface | screw 3.6 in the floor, 2.6 pilot in the pad (pencil) |
+| Cutaway box in its window, thin lip | friction: line on line, finished by sanding or acetone; or +0.1 a side sanded down (interference by design) | 0; unproven, the gauge |
 
 Gauge before any full print: the foot alone (ribs, recess, slot, stub) with the door.
 

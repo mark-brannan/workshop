@@ -118,6 +118,23 @@ head_z = tube_z + tube_d / 2 + tips_over_tube - bristles[2] - brush_head[2];   /
 b_seat = head_z - rail_h;      // the brush shelf's top
 chan = brush_head[0] + 0.4;    // the cradle, the head's length and 0.4 end play, from the plate's face
 cradle_top = head_z + head_slot[1] + lip_t;
+// The high grip (owner, 2026-12-08: the brush "still sagging a little low"; "a dovetail similar to the spring, but then put
+// that dove tail a higher point", the cradle "up alongside the bristles a little further to hold them in and brace itself").
+// The low hook alone holds the holder's pull ~5 below its pivot, with 0.2 slip, under a 40 reach. A flared tenon on the
+// screw plate's outer face, as the spring's tail (tail_a), between the countersinks and above the head, takes the pull at
+// the top; the holder's foot then pushes on the plate. A block over the head's near end carries its socket, and the cradle's
+// walls rise beside the bristles to brace_top. All pencil.
+brace = true;                  // the high tenon, its socket block and the walls beside the bristles
+brace_top = deck_top + 0.6;    // the walls' and the block's top: 1.1 under the tube's crown, 3.1 under the tips, 1.15 over the socket
+hi_neck = tail_neck;           // the spring's tail, the same size (owner, 2026-12-08)
+hi_d = tail_d;                 // out from the face
+hi_z = -3.4;                   // its middle: the socket's floor 0.55 over the head's slot, the tip's top 0.75 under the plate's
+hi_slip = tail_slip;           // as the spring's tail
+low_hook = !brace;             // the shelf, rail and hook band at the foot: gone with the high tenon (owner, 2026-12-08: skeptical it is needed); the foot bears on the plate
+brace_wall = 2.0;              // the walls beside the bristles
+bristle_x0 = x_out + (brush_head[0] - bristles[0]) / 2;   // 6.0: where the bristles start; the block stops 0.4 short
+module hi2d(d = hi_d) let (n = hi_neck / 2, t = n + d * tan(tail_a))   // (X, Z), from inside the plate to the tip, wider at the tip
+    polygon([[x_out - 1, hi_z - n], [x_out, hi_z - n], [x_out + d, hi_z - t], [x_out + d, hi_z + t], [x_out, hi_z + n], [x_out - 1, hi_z + n]]);
 
 module mask2(r, sa, sb) scale([sa, sb]) difference() { translate([-0.01, -0.01]) square(r + 0.01); translate([r, r]) circle(r, $fn = 32); }   // model.scad's
 module yz(x0, x1) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children();   // a (Y, Z) profile run along X, x0 to x1
@@ -125,15 +142,21 @@ module brush_holder() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, 
     difference() {
         union() {
             translate([xn - 1, y0 - cradle_wall_t, head_z - base_t]) cube([xf - xn + 1, w + 2 * cradle_wall_t, cradle_top - head_z + base_t]);   // the cradle, trimmed at xn below
-            xz(0, len) { band_rect2d(b_seat, x_out, 1); translate([x_out - 1, b_seat + rail_clear]) square([2, band_h - rail_clear]); }   // the hook band, the mount's length; carried past xn to its trim
+            if (low_hook) xz(0, len) { band_rect2d(b_seat, x_out, 1); translate([x_out - 1, b_seat + rail_clear]) square([2, band_h - rail_clear]); }
+            if (brace) {
+                for (e = [y0 + lip_in - brace_wall, y1 - lip_in]) translate([xn - 1, e, cradle_top - 0.01]) cube([xf - xn + 1, brace_wall, brace_top - cradle_top + 0.01]);   // walls beside the bristles
+                translate([xn - 1, y0 - cradle_wall_t, zt]) cube([bristle_x0 - 0.4 - xn + 1, w + 2 * cradle_wall_t, brace_top - zt]);   // the block over the head's near end
+            }   // the hook band, the mount's length; carried past xn to its trim
         }
         translate([xn - 1, y0, head_z]) cube([xf - xn + 2, w, head_slot[1]]);                                       // the head, open at both ends
-        translate([xn - 1, y0 + lip_in, head_z]) cube([xf - xn + 2, w - 2 * lip_in, 20]);                           // the bristles' way out, between the lips
-        xz(-1, len + 1) pass2d(b_seat, x_out, 1);                                                                   // the shelf and rail with their slip
+        translate([brace ? bristle_x0 - 0.4 : xn - 1, y0 + lip_in, head_z]) cube([xf - xn + 2, w - 2 * lip_in, 20]);   // the bristles' way out, between the lips
+        if (brace) xz(-1, len + 1) offset(delta = hi_slip) hi2d();                                                  // the high tenon's socket, open along Y
+        if (low_hook) xz(-1, len + 1) pass2d(b_seat, x_out, 1);                                                                   // the shelf and rail with their slip
         translate([xn - 5, -1, b_seat - 5]) cube([5, len + 2, 30]);                                                // its near end, one plane rail_clear off the plate
         yz(xn - 1, xf + 1) {
             for (e = [[y0 - cradle_wall_t, 1], [y1 + cradle_wall_t, -1]]) translate([e[0], cradle_top]) mask2(1.0, e[1], -1);   // the cradle's top outside edges
-            for (e = [[y0 + lip_in, -1], [y1 - lip_in, 1]]) translate([e[0], cradle_top]) mask2(0.6, e[1], -1);               // the lips' inner top edges
+            if (brace) for (e = [[y0 + lip_in - brace_wall, 1], [y1 - lip_in + brace_wall, -1]]) translate([e[0], brace_top]) mask2(1.0, e[1], -1);   // the walls' outer top edges
+            for (e = [[y0 + lip_in, -1], [y1 - lip_in, 1]]) translate([e[0], brace ? brace_top : cradle_top]) mask2(0.6, e[1], -1);   // the lips' or walls' inner top edges
         }
     }
     yz(xn, xf) for (e = [[y0, 1], [y1, -1]]) polygon([[e[0] - 0.01 * e[1], zt + 0.01], [e[0] + c * e[1], zt + 0.01], [e[0] - 0.01 * e[1], zt - c]]);   // the chamfers under the lips
@@ -147,19 +170,21 @@ screw_heads = false;   // true: only the two M3 countersunk heads, flush in thei
 head_d = 6.0;          // ISO 7046 M3 countersunk, pencil
 csk_d = head_d + 0.4;  // the countersink's mouth at the outer face, 90°, the whole slot's length, so the heads sit flush and the brush can touch the plate (owner, 2026-12-07)
 csk_h = (csk_d - screw_slot_w) / 2;   // 1.3 of the plate's 2.0
+hi_y = [screws_y[0] + csk_d / 2 + 0.3, screws_y[1] - csk_d / 2 - 0.3];   // the brush holder's high tenon, between the countersinks' mouths: 8.7 to 11.7
 
 module csk() hull() for (z = pill_z) translate([wall_t - csk_h, 0, z]) rotate([0, 90, 0]) cylinder(d1 = screw_slot_w, d2 = csk_d, h = csk_h + 0.01, $fn = 40);
 module pill(w) hull() for (z = pill_z) translate([0, 0, z]) rotate([0, 90, 0]) cylinder(d = w, h = 1, center = true, $fn = 40);
 
 inner_bottom = spring ? base_top - 0.5 : plate_bottom;   // with the spring, down into the L's foot
-outer_bottom = brush ? min(plate_bottom, b_seat - 0.5) : plate_bottom;   // with the brush, down into its shelf
+outer_bottom = brush ? min(plate_bottom, low_hook ? b_seat - 0.5 : head_z - base_t) : plate_bottom;   // with the brush, down into its shelf
 module mount() difference() {
     union() {
         translate([0, 0, outer_bottom]) cube([wall_t, len, deck_top - outer_bottom]);                     // outer plate, screw side
         translate([x_face, 0, inner_bottom]) cube([wall_t, len, deck_top - inner_bottom]);               // inner plate, chute side
         translate([x_face, 0, deck_top - wall_t]) cube([wall_t - x_face, len, wall_t]);                  // deck, top at the main edge
         if (spring) xz(0, len) { translate([s_back, base_bottom]) square([x_in - s_back, base_h]); tail2d(); }   // the L's foot, under the plate too, and its dovetail
-        if (brush) xz(0, len) { shelf2d(b_seat, x_out, 1); rail2d(b_seat, x_out, 1); }                   // and at the screw plate's, facing out
+        if (brush && low_hook) xz(0, len) { shelf2d(b_seat, x_out, 1); rail2d(b_seat, x_out, 1); }                   // and at the screw plate's, facing out
+        if (brush && brace) xz(hi_y[0], hi_y[1]) hi2d();                                                 // the brush holder's high tenon
     }
     xz(-1, len + 1) translate([x_face, deck_top]) difference() { translate([-0.01, -deck_r]) square(deck_r + 0.01); translate([deck_r, -deck_r]) circle(r = deck_r, $fn = 64); }   // the deck's round
     for (y = screws_y) translate([0, y, 0]) {
