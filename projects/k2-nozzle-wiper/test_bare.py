@@ -3,8 +3,10 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import numpy as np
 import pytest
 import trimesh
+from functools import reduce
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(shutil.which("openscad") is None, reason="no openscad on this box")
@@ -163,9 +165,14 @@ def test_the_head_rests_on_the_rail_and_clears_the_rest_of_the_mount(tmp_path, m
 
 @pytest.fixture(scope="module")
 def print_plate(tmp_path_factory):
-    out = tmp_path_factory.mktemp("bare") / "print.stl"
-    subprocess.run(["openscad", "-q", "--backend=manifold", "-o", str(out), str(HERE / "part-bare-print.scad")], check=True)
-    return trimesh.load(out)
+    d = tmp_path_factory.mktemp("bare")
+    halves = []
+    for v in ("off", "only"):   # as shop build exports it: the brims overlap their parts, so they are laid beside, not unioned
+        out = d / f"print-{v}.stl"
+        subprocess.run(["openscad", "-q", "--backend=manifold", "-D", f'breakaway_fins="{v}"', "-o", str(out),
+                        str(HERE / "part-bare-print.scad")], check=True)
+        halves.append(trimesh.load(out))
+    return trimesh.util.concatenate(halves)
 
 
 def test_the_print_poses_are_the_parts_turned_each_on_the_bed(print_plate, mount, sprung):
@@ -177,14 +184,24 @@ def test_the_print_poses_are_the_parts_turned_each_on_the_bed(print_plate, mount
     assert s.bounds[1][0] < m.bounds[0][0] - 4.9                                                          # apart on the plate
 
 
-def test_each_part_stands_in_its_own_brim_clear_of_it(print_plate):
+def test_each_part_stands_in_its_own_brim_fused_to_it(print_plate):
     bodies = print_plate.split()
     brims = sorted([b for b in bodies if b.bounds[1][2] <= 0.5], key=lambda b: b.bounds[0][0])
     parts = sorted([b for b in bodies if b.bounds[1][2] > 0.5], key=lambda b: b.bounds[0][0])
-    assert len(brims) == len(parts) == 2                                                       # each its own object: nothing fused
+    assert len(brims) == len(parts) == 2                                                       # each its own object
     for b, p in zip(brims, parts):
         assert round(b.bounds[1][2], 2) == 0.4                                                 # two layers
-        assert (b.bounds[0][:2] < p.bounds[0][:2] - 5.9).all() and (b.bounds[1][:2] > p.bounds[1][:2] + 5.9).all()   # 6 out all round
+        foot = p.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1]).bounds
+        assert (b.bounds[0][:2] < foot[0][:2] - 5.9).all() and (b.bounds[1][:2] > foot[1][:2] + 5.9).all()   # 6 out from the foot
+        for z, lap in ((0.1, 0.4), (0.3, 0.1)):   # layer 1 overlaps by twice Orca's elephant-foot 0.15 more, so both print 0.1 in
+            flat = np.eye(4)
+            flat[2, 3] = -z
+            bs, ps = (reduce(lambda a, q: a.symmetric_difference(q),   # loops nest: holes and islands by parity
+                             m.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1]).to_planar(to_2D=flat)[0].polygons_closed)
+                      for m in (b, p))
+            ring = bs.intersection(ps)
+            assert ring.area > 0 and abs(ring.buffer(-lap / 2 + 0.02).area) > 0                # the brim runs lap under the part's edge
+            assert ring.buffer(-lap / 2 - 0.02).area < 0.05 * ring.area                       # and no further
     assert brims[0].bounds[1][0] < brims[1].bounds[0][0] - 3.9                                 # the brims 4 apart
 
 

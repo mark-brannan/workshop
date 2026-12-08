@@ -16,7 +16,8 @@ resolved; this grafts that project's settings onto the model, slices it, and lea
 Then the kept 3MF is sliced again as ``shop build`` would (``shop.orcacheck``) and Orca's warnings
 printed. A part taller than ``footing.RATIO`` times its mean foot, with no full brim (Orca's outer
 brim, or a modelled one hugging its first-layer outline), is refused: exit 1, its g-code deleted,
-unless ``--tip-ok "<the user's words, date>"``. Orca runs in a throwaway directory with its own ``--datadir``, so it never touches a GUI's
+unless ``--tip-ok "<the user's words, date>"``. ASA and ABS have their part fan capped at ``FAN_CAP``
+percent, whatever the borrowed project says (best-practices.md, Part fan). Orca runs in a throwaway directory with its own ``--datadir``, so it never touches a GUI's
 config. ``--arrange auto`` arranges a model whose build items carry no placement (a 3MF straight
 from ``shop build``) and keeps the placement of one that has it (a plate's ``at X Y``).
 """
@@ -39,6 +40,26 @@ SETTINGS = "Metadata/project_settings.config"
 ITEM = re.compile(r"<item\b[^>]*>")
 CHECK = ("printer_settings_id", "print_settings_id", "filament_settings_id", "filament_type",
          "curr_bed_type", "brim_type", "brim_width", "layer_height", "nozzle_temperature =", "total filament used [g]")
+# ASA and ABS curl and split between layers in a strong draught; a small plate runs at fan_max_speed on every
+# layer, since fan_cooling_layer_time catches them all. Borrowed, pencil (best-practices.md, Part fan).
+FAN_CAP = 30
+FAN_CAPPED = ("ASA", "ABS")
+FAN_KEYS = ("fan_max_speed", "fan_min_speed", "overhang_fan_speed")
+
+
+def cap_fan(settings: dict) -> list[str]:
+    """Cap the part fan in place for each ASA or ABS filament; returns what changed, as ``key a -> b``."""
+    hot = [t in FAN_CAPPED for t in settings.get("filament_type", [])]
+    changed = []
+    for k in FAN_KEYS:
+        v = settings.get(k)
+        if not isinstance(v, list):
+            continue
+        new = [f"{min(float(x), FAN_CAP):g}" if i < len(hot) and hot[i] else x for i, x in enumerate(v)]
+        if new != v:
+            settings[k] = new
+            changed.append(f"{k} {','.join(v)} -> {','.join(new)}")
+    return changed
 
 
 def read_settings(threemf: Path) -> dict:
@@ -74,6 +95,8 @@ def slice_model(settings_3mf: Path, model: Path, outdir: Path, bed: str | None =
                 arrange: str = "auto", exe: str = "orca-slicer") -> tuple[Path, Path]:
     """Graft, slice and keep; returns the kept 3MF and the g-code. Raises RuntimeError on a failed slice."""
     settings = read_settings(settings_3mf)
+    for c in cap_fan(settings):
+        print(f"  part fan capped for {'/'.join(FAN_CAPPED)}: {c}")
     if bed:
         settings["curr_bed_type"] = bed
     arr = arrange if arrange != "auto" else ("0" if placed(model) else "1")
