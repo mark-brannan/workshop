@@ -5,7 +5,7 @@
     shop plate plates/<name>.plate     many parts' STLs packed onto one K2 Plus plate (3MF)
     shop slice <settings.3mf> <model.3mf> <outdir>   graft a saved Orca project's settings onto a model, slice, keep both
     shop views <file.scad> <view> [out.png] [-D k=v ...]   six labelled views of one model view, montaged
-    shop widget projects/<slug> [file.stl]   an inline 3D view of the pushed STL, as HTML for the chat's widget
+    shop widget projects/<slug> [name]  an inline 3D view, as HTML for the chat's widget; name picks out/<slug>_<name>_3d.html
     shop doctor                        which shop tools this box has
     shop printer                       K2 Plus status (read-only)
     shop printer stop [name]           stop every printer, or one by name (k2): emergency stop, then confirms shutdown
