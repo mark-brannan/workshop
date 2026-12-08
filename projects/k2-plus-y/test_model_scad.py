@@ -49,9 +49,13 @@ def test_3mf_names_it(built):
     assert 'name="y-coupler"' in xml
 
 
-def test_tie_notches_leave_a_bar_under_each_tube(mesh):
-    """At notches A and B the foot is cut away up to the bar, 2.8 above the bed, 2 mm under the PTFE pocket."""
+def test_tie_slits_closed_under_each_tube(mesh):
+    """At slits A and B, on the tube axis, plastic stands 0 to 2.05 (the floor) and from 3.65 up; nothing between."""
     merge_x = mesh.bounds[1][0] - 31
     for dx in (5, -40):
-        seg = trimesh.intersections.mesh_plane(mesh, [1, 0, 0], [merge_x + dx, 0, 0]).reshape(-1, 3)
-        assert seg[:, 2].min() == pytest.approx(2.8, abs=0.05)
+        x = merge_x + dx
+        y0 = 0.0                                   # the straight leg's axis
+        seg = trimesh.intersections.mesh_plane(mesh, [1, 0, 0], [x, 0, 0]).reshape(-1, 3)
+        z = seg[np.abs(seg[:, 1] - y0) < 0.5][:, 2]
+        assert np.any(np.abs(z - 2.05) < 0.05) and np.any(np.abs(z - 3.65) < 0.05)   # floor top, roof
+        assert not np.any((z > 2.15) & (z < 3.55))                                     # open between

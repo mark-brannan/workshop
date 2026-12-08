@@ -20,7 +20,7 @@ was dropped, with its marking rings, after the 2026-12-04 print (owner, 2026-12-
   apart; two M10 fittings need more, so the sockets sit 15 mm apart, as on
   [Printables 1109060](https://www.printables.com/model/1109060). The body is 98.5 mm long, against 1166317's 80 mm.
 - Body: 7.5 mm round tubes (1.6 mm round the 4.3 PTFE pocket), swelling into 14 mm bosses (2 mm round the M10),
-  on a 6 mm foot, with a 2 mm web in the crotch and two zip-tie notches (Mounting). 10.8 cm³. Walls were 3 mm and more (10 mm tubes, 16 mm bosses,
+  on a 6 mm foot, with a 2 mm web in the crotch and two zip-tie slits (Mounting). 10.8 cm³. Walls were 3 mm and more (10 mm tubes, 16 mm bosses,
   8 mm foot, 17.5 cm³) until 2026-12-08, when the owner found it "nice and heavy but ... too thick".
 
 ## Fits (all pencil)
@@ -59,8 +59,10 @@ over. They stood 16 mm tall on a 3 mm keel (about 520 mm² on the bed each) with
 
 ## Mounting
 
-Two zip ties onto two adhesive tie mounts (owner, 2026-12-08). Each tie runs under a bar in the foot, a notch 5.2 mm
-along the tube (ties up to 4.8 wide) and 2.8 mm up from the bed, then down both sides and round its mount; nothing
-goes over the top. The bar's outer corners are rounded 1.2 mm where the tie turns down. Notch A sits on the outlet
-waist, 5 mm past the merge; notch B 40 mm upstream, under both legs, turned to split the angle between them. The bar
-leaves 2 mm under the PTFE pocket. At the print stage, each notch's roof is a 5.5 mm flat span (`shop build` warns).
+Two zip ties onto two adhesive tie mounts (owner, 2026-12-08). Each tie threads through a closed slit across the foot,
+5.2 mm along the tube (ties up to 4.8 wide) and 1.6 mm tall (ties up to 1.3 thick), then round its mount. The tie
+pulls against the slit's floor, so the floor gets the plastic: 2.05 mm, with 1.2 mm left from the slit's roof to the
+PTFE pocket (owner: "tie pulls against the floor, so floor must be strongest"; 1 to 1.5 mm to the PTFE is enough).
+The slit's outer edges are rounded 0.9 mm where the tie turns. Slit A sits on the outlet waist, 5 mm past the merge;
+slit B 40 mm upstream, under both legs, turned to split the angle between them. Each slit's roof is a 5.5 mm flat
+span for the print stage. An open notch with no floor (797b1c9) held nothing: the loop enclosed no plastic.
