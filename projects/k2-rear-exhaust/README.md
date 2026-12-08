@@ -48,21 +48,24 @@ Air rises through an opening in the top and floor, the outlet's inside as far as
 
 Cutaway (2026-12-08, drawn, not chosen): the same thin shell, and under each outlet a window cut in the back (the flat face on the bed) 30 down from its upper edge, so the 23 of outlet past the back draws air. The bracket becomes a box with no floor over that window, open up into the outlet. The top's opening runs through the corner into the window. The two top screws and their pads stay; a pad keeps the top beside it, out past the outlet's wall, so it stays attached once the back is gone.
 Air into each outlet, by hand from the model's sizes: the window's 1,610 mm² plus the top's 1,140 makes about 2,750, against the outlet's 2,630 and the bracket's 1,000.
-The flat bracket is dropped; the cutaway goes on, simplified to fewer fasteners and a press fit, in ASA or ABS (owner, 2026-12-08).
-Plastic, solid volume, shell and both brackets (measured from the model): flat bracket 195, lap 207, lip 202, press 196, press with thin lip 198 cm³.
+The flat bracket is dropped; the cutaway goes on, simplified to fewer fasteners and a friction fit, in ASA or ABS (owner, 2026-12-08).
+Plastic, solid volume, shell and both brackets (measured from the model): flat bracket 195, lap 207, lip 202, friction 196, friction with thin lip 198 cm³.
 
 | Joint | How it meets the back | Fixing |
 |---|---|---|
 | Lap (`joint = "lap"`) | the window is the box's inside; a 9 x 3 flange round its sides and bottom lies on the back | four M3 self-tappers through the flange and the back into 8.6 bosses inside, 8 deep |
 | Lip (`joint = "lip"`) | the window is the box's outside plus 0.3; the walls pass through the back and 6 on, inside a 3-thick lip that stands up from the back's inner face | four M3s through the box's side walls into the lip, driven from inside the box before the shell goes on; or solvent weld |
-| Press (`joint = "press"`) | the window is the box's outside, line on line; the walls pass through the back's 2.4 and stop at its inner face | the two top screws only; acetone weld if wanted. Contact 2.4 deep round three sides |
-| Press, thin lip (`joint = "press_lip"`) | as press, the walls 3 further in, inside a 1.2 x 3 lip round the window | the two top screws; acetone weld. Contact 5.4 deep, and the lip stiffens the cut edge |
+| Friction (`joint = "friction"`) | the window is the box's outside, line on line; the walls pass through the back's 2.4 and stop at its inner face | the two top screws only; acetone weld if wanted. Contact 2.4 deep round three sides |
+| Friction, thin lip (`joint = "friction_lip"`) | as friction, the walls 3 further in, inside a 1.2 x 3 lip round the window | the two top screws; acetone weld. Contact 5.4 deep, and the lip stiffens the cut edge |
 
-The lip prints upright on the shell; the lap's bosses do too. No box's print pose is drawn yet. `outlets = "cutaway"`; in the main 3D view, lap then lip; the two press joints side by side in `out/k2-rear-exhaust_outlets_3d.html`.
-Fit: the press joints are line on line by design, a transition or slight interference in print, sanded to fit; unproven, so a gauge slice of the window and box prints first.
+The lip prints upright on the shell; the lap's bosses do too. No box's print pose is drawn yet. `outlets = "cutaway"`; in the main 3D view, lap then lip; the two friction joints side by side in `out/k2-rear-exhaust_outlets_3d.html`.
+Fit: friction, not a machined press fit. The box is drawn at the window's size, nothing over or under; sanding or an acetone weld finishes it, or a second bracket a hair over (+0.1 a side) is sanded down to a close friction fit (owner, 2026-12-08). Unproven, so a gauge slice of the window and box prints first.
+Screw bosses: a 6 round boss round each pilot, hanging 12 from the top, not a solid block; wall strength over bulk (owner, 2026-12-08). Friction, thin lip, measured from the model: 195.1 cm³ solid, shell and both brackets.
+
+![screw bosses, panel side](out/screw-bosses.png)
 
 ![outlet cutaway](out/outlet-cutaway.png)
-![press joints cut](out/outlet-joint-section.png)
+![friction joints cut](out/outlet-joint-section.png)
 
 ## Pencil
 

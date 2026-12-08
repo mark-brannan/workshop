@@ -64,7 +64,7 @@ def write_outlets_3d():
     and out/outlet-joint-section.png, each cut through the outlet's middle."""
     model = HERE / "model.scad"
     sand, teal = "#d9c08a", "#7fd1c7"
-    designs = [("press fit", "press"), ("press fit + thin lip", "press_lip")]
+    designs = [("friction fit", "friction"), ("friction fit + thin lip", "friction_lip")]
     scenes = []
     for name, j in designs:
         base = ['D=29', 'posts_on=false', 'outlets="cutaway"', f'joint="{j}"']
@@ -92,7 +92,7 @@ def write_outlets_3d():
     draw.text((16, 900), "sand: shell (its back, 2.4 thick, running down)   teal: the box   panel to the left, up is up", fill=(200, 200, 200), font=font)
     sheet.save(HERE / "out" / "outlet-joint-section.png", optimize=True)
     osc.cleanup()
-    return write_viewer(HERE / "out" / "k2-rear-exhaust_outlets_3d.html", "k2-rear-exhaust cutaway joints: press fit, press fit + thin lip", scenes=scenes)
+    return write_viewer(HERE / "out" / "k2-rear-exhaust_outlets_3d.html", "k2-rear-exhaust cutaway joints: friction fit, friction fit + thin lip", scenes=scenes)
 
 
 def write_3d():
