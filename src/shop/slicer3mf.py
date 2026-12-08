@@ -127,3 +127,47 @@ def _carry_flat(zin: zipfile.ZipFile, prior: bytes, fresh_path: Path, fresh_mode
             zout.writestr(info, data)
     fresh_path.write_bytes(out.getvalue())
     return f"geometry changed: settings carried, previous project archived as {arch.name}"
+
+
+STAMPS = (
+    re.compile(r'(<metadata name="CreationDate"[^>]*>)[^<]*'),
+    re.compile(r'(\bp:UUID=")[^"]*'),
+)
+
+
+def read_existing(path: Path) -> bytes | None:
+    """The file's bytes before a build rewrites it, whatever it is; None if absent."""
+    path = Path(path)
+    return path.read_bytes() if path.exists() else None
+
+
+def _unstamped(data: bytes) -> dict[str, bytes] | None:
+    """Each member of a 3mf with the build's creation date and random UUIDs blanked; None if not a zip."""
+    try:
+        with zipfile.ZipFile(BytesIO(data)) as z:
+            members = {n: z.read(n) for n in z.namelist()}
+    except zipfile.BadZipFile:
+        return None
+    for name, body in members.items():
+        if name.endswith(".model"):
+            text = body.decode(errors="surrogateescape")
+            for rx in STAMPS:
+                text = rx.sub(r"\1", text)
+            members[name] = text.encode(errors="surrogateescape")
+    return members
+
+
+def keep_if_unchanged(old: bytes | None, path: Path) -> bool:
+    """Put ``old`` back over a rebuilt ``path`` when the two differ only in creation date and UUIDs.
+
+    OpenSCAD stamps every 3mf with the build time and fresh random UUIDs, so a rebuild of an unchanged model
+    would otherwise show up as a modified file in git.
+    """
+    if old is None:
+        return False
+    path = Path(path)
+    a, b = _unstamped(old), _unstamped(path.read_bytes())
+    if a is None or a != b:
+        return False
+    path.write_bytes(old)
+    return True

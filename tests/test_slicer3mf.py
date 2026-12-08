@@ -84,3 +84,39 @@ def test_flat_project_changed_keeps_settings_and_takes_new_mesh(tmp_path):
     with zipfile.ZipFile(p) as z:
         assert z.read(slicer3mf.SETTINGS) == b'{"layer_height": "0.2"}'
         assert max(v[2] for v in slicer3mf._verts(z.read("3D/3dmodel.model").decode())) == 8
+
+
+def stamped(path: Path, date: str, uuid: str, h: float = 4):
+    model = MODEL.format(v=verts((0, 0, 0), (10, 0, 0), (0, 10, h)))
+    model = model.replace("<resources>", f'<metadata name="CreationDate" preserve="1">{date}</metadata><resources>')
+    model = model.replace('<object id="1"', f'<object id="1" p:UUID="{uuid}"')
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("3D/3dmodel.model", model)
+
+
+def test_rebuild_differing_only_in_stamps_keeps_the_old_bytes(tmp_path):
+    p = tmp_path / "a.3mf"
+    stamped(p, "2026-11-26T01:30:18Z", "aaaa")
+    old = slicer3mf.read_existing(p)
+    stamped(p, "2026-12-05T08:50:58Z", "bbbb")
+    assert slicer3mf.keep_if_unchanged(old, p)
+    assert p.read_bytes() == old
+
+
+def test_rebuild_with_changed_geometry_is_kept_new(tmp_path):
+    p = tmp_path / "a.3mf"
+    stamped(p, "2026-11-26T01:30:18Z", "aaaa", h=4)
+    old = slicer3mf.read_existing(p)
+    stamped(p, "2026-12-05T08:50:58Z", "bbbb", h=5)
+    new = p.read_bytes()
+    assert not slicer3mf.keep_if_unchanged(old, p)
+    assert p.read_bytes() == new
+
+
+def test_no_old_file_or_not_a_zip_is_kept_new(tmp_path):
+    p = tmp_path / "a.3mf"
+    stamped(p, "2026-12-05T08:50:58Z", "bbbb")
+    new = p.read_bytes()
+    assert not slicer3mf.keep_if_unchanged(None, p)
+    assert not slicer3mf.keep_if_unchanged(b"not a zip", p)
+    assert p.read_bytes() == new

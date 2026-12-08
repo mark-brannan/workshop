@@ -272,6 +272,7 @@ def build_scad(scad_path: Path | str, outdir: Path | str, name: str, two_d: bool
     if threemf:
         tmf = outdir / f"{name}.3mf"
         prior = slicer3mf.read_prior(tmf)
+        before = slicer3mf.read_existing(tmf)
         if apart is None:
             osc.run(scad_path, tmf, *three_d)
         paths["3mf"] = tmf
@@ -293,6 +294,7 @@ def build_scad(scad_path: Path | str, outdir: Path | str, name: str, two_d: bool
             name_object(tmf, declared[0] if declared else base)
             if prior is not None:
                 paths["3mf_note"] = slicer3mf.carry(prior, tmf)
+        slicer3mf.keep_if_unchanged(before, tmf)
     paths["times"]["export"] = time.perf_counter() - t0
 
     if render:
