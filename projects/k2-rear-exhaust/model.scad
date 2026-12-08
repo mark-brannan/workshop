@@ -8,7 +8,7 @@
 
 // "plate" (the default build) is the two printed parts as they print, one object each; the printer's own panel and
 // outlets are stand-ins for the pictures and the 3D view only, never in a 3MF.
-part = "plate"; // [plate, mounted, assembly, shell, door, fit, section, shell_mounted, door_mounted, panel, outlet_left, outlet_right, bracket_left, bracket_right, brackets_mounted, brackets, zoom_shell, zoom_bracket, joint_cut]
+part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, outlet_left, outlet_right, bracket_left, bracket_right, brackets_mounted, brackets, zoom_shell, zoom_bracket, joint_cut]
 door_pull = 0;     // mm the door is drawn out through the flat face
 panel = true;      // the stand-in back panel and outlet sleeves
 outlets = "inside"; // [inside, proud, bracket, cutaway] bracket: the outline raised flat over each port, a slot in that top, and a flat bracket screwed on it carrying the outlet; inside: sleeves within the depth, out through notches; proud: a hood on the face over each port, its outlet standing out as 1503481's ducts do;
@@ -69,6 +69,14 @@ in_lip = [3, 6];   // the inside lip: thick, in from the back's inner face
 lip_gap = 0.3;     // between the box's walls and the lip
 thin_lip = [1.2, 3]; // friction_lip: the lip, thick and in from the back's inner face
 joint_y = [5, 7];  // the joint's screws, each side: up from the box's inside bottom, down from the back's upper edge
+over = 0;          // the box's outside past the window, each side and the bottom: 0 is line on line; +0.1 is the bracket
+                   // printed a hair over and sanded down to a close friction fit (owner, 2026-12-08)
+
+/* [Gauge, mm: the friction joint only] */
+gauge_m = 10;      // the back kept round the window's lip
+gauge_out = 6;     // the gauge box runs this far out past the back
+strap = [3, 4];    // a bar across the gauge box's open top, its outer end: stands in for the outlet that ties the walls
+tab = [10, 6, 1.2]; // the +0.1 box's mark, flat on the bed beside one wall: across, out, thick
 
 /* [Magnets, mm: pencil] */
 mag_d = 8.2;
@@ -199,14 +207,14 @@ module lip_ring(s) difference() {
     translate([ox(s) - o, b, z_in]) cube([outlet[0] + 2 * o, yt - e - b, lipd[1] + e]);
     translate([ox(s) - gap, b + lipd[0], z_in - 1]) cube([outlet[0] + 2 * gap, yt, lipd[1] + 2]);
 }
-module bracket(s) color(TEAL) {
+module bracket(s, ov = over) color(TEAL) {
     y0 = pill_d/2; g = outlet[2];
     difference() {
         union() {
             translate([ox(s), y0, oz]) cube([outlet[0], outlet_top - y0, outlet[1]]);
-            if (cut) translate([ox(s), ybi - g, D - (lap_j ? 0 : W)]) cube([outlet[0], yt - ybi + g + e, zf - D + (lap_j ? 0 : W)]);
+            if (cut) translate([ox(s) - ov, ybi - g - ov, D - (lap_j ? 0 : W)]) cube([outlet[0] + 2 * ov, yt - ybi + g + ov + e, zf - D + (lap_j ? 0 : W)]);
             if (cut && lap_j) translate([ox(s) - lap[0], ybi - g - lap[0], D]) cube([outlet[0] + 2 * lap[0], yt - ybi + g + lap[0], lap[1]]);
-            if (cut && !lap_j) translate([ox(s), ybi - g, z_in]) cube([outlet[0], yt - W - gap - ybi + g, lipd[1] + e]);
+            if (cut && !lap_j) translate([ox(s) - ov, ybi - g - ov, z_in]) cube([outlet[0] + 2 * ov, yt - W - gap - ybi + g + ov, lipd[1] + e]);
         }
         translate([ox(s) + g, y0 + plate_t, oz + g]) cube([outlet[0] - 2 * g, outlet_top, outlet[1] - 2 * g]);
         opening(s, y0 - 1, plate_t + 2, cut ? D + 1 : D - slot_z);
@@ -293,6 +301,40 @@ module section() {
     }
 }
 
+// The gauge: the left outlet's joint only (the right's is the same, moved), cut out of the parts that print.
+//   window: the back round the window, with its lip and the top wall's stub, as the shell prints: back on the bed, lip up.
+//   box: the box's three walls through the back and the lip, and gauge_out past it, outer end on the bed, the inserting
+//   end up and crisp; a strap across its open top at that end stands in for the outlet that ties the walls.
+module gauge_window() let(s = -1, o = lipd[0] + gauge_m, b = ybi - outlet[2] - o)
+    translate([0, 0, D]) rotate([180, 0, 0]) intersection() {
+        shell();
+        difference() {
+            translate([ox(s) - o, b, z_in]) cube([outlet[0] + 2 * o, yt - b, D - z_in + 1]);
+            translate([ox(s), yt - W - e, z_in - 2]) cube([outlet[0], W + 1, D]);   // the top wall's stub over the window
+        }
+    }
+module gauge_box(ov) let(s = -1, z1 = D + gauge_out)
+    rotate([0, 180, 0]) translate([0, 0, -z1]) {
+        intersection() {
+            bracket(s, ov);
+            union() {                                    // the walls, and above the back's edge only the strap's height
+                translate([ox(s) - 1, ybi - outlet[2] - 1, z_in - 1]) cube([outlet[0] + 2, yt - e - ybi + outlet[2] + 1, z1 - z_in + 1]);
+                translate([ox(s) - 1, yt - 1, z1 - strap[1]]) cube([outlet[0] + 2, strap[0] + 1, strap[1]]);
+            }
+        }
+        translate([ox(s) - ov, yt, z1 - strap[1]]) cube([outlet[0] + 2 * ov, strap[0] + e, strap[1]]);
+        if (ov > 0) translate([ox(s) - ov - tab[0] + e, ybi, z1 - tab[2]]) cube([tab[0], tab[1], tab[2]]);
+    }
+// the plate, front to back then left to right: window; box at size, box +0.1
+module gauge() {
+    translate([105, 50.6 - 45, 0]) gauge_window();
+    for (k = [0, 1]) let(ov = k ? 0.1 : 0) translate([-40 + 80 * k - 105, 6 - (ybi - outlet[2] - ov), 0]) gauge_box(ov);
+}
+// A cutaway bracket as it prints: the outlet's front face on the bed, every wall upright; the outlet's back wall is the
+// one roof, to weigh at the print stage.
+module bracket_print(s) rotate([0, 180, 0]) translate([-s * port_x, 0, -zf]) bracket(s);
+
+if (part == "gauge") gauge();
 if (part == "plate") { translate([0, 0, D]) rotate([180, 0, 0]) shell(); translate([-cx, D/2 + 70, y_door - door_gap]) rotate([-90, 0, 0]) door(); }   // door beside the shell, clear of it
 if (part == "mounted") rotate([90, 0, 0]) { shell(); door(); }
 if (part == "assembly") rotate([90, 0, 0]) { shell(); door(); if (panel) standins(); }
@@ -304,7 +346,8 @@ if (part == "outlet_right") rotate([90, 0, 0]) outlet_standin(1);
 if (part == "bracket_left") rotate([90, 0, 0]) bracket(-1);
 if (part == "bracket_right") rotate([90, 0, 0]) bracket(1);
 if (part == "brackets_mounted") rotate([90, 0, 0]) { shell(); door(); bracket(-1); bracket(1); }
-if (part == "brackets") for (s = [-1, 1]) translate([s * 40, 0, 0]) rotate([90, 0, 0]) translate([-s * port_x, -pill_d/2, -oz - outlet[1]/2]) bracket(s);  // as they print: plate on the bed, outlet up
+if (part == "brackets" && cut) for (s = [-1, 1]) translate([s * 40, 0, 0]) bracket_print(s);
+if (part == "brackets" && !cut) for (s = [-1, 1]) translate([s * 40, 0, 0]) rotate([90, 0, 0]) translate([-s * port_x, -pill_d/2, -oz - outlet[1]/2]) bracket(s);  // as they print: plate on the bed, outlet up
 if (part == "fit") { shell(); door(); }
 if (part == "shell") translate([0, 0, D]) rotate([180, 0, 0]) shell();                // flat face on the bed, a turn about x
 if (part == "door") translate([-cx, D/2, y_door - door_gap]) rotate([-90, 0, 0]) door();  // waste side on the bed, lip up
