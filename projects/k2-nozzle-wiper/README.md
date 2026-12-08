@@ -117,7 +117,7 @@ No gauge of this joint exists yet; the rail gauge proves only the brush side now
 |---|---|---|
 | Mount | on its Y 0 end, 20 tall | every profile (tail, rail, shelf, deck) is flat in each layer, and the joints' necks don't cross layers |
 | S | on its back, X -7.5 | flat, as the owner asked; the clamp face is the bed face |
-| Brush holder | not printed: the 2026-12-06 tilted cartridge is used | its cradle, rail groove, shelf and band are the same numbers (`rail_*`, `seat_h`, `reach` 9.8, `ru` 5.9, `head_slot`, lips): the head rests on the rail's top either way, so the tips stand where this mount's rail puts them, 5.0 over the crown. Its base plate hangs 8 out past the shelf, as on the old mount (agent's reading of the parameters, not a mesh test) |
+| Brush holder | not printed: the 2026-12-06 tilted cartridge is used | its cradle, rail groove, shelf and band are the same numbers (`rail_*`, `seat_h`, `reach` 9.8, `ru` 5.9, `head_slot`, lips): the head rests on the rail's top either way, so the tips stand where this mount's rail puts them, 2.0 over the crown (5.0 until 2026-12-08). Its base plate hangs 8 out past the shelf, as on the old mount (agent's reading of the parameters, not a mesh test) |
 
 | Overhang | Rung | Held by |
 |---|---|---|
@@ -132,17 +132,17 @@ The S's socket mouth is on the bed: elephant's foot narrows the neck's 0.2 slip,
 ![section at Y 10 and through a cradle wall](out/bare-brush-holder.png)
 
 The brush head's end touches the screw plate's outer face (X 2.0), over the M3 heads flush in their countersinks; the bristle
-tips stand 5.0 over the tube's crown (Z 6.7). The holder is `model.scad`'s cradle (the same slot, lips and chamfers) on the brush
+tips stand 2.0 over the tube's crown (Z 3.7; 5.0 rubbed the hotend body, 2026-12-08). The holder is `model.scad`'s cradle (the same slot, lips and chamfers) on the brush
 cartridge's 45° rail: the same profile, size and slip, turned to face out from the screw plate's foot, so the rail gauge proves
 it. It slides on along Y, no end stop, as the S does. The head rests on the rail's top, then on a 2.0 floor past the
-shelf. The screw plate now runs down to its shelf, foot at Z -18.8 (the S's side is at -21.56). 3.0 cm3.
+shelf. The screw plate now runs down to its shelf, foot at Z -21.8 (the S's side is at -21.56). 3.0 cm3.
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
 | Brush head in the holder | friction at the head's top long edges, as `model.scad`'s cradle | slot 10.7 x 7.5, pencil | loose: a shim. Tight: shave the chamfers |
 | Holder on the screw plate's rail | slip; its lip under the lean takes the wipe's pull off the plate | 0.2 every face, the brush rail's, pencil | tight: sand the lean. Loose: it rocks; friction and the nozzle's push hold it |
-| Bristle tips | 5.0 over the crown with the 7.0 head | head 7.0 to 7.4 + bristles 14 (owner, both ~) | a 7.4 head: 5.4, inside "give or take a few" |
-| Room under the screw plate | the shelf's foot at Z -18.8, 9.8 out from the plate | pencil: `model.scad`'s foot at -18.5 was confirmed | a millimetre: nothing to the fit; if the chute's outside meets it, a reprint with the shelf shallower |
+| Bristle tips | 2.0 over the crown with the 7.0 head | head 7.0 to 7.4 + bristles 14 (owner, both ~) | a 7.4 head: 2.4. Still on the hotend body: trim the bristles |
+| Room under the screw plate | the shelf's foot at Z -21.8, 9.8 out from the plate | pencil: `model.scad`'s foot at -18.5 was confirmed | a millimetre: nothing to the fit; if the chute's outside meets it, a reprint with the shelf shallower |
 
 Flagged, the slot over the lip: it could land in a transition fit. The comb proved 4.0 on a slot 3 thick; the part's is
 20 long and 7.8 deep, over a wall that may bulge at its inserts. Snug: file the front jaw's slot face. Stuck: 4.5 and a reprint.
@@ -549,3 +549,26 @@ The owner filmed both replays.
   with the circles moved onto the bristles.
 - The camera's WebRTC stream (port 8000) stalls at DTLS even after a `webrtc_local` restart; stills run 0.5 fps. Video is
   the owner's phone for now.
+
+### Brush lowered, wipe reordered (2026-12-08)
+
+![the owner's photos after the replay: bristle tips up at the hotend body and fan duct](photos/2026-12-08-brush-too-high-front.jpg)
+
+- The owner's video of one replay and two photos: the bristle tips reach the hotend body and the fan duct beside it,
+  well above the nozzle tip. The circles ran between the tube and the bristles, mostly on neither.
+- Brush: `tips_over_tube` 5.0 to 2.0 (`part-bare.scad`), the owner's floor ("at LEAST 2mm higher", 2026-12-01). The rail,
+  shelf and holder drop 3.0; the tilted cartridge rides it unchanged. Reprint the mount only, from
+  `out/k2-nozzle-wiper_bare-print.3mf` (the S on that plate is unchanged). The shelf's foot is now Z -21.8.
+- Routine: `../k2-plus-mods/wipe_tube_brush.cfg`, macro `WIPE_TUBE_BRUSH [SPEED=mm/s]`, 10 mm/s by default. Three swings
+  X138 to 158 across the tube on Y374, 378, 376, then along the bristles, two circles of radius 3 centred X174 and X188 on
+  Y376.8, a last pass, and off the far end to Y345. Brush and tube positions are the model's, pencil.
+
+![the routine's path, top view](out/wipe_tube_brush_path.png)
+
+| If it is off | What a millimetre does |
+|---|---|
+| Brush X | the circles slide along a 32 strip with 4 to spare at each end: nothing |
+| Brush Y | the strip is 8 wide, the circles 6: 1 off keeps the nozzle on the bristles |
+| Bristle height | 2.0 over the crown, still on the hotend body: trim the bristles; under the nozzle tip: a shim under the head |
+
+Next test (owner's rule): reprint the mount, fit it, install the cfg, run `WIPE_TUBE_BRUSH` cold and watched.

@@ -41,6 +41,7 @@ Full-size originals of two of these views are the `2026-12-01-nozzle-at-158.5-37
 | `stock-scraper-crown-datum-2026-12-06.jpg` | the same, datum and crown placed |
 | `2026-12-01-nozzle-at-158.5-374-front.jpg`, `-top.jpg` | nozzle at printer (158.5, 374) |
 | `2026-12-01-testfit-01` to `-11` | the test fit of the part, brush and lip on the chute |
+| `2026-12-08-brush-too-high-front.jpg`, `-above.jpg` | after the stock-wipe replay: bristles up at the hotend body |
 
 Not here: the two 2026-12-04 photos of the owner's printed spring-and-dovetail parts are print results, not references;
 they live in a session transcript (spring-dovetail-supports-brim) only.

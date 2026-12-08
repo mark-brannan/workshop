@@ -76,7 +76,7 @@ BASE_TOP = 1.7 - 2.0 - 6.7 / 2 - 2 * (1.8 + 2.5)    # -12.25: the S's base and t
 def test_the_mount_is_one_closed_body_with_its_tail_2_past_the_foot(mount):
     assert mount.is_watertight and len(mount.split()) == 1
     (x0, _, z0), _ = mount.bounds
-    assert (round(x0, 2), round(z0, 2)) == (-9.5, round(BASE_TOP - 9.31, 2))   # the tail's tip; the foot's bottom
+    assert (round(x0, 2), round(z0, 2)) == (-9.5, -21.8)   # the tail's tip; the brush shelf's foot, now 0.24 under the S's (tips 2.0 over the crown)
 
 
 def _z_span(mesh, x):
@@ -126,10 +126,10 @@ def test_the_brush_holder_is_one_closed_body_off_the_screw_plate(holder):
     assert 2000 < holder.volume < 3500
 
 
-def test_the_brush_head_touches_the_screw_plate_with_its_tips_5_over_the_crown(brush):
+def test_the_brush_head_touches_the_screw_plate_with_its_tips_2_over_the_crown(brush):
     (x0, _, _), (_, _, z1) = brush.bounds
     assert round(x0, 2) == 2.0                            # the plate's outer face; the M3 heads flush in their countersinks
-    assert round(z1 - 1.7, 2) == 5.0                      # over the tube's crown at the Spec
+    assert round(z1 - 1.7, 2) == 2.0                      # over the tube's crown at the Spec: clear of the hotend body
 
 
 @pytest.mark.parametrize("move, engaged", [
