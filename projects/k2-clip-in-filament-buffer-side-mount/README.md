@@ -13,12 +13,10 @@ holes against the mesh.
 ## Holes behind the buffer (`part-under.scad`, drawn 2026-12-08, not printed)
 
 For the rear feed ([`../k2-plus-rear-feed/`](../k2-plus-rear-feed/README.md)): the buffer hangs upright left of the exhaust
-shell, its outlet pointing nearly straight up at the Y. The side tab is dropped. Two columns of three countersunk holes,
-30 apart, sit behind the buffer, each 13.6 in from an outer edge, one the other turned 180°, so the mount goes on either
-way up (owner, 2026-12-08: "holes on both sides, either orientation"). The mount goes on the printer's two
-bracket screws through holes 1 and 2 (buffer centred on the screws, 42 past either one) or 2 and 3 (buffer 30 lower,
-72 past one). Screw the plate on first, then clip the buffer in over the heads. The outer edge lands 23.4 from the
-printer's side, just inside the back panel's edge.
+shell, its outlet pointing nearly straight up at the Y. The side tab is dropped. Eight countersunk holes sit behind the
+buffer in a 30 grid, two columns of four (owner, 2026-12-08: "holes all the way around (8 total)", even spacing). Any two
+neighbours fit the printer's two bracket screws, 30 apart: three heights upright, either way up, or the buffer level.
+Screw the plate on first, then clip the buffer in over the heads.
 
 - The plate is 4 thick here, not 2.5, so a 90° countersink 9 across leaves 1.5 of land under an M4 flat head. The clips
   keep their reach, measured from the plate top. Plastic grows by about 1.5 × the plate's area.

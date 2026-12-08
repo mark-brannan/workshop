@@ -19,10 +19,10 @@ tab_y = [45, 75];     // tab arc centres, and the screw holes' Y
 hole_x = 10;
 hole_d = 4.3;         // the owner's, measured off the mesh
 /* [Holes behind the buffer (owner, 2026-12-08): pencil] */
-mount_holes = "tab";  // [tab, under] under: no side tab; two columns of three countersunk holes 30 apart behind the buffer, so the
-                      // mount hangs on the printer's two screws in two positions, the buffer to the screws' right
-under_x = 33.5;       // 13.6 in from the plate's outer edge: on the screws at x 37, that edge lands 23.4 from the printer's side
-under_y = [45, 75, 105]; // 1 and 2: centred on the screws (the stock tab's Y); 2 and 3: the buffer 30 lower
+mount_holes = "tab";  // [tab, under] under: no side tab; eight countersunk holes behind the buffer in a 30 grid, two
+                      // columns of four: any two neighbours fit the printer's two screws, upright or level
+under_x = [25.43, 55.43]; // 30 apart, centred on the buffer
+under_y = [17.5, 47.5, 77.5, 107.5]; // 30 apart; 2.5 off centre so each countersink clears the end walls and clips
 plate_t_under = 4.0;  // a 90° countersink for an M4 flat head (8.4 across, 2.5 deep) leaves 1.5 of land
 sink_d = 9.0;         // countersink across at the plate top: the head sits flush or just under
 bed_chamfer = 2.0;    // on the outer bottom edge at +X: the strip the print pose stands on, 2.8 wide
@@ -81,9 +81,7 @@ module outline() offset(r = -2) offset(r = 2) offset(r = plate_corner) offset(de
 module plate() difference() {
     linear_extrude(pt) outline();
     if (mount_holes == "tab") for (y = tab_y) translate([hole_x, y, -e]) cylinder(d = hole_d, h = pt + 2 * e);
-    // the same column again, turned 180° about the plate's centre, so the mount goes on either way up
-    else for (turn = [0, 180]) translate([plate_x0 + plate_w / 2, plate_l / 2, 0]) rotate([0, 0, turn])
-        for (y = under_y) translate([under_x - plate_x0 - plate_w / 2, y - plate_l / 2, 0]) {
+    else for (x = under_x, y = under_y) translate([x, y, 0]) {
         translate([0, 0, -e]) cylinder(d = hole_d, h = pt + 2 * e);
         translate([0, 0, pt - (sink_d - hole_d) / 2]) cylinder(d1 = hole_d, d2 = sink_d, h = (sink_d - hole_d) / 2 + e);
         translate([0, 0, pt]) cylinder(d = sink_d, h = 1);

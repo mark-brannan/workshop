@@ -123,7 +123,7 @@ def test_holes_behind_the_buffer_have_no_tab_and_three_countersunk_holes(under):
     assert under.bounds[0][0] == pytest.approx(19.93, abs=0.1)        # no side tab
     assert under.extents[2] == pytest.approx(4.0 + 28.33, abs=0.05)   # plate 4: the clips keep their reach off its top
     low, high = section(under, 0.5), section(under, 3.9)
-    for x, y in [(33.5, y) for y in (45, 75, 105)] + [(19.93 + 60.93 - 33.5, 120 - y) for y in (45, 75, 105)]:
+    for x, y in [(x, y) for x in (25.43, 55.43) for y in (17.5, 47.5, 77.5, 107.5)]:
         assert not low.contains(Point(x, y))                    # the 4.3 bore
         assert low.contains(Point(x + 3.0, y))               # land round the bore at the panel side
         assert not high.contains(Point(x + 3.0, y))          # opened to the countersink near the top
