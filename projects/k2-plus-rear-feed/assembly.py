@@ -33,7 +33,7 @@ HOLES_X, HOLES_Z = 37.0, (384.0, 414.0)   # spool bracket screws (two of the pan
 STOCK_BUF = (182.0, 302.0, 455.0)         # where the buffer ships, lying flat: x0, x1, centre z
 
 BUF = (35.0, 25.0, 114.0)                 # buffer stand-in: across, off the panel, long
-GAP = 25.4                                # Y outlet fitting to the union: "an inch or so"
+GAP = 10.0                                # Y outlet fitting to the union: shortened from an inch for a wider bend (README)
 PTFE_D = 4.0
 FIT_HEX, FIT_L = 12.0, 8.0                # PC4-M10 fitting outside its thread
 
@@ -65,6 +65,26 @@ def bezier(p0, t0, p1, t1, k0, k1, n=40):
     c0, c1 = p0 + t0 * k0, p1 - t1 * k1
     s = np.linspace(0, 1, n)[:, None]
     return (1 - s) ** 3 * p0 + 3 * (1 - s) ** 2 * s * c0 + 3 * (1 - s) * s ** 2 * c1 + s ** 3 * p1
+
+
+def min_radius(pts):
+    """Smallest bend radius along a polyline, from each three points' circumscribed circle."""
+    r = np.inf
+    for a, b, c in zip(pts[:-2], pts[1:-1], pts[2:]):
+        ab, bc, ca = np.linalg.norm(b - a), np.linalg.norm(c - b), np.linalg.norm(a - c)
+        area2 = np.linalg.norm(np.cross(b - a, c - a))
+        if area2 > 1e-9:
+            r = min(r, ab * bc * ca / (2 * area2))
+    return r
+
+
+def smooth(p0, t0, p1, t1):
+    """The cubic from p0 to p1 with the given end directions whose tightest bend is widest."""
+    L = np.linalg.norm(np.asarray(p1) - p0)
+    best = max(((min_radius(bezier(p0, t0, p1, t1, a * L, c * L, 80)), a, c)
+                for a in np.linspace(0.1, 1.2, 23) for c in np.linspace(0.1, 1.2, 23)))
+    print(f"   buffer to Y: tightest bend radius {best[0]:.0f} mm over a {L:.0f} mm chord")
+    return bezier(p0, t0, p1, t1, best[1] * L, best[2] * L, 60)
 
 
 def scad_mesh(scad, *defines):
@@ -129,14 +149,15 @@ def build():
     b.append(Body("PC4-M10 fittings (bought)", trimesh.util.concatenate(fits), "#3b6fb6", ghost=False))
 
     # The mount on the spool bracket's screws: tab holes (mesh 10, 45 and 10, 75) on the screws, plate on the
-    # panel, buffer upright, clips out toward the viewer.
+    # panel, clips out toward the viewer, turned 180 about the panel's normal so the buffer sits outboard of the
+    # screws, toward the printer's side.
     mount = scad_mesh(ROOT / "projects/k2-clip-in-filament-buffer-side-mount/model.scad", 'part="use"')
-    mcols = (X, Z, -Y)
-    tm = np.array([HOLES_X, 0, HOLES_Z[0]]) - np.column_stack(mcols) @ np.array([10.0, 45.0, 0])
+    mcols = (-X, -Z, -Y)
+    tm = np.array([HOLES_X, 0, HOLES_Z[1]]) - np.column_stack(mcols) @ np.array([10.0, 45.0, 0])
     mb, Tm = place(mount, mcols, tm)
     b.append(Body("buffer side mount (printed, k2-clip-in-filament-buffer-side-mount)", mb, "#7fd1c7", ghost=False))
-    bx = tm[0] + 22.93
-    bz = tm[2] + 3.0
+    bx = tm[0] - 57.93
+    bz = tm[2] - 117.0
     by = -2.5
     b.append(Body("CFS filament buffer (Creality's; stand-in box)", box(bx, bx + BUF[0], by - BUF[1], by, bz, bz + BUF[2]), "#9aa0a6", ghost=False))
     top = np.array([bx + BUF[0] / 2, by - BUF[1] / 2, bz + BUF[2]])
@@ -148,9 +169,9 @@ def build():
     c_end = curved_mouth + curved_dir * FIT_L
     s_end = straight_mouth + straight_dir * FIT_L
     runs = {
-        "PTFE: Y to the union, an inch": [out_mouth + X * FIT_L, np.array([ux0, TUBE_Y, sz])],
+        "PTFE: Y to the union, 10 mm": [out_mouth + X * FIT_L, np.array([ux0, TUBE_Y, sz])],
         "PTFE: the union into the slot (printer's)": [np.array([ux1, TUBE_Y, sz]), np.array([sx - sl / 2 + 6, TUBE_Y, sz])],
-        "PTFE: buffer up to the Y's curved leg": bezier(top + 9 * Z, Z, c_end, -curved_dir, 50, 60),
+        "PTFE: buffer up to the Y's curved leg": smooth(top + 9 * Z, Z, c_end, -curved_dir),
         "PTFE: from the CFS into the buffer (cut short)": bezier(bot - 9 * Z, -Z, bot + np.array([60, -30, -150]), np.array([0.5, -0.2, -0.8]), 50, 40),
         "PTFE: from the spool on the wall (cut short)": bezier(s_end, -X, s_end + np.array([-90, -40, 40]), np.array([-0.8, -0.3, 0.3]), 40, 30),
     }

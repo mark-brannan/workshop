@@ -2,8 +2,13 @@
 
 Purpose: see the back of the K2 Plus with the CFS buffer upright in
 [the side mount](../k2-clip-in-filament-buffer-side-mount/README.md) on the spool bracket's two screws, and
-[the Y](../k2-plus-y/README.md) about an inch before the push-fit union on the tube into the chamber. Nothing here
+[the Y](../k2-plus-y/README.md) 10 mm before the push-fit union on the tube into the chamber. Nothing here
 prints; `assembly.py` draws it.
+
+- The mount is turned 180° on the panel (owner, 2026-12-08), so the buffer sits outboard of the screws: the mount stands
+  14 past the printer's side and the buffer 11, seen from behind.
+- The tube from the buffer to the Y's curved leg is one bend, its tightest radius 55 (computed). An inch of tube
+  between the Y and the union gave 41; 15 gave 50.
 
 ![rear feed](out/rear-feed.png)
 
@@ -26,6 +31,6 @@ Seen from behind: x from the printer's outer side on the left (its right side se
 - The buffer's ports: one at each end, CFS in at the bottom, out at the top. Creality's buffer has four inputs at one
   end and one output at the other; which end is down depends on how it clips in.
 - The Y lies along the panel's top edge, flat face to the panel, outlet toward the union, curved leg down to the
-  buffer; its inlets end about 30 from the printer's side.
+  buffer; its inlet fittings end about 33 from the printer's side.
 - The tubes from the CFS and from the spool on its wall beam are drawn cut short; their real runs are unknown here.
 - PC4-M10 fittings drawn as 12 hex × 8.
