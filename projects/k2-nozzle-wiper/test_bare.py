@@ -123,7 +123,7 @@ def test_the_brush_holder_is_one_closed_body_off_the_screw_plate(holder):
     (x0, y0, _), (x1, y1, _) = holder.bounds
     assert (round(x0, 2), round(x1, 2)) == (2.2, 42.4)   # 0.2 off the plate's outer face; the head's 40 and 0.4 end play
     assert (round(y0, 2), round(y1, 2)) == (0.0, 20.0)   # the hook band, the mount's length
-    assert 2000 < holder.volume < 3500
+    assert 3500 < holder.volume < 5000   # 3.0 cm3 before the high tenon's block and the walls beside the bristles (2026-12-08)
 
 
 def test_the_brush_head_touches_the_screw_plate_with_its_tips_2_over_the_crown(brush):

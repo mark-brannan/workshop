@@ -137,6 +137,12 @@ cartridge's 45° rail: the same profile, size and slip, turned to face out from 
 it. It slides on along Y, no end stop, as the S does. The head rests on the rail's top, then on a 2.0 floor past the
 shelf. The screw plate now runs down to its shelf, foot at Z -21.8 (the S's side is at -21.56). 3.0 cm3.
 
+The high grip (owner, 2026-12-08: installed, the brush "still sagging a little low"; "a dovetail similar to the spring, but then put that dove tail a higher point", the cradle "up alongside the bristles a little further to hold them in and brace itself"). Agent's reading of the sag, not measured: the low hook was the holder's only grip, about 5 from the edge it tips over, with 0.2 slip, under a 40 reach. Now a flared tenon on the screw plate's outer face (the spring tail's 30° flanks, neck 2.0, 1.8 out, middle Z -3.6), between the countersinks (Y 8.7 to 11.7) and above the head, sits in a socket the holder's full width, 0.2 slip; a block over the head's near end carries the socket and holds the head down; the walls rise 2.0 thick beside the bristles to Z -0.5, 2.2 under the tube's crown and 4.2 under the tips. The holder still slides on along Y. 4.3 cm3 (was 3.0). All pencil; not printed.
+
+| Pair | Fit | Number | If it is off |
+|---|---|---|---|
+| High tenon in its socket | slip, the pull at the top; the foot then pushes on the plate | 0.2 flanks and tip, pencil | tight: sand the tenon's flanks. Loose: some sag left, a reprint at 0.1 |
+
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
 | Brush head in the holder | friction at the head's top long edges, as `model.scad`'s cradle | slot 10.7 x 7.5, pencil | loose: a shim. Tight: shave the chamfers |
