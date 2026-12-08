@@ -55,7 +55,34 @@ def main():
         Image.open(sect).convert("RGB").save(HERE / "out" / "foot-section.png", optimize=True)
     osc.cleanup()
     html = write_3d()
-    print(f"   {HERE / 'out' / 'assembly.png'}\n   {HERE / 'out' / 'foot-section.png'}\n   {html}")
+    outlets = write_outlets_3d()
+    print(f"   {HERE / 'out' / 'assembly.png'}\n   {HERE / 'out' / 'foot-section.png'}\n   {html}\n   {outlets}")
+
+
+def write_outlets_3d():
+    """The three outlet designs side by side, right outlet only: assembled in front, pulled apart behind."""
+    model = HERE / "model.scad"
+    sand, teal = "#d9c08a", "#7fd1c7"
+    designs = [("bracket", ['outlets="bracket"']),
+               ("lap", ['outlets="cutaway"', 'joint="lap"']),
+               ("lip", ['outlets="cutaway"', 'joint="lip"'])]
+    bodies, views = [], {}
+    for k, (name, d) in enumerate(designs):
+        base = ['D=29', 'posts_on=false', *d]
+        x = 160 * k
+        for row, (ex, z) in enumerate(((0, 0), (70, -200))):
+            tag = "assembled" if row == 0 else "apart"
+            for b in (scad_body(f"{name}, {tag}: shell", model, base + ['part="zoom_shell"'], sand, ghost=False),
+                      scad_body(f"{name}, {tag}: bracket", model, base + ['part="zoom_bracket"', f"explode={ex}"], teal, ghost=False)):
+                b.mesh.apply_translation((x, 0, z))
+                bodies.append(b)
+        views[f"{name}, behind"] = ((x, -28, 0), (x + 90, -260, 60))
+        views[f"{name} apart, behind"] = ((x, -28, -200), (x + 90, -260, -150))
+        views[f"{name} apart, panel side"] = ((x, -28, -200), (x + 70, 230, -240))
+    views["all three, behind"] = ((160, -28, -90), (160, -680, 40))
+    return write_viewer(HERE / "out" / "k2-rear-exhaust_outlets_3d.html", "k2-rear-exhaust outlets: bracket, lap, lip", bodies,
+                        note="right outlet only, left to right: today's bracket, cutaway lap, cutaway lip; top row assembled, bottom row pulled apart",
+                        views=views)
 
 
 def write_3d():
