@@ -44,6 +44,9 @@ Tell them apart by the V-rings round the outlet: one is printed bore, two is PTF
 - Hex clearance: the inlet mouths sit 19.8 mm apart, centre to centre, and lean apart, so the hexes clear up to
   about 17 mm across flats. A fitting thread longer than 8 mm bottoms on the PTFE step and stands its hex proud:
   harmless.
+- Tube depth, owner, 2026-12-08: deep variant, "I can get the tube in approximately 30mm (that's from the outermost
+  lip of the part, not the start of the narrow bore)", one socket, not said which; model: outlet 30, straight inlet ~34,
+  curved inlet ~36. Printed-bore variant: "I can see the bottom of the bore ... it clearly goes at least until that point".
 - No gauge: the owner chose to print the full Ys straight off (2026-12-01).
 
 ## Print
