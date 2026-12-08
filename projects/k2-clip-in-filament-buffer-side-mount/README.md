@@ -10,6 +10,26 @@ Source: the owner's `k2-plus-vertical-buffer-spool-holder-mount.3mf` (Google Dri
 from that mesh, so the plate can thin and the clips can take root fillets. A test checks the redrawn clips, hooks and
 holes against the mesh.
 
+## Holes behind the buffer (`part-under.scad`, drawn 2026-12-08, not printed)
+
+For the rear feed ([`../k2-plus-rear-feed/`](../k2-plus-rear-feed/README.md)): the buffer hangs upright left of the exhaust
+shell, its outlet pointing nearly straight up at the Y. The side tab is dropped. Three countersunk holes 30 apart sit
+behind the buffer, 13.6 in from the plate's outer edge, at 45, 75 and 105 along it. The mount goes on the printer's two
+bracket screws through holes 1 and 2 (buffer centred on the screws, 42 past either one) or 2 and 3 (buffer 30 lower,
+72 past one). Screw the plate on first, then clip the buffer in over the heads. The outer edge lands 23.4 from the
+printer's side, just inside the back panel's edge.
+
+- The plate is 4 thick here, not 2.5, so a 90° countersink 9 across leaves 1.5 of land under an M4 flat head. The clips
+  keep their reach, measured from the plate top. Plastic grows by about 1.5 × the plate's area.
+- It needs flat-head screws in place of the bracket's own. Their thread and length are unmeasured (pencil).
+- A side tab with three holes was drawn too; it put the plate 4–5 from the exhaust shell. Countersunk only (owner, 2026-12-08).
+
+| Overhang | Rung |
+|---|---|
+| Countersink cones in the 45° pose | 1: small round holes, print bare |
+
+![holes behind the buffer](out/k2-clip-in-filament-buffer-side-mount_under_pv_views.png)
+
 ## First print, 2026-12-04, and what changed
 
 Printed flat in ASA with a five-fin comb welded under each hook. The combs were nearly as strong as the clips, and
