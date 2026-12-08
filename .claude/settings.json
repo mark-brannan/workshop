@@ -23,8 +23,13 @@
         "hooks": [
           {
             "type": "command",
-            "timeout": 25,
-            "command": "cd \"$CLAUDE_PROJECT_DIR\" && echo \"printer bed, free look (no API): $(timeout 20 uv run --quiet shop bed-clear --free 2>/dev/null | head -2 | tr '\\n' ' ' || echo 'printer not reached')\""
+            "timeout": 15,
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && { timeout 10 uv run --quiet shop printer 2>/dev/null | head -8 || true; } | sed 's/^/printer: /'"
+          },
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/stale-outputs.py\""
           }
         ]
       }

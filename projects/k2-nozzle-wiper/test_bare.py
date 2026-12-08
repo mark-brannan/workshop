@@ -76,7 +76,7 @@ BASE_TOP = 1.7 - 2.0 - 6.7 / 2 - 2 * (1.8 + 2.5)    # -12.25: the S's base and t
 def test_the_mount_is_one_closed_body_with_its_tail_2_past_the_foot(mount):
     assert mount.is_watertight and len(mount.split()) == 1
     (x0, _, z0), _ = mount.bounds
-    assert (round(x0, 2), round(z0, 2)) == (-9.5, -21.8)   # the tail's tip; the brush shelf's foot, now 0.24 under the S's (tips 2.0 over the crown)
+    assert (round(x0, 2), round(z0, 2)) == (-9.5, -21.56)   # the tail's tip; the S's foot, now the lowest (the brush shelf gone)
 
 
 def _z_span(mesh, x):
@@ -121,9 +121,9 @@ def brush(tmp_path_factory):
 def test_the_brush_holder_is_one_closed_body_off_the_screw_plate(holder):
     assert holder.is_watertight and len(holder.split()) == 1
     (x0, y0, _), (x1, y1, _) = holder.bounds
-    assert (round(x0, 2), round(x1, 2)) == (2.2, 42.4)   # 0.2 off the plate's outer face; the head's 40 and 0.4 end play
-    assert (round(y0, 2), round(y1, 2)) == (0.0, 20.0)   # the hook band, the mount's length
-    assert 2000 < holder.volume < 3500
+    assert (round(x0, 2), round(x1, 2)) == (2.2, 32.0)   # 0.2 off the plate's outer face; the cradle 30 from it
+    assert (round(y0, 2), round(y1, 2)) == (0.0, 20.0)   # the block over the head's near end, the mount's length
+    assert 3000 < holder.volume < 4500
 
 
 def test_the_brush_head_touches_the_screw_plate_with_its_tips_2_over_the_crown(brush):
@@ -146,21 +146,20 @@ def test_the_brush_head_sits_in_its_cradle(tmp_path, holder, brush, move, engage
 
 @pytest.mark.parametrize("move, engaged", [
     ("", False),                         # seated: clear on every face
-    ("translate([0.5, 0, 0])", True),    # the wipe's pull off the plate: the lip catches under the lean
-    ("translate([0, 0, 0.5])", True),    # lifted: the lip again
+    ("translate([0.5, 0, 0])", True),    # the wipe's pull off the plate: the high tenon's flanks
+    ("translate([0, 0, 0.5])", True),    # lifted: the tenon's top flank
     ("translate([-0.5, 0, 0])", True),   # toward the plate: its face
-    ("translate([0, 0, -0.5])", True),   # the nozzle's push down: the shelf
+    ("translate([0, 0, -0.5])", True),   # the nozzle's push down: the tenon's lower flank
     ("translate([0, 25, 0])", False),    # slid off along Y, its one way off
 ])
-def test_the_brush_holder_rides_the_rail(tmp_path, mount, holder, move, engaged):
+def test_the_brush_holder_hangs_on_the_high_tenon(tmp_path, mount, holder, move, engaged):
     from shop.testing import seated_overlap
     assert (seated_overlap(tmp_path, mount, holder, move) > 0.001) == engaged
 
 
-def test_the_head_rests_on_the_rail_and_clears_the_rest_of_the_mount(tmp_path, mount, brush):
+def test_the_head_clears_the_mount(tmp_path, mount, brush):
     from shop.testing import seated_overlap
     assert seated_overlap(tmp_path, mount, brush, "") < 0.001
-    assert seated_overlap(tmp_path, mount, brush, "translate([0, 0, -0.3])") > 0.001   # the rail's top under it
 
 
 @pytest.fixture(scope="module")

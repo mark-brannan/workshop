@@ -82,7 +82,8 @@ def _publish(branch: str, name: str, data: dict) -> str:
         try:
             (wt / name).write_text(json.dumps(data))
             _git("add", name, cwd=wt)
-            _git("commit", "-q", "-m", f"view: {name}", cwd=wt)
+            if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=wt).returncode:   # unchanged since the last run: reuse its commit
+                _git("commit", "-q", "-m", f"view: {name}", cwd=wt)
             _git("push", "-q", "origin", f"HEAD:refs/heads/{branch}", cwd=wt)
             return _git("rev-parse", "HEAD", cwd=wt)
         finally:
