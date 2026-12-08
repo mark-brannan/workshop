@@ -178,7 +178,7 @@ Mesh frame: x across, y toward the chute, z through the body (z -2 is probably t
 | Port centres | (+-105, 0): 210 apart, 90 across each |
 | Centre screws | 4.1 hole in an 11.2 boss, at each port centre |
 | Seal groove | 2.5 wide, a ring around the opening, z -2 to 2.5 |
-| Chute opening | 46 x 42, centre near x 41; y 64 at one face to 54 at the other (it tapers) |
+| Chute opening | 46 x 42, x 17.5 to 63.5; y 43 to 85 at the panel face, leaning down to y 31 to 73 at the outer face (read again 2026-12-07) |
 | Chute screw ears | 3.6 at (15.0, 67.1) and (66.0, 67.1): 51.0 apart, centred on x 40.5 |
 | Top rim | four 36 x 30 tabs around each port at z 26.5, probably the gate rails |
 
@@ -230,3 +230,11 @@ Read from other makers' pages (agent, by a research sub-agent; pages and photos 
 | Rear fans' own screws | 80 mm fans in plastic housings behind the panel | none: not reachable from outside | 1193116 photos |
 
 Still unread: the centre hole's size, and what a screw from outside bites behind it (the fan housing, by the photos).
+
+## Mounts (2026-12-07)
+
+- 2026-12-07: "let's use 6mm magnets to start" (owner); 1503481's magnet body has fifteen 6 mm, in small ears just outside the rim at the panel face (mesh, agent).
+- 2026-12-07: no screws for now; "I'd like the option to perhaps have screws in the center of the fans the way we did with the other version. Deferrable" (owner).
+- 2026-12-07, on the outlets: "I do not think it is necessary for the mounts for the outlets need to be so far back. I do not like the design" (owner, of the proud hoods at 29 and 48.4); keep "the flat back that we intended to print the shell on".
+- 2026-12-07: "then we need inserts for them to mount on that are the 52/48 on one end, and the narrower dimension on the other. I want to stay with the assumption that we WILL find a way to make the shell thinner yet accomodate the right size of mounts. The mounts do not have to mate with the shell at exactly the same depth, they can use a transition piece of some kind" (owner).
+- 2026-12-07, on the flared outlet inserts: "These are excessively bulky and have more transitional surfaces that we actually need. I want a simple flattened, rectangular/squareish bracket that can sit on top of the shell and be screwed on. The tapers and widening shapes are over-engineered and look pointless" (owner).

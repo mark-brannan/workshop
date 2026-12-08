@@ -30,7 +30,7 @@ def built(tmp_path_factory):
 def test_shell_bounds_volume_closed(built):
     s = built["shell"]
     assert s.is_watertight
-    assert np.allclose(s.bounds, [[-155.6, -72, 0], [155.6, -Y_END, D + 3]], atol=0.05)   # on the bed: y turned over; pins on top
+    assert np.allclose(s.bounds, [[-155.6, -86.6, 0], [155.6, -Y_END, D + 3]], atol=0.05)   # on the bed: y turned over; pins on top
     assert 240_000 < s.volume < 280_000
     assert len(s.split()) == 1
 
@@ -103,3 +103,42 @@ def test_each_port_centre_has_a_post_with_a_pin_and_a_magnet_pocket(built):
         assert first(105 + 6.7) == pytest.approx(0.3 + 3.2, abs=0.01)  # the magnet's pocket floor, outboard of the pin
         assert first(105 - 11) == pytest.approx(0.3, abs=0.01)        # the post's end, 0.3 shy of the panel
         assert ray_hits(s, (sx * 105, 0, 100), (0, 0, -1))[0][2] == pytest.approx(D, abs=0.01)   # closed at the face
+
+
+@pytest.mark.parametrize("depth", [29, 48.4])
+def test_shallow_shell_with_proud_outlets_is_one_closed_body_open_at_each_outlet(tmp_path, depth):
+    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
+    (tmp_path / "part-v.scad").write_text(f'include <model.scad>\npart = "fit";\nD = {depth};\noutlets = "proud";\nposts_on = false;\n')
+    (tmp_path / "part-w.scad").write_text((tmp_path / "part-v.scad").read_text().replace('"fit"', '"shell"'))
+    alone = trimesh.load(build_scad(tmp_path / "part-w.scad", tmp_path, "w", render=False)["stl"])
+    assert alone.is_watertight and len(alone.split()) == 1
+    s = trimesh.load(build_scad(tmp_path / "part-v.scad", tmp_path, "v", render=False)["stl"])
+    assert s.bounds[1][2] == pytest.approx(depth - 2.4 + 48, abs=0.05)               # the outlets stand 48 out from the face's back
+    assert len(ray_hits(s, (CX, 40, 200), (0, 0, -1))) == 2                          # the face still closes the chute
+    for sx in (-1, 1):
+        assert ray_hits(s, (sx * 105, 200, depth + 20), (0, -1, 0))[0][1] < -20      # down the outlet's mouth into the hood
+
+
+def test_thin_shell_takes_flat_brackets_screwed_on_that_carry_1503481s_outlet(tmp_path):
+    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
+    head = 'include <model.scad>\nD = 29;\noutlets = "bracket";\nposts_on = false;\n'
+    m = {}
+    for n in ("shell", "fit", "bracket_left", "bracket_right", "brackets", "brackets_mounted"):
+        (tmp_path / f"part-{n}.scad").write_text(head + f'part = "{n}";\n')
+        m[n] = trimesh.load(build_scad(tmp_path / f"part-{n}.scad", tmp_path, n, render=False)["stl"])
+    assert m["shell"].is_watertight and len(m["shell"].split()) == 1
+    assert ray_hits(m["fit"], (145, 100, 1.5), (0, -1, 0))[0][1] == pytest.approx(50.6, abs=0.01)    # raised flat out to the end
+    for n, sx in (("bracket_left", -1), ("bracket_right", 1)):
+        b = m[n]                                                     # mounted frame: x across, -y out from the panel, z up
+        assert b.is_watertight and len(b.split()) == 1
+        assert np.allclose(b.bounds, [[sx * 105 - 31.5, -52, 50.6], [sx * 105 + 31.5, -4, 80]], atol=0.05)  # 63 x 48, 4 off the panel
+        assert b.volume < 40e3                                       # a thin-walled box, not a block
+        for dx in (-26.5, 26.5):                                     # each screw: down the mouth, through the floor, into its pad
+            down = lambda o: ray_hits(m["brackets_mounted"], (sx * 105 + dx + o, -19.5, 100), (0, 0, -1))[0][2]
+            assert down(0) == pytest.approx(50.6 + 1 - 11, abs=0.01)     # down the hole, through floor and top, to the pilot's end
+            assert down(2.4) == pytest.approx(53.6, abs=0.01)            # beside it, the floor the head bears on
+        hits = ray_hits(m["brackets_mounted"], (sx * 105, -15, 100), (0, 0, -1))
+        assert hits[0][2] < 0                                        # straight down the outlet into the shell: nothing in the way
+    assert m["bracket_right"].bounds[0][0] > 70.5                    # clear of the chute's cover
+    assert m["brackets"].bounds[0][2] == pytest.approx(0, abs=0.01) and m["brackets"].bounds[1][2] == pytest.approx(29.4, abs=0.01)
+    assert len(m["brackets"].split()) == 2

@@ -308,6 +308,31 @@ def test_next_watches_the_printing_job(monkeypatch, tmp_path, capsys):
     assert "CHECKPOINT" in capsys.readouterr().out
 
 
+def test_next_reprint_of_the_same_file_gets_its_own_checkpoints(monkeypatch, tmp_path, capsys):
+    pw = fake_printer(monkeypatch, tmp_path, "printing", "lid.gcode")
+    monkeypatch.setattr(pw, "api", lambda path, body=None, timeout=5: {"gcode_store": [], "jobs": [{"job_id": "0002"}]})
+    monkeypatch.setattr(pw, "frame", lambda a: 0)
+    frames = tmp_path / ".local/state/print-watch/lid"
+    frames.mkdir(parents=True)
+    for name in ("layer-0002.jpg", "layer-0010.jpg"):
+        (frames / name).write_bytes(b"")
+    (frames / "last-duration").write_text("245.0")
+    (frames / "job").write_text("0001")
+    assert pw.next_(watch_args()) == 0
+    assert "CHECKPOINT layer 2 " in capsys.readouterr().out
+    assert (frames / "job").read_text() == "0002"
+
+
+def test_fresh_frames_keeps_the_same_jobs_checkpoints(tmp_path):
+    from shop.printwatch import fresh_frames
+
+    (tmp_path / "layer-0002.jpg").write_bytes(b"")
+    (tmp_path / "job").write_text("7")
+    fresh_frames(tmp_path, "7")
+    fresh_frames(tmp_path, "")  # the printer could not say: keep what is there
+    assert (tmp_path / "layer-0002.jpg").exists()
+
+
 def test_next_with_no_job_printing_refuses(monkeypatch, tmp_path, capsys):
     pw = fake_printer(monkeypatch, tmp_path, "standby", "")
     assert pw.next_(watch_args()) == 1

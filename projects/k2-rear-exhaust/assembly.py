@@ -68,6 +68,14 @@ def write_3d():
     panel.hidden = True   # available, unticked: it covered the parts to look at
     left = scad_body("left outlet (printer's, not printed)", model, ['part="outlet_left"'], grey, ghost=True)
     right = scad_body("right outlet (printer's, not printed)", model, ['part="outlet_right"'], grey, ghost=True)
+    # The thin shell (29) with its flat outlet brackets, drawn beside the 56 (drawn 2026-12-07, not chosen): 360 to the right
+    thin = ['D=29', 'outlets="bracket"', 'posts_on=false']
+    variant = [scad_body("thin shell, 29 (drawn beside)", model, thin + ['part="shell_mounted"'], sand, ghost=False),
+               scad_body("thin shell's door", model, thin + ['part="door_mounted"'], teal, ghost=False),
+               scad_body("left outlet bracket (printed, screwed on)", model, thin + ['part="bracket_left"'], teal, ghost=False),
+               scad_body("right outlet bracket (printed, screwed on)", model, thin + ['part="bracket_right"'], teal, ghost=False)]
+    for b in variant:
+        b.mesh.apply_translation((360, 0, 0))
     # camera views in the viewer's frame: x across (right seen from behind), -y out from the panel, z up
     views = {
         "from behind": ((0, -28, 0), (150, -560, 140)),
@@ -76,9 +84,11 @@ def write_3d():
         "chute foot, panel side": ((41, -28, -58), (135, 230, 10)),
         "screw bosses": ((40.5, -28, 67), (40, 200, 110)),
         "magnet pockets": ((0, 0, 0), (0, 380, 0)),
+        "thin shell, brackets": ((360, -28, 40), (520, -330, 260)),
+        "bracket screws": ((465, -20, 55), (520, -120, 200)),
     }
-    return write_viewer(HERE / "out" / "k2-rear-exhaust_3d.html", "k2-rear-exhaust, as mounted", [shell, door, panel, left, right],
-                        note="shell and door print; the see-through panel and outlets are the printer's own, drawn for place only",
+    return write_viewer(HERE / "out" / "k2-rear-exhaust_3d.html", "k2-rear-exhaust, as mounted", [shell, door, panel, left, right, *variant],
+                        note="shell and door print; the see-through panel and outlets are the printer's own, drawn for place only; to the right, the thin shell with its screwed-on outlet brackets",
                         views=views)
 
 

@@ -6,10 +6,11 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 
 ![assembly](out/assembly.png)
 ![foot section](out/foot-section.png)
+![overlay on 1503481](out/overlay-1503481.png)
 
 ## Drawn
 
-- Shell 311.2 x 157.2 x 56, flat face on the bed, open side up; the printer's back panel closes it.
+- Shell 311.2 x 171.8 x 56, flat face on the bed, open side up; the printer's back panel closes it.
 - Chute between two full-depth ribs, 44.76 apart: the inside of the chute cover on the printer today.
 - Below the chute hole each rib is open but for one fin, 1.3 thick, leaning 45 degrees into the chute over the recess.
   A piece that strays past it sits in the plenum until it is cleared out.
@@ -22,6 +23,28 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
   [`../k2-plus-mods/rear-exhaust.md`](../k2-plus-mods/rear-exhaust.md), Screw points.
 
 ![port post](out/port-post.png)
+
+## Shallower, outlets proud (drawn 2026-12-07, not chosen)
+
+Two depths, each beside 1503481's own stack, with the outlets standing out from the face on hoods as its ducts do; posts left off.
+29 is 1503481's body; 48.4 is its falling chute, 46 inside, plus our face. The recess and door set no depth.
+The model's default stays 56 with the outlets inside until one is picked (`outlets`, `posts_on`, `D`).
+Drawn by `depths.py`, which reads 1503481's 3MFs from a folder given to it; they are not kept here.
+
+![shell depths](out/shell-depths.png)
+
+Disliked (owner, 2026-12-07): the outlets sit too far from the panel. Flat face, same outlets: 4 behind each for the riser plus 48 of outlet puts the floor at 52, the outlet's front wall in the face; drawn beside the 56:
+
+![52 against 56](out/shell-52-vs-56.png)
+
+Thin shell with flat outlet brackets (2026-12-07, drawn, not chosen): at 29 deep, the outline raised flat to the pill's top over each port, and on each a flat bracket: 1503481's outlet (63 x 48 outside, 1.85 wall, 4 to 52 out from the panel, mouth at y 80) standing straight up from a 3 floor that lies on the raised top, no tapers. The flared inserts drawn before it were too bulky (owner, 2026-12-07).
+Two M3 self-tapping screws hold each one, inside the outlet 26.5 each side of the port centre, driven down its mouth into a 6 x 12 pad under the raised top (pilot 2.6, hole 3.6). Outside the outlet there is no room on the right: the chute's cover stands 3 from the outlet's wall.
+Air rises through an opening in the top and floor, the outlet's inside as far as the shell runs (59.3 x 20 less the pads): about 1,000 mm², against the outlet's own 2,630 and a port's 6,360 (computed from the model). Past the face the floor closes the outlet. Brackets print floor down, no overhang. `outlets = "bracket"`; in the 3D view, to the right of the 56.
+
+![raised outline](out/raised-outline.png)
+![outlet brackets](out/outlet-brackets.png)
+![bracket screws](out/outlet-bracket-screws.png)
+![brackets as they print](out/outlet-brackets-print.png)
 
 ## Pencil
 
@@ -45,6 +68,7 @@ Every position is from 1503481's mesh, unchecked on the printer; a millimetre of
 | Shell on the panel | the rim is the one clamp surface; magnets sit 0 to 0.2 under it | unproven |
 | Pin in the grille's centre hole | slip, loose; locates only | unproven: hole size unread |
 | Post end on the panel | none: it stops short | 0.3 |
+| Outlet bracket on the raised top | flat on flat, screwed: the raised top is its clamp surface | screw 3.6 in the floor, 2.6 pilot in the pad (pencil) |
 
 Gauge before any full print: the foot alone (ribs, recess, slot, stub) with the door.
 
