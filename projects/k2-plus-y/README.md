@@ -5,7 +5,9 @@ Purpose: feed the K2 Plus from the spool and from the CFS through one PTFE run, 
 The Y hangs inline on its tubes, with no mount, as Printables 1166317 does. Why our own Y and not a published one:
 [small-mods.md](../k2-plus-mods/small-mods.md), the Y row.
 
-Two variants, one plate (`out/k2-plus-y_scad.3mf`), to try side by side:
+No PTFE runs through the Y: the two paths share one 2.5 mm bore where they merge, so each tube stops in a pocket and
+bare filament crosses the middle. The variants differ in how deep those pockets go. Two variants, one plate
+(`out/k2-plus-y_scad.3mf`), to try side by side:
 
 | Object | PTFE stops | Printed bore the filament rubs |
 |---|---|---|
@@ -34,7 +36,7 @@ Tell them apart by the V-rings round the outlet: one is printed bore, two is PTF
 | PC4-M10 fitting in socket | thread, slip | M10 × 1, BOSL2 `$slop` 0.1, 8 mm deep | loose: tape or glue; tight: run the fitting in hard, or reprint |
 | PTFE 4 mm OD in pocket | slip | 4.3 | loose: harmless; tight: sand or drill 4.3 |
 
-- Assumed, not checked: the PTFE passes through the fittings. If a fitting stops the tube, `y-printed-bore` has a
+- Assumed, not checked: the PTFE passes through the fittings (the PC4-M10s, not the Y) into the Y's pockets. If a fitting stops the tube, `y-printed-bore` has a
   3 mm gap under it and `y-ptfe-deep` can't work. Check one fitting when they arrive. The fittings bought
   (2026-12-01) are listed as "Thread 10mm, core diameter 4mm" and sold for E3D-V6 Bowden, where the tube does
   pass through: pencil, but it points the right way.
