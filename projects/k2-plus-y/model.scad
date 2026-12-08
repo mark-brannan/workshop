@@ -15,6 +15,7 @@ include <BOSL2/threading.scad>
 /* [Paths] */
 bore     = 2.5;    // filament bore, as 1166317
 R        = 100;    // curved leg's arc radius, tangent to the straight bore at the merge
+hand     = -1;     // +1: curved leg toward +Y on the plate; -1: the mirrored Y (curve toward -Y), flat face on the bed either way
 theta    = 25;     // the arc turns this far, then runs straight to its socket
 lead     = 13.5;   // straight run from the arc's end to the curved socket's floor
 spacing  = 15;     // socket centres apart at the inlet end, as 1109060 (pencil: room for two fittings' hexes)
@@ -40,8 +41,8 @@ $fn = 48;
 e = 0.01;
 
 // Curved leg centreline, from the merge (0,0) upstream: arc, then the lead, then the socket axis.
-function arc_pt(a) = [-R * sin(a), R - R * cos(a)];
-dir_c   = [-cos(theta), sin(theta)];            // upstream direction of the lead
+function arc_pt(a) = [-R * sin(a), hand * (R - R * cos(a))];
+dir_c   = [-cos(theta), hand * sin(theta)];            // upstream direction of the lead
 lead_end = arc_pt(theta) + lead * dir_c;         // curved socket floor
 sock_l  = m10_l + seat;                          // socket floor to mouth, along the axis
 curved_mouth = lead_end + sock_l * dir_c;
@@ -136,16 +137,16 @@ module y(deep) {
   difference() {
     body();
     mouth_cut([x_in, 0], 0);
-    mouth_cut(lead_end, -theta);
+    mouth_cut(lead_end, -hand * theta);
     mouth_cut([x_out, 0], 180);
     bores(deep);
     rings(deep ? 2 : 1);
     translate(p3([x_in, 0])) socket();
-    translate(p3(lead_end)) rotate([0, 0, -theta]) socket();
+    translate(p3(lead_end)) rotate([0, 0, -hand * theta]) socket();
     translate(p3([x_out, 0])) rotate([0, 0, 180]) socket();
   }
 }
 
 // plate: printed-bore in front, deep-PTFE behind
 y(false);
-translate([0, -(curved_mouth[1] + boss_w / 2 + gap + boss_w / 2), 0]) y(true);
+translate([0, -hand * (abs(curved_mouth[1]) + boss_w + gap), 0]) y(true);

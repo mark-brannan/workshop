@@ -21,7 +21,7 @@ def built(tmp_path_factory):
 
 def _bodies(built):
     parts = trimesh.load(built["stl"]).split(only_watertight=False)
-    return sorted(parts, key=lambda m: -m.bounds[0][1])   # front (printed bore) first
+    return sorted(parts, key=lambda m: m.bounds[1][1])    # printed bore first (the mirrored Y curves to -Y; deep sits behind at +Y)
 
 
 def test_two_closed_bodies_on_the_bed(built):
