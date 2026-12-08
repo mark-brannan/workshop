@@ -5,52 +5,18 @@
 #w3 table{border-collapse:collapse} #w3 td{padding:0 8px 0 0}
 #w3 .ui.min #body{display:none} #w3 #tog{float:right;margin:0 0 0 8px}
 #w3 button{background:#3a414c;color:#d8dbe0;border:0;border-radius:5px;padding:3px 8px;margin:2px 4px 0 0;cursor:pointer}
+#w3 #tabs{margin:4px 0 6px} #w3 #tabs button.on{background:#6b5fa8;color:#fff}
 </style>
-<div id="w3"><div class="ui"><button id="tog" title="hide or show this panel">–</button><b>__TITLE__</b> <span class="c">· __SHORT__</span><div id="body"><span class="c" id="note">loading…</span>
+<div id="w3"><div class="ui"><button id="tog" title="hide or show this panel">–</button><b>__TITLE__</b> <span class="c">· __SHORT__</span><div id="tabs"></div><div id="body"><span class="c" id="note">loading…</span>
 <table id="bodies"><tr class="c"><td></td><td>shown</td><td>see-through</td></tr></table>
-<div id="views"></div><span class="c">drag: rotate · right-drag: pan · wheel: zoom · axes: red X, green Y, blue Z up</span></div></div></div>
+<div id="views"></div><span class="c">drag: rotate · right- or shift-drag, arrow keys: pan · wheel: zoom · double-click: turn about that point · axes: red X, green Y, blue Z up</span></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script>
 <script>
-const U='__URL__',el=document.getElementById('w3'),H=el.clientHeight||600,note=document.getElementById('note');
-fetch(U).then(r=>{if(!r.ok)throw new Error(`${r.status} from ${U}`);return r.json();}).then(D=>{
-const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(devicePixelRatio);r.setSize(el.clientWidth,H);el.prepend(r.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color('#1e2228');
-const cam=new THREE.PerspectiveCamera(35,el.clientWidth/H,0.1,5000);cam.up.set(0,0,1);
-scene.add(new THREE.HemisphereLight('#ffffff','#30343c',1.6));
-const dl=new THREE.DirectionalLight('#ffffff',1.4);dl.position.set(-40,-60,80);scene.add(dl);
-const dl2=new THREE.DirectionalLight('#ffffff',0.6);dl2.position.set(50,60,-30);scene.add(dl2);
-const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
-const box=new THREE.Box3(),rows=document.getElementById('bodies');
-const ghost=(M,on)=>{M.material.transparent=on;M.material.opacity=on?0.35:1;M.material.depthWrite=!on;M.material.needsUpdate=true;};
-for(const b of D.bodies){
- const g=new THREE.BufferGeometry();
- g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(raw(b.v)),3));
- g.setIndex(new THREE.BufferAttribute(new Uint32Array(raw(b.f)),1));
- const ng=g.toNonIndexed();ng.computeVertexNormals();
- const m=new THREE.Mesh(ng,new THREE.MeshStandardMaterial({color:b.color,roughness:0.75,metalness:0,side:THREE.DoubleSide,flatShading:true}));
- m.add(new THREE.LineSegments(new THREE.EdgesGeometry(ng,25),new THREE.LineBasicMaterial({color:'#15181d'})));
- scene.add(m);box.expandByObject(m);
- const tr=rows.insertRow();
- tr.innerHTML=`<td><span class="sw" style="background:${b.color}"></span>${b.name}</td><td><input type="checkbox" checked></td><td><input type="checkbox"></td>`;
- const [shown,see]=tr.querySelectorAll('input');
- shown.onchange=()=>m.visible=shown.checked;see.onchange=()=>ghost(m,see.checked);
- if(b.ghost){see.checked=true;ghost(m,true);}
- if(b.hidden){shown.checked=false;m.visible=false;}
-}
-scene.add(new THREE.AxesHelper(Math.max(8,box.getSize(new THREE.Vector3()).length()/8)));
-const ctl=new THREE.OrbitControls(cam,r.domElement);ctl.enableDamping=true;
-const c=box.getCenter(new THREE.Vector3()),R=box.getSize(new THREE.Vector3()).length();
-const views={whole:[[c.x,c.y,c.z],[c.x-R,c.y-1.2*R,c.z+0.8*R]],...D.views};
-const vd=document.getElementById('views');
-for(const [name,[t,p]] of Object.entries(views)){
- const btn=document.createElement('button');btn.textContent=name;vd.appendChild(btn);
- btn.onclick=()=>{ctl.target.set(...t);cam.position.set(...p);ctl.update();};
-}
-vd.firstChild.onclick();if(D.start)[...vd.children].find(b=>b.textContent===D.start)?.onclick();
-note.textContent=D.note||'';
-const ui=el.querySelector('.ui'),tog=document.getElementById('tog');tog.onclick=()=>{ui.classList.toggle('min');tog.textContent=ui.classList.contains('min')?'☰':'–';};
-new ResizeObserver(()=>{cam.aspect=el.clientWidth/el.clientHeight;cam.updateProjectionMatrix();r.setSize(el.clientWidth,el.clientHeight);}).observe(el);
-(function loop(){requestAnimationFrame(loop);ctl.update();r.render(scene,cam);})();
-}).catch(e=>note.textContent='failed: '+e.message);
+__VIEWER_JS__
+const U='__URL__',el=document.getElementById('w3'),ui=el.querySelector('.ui'),tog=document.getElementById('tog');
+tog.onclick=()=>{ui.classList.toggle('min');tog.textContent=ui.classList.contains('min')?'☰':'–';};
+fetch(U).then(r=>{if(!r.ok)throw new Error(`${r.status} from ${U}`);return r.json();})
+ .then(D=>shopView(el,ui,D,THREE,THREE.OrbitControls))
+ .catch(e=>document.getElementById('note').textContent='failed: '+e.message);
 </script>
