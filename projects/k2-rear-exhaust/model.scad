@@ -72,6 +72,16 @@ joint_y = [5, 7];  // the joint's screws, each side: up from the box's inside bo
 over = 0;          // the box's outside past the window, each side and the bottom: 0 is line on line; +0.1 is the bracket
                    // printed a hair over and sanded down to a close friction fit (owner, 2026-12-08)
 
+ramp = false;      // cutaway: the box's bottom-front corner at 45 degrees, for printing mouth down (bracket())
+mouth_ch = 0;      // a chamfer round the outlet mouth's outer edge: against elephant foot, and a lead-in for the risers
+
+/* [Test plate and breakaway fins, mm: pencil, RUNBOOK Breakaway fins] */
+plate_m = 10;      // the shell kept past the window's lip
+fin_t = 1.0;       // two lines
+fin_gap = 0.2;     // a fin's top to the underside it holds: one layer, ASA
+fin_rib = 0.5;     // a rib's width along the fin, one layer tall across the gap
+fin_foot = [0.6, 2.8]; // the fin's foot on the bed: high, out each side
+
 /* [Gauge, mm: the friction joint only] */
 gauge_m = 10;      // the back kept round the window's lip
 gauge_out = 6;     // the gauge box runs this far out past the back
@@ -207,7 +217,32 @@ module lip_ring(s) difference() {
     translate([ox(s) - o, b, z_in]) cube([outlet[0] + 2 * o, yt - e - b, lipd[1] + e]);
     translate([ox(s) - gap, b + lipd[0], z_in - 1]) cube([outlet[0] + 2 * gap, yt, lipd[1] + 2]);
 }
+// ramp: the box's bottom-front corner a 45 degree ramp from the back's outer face up to the front wall, the bottom's outside
+// kept flat through back and lip for the friction fit, its inside rising at 45 there, the lip walls' ends cut at 45: mouth down, nothing flat overhead
 module bracket(s, ov = over) color(TEAL) {
+    g = outlet[2]; yb = ybi - g - ov; r = g * sqrt(2);
+    difference() {
+        bracket_body(s, ov);
+        if (cut && ramp) {
+            along(ox(s) - ov - 1, outlet[0] + 2 * ov + 2) polygon([[yb - 1, D - 1], [yb - 1, zf + 1], [yb + zf + 1 - D, zf + 1]]);
+            along(ox(s) - ov - 1, outlet[0] + 2 * ov + 2) let(y = yt - W - gap, t = D - W + 0.02)
+                polygon([[y, t], [y + 1, t], [y + 1, z_in - 1], [y - (t - z_in + 1), z_in - 1]]);
+        }
+        if (mouth_ch > 0) difference() {
+            translate([ox(s) - 1, outlet_top - mouth_ch, oz - 1]) cube([outlet[0] + 2, mouth_ch + 1, outlet[1] + 2]);
+            hull() {
+                translate([ox(s), outlet_top - mouth_ch - e, oz]) cube([outlet[0], e, outlet[1]]);
+                translate([ox(s) + mouth_ch, outlet_top - e, oz + mouth_ch]) cube([outlet[0] - 2 * mouth_ch, 2 * e, outlet[1] - 2 * mouth_ch]);
+            }
+        }
+    }
+    if (cut && ramp) along(ox(s) - ov, outlet[0] + 2 * ov) {
+        polygon([[yb, D - 1], [yb - 1 + r, D - 1], [yb + zf - D + r, zf], [yb + zf - D, zf], [yb, D]]);
+        polygon([[ybi - e, z_in], [ybi + D - z_in, D], [ybi - e, D]]);   // inside, through back and lip: 45 up from the open end
+    }
+}
+module along(x0, w) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(w) children();   // a (y, z) profile run along x
+module bracket_body(s, ov) {
     y0 = pill_d/2; g = outlet[2];
     difference() {
         union() {
@@ -334,6 +369,40 @@ module gauge() {
 // one roof, to weigh at the print stage.
 module bracket_print(s) rotate([0, 180, 0]) translate([-s * port_x, 0, -zf]) bracket(s);
 
+// The test plate: the left outlet's full bracket and the shell cut out round its window, each as it prints, with the
+// breakaway fins under what is still flat overhead. Mates and fits as the full parts do; the right outlet is the same, moved.
+//   shell piece: back on the bed, as the shell prints: back, window, lip, the raised top and both screw bosses.
+//   bracket: mouth on the bed, so the risers' faces stand upright; ramp and chamfers as bracket() draws them.
+// A fin: a thin wall on a foot, along x (a = 0) or y (a = 90) from p for l, its top a gap under the part; ribs one layer
+// tall across the gap every ~5, trimmed 0.03 short of the part so the two stay separate objects.
+module fin(p, l, a, top) translate(p) rotate(a) {
+    translate([0, -fin_t/2, 0]) cube([l, fin_t, top]);
+    translate([0, -fin_t/2 - fin_foot[1], 0]) cube([l, fin_t + 2 * fin_foot[1], fin_foot[0]]);
+    n = max(2, round(l / 5));
+    difference() {
+        for (i = [0 : n]) translate([min(i * l / n, l - fin_rib), -fin_t/2, top - 0.3]) cube([fin_rib, fin_t, fin_gap + 0.8]);
+        for (d = [[0, 0], [0.03, 0], [-0.03, 0], [0, 0.03], [0, -0.03]]) rotate(-a) translate(-p) translate([d[0], d[1], -0.03]) children();   // and 0.03 clear beside it
+    }
+}
+module test_shell(s = -1) translate([0, 0, D]) rotate([180, 0, 0]) let(o = lipd[0] + plate_m, b = ybi - outlet[2] - o)
+    intersection() { shell(); translate([ox(s) - o, b, -1]) cube([outlet[0] + 2 * o, yt - b, D + 2]); }
+module test_shell_fins(s = -1) let(zr = D - max(slot_z, oz + outlet[2]), zb = D - screw_z - pad[0]/2, zt = W + 1, xs = screw_x(s)) {
+    // the rim strip over the top's opening: one fin along it in the slot, the pads 0.35 clear at each end
+    fin([xs[0] + pad[0]/2 + 0.35, -(yt - W/2)], xs[1] - xs[0] - pad[0] - 0.7, 0, zr - fin_gap) test_shell(s);
+    for (x = xs) {    // each boss, and the top's tab beside its pad where the window cuts it, over the open window
+        fin([x, -(yt - W - 0.85)], pad[1] - W - 0.85 - 0.6, 90, zb - fin_gap) test_shell(s);
+        fin([x, -(yt - 0.3)], W + 0.55, 90, zt - fin_gap) test_shell(s);
+    }
+}
+module test_bracket(s = -1) translate([0, 0, outlet_top]) rotate([-90, 0, 0]) translate([-s * port_x, 0, 0]) bracket(s);
+module test_bracket_fins(s = -1) for (k = [-1, 1]) let(x = k * (screw_dx - pad[0]/2 + 0.6 + fin_t/2))   // under each screw's floor tab
+    fin([x, pad[2] + 0.6], D - pad[2] - 1.2, 90, outlet_top - pill_d/2 - plate_t - fin_gap) test_bracket(s);
+module test_plate() {
+    translate([port_x, 29, 0]) { test_shell(); test_shell_fins(); }
+    translate([82, -28, 0]) { test_bracket(); test_bracket_fins(); }
+}
+
+if (part == "test_plate") test_plate();
 if (part == "gauge") gauge();
 if (part == "plate") { translate([0, 0, D]) rotate([180, 0, 0]) shell(); translate([-cx, D/2 + 70, y_door - door_gap]) rotate([-90, 0, 0]) door(); }   // door beside the shell, clear of it
 if (part == "mounted") rotate([90, 0, 0]) { shell(); door(); }
