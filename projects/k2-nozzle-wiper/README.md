@@ -554,7 +554,7 @@ The owner filmed both replays.
 
 ![the owner's photos after the replay: bristle tips up at the hotend body and fan duct](photos/2026-12-08-brush-too-high-front.jpg)
 
-- The owner's video of one replay and two photos: the bristle tips reach the hotend body and the fan duct beside it,
+- The owner's video (one file, both slow replays) and two photos: the bristle tips reach the hotend body and the fan duct beside it,
   well above the nozzle tip. The circles ran between the tube and the bristles, mostly on neither.
 - Brush: `tips_over_tube` 5.0 to 2.0 (`part-bare.scad`), the owner's floor ("at LEAST 2mm higher", 2026-12-01). The rail,
   shelf and holder drop 3.0; the tilted cartridge rides it unchanged. Reprint the mount only, from
