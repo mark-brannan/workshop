@@ -1,5 +1,11 @@
 # Print log: k2-nozzle-wiper
 
+## 2026-12-07, k2-nozzle-wiper_bare-print (third try, modelled brims fused to the parts), ASA, ~21 min, finished
+![final frame](2026-12-07_k2-nozzle-wiper_bare-print-3.jpg)
+- Plate `plates/out/k2-wiper-bare.gcode`: the mount and the S, each in a modelled brim fused to the part; part fan capped at 30%. Epoxy plate (the user washed it with soap and water), spool, vents closed; soaked 11 min, chamber 49 C at start; 4.26 g sliced. Started 03:33 UTC (2026-12-08), complete at layer 100, 1.60 m filament, print time 16.5 min of a 20.6 min job. The user declared the bed clear; `shop bed-clear` read UNSURE (dark plate, faint arc and smudge possible), so the start went on the owner's word.
+- Frames at layers 2 and 10 (agent's reading, pencil): both pieces flat on their brims, rising clean, nothing loose. `shop watch next` then came back DONE at layer 100: no frames at layers 12, 20, 27, 35 (the checkpoint stride skipped them again, though the earlier reuse of the frames folder was meant to be fixed in 6787032); the printer's timelapse was not read.
+- Final frame (agent's reading, pencil): both pieces standing on their brims, the S (left) flat with its brim and the mount upright (about 20 tall) at right; no spaghetti, nothing loose on the bed. This is the first of the three bare prints to finish with both parts whole. Not yet looked at by the user.
+
 ## 2026-12-07, k2-nozzle-wiper_bare-print (reprint), ASA, 17 min printing, failed
 ![final frame](2026-12-07_k2-nozzle-wiper_bare-print-2.jpg)
 - Plate as a1a2887: the mount's modelled brim now hugs its whole outline; the S's still round its hull. Epoxy plate, spool, vents closed; soaked, chamber 49 C at start; 4.23 g sliced. Started 19:31 UTC, reported complete 19:52 at layer 100, 1.59 m filament.
