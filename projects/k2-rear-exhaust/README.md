@@ -46,6 +46,19 @@ Air rises through an opening in the top and floor, the outlet's inside as far as
 ![bracket screws](out/outlet-bracket-screws.png)
 ![brackets as they print](out/outlet-brackets-print.png)
 
+Cutaway (2026-12-08, drawn, not chosen): the same thin shell, and under each outlet a window cut in the back (the flat face on the bed) 30 down from its upper edge, so the 23 of outlet past the back draws air. The bracket becomes a box with no floor over that window, open up into the outlet. The top's opening runs through the corner into the window. The two top screws and their pads stay; a pad keeps the top beside it, out past the outlet's wall, so it stays attached once the back is gone.
+Air into each outlet, by hand from the model's sizes: the window's 1,610 mm² plus the top's 1,140 makes about 2,750, against the outlet's 2,630 and the bracket's 1,000.
+Plastic, solid volume, shell and both brackets: 195 cm³ with today's bracket, 207 with the lap, 202 with the lip. The box down the back outweighs what the window saves.
+
+| Joint | How it meets the back | Fixing |
+|---|---|---|
+| Lap (`joint = "lap"`) | the window is the box's inside; a 9 x 3 flange round its sides and bottom lies on the back | four M3 self-tappers through the flange and the back into 8.6 bosses inside, 8 deep |
+| Lip (`joint = "lip"`) | the window is the box's outside plus 0.3; the walls pass through the back and 6 on, inside a 3-thick lip that stands up from the back's inner face | four M3s through the box's side walls into the lip, driven from inside the box before the shell goes on; or solvent weld |
+
+The lip prints upright on the shell; the lap's bosses do too. Neither box's print pose is drawn yet. `outlets = "cutaway"`; in the 3D view, lap then lip, to the right of today's bracket.
+
+![outlet cutaway](out/outlet-cutaway.png)
+
 ## Pencil
 
 Every position is from 1503481's mesh, unchecked on the printer; a millimetre off at the ears or ports is a reprint.

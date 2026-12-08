@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 from shop.scad import OpenSCAD
-from shop.viewer import STANDIN, scad_body, write_viewer
+from shop.viewer import STANDIN, Scene, scad_body, write_viewer
 
 HERE = Path(__file__).parent
 FOOT = "41,-28,-58"   # the door, in the assembly's frame (model x, -z, y)
@@ -55,42 +55,75 @@ def main():
         Image.open(sect).convert("RGB").save(HERE / "out" / "foot-section.png", optimize=True)
     osc.cleanup()
     html = write_3d()
-    print(f"   {HERE / 'out' / 'assembly.png'}\n   {HERE / 'out' / 'foot-section.png'}\n   {html}")
+    outlets = write_outlets_3d()
+    print(f"   {HERE / 'out' / 'assembly.png'}\n   {HERE / 'out' / 'foot-section.png'}\n   {html}\n   {outlets}")
+
+
+def write_outlets_3d():
+    """The three outlet designs, one tab each, right outlet only: assembled in front, pulled apart below."""
+    model = HERE / "model.scad"
+    sand, teal = "#d9c08a", "#7fd1c7"
+    designs = [("bracket", ['outlets="bracket"'], "today's bracket"),
+               ("lap", ['outlets="cutaway"', 'joint="lap"'], "cutaway, lap joint"),
+               ("lip", ['outlets="cutaway"', 'joint="lip"'], "cutaway, lip joint")]
+    scenes = []
+    for name, d, say in designs:
+        base = ['D=29', 'posts_on=false', *d]
+        bodies = []
+        for ex, z, tag in ((0, 0, "assembled"), (70, -200, "apart")):
+            for b in (scad_body(f"{tag}: shell", model, base + ['part="zoom_shell"'], sand, ghost=False),
+                      scad_body(f"{tag}: bracket", model, base + ['part="zoom_bracket"', f"explode={ex}"], teal, ghost=False)):
+                b.mesh.apply_translation((0, 0, z))
+                bodies.append(b)
+        scenes.append(Scene(name, bodies, note=f"right outlet only, {say}: assembled on top, pulled apart below",
+                            views={"behind": ((0, -28, 0), (90, -260, 60)), "apart, behind": ((0, -28, -200), (90, -260, -150)),
+                                   "apart, panel side": ((0, -28, -200), (70, 230, -240))}))
+    return write_viewer(HERE / "out" / "k2-rear-exhaust_outlets_3d.html", "k2-rear-exhaust outlets: bracket, lap, lip", scenes=scenes)
 
 
 def write_3d():
-    """The rotatable view, as mounted. The panel and outlets are the printer's own, see-through, never printed."""
+    """The rotatable view, as mounted, one tab per design. The panel and outlets are the printer's own, see-through,
+    never printed; each tab shows them, so every design is seen in place."""
     model = HERE / "model.scad"
     sand, teal, grey = "#d9c08a", "#7fd1c7", STANDIN
-    shell = scad_body("shell (printed)", model, ['part="shell_mounted"'], sand)
-    door = scad_body("slide door (printed)", model, ['part="door_mounted"'], teal)
     panel = scad_body("K2 back panel (printer's, not printed)", model, ['part="panel"'], grey, ghost=True)
     panel.hidden = True   # available, unticked: it covered the parts to look at
     left = scad_body("left outlet (printer's, not printed)", model, ['part="outlet_left"'], grey, ghost=True)
     right = scad_body("right outlet (printer's, not printed)", model, ['part="outlet_right"'], grey, ghost=True)
-    # The thin shell (29) with its flat outlet brackets, drawn beside the 56 (drawn 2026-12-07, not chosen): 360 to the right
-    thin = ['D=29', 'outlets="bracket"', 'posts_on=false']
-    variant = [scad_body("thin shell, 29 (drawn beside)", model, thin + ['part="shell_mounted"'], sand, ghost=False),
-               scad_body("thin shell's door", model, thin + ['part="door_mounted"'], teal, ghost=False),
-               scad_body("left outlet bracket (printed, screwed on)", model, thin + ['part="bracket_left"'], teal, ghost=False),
-               scad_body("right outlet bracket (printed, screwed on)", model, thin + ['part="bracket_right"'], teal, ghost=False)]
-    for b in variant:
-        b.mesh.apply_translation((360, 0, 0))
+    printers = [panel, left, right]
     # camera views in the viewer's frame: x across (right seen from behind), -y out from the panel, z up
-    views = {
-        "from behind": ((0, -28, 0), (150, -560, 140)),
-        "panel side": ((0, -28, 0), (150, 420, 140)),
-        "chute foot, behind": ((41, -28, -58), (-60, -270, -10)),
-        "chute foot, panel side": ((41, -28, -58), (135, 230, 10)),
-        "screw bosses": ((40.5, -28, 67), (40, 200, 110)),
-        "magnet pockets": ((0, 0, 0), (0, 380, 0)),
-        "thin shell, brackets": ((360, -28, 40), (520, -330, 260)),
-        "bracket screws": ((465, -20, 55), (520, -120, 200)),
-    }
-    return write_viewer(HERE / "out" / "k2-rear-exhaust_3d.html", "k2-rear-exhaust, as mounted", [shell, door, panel, left, right, *variant],
-                        note="shell and door print; the see-through panel and outlets are the printer's own, drawn for place only; to the right, the thin shell with its screwed-on outlet brackets",
-                        views=views)
-
+    around = {"from behind": ((0, -28, 0), (150, -560, 140)), "panel side": ((0, -28, 0), (150, 420, 140))}
+    today = Scene("56 deep, posts (today's)", [
+        scad_body("shell (printed)", model, ['part="shell_mounted"'], sand),
+        scad_body("slide door (printed)", model, ['part="door_mounted"'], teal), *printers],
+        views={**around,
+               "chute foot, behind": ((41, -28, -58), (-60, -270, -10)),
+               "chute foot, panel side": ((41, -28, -58), (135, 230, 10)),
+               "screw bosses": ((40.5, -28, 67), (40, 200, 110)),
+               "magnet pockets": ((0, 0, 0), (0, 380, 0))},
+        note="shell and door print; the see-through panel and outlets are the printer's own, drawn for place only")
+    # drawn 2026-12-07, not chosen
+    thin = ['D=29', 'outlets="bracket"', 'posts_on=false']
+    brackets = Scene("29 deep, outlet brackets", [
+        scad_body("thin shell, 29", model, thin + ['part="shell_mounted"'], sand, ghost=False),
+        scad_body("thin shell's door", model, thin + ['part="door_mounted"'], teal, ghost=False),
+        scad_body("left outlet bracket (printed, screwed on)", model, thin + ['part="bracket_left"'], teal, ghost=False),
+        scad_body("right outlet bracket (printed, screwed on)", model, thin + ['part="bracket_right"'], teal, ghost=False),
+        *printers],
+        views={**around, "brackets": ((0, -28, 40), (160, -330, 260)), "bracket screws": ((105, -20, 55), (160, -120, 200))},
+        note="drawn beside today's, not chosen: the thin shell with flat outlet brackets screwed on")
+    # drawn 2026-12-08, not chosen: a window in the back under each outlet, the bracket a box over it, in two joints
+    cutaways = []
+    for j, say in (("lap", "flange screwed through the back"), ("lip", "walls through to an inside lip")):
+        cut = ['D=29', 'outlets="cutaway"', 'posts_on=false', f'joint="{j}"']
+        cutaways.append(Scene(f"cutaway, {j}", [
+            scad_body(f"cutaway shell ({j})", model, cut + ['part="shell_mounted"'], sand, ghost=False),
+            scad_body(f"left box bracket ({j})", model, cut + ['part="bracket_left"'], teal, ghost=False),
+            scad_body(f"right box bracket ({j})", model, cut + ['part="bracket_right"'], teal, ghost=False), *printers],
+            views={**around, "outlet, behind": ((105, -30, 35), (185, -260, -40)), "outlet, panel side": ((105, -20, 35), (160, 200, 20))},
+            note=f"drawn beside today's, not chosen: the cutaway, {j} joint: {say}"))
+    return write_viewer(HERE / "out" / "k2-rear-exhaust_3d.html", "k2-rear-exhaust, as mounted",
+                        scenes=[today, brackets, *cutaways])
 
 if __name__ == "__main__":
     main()

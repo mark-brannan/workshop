@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from PIL import Image  # noqa: E402
 from shop.scad import OpenSCAD  # noqa: E402
-from shop.viewer import STANDIN, Body, write_viewer  # noqa: E402
+from shop.viewer import STANDIN, Body, Scene, write_viewer  # noqa: E402
 
 HERE = Path(__file__).parent
 DEPTHS = [(29, "29: as 1503481's body"), (48.4, "48.4: 1503481's falling chute (46) plus the face")]
@@ -106,15 +106,12 @@ def main(src: Path):
             ax.set_ylabel("up, mm")
     out = HERE / "out" / "shell-depths.png"
     fig.savefig(out, dpi=70, facecolor=BG)
-    bodies = []
-    for i, (d, label) in enumerate(DEPTHS):
-        b = Body(f"shell {label}", shells[d].copy().apply_transform(TURN), SAND, ghost=False)
-        b.hidden = i > 0
-        bodies += [b, Body(f"door, shell {d}", doors[d].copy().apply_transform(TURN), "#7fd1c7", ghost=False)]
-        bodies[-1].hidden = i > 0
-    bodies += [Body(f"1503481 {n} (old, not printed)", m.copy().apply_transform(TURN), STANDIN, ghost=True) for n, m in old.items()]
-    html = write_viewer(HERE / "out" / "shell-depths_3d.html", "k2-rear-exhaust: two depths against 1503481", bodies,
-                        note="tick one shell at a time; 1503481 see-through, never printed")
+    old_bodies = [Body(f"1503481 {n} (old, not printed)", m.copy().apply_transform(TURN), STANDIN, ghost=True) for n, m in old.items()]
+    scenes = [Scene(f"shell {label}", [Body(f"shell {label}", shells[d].copy().apply_transform(TURN), SAND, ghost=False),
+                                       Body(f"door, shell {d}", doors[d].copy().apply_transform(TURN), "#7fd1c7", ghost=False),
+                                       *old_bodies], note="1503481 see-through, never printed")
+              for d, label in DEPTHS]
+    html = write_viewer(HERE / "out" / "shell-depths_3d.html", "k2-rear-exhaust: two depths against 1503481", scenes=scenes)
     print(f"   {out}\n   {html}")
 
 
