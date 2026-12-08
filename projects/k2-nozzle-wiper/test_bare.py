@@ -121,8 +121,8 @@ def brush(tmp_path_factory):
 def test_the_brush_holder_is_one_closed_body_off_the_screw_plate(holder):
     assert holder.is_watertight and len(holder.split()) == 1
     (x0, y0, _), (x1, y1, _) = holder.bounds
-    assert (round(x0, 2), round(x1, 2)) == (2.2, 42.4)   # 0.2 off the plate's outer face; the head's 40 and 0.4 end play
-    assert (round(y0, 2), round(y1, 2)) == (2.65, 17.35)   # the cradle's width; no hook band
+    assert (round(x0, 2), round(x1, 2)) == (2.2, 32.0)   # 0.2 off the plate's outer face; the cradle 30 from it
+    assert (round(y0, 2), round(y1, 2)) == (0.0, 20.0)   # the block over the head's near end, the mount's length
     assert 3000 < holder.volume < 4500
 
 
