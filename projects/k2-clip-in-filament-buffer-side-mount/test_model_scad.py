@@ -107,3 +107,23 @@ def test_nothing_overhangs_past_45_in_print_pose(printed):
     part = max(printed.split(), key=lambda b: b.volume)
     down = (part.face_normals[:, 2] < -np.cos(np.radians(45)) - 0.02) & (part.triangles_center[:, 2] > 0.05)
     assert part.area_faces[down].sum() < 12  # mm²: below the overhang check's floor
+
+
+@pytest.fixture(scope="module")
+def under(tmp_path_factory):
+    d = tmp_path_factory.mktemp("under")
+    src = (HERE / "model.scad").read_text()
+    src = re.sub(r'^part = "\w+";', 'part = "use";', src, flags=re.M)
+    src = re.sub(r'^mount_holes = "\w+";', 'mount_holes = "under";', src, flags=re.M)
+    (d / "model.scad").write_text(src)
+    return trimesh.load(build_scad(d / "model.scad", d, "under", render=False)["stl"])
+
+
+def test_holes_behind_the_buffer_have_no_tab_and_three_countersunk_holes(under):
+    assert under.bounds[0][0] == pytest.approx(19.93, abs=0.1)        # no side tab
+    assert under.extents[2] == pytest.approx(4.0 + 28.33, abs=0.05)   # plate 4: the clips keep their reach off its top
+    low, high = section(under, 0.5), section(under, 3.9)
+    for x, y in [(33.5, y) for y in (45, 75, 105)] + [(19.93 + 60.93 - 33.5, 120 - y) for y in (45, 75, 105)]:
+        assert not low.contains(Point(x, y))                    # the 4.3 bore
+        assert low.contains(Point(x + 3.0, y))               # land round the bore at the panel side
+        assert not high.contains(Point(x + 3.0, y))          # opened to the countersink near the top

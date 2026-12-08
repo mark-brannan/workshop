@@ -25,6 +25,11 @@
             "type": "command",
             "timeout": 15,
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && { timeout 10 uv run --quiet shop printer 2>/dev/null | head -8 || true; } | sed 's/^/printer: /'"
+          },
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/stale-outputs.py\""
           }
         ]
       }

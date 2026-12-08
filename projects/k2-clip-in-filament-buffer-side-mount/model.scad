@@ -1,6 +1,6 @@
 // K2 Plus clip-in filament buffer side mount: the owner's mount (Printables 1877354), redrawn from its mesh
 // (ref_mount_body.stl, ref_mount_tab.stl) so the plate can thin and the clips can grow root fillets.
-// Use pose: plate on XY, plate top at z = plate_t, clips standing in +Z. Every clip, hook and hole is where the
+// Use pose: plate on XY, plate top at z = plate_t (plate_t_under with the holes behind the buffer), clips standing in +Z. Every clip, hook and hole is where the
 // owner's mesh has it, measured from the plate top.
 // Print pose: turned 45° about Y onto the plate's chamfered outer edge, so every layer crosses a clip at 45°
 // instead of along its root, and every hook underside, wall face and the plate underside slopes at 45°.
@@ -18,6 +18,13 @@ tab_r = 25;           // the screw tab: quarter circles of this radius from x 0,
 tab_y = [45, 75];     // tab arc centres, and the screw holes' Y
 hole_x = 10;
 hole_d = 4.3;         // the owner's, measured off the mesh
+/* [Holes behind the buffer (owner, 2026-12-08): pencil] */
+mount_holes = "tab";  // [tab, under] under: no side tab; two columns of three countersunk holes 30 apart behind the buffer, so the
+                      // mount hangs on the printer's two screws in two positions, the buffer to the screws' right
+under_x = 33.5;       // 13.6 in from the plate's outer edge: on the screws at x 37, that edge lands 23.4 from the printer's side
+under_y = [45, 75, 105]; // 1 and 2: centred on the screws (the stock tab's Y); 2 and 3: the buffer 30 lower
+plate_t_under = 4.0;  // a 90° countersink for an M4 flat head (8.4 across, 2.5 deep) leaves 1.5 of land
+sink_d = 9.0;         // countersink across at the plate top: the head sits flush or just under
 bed_chamfer = 2.0;    // on the outer bottom edge at +X: the strip the print pose stands on, 2.8 wide
 
 /* [Clips: the four hooked arms] */
@@ -55,6 +62,7 @@ foot_h = 0.6;
 function foot_side(h) = min(3.0, max(1.6, 0.12 * h));
 
 $fn = 64;
+pt = mount_holes == "under" ? plate_t_under : plate_t;   // the plate top stays the datum: clips and walls stand on it
 e = 0.01;
 pe = 0.02;
 sink = 0.05;         // uprights start this far inside the plate, so no faces only touch
@@ -64,15 +72,22 @@ plate_x1 = plate_x0 + plate_w;
 
 module outline() offset(r = -2) offset(r = 2) offset(r = plate_corner) offset(delta = -plate_corner) union() {
     translate([plate_x0 - pe, 0]) square([plate_w + 2 * pe, plate_l]);   // 0.02 proud of the uprights, so no faces only touch
-    intersection() {
+    if (mount_holes == "tab") intersection() {
         hull() for (y = tab_y) translate([tab_r, y]) circle(tab_r);
         translate([0, tab_y[0] - tab_r]) square([plate_x0 + 1, tab_y[1] - tab_y[0] + 2 * tab_r]);
     }
 }
 
 module plate() difference() {
-    linear_extrude(plate_t) outline();
-    for (y = tab_y) translate([hole_x, y, -e]) cylinder(d = hole_d, h = plate_t + 2 * e);
+    linear_extrude(pt) outline();
+    if (mount_holes == "tab") for (y = tab_y) translate([hole_x, y, -e]) cylinder(d = hole_d, h = pt + 2 * e);
+    // the same column again, turned 180° about the plate's centre, so the mount goes on either way up
+    else for (turn = [0, 180]) translate([plate_x0 + plate_w / 2, plate_l / 2, 0]) rotate([0, 0, turn])
+        for (y = under_y) translate([under_x - plate_x0 - plate_w / 2, y - plate_l / 2, 0]) {
+        translate([0, 0, -e]) cylinder(d = hole_d, h = pt + 2 * e);
+        translate([0, 0, pt - (sink_d - hole_d) / 2]) cylinder(d1 = hole_d, d2 = sink_d, h = (sink_d - hole_d) / 2 + e);
+        translate([0, 0, pt]) cylinder(d = sink_d, h = 1);
+    }
     // the bed strip: a 45° chamfer along the outer bottom edge at +X
     translate([plate_x1 + pe, plate_l / 2, 0]) rotate([0, 45, 0]) cube([bed_chamfer * sqrt(2), plate_l + 2 * e, bed_chamfer * sqrt(2)], center = true);
 }
@@ -104,8 +119,8 @@ module clip() {
 
 // A locating wall from x0..x1, y0..y1, standing on the plate top, with root fillets on the named inner sides.
 module wall(x0, x1, y0, y1, sides) {
-    translate([x0, y0, plate_t - sink]) cuboid([x1 - x0, y1 - y0, wall_h + sink], anchor = BOT + LEFT + FRONT, chamfer = 0.5, edges = TOP);
-    root_fillets(x0, x1, y0, y1, plate_t, sides, wall_fillet);
+    translate([x0, y0, pt - sink]) cuboid([x1 - x0, y1 - y0, wall_h + sink], anchor = BOT + LEFT + FRONT, chamfer = 0.5, edges = TOP);
+    root_fillets(x0, x1, y0, y1, pt, sides, wall_fillet);
 }
 
 module mount() union() { plate(); uprights(); }
@@ -113,7 +128,7 @@ module mount() union() { plate(); uprights(); }
 module uprights() {
     // the four clips: the right pair is the left pair turned 180° about Z through the plate's centre
     for (turn = [0, 180]) translate([plate_x0 + plate_w / 2, plate_l / 2, 0]) rotate([0, 0, turn])
-        translate(-[plate_x0 + plate_w / 2, plate_l / 2, 0]) for (y = clip_y) translate([xin_l, y, plate_t]) clip();
+        translate(-[plate_x0 + plate_w / 2, plate_l / 2, 0]) for (y = clip_y) translate([xin_l, y, pt]) clip();
     // the L walls at y 0 and the straight walls at y 120, each at its own coordinates
     wall(plate_x0, xin_l, 0, wall_side_l, "RB");
     wall(plate_x0, plate_x0 + wall_end_l, 0, wall_t, "RB");
