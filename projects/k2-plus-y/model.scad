@@ -31,6 +31,12 @@ zc       = 7;      // bore height above the bed: half the boss
 foot     = 3;      // half-width of the foot under each tube: 6 mm on the bed, with a full outer brim
                    // (a 3 mm foot and brim ears only, 2026-12-01, let the Ys be knocked over at layer ~45)
 web_h    = 2;      // the web between the legs
+/* [Zip-tie notches: each tie runs under a bar in the foot and round an adhesive tie mount] */
+tie_w    = 5.2;    // along the tube: ties up to 4.8 wide
+tie_z1   = 2.8;    // the bar's underside: 2 mm under the PTFE pocket
+tie_a_x  = 5;      // notch A: outlet waist, past the merge
+tie_b_x  = -40;    // notch B: under both legs, upstream
+tie_wall = 3.4;    // a tube's wall, off its axis, at the bar's height (from a section)
 crowd    = 5.1;    // the PTFE pockets stop where the legs' centres are this close (4.3 + 0.8 wall)
 
 $fn = 48;
@@ -123,6 +129,22 @@ module bores() {
   }
 }
 
+// One tie notch across the foot, a bar over a recess, between the walls ya < yb at the bar's height (at its middle), turned by ang about Z.
+// The tie runs under the bar and down each side to the mount; the bar's outer corners are rounded where it bends.
+module tie_notch(x, ya, yb, ang) {
+  r = 1.2;
+  translate([x, 0, 0]) rotate([0, 0, ang]) rotate([90, 0, 90])
+    linear_extrude(tie_w, center = true) {
+      translate([ya - 5, -1]) square([yb - ya + 10, tie_z1 + 1]);
+      for (side = [[ya, 1], [yb, -1]]) let (y = side[0], k = side[1]) difference() {
+        translate([min(y + k * r, y - k * 5), tie_z1 - e]) square([5 + r, r]);
+        translate([y + k * r, tie_z1 + r]) circle(r = r, $fn = 24);
+      }
+    }
+}
+function arc_y(x) = hand * (R - sqrt(R * R - x * x));   // the curved leg's centreline over the straight bore at x
+b_ang = -hand * asin(-tie_b_x / R) / 2;                 // notch B splits the angle between the legs
+
 module y() {
   difference() {
     body();
@@ -130,6 +152,8 @@ module y() {
     mouth_cut(lead_end, -hand * theta);
     mouth_cut([x_out, 0], 180);
     bores();
+    tie_notch(tie_a_x, -tie_wall, tie_wall, 0);
+    tie_notch(tie_b_x, min(arc_y(tie_b_x), 0) - tie_wall, max(arc_y(tie_b_x), 0) + tie_wall, b_ang);
     translate(p3([x_in, 0])) socket();
     translate(p3(lead_end)) rotate([0, 0, -hand * theta]) socket();
     translate(p3([x_out, 0])) rotate([0, 0, 180]) socket();

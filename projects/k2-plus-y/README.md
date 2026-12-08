@@ -20,7 +20,7 @@ was dropped, with its marking rings, after the 2026-12-04 print (owner, 2026-12-
   apart; two M10 fittings need more, so the sockets sit 15 mm apart, as on
   [Printables 1109060](https://www.printables.com/model/1109060). The body is 98.5 mm long, against 1166317's 80 mm.
 - Body: 7.5 mm round tubes (1.6 mm round the 4.3 PTFE pocket), swelling into 14 mm bosses (2 mm round the M10),
-  on a 6 mm foot, with a 2 mm web in the crotch. 11.1 cm³. Walls were 3 mm and more (10 mm tubes, 16 mm bosses,
+  on a 6 mm foot, with a 2 mm web in the crotch and two zip-tie notches (Mounting). 10.8 cm³. Walls were 3 mm and more (10 mm tubes, 16 mm bosses,
   8 mm foot, 17.5 cm³) until 2026-12-08, when the owner found it "nice and heavy but ... too thick".
 
 ## Fits (all pencil)
@@ -59,6 +59,8 @@ over. They stood 16 mm tall on a 3 mm keel (about 520 mm² on the bed each) with
 
 ## Mounting
 
-Zip ties onto stick-on tie mounts, no printed feature: the flat foot sits on the mounts, one tie round the bare tube
-between the outlet boss and the merge, one round both legs just behind the inlet bosses (the crotch web blocks a tie
-round one leg alone). The bosses stop each tie sliding.
+Two zip ties onto two adhesive tie mounts (owner, 2026-12-08). Each tie runs under a bar in the foot, a notch 5.2 mm
+along the tube (ties up to 4.8 wide) and 2.8 mm up from the bed, then down both sides and round its mount; nothing
+goes over the top. The bar's outer corners are rounded 1.2 mm where the tie turns down. Notch A sits on the outlet
+waist, 5 mm past the merge; notch B 40 mm upstream, under both legs, turned to split the angle between them. The bar
+leaves 2 mm under the PTFE pocket. At the print stage, each notch's roof is a 5.5 mm flat span (`shop build` warns).

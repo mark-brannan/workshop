@@ -47,3 +47,11 @@ def test_3mf_names_it(built):
     xml = zipfile.ZipFile(built["3mf"]).read("3D/3dmodel.model").decode()
     assert xml.count("<object ") == 1
     assert 'name="y-coupler"' in xml
+
+
+def test_tie_notches_leave_a_bar_under_each_tube(mesh):
+    """At notches A and B the foot is cut away up to the bar, 2.8 above the bed, 2 mm under the PTFE pocket."""
+    merge_x = mesh.bounds[1][0] - 31
+    for dx in (5, -40):
+        seg = trimesh.intersections.mesh_plane(mesh, [1, 0, 0], [merge_x + dx, 0, 0]).reshape(-1, 3)
+        assert seg[:, 2].min() == pytest.approx(2.8, abs=0.05)
