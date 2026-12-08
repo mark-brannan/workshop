@@ -2,7 +2,8 @@
 
 Purpose: feed the K2 Plus from the spool and from the CFS through one PTFE run, with no swapping. The spool
 (ASA-CF now, maybe TPU later) takes the straight leg; the CFS, via the vertical buffer, takes the curved one.
-The Y hangs inline on its tubes, with no mount, as Printables 1166317 does. Why our own Y and not a published one:
+The Y hangs inline on its tubes, with no mount. Printables 1166317 does not hang: its designer screws it to the back panel
+through a printed screw adapter on an M3 × 35 (the page, read 2026-12-08). Why our own Y and not a published one:
 [small-mods.md](../k2-plus-mods/small-mods.md), the Y row.
 
 No PTFE runs through the Y: the two paths share one 2.5 mm bore where they merge, so each tube stops in a pocket and

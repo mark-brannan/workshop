@@ -6,7 +6,7 @@
 //   y-ptfe-deep     the PTFE runs on through the fittings, deep into the body, to where the legs crowd;
 //                   only the merge (~33 mm) is printed bore, so ASA-CF rubs less plastic.
 // Marked: one ring round the outlet = printed bore, two = PTFE deep.
-// Print pose lying flat, as both published Ys print. Origin: the merge point on the straight bore, +X to the printer.
+// Print pose lying flat. Both published Ys say print vertically (their pages, read 2026-12-08). Origin: the merge point on the straight bore, +X to the printer.
 // parts: y-printed-bore, y-ptfe-deep
 
 include <BOSL2/std.scad>
