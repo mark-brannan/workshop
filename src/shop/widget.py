@@ -38,7 +38,7 @@ def jsdelivr_url(repo: str, sha: str, path: str) -> str:
 
 
 def view_data(page: str) -> dict:
-    """The data a ``write_viewer`` page draws: bodies, views, start, note."""
+    """The data a ``write_viewer`` page draws: its meshes and its scenes, one tab each."""
     return json.loads(re.search(r"const D = (\{.*?\});\n", page).group(1))
 
 
@@ -47,7 +47,9 @@ def views_branch(branch: str) -> str:
 
 
 def widget_html(url: str, title: str, sha: str) -> str:
-    return TEMPLATE.read_text().replace("__URL__", url).replace("__TITLE__", title).replace("__SHORT__", sha[:7])
+    from .viewer import SCRIPT
+
+    return TEMPLATE.read_text().replace("__VIEWER_JS__", SCRIPT.read_text()).replace("__URL__", url).replace("__TITLE__", title).replace("__SHORT__", sha[:7])
 
 
 def _git(*args: str, cwd: Path = build.ROOT) -> str:

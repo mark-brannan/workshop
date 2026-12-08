@@ -1,5 +1,5 @@
-"""The back of the K2 Plus as the feed would sit: the CFS buffer upright in the side mount on the spool holder's
-two screws, and the Y an inch short of the push-fit union on the tube into the chamber. A picture for a
+"""The back of the K2 Plus as the feed would sit: the CFS buffer tilted 45° in the side mount, fed from a CFS on top,
+and the Y 10 mm short of the push-fit union on the tube into the chamber. A picture for a
 decision, not a part: every printer number is pencil, listed in README.md with its source.
 
 Frame: seen from behind. x to the right from the printer's outer side (its right side seen from the front),
@@ -33,9 +33,13 @@ HOLES_X, HOLES_Z = 37.0, (384.0, 414.0)   # spool bracket screws (two of the pan
 STOCK_BUF = (182.0, 302.0, 455.0)         # where the buffer ships, lying flat: x0, x1, centre z
 
 BUF = (35.0, 25.0, 114.0)                 # buffer stand-in: across, off the panel, long
-GAP = 25.4                                # Y outlet fitting to the union: "an inch or so"
+GAP = 10.0                                # Y outlet fitting to the union: shortened from an inch for a wider bend (README)
 PTFE_D = 4.0
 FIT_HEX, FIT_L = 12.0, 8.0                # PC4-M10 fitting outside its thread
+BUF_C = (55.0, 392.0)                     # buffer centre x, z: in and down from upright on the screws
+TILT = 45.0                               # buffer's top end leans outboard, CFS inlet at the low inboard end
+CFS = (57.5, 437.5, 60.0, 350.0, 250.0)   # CFS on top: x0, x1, y0, y1, height (guessed, README)
+DROP_X, LOOP_R = 230.0, 70.0              # CFS tube comes down at this x, clear of the slot and the chute, and turns at this radius
 
 
 def cyl(a, b, d, sections=24):
@@ -65,6 +69,43 @@ def bezier(p0, t0, p1, t1, k0, k1, n=40):
     c0, c1 = p0 + t0 * k0, p1 - t1 * k1
     s = np.linspace(0, 1, n)[:, None]
     return (1 - s) ** 3 * p0 + 3 * (1 - s) ** 2 * s * c0 + 3 * (1 - s) * s ** 2 * c1 + s ** 3 * p1
+
+
+def min_radius(pts):
+    """Smallest bend radius along a polyline, from each three points' circumscribed circle."""
+    r = np.inf
+    for a, b, c in zip(pts[:-2], pts[1:-1], pts[2:]):
+        ab, bc, ca = np.linalg.norm(b - a), np.linalg.norm(c - b), np.linalg.norm(a - c)
+        area2 = np.linalg.norm(np.cross(b - a, c - a))
+        if area2 > 1e-9:
+            r = min(r, ab * bc * ca / (2 * area2))
+    return r
+
+
+def smooth(p0, t0, p1, t1, name="buffer to Y"):
+    """The cubic from p0 to p1 with the given end directions whose tightest bend is widest."""
+    L = np.linalg.norm(np.asarray(p1) - p0)
+    best = max(((min_radius(bezier(p0, t0, p1, t1, a * L, c * L, 80)), a, c)
+                for a in np.linspace(0.1, 1.2, 23) for c in np.linspace(0.1, 1.2, 23)))
+    print(f"   {name}: tightest bend radius {best[0]:.0f} mm over a {L:.0f} mm chord")
+    return bezier(p0, t0, p1, t1, best[1] * L, best[2] * L, 60)
+
+
+def cfs_loop(port, up, cfs_back):
+    """CFS outlet over the back edge, straight down at DROP_X, one arc of LOOP_R, then straight up the buffer's axis."""
+    u, p = np.array([up[0], up[2]]), np.array([port[0], port[2]])
+    k = np.array([-u[1], u[0]])                       # from the arc's centre to its end, where the heading is u
+    # The arc turns clockwise (seen from behind) from heading down; its end lies on the port's axis, s short of the port.
+    s = (DROP_X - LOOP_R + LOOP_R * k[0] - p[0]) / -u[0]
+    assert s >= 0, "loop does not reach the port's axis"
+    zc = p[1] - s * u[1] - LOOP_R * k[1]
+    a1 = math.atan2(k[1], k[0])
+    a1 = a1 - 2 * math.pi if a1 > 0 else a1
+    arc = [np.array([DROP_X - LOOP_R + LOOP_R * math.cos(t), port[1], zc + LOOP_R * math.sin(t)]) for t in np.linspace(0, a1, 40)]
+    over = smooth(np.array([DROP_X, cfs_back, H + 60]), np.array([0, -1, 0]), np.array([DROP_X, port[1], H - 40]), np.array([0, 0, -1]), "CFS over the back edge")
+    print(f"   CFS to buffer: tightest bend radius {min(min_radius(over), LOOP_R):.0f} mm (loop {LOOP_R:.0f}, over the edge "
+          f"{min_radius(over):.0f}); lowest point z {zc - LOOP_R:.0f}; over the edge at y 0, z {np.interp(0, over[::-1, 1], over[::-1, 2]):.0f}")
+    return np.vstack([over, arc, [port]])
 
 
 def scad_mesh(scad, *defines):
@@ -129,47 +170,64 @@ def build():
     b.append(Body("PC4-M10 fittings (bought)", trimesh.util.concatenate(fits), "#3b6fb6", ghost=False))
 
     # The mount on the spool bracket's screws: tab holes (mesh 10, 45 and 10, 75) on the screws, plate on the
-    # panel, buffer upright, clips out toward the viewer.
+    # panel, clips out toward the viewer, turned 180 about the panel's normal so the buffer sits outboard of the
+    # screws, toward the printer's side.
     mount = scad_mesh(ROOT / "projects/k2-clip-in-filament-buffer-side-mount/model.scad", 'part="use"')
-    mcols = (X, Z, -Y)
-    tm = np.array([HOLES_X, 0, HOLES_Z[0]]) - np.column_stack(mcols) @ np.array([10.0, 45.0, 0])
+    mcols = (-X, -Z, -Y)
+    tm = np.array([HOLES_X, 0, HOLES_Z[1]]) - np.column_stack(mcols) @ np.array([10.0, 45.0, 0])
     mb, Tm = place(mount, mcols, tm)
-    b.append(Body("buffer side mount (printed, k2-clip-in-filament-buffer-side-mount)", mb, "#7fd1c7", ghost=False))
-    bx = tm[0] + 22.93
-    bz = tm[2] + 3.0
+    bx = tm[0] - 57.93
+    bz = tm[2] - 117.0
     by = -2.5
-    b.append(Body("CFS filament buffer (Creality's; stand-in box)", box(bx, bx + BUF[0], by - BUF[1], by, bz, bz + BUF[2]), "#9aa0a6", ghost=False))
+    buf = box(bx, bx + BUF[0], by - BUF[1], by, bz, bz + BUF[2])
     top = np.array([bx + BUF[0] / 2, by - BUF[1] / 2, bz + BUF[2]])
     bot = top - BUF[2] * Z
     ports = trimesh.util.concatenate([cyl(top, top + 9 * Z, 9), cyl(bot, bot - 9 * Z, 9)])
+    # Mount and buffer turn together about the panel's normal, then slide to BUF_C: a new hole pair is needed.
+    a = math.radians(TILT)
+    up = np.array([-math.sin(a), 0, math.cos(a)])
+    c0 = (top + bot) / 2
+    cen = np.array([BUF_C[0], c0[1], BUF_C[1]])
+    turned = []
+    for m in (mb, buf, ports):
+        mm, _ = place(m.copy().apply_translation(-c0), (np.array([math.cos(a), 0, math.sin(a)]), Y, up), cen)
+        turned.append(mm)
+    mb, buf, ports = turned
+    top, bot = cen + up * BUF[2] / 2, cen - up * BUF[2] / 2
+    b.append(Body(f"buffer side mount at {TILT:.0f} deg (printed; needs new holes or an adapter)", mb, "#7fd1c7", ghost=False))
+    b.append(Body("CFS filament buffer (Creality's; stand-in box)", buf, "#9aa0a6", ghost=False))
     b.append(Body("buffer push-fits (stand-in)", ports, "#3b6fb6", ghost=False))
+    screws = [cyl((HOLES_X, -1, hz), (HOLES_X, -4, hz), 7, 16) for hz in HOLES_Z]
+    b.append(Body("spool bracket screws, where the mount was (printer's)", trimesh.util.concatenate(screws), "#e0b040", ghost=False))
+    cx0, cx1, cy0, cy1, ch = CFS
+    b.append(Body("CFS on top (size and outlet guessed)", box(cx0, cx1, cy0, cy1, H, H + ch), "#9aa0a6", ghost=True))
 
     ptfe = "#eeeeee"
     c_end = curved_mouth + curved_dir * FIT_L
     s_end = straight_mouth + straight_dir * FIT_L
     runs = {
-        "PTFE: Y to the union, an inch": [out_mouth + X * FIT_L, np.array([ux0, TUBE_Y, sz])],
+        "PTFE: Y to the union, 10 mm": [out_mouth + X * FIT_L, np.array([ux0, TUBE_Y, sz])],
         "PTFE: the union into the slot (printer's)": [np.array([ux1, TUBE_Y, sz]), np.array([sx - sl / 2 + 6, TUBE_Y, sz])],
-        "PTFE: buffer up to the Y's curved leg": bezier(top + 9 * Z, Z, c_end, -curved_dir, 50, 60),
-        "PTFE: from the CFS into the buffer (cut short)": bezier(bot - 9 * Z, -Z, bot + np.array([60, -30, -150]), np.array([0.5, -0.2, -0.8]), 50, 40),
+        "PTFE: buffer up to the Y's curved leg": smooth(top + 9 * up, up, c_end, -curved_dir),
+        "PTFE: from the CFS on top, down and round into the buffer": cfs_loop(bot - 9 * up, up, cy0),
         "PTFE: from the spool on the wall (cut short)": bezier(s_end, -X, s_end + np.array([-90, -40, 40]), np.array([-0.8, -0.3, 0.3]), 40, 30),
     }
     for name, pts in runs.items():
         b.append(Body(name, tube(pts), ptfe, ghost=False))
-    return b, dict(top=top, curved=c_end, union=np.array([ux0, TUBE_Y, sz]), mount=tm)
+    return b, dict(top=top, curved=c_end, union=np.array([ux0, TUBE_Y, sz]), mount=np.array([BUF_C[0], 0, BUF_C[1]]))
 
 
 def main():
     bodies, p = build()
-    feed = (p["mount"] + p["union"]) / 2 + np.array([20, 0, 30])
+    feed = (p["mount"] + p["union"]) / 2 + np.array([50, 0, -40])
     views = {
-        "whole back": ((W / 2, 0, H / 2), (W / 2 + 300, -1250, H / 2 + 300)),
-        "feed, close": (feed, feed + np.array([220, -620, 120])),
+        "whole back": ((W / 2, 0, H / 2 + 80), (W / 2 + 300, -1350, H / 2 + 380)),
+        "feed, close": (feed, feed + np.array([220, -760, 120])),
         "Y and union": (p["union"] - np.array([50, 0, 10]), p["union"] + np.array([60, -230, 110])),
         "from the side": (feed, feed + np.array([-560, -330, 60])),
     }
-    html = write_viewer(HERE / "out" / f"{HERE.name}_3d.html", "K2 Plus rear feed: buffer on the spool-bracket screws, Y an inch before the chamber union",
-                        bodies, note="printed parts solid; printer to published size, panel features from Creality's drawing (pencil); spool and CFS tubes cut short",
+    html = write_viewer(HERE / "out" / f"{HERE.name}_3d.html", "K2 Plus rear feed: buffer at 45°, CFS on top, Y 10 mm before the chamber union",
+                        bodies, note="printed parts solid; printer to published size, panel features from Creality's drawing (pencil); spool tube cut short, CFS size guessed",
                         views=views, start="feed, close")
     print(html)
     return bodies, views

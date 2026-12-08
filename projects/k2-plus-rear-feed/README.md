@@ -1,9 +1,15 @@
 # K2 Plus rear feed (render only)
 
-Purpose: see the back of the K2 Plus with the CFS buffer upright in
-[the side mount](../k2-clip-in-filament-buffer-side-mount/README.md) on the spool bracket's two screws, and
-[the Y](../k2-plus-y/README.md) about an inch before the push-fit union on the tube into the chamber. Nothing here
+Purpose: see the back of the K2 Plus with the CFS buffer in
+[the side mount](../k2-clip-in-filament-buffer-side-mount/README.md) tilted 45°, fed from a CFS on top, and
+[the Y](../k2-plus-y/README.md) 10 mm before the push-fit union on the tube into the chamber. Nothing here
 prints; `assembly.py` draws it.
+
+- The buffer is tilted 45° and moved in and down (owner's idea, 2026-12-08): top end up and outboard, inlet low and inboard.
+- Tilted, the mount's two holes no longer sit on the bracket's two screws, drawn in yellow: it needs new holes or an adapter.
+- The CFS tube comes over the back edge at x 230, clear of the slot and the chute, drops, and loops up into the buffer.
+- Tightest bends (computed): buffer to the Y 89; CFS to buffer 70 in the loop, 66 over the edge. Upright, buffer to Y was 55.
+- The loop's low point is at z 316, across the outboard fan grille, 15 off it.
 
 ![rear feed](out/rear-feed.png)
 
@@ -26,6 +32,7 @@ Seen from behind: x from the printer's outer side on the left (its right side se
 - The buffer's ports: one at each end, CFS in at the bottom, out at the top. Creality's buffer has four inputs at one
   end and one output at the other; which end is down depends on how it clips in.
 - The Y lies along the panel's top edge, flat face to the panel, outlet toward the union, curved leg down to the
-  buffer; its inlets end about 30 from the printer's side.
-- The tubes from the CFS and from the spool on its wall beam are drawn cut short; their real runs are unknown here.
+  buffer; its inlet fittings end about 33 from the printer's side.
+- The CFS on top: 380 × 290 × 250, centred, its outlet 60 up its back face at x 230.
+- The tube from the spool on its wall beam is drawn cut short; its real run is unknown here.
 - PC4-M10 fittings drawn as 12 hex × 8.
