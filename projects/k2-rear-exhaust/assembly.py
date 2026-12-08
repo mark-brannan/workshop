@@ -76,6 +76,16 @@ def write_3d():
                scad_body("right outlet bracket (printed, screwed on)", model, thin + ['part="bracket_right"'], teal, ghost=False)]
     for b in variant:
         b.mesh.apply_translation((360, 0, 0))
+    # The cutaway (drawn 2026-12-08, not chosen): a window in the back under each outlet, the bracket a box over it,
+    # in its two joints, lap at 720 and lip at 1080
+    for k, (j, say) in enumerate((("lap", "lap: flange screwed through the back"), ("lip", "lip: walls through to an inside lip"))):
+        cut = ['D=29', 'outlets="cutaway"', 'posts_on=false', f'joint="{j}"']
+        bodies = [scad_body(f"cutaway shell, {say}", model, cut + ['part="shell_mounted"'], sand, ghost=False),
+                  scad_body(f"cutaway {j}: left box bracket", model, cut + ['part="bracket_left"'], teal, ghost=False),
+                  scad_body(f"cutaway {j}: right box bracket", model, cut + ['part="bracket_right"'], teal, ghost=False)]
+        for b in bodies:
+            b.mesh.apply_translation((720 + 360 * k, 0, 0))
+        variant += bodies
     # camera views in the viewer's frame: x across (right seen from behind), -y out from the panel, z up
     views = {
         "from behind": ((0, -28, 0), (150, -560, 140)),
@@ -86,9 +96,13 @@ def write_3d():
         "magnet pockets": ((0, 0, 0), (0, 380, 0)),
         "thin shell, brackets": ((360, -28, 40), (520, -330, 260)),
         "bracket screws": ((465, -20, 55), (520, -120, 200)),
+        "cutaway lap, behind": ((825, -30, 35), (905, -260, -40)),
+        "cutaway lap, panel side": ((825, -20, 35), (880, 200, 20)),
+        "cutaway lip, behind": ((1185, -30, 35), (1265, -260, -40)),
+        "cutaway lip, panel side": ((1185, -20, 35), (1240, 200, 20)),
     }
     return write_viewer(HERE / "out" / "k2-rear-exhaust_3d.html", "k2-rear-exhaust, as mounted", [shell, door, panel, left, right, *variant],
-                        note="shell and door print; the see-through panel and outlets are the printer's own, drawn for place only; to the right, the thin shell with its screwed-on outlet brackets",
+                        note="shell and door print; the see-through panel and outlets are the printer's own, drawn for place only; to the right, the thin shell with its screwed-on outlet brackets, then the cutaway in its two joints, lap and lip",
                         views=views)
 
 
