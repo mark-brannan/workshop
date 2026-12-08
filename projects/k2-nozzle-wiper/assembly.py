@@ -77,13 +77,23 @@ if __name__ == "__main__":
                                     note="as installed · origin at the datum, machine axes: +X outward from the chute, +Y toward the back of the chamber, Z up",
                                     views={"datum corner": ((-2, -1.8, -3.1), (26, -34.8, 24.9))}, start="datum corner")))
     tube, chute = bodies[3], bodies[5]
-    bare = scad_body("bare mount", HERE / "part-bare.scad", ['piece="mount"'], color="#b9a8e0", ghost=False)
-    s_spring = scad_body("S spring", HERE / "part-bare.scad", ['piece="spring"'], "#e0a050")
-    # the head's end against the screw plate's outer face, X 2.0: the M3 heads sit flush in their countersinks
-    heads = scad_body("M3 heads", HERE / "part-bare.scad", ["screw_heads=true"], "#c0c4c8")
-    holder = scad_body("brush holder", HERE / "part-bare.scad", ['piece="brush"'], "#7ec8a0")
-    brush = scad_body("brush", HERE / "part-bare.scad", ['piece="brush_standin"'], "#b08d3c")
-    print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_bare_3d.html", "bare mount on the chute stand-in", [bare, s_spring, heads, holder, tube, brush, chute],
-                                    note="as installed · origin at the datum, machine axes: +X outward from the chute, +Y toward the back of the chamber, Z up",
-                                    views={"datum corner": ((-2, 10, -6), (26, -24, 18)), "along the wipe": ((20, 10, -4), (20, -60, 10))}, start="datum corner")))
+    from shop.viewer import Scene
+
+    def bare_scene(name, joint):   # one tab per high grip: the cleat, or the dovetails it replaces
+        j = f'joint="{joint}"'
+        return Scene(name, [
+            scad_body("bare mount", HERE / "part-bare.scad", ['piece="mount"', j], color="#b9a8e0", ghost=False),
+            scad_body("S spring", HERE / "part-bare.scad", ['piece="spring"'], "#e0a050"),
+            # the head's end against the screw plate's outer face, X 2.0: the M3 heads sit flush in their countersinks
+            scad_body("M3 heads", HERE / "part-bare.scad", ["screw_heads=true"], "#c0c4c8"),
+            scad_body("brush holder", HERE / "part-bare.scad", ['piece="brush"', j], "#7ec8a0"),
+            tube, scad_body("brush", HERE / "part-bare.scad", ['piece="brush_standin"'], "#b08d3c"), chute],
+            {"datum corner": ((-2, 10, -6), (26, -24, 18)), "along the wipe": ((20, 10, -4), (20, -60, 10)),
+             "end on": ((3, 0, -6), (3, -60, -6))},
+            "as installed · origin at the datum, machine axes: +X outward from the chute, +Y toward the back of the chamber, Z up",
+            "end on")
+
+    with ThreadPoolExecutor(2) as pool:
+        scenes = list(pool.map(lambda a: bare_scene(*a), [("French cleat", "cleat"), ("dovetails (before)", "dovetail")]))
+    print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_bare_3d.html", "bare mount on the chute stand-in", scenes=scenes)))
     osc.cleanup()

@@ -133,6 +133,23 @@ hi_slip = tail_slip;           // as the spring's tail
 low_hook = !brace;             // the shelf, rail and hook band at the foot: gone with the high tenon (owner, 2026-12-08: skeptical it is needed); the foot bears on the plate
 brace_wall = 2.0;              // the walls beside the bristles
 bristle_x0 = x_out + (brush_head[0] - bristles[0]) / 2;   // 6.0: where the bristles start; the block stops 0.4 short
+// The French cleat (owner, 2026-12-08: "strong cleats/dovetails and minimizing brush distance from the chute"; covering the screws
+// acceptable) in place of the high tenons: one strip the mount's full length on the screw plate's outer face, above the head, its
+// top a 45° bevel high at its outer edge. The holder's block hangs on it: a tongue in the pocket between the bevel and the plate,
+// a neck over the strip, its front down past it. The nozzle's push and the brush's weight seat it toward the plate; no slip left
+// in that way. It goes on and off diagonally, up and out along the bevel, so nothing of the holder stands under the strip near the
+// plate. The strip's underside stays over the screws' driver: heads at the slots' top ends, a Ø3 shank clears it by 0.45; a head
+// goes in with the mount raised 1.3 or more, then the mount drops to its place. All pencil.
+joint = "cleat";               // [cleat, dovetail] the holder's high grip: the 45° French cleat, or the three short tenons before it
+cleat_d = 2.0;                 // the bevel's depth out from the plate: the tongue's bite (the tenons' hi_d)
+cleat_t = 2.0;                 // the strip at its root on the plate, under the bevel
+cleat_bot = -5.1;              // the strip's underside: clear of the screw slots' top ends (-5.15) and a driver on a head at the top
+cleat_slip = 0.2;              // every face, as the tenons'
+cleat_top = cleat_bot + cleat_t + cleat_d;   // -1.1, the bevel's outer edge; the holder's neck over it 1.5 to brace_top
+module cleat2d() polygon([[x_out - 1, cleat_bot], [x_out + cleat_d, cleat_bot], [x_out + cleat_d, cleat_top], [x_out, cleat_bot + cleat_t], [x_out - 1, cleat_bot + cleat_t]]);
+module cleat_way2d() hull() for (k = [0, 4]) translate([-k, -k]) offset(delta = cleat_slip)   // the strip's way through the holder as it goes on: its convex part, outside the plate
+    polygon([[x_out, cleat_bot], [x_out + cleat_d, cleat_bot], [x_out + cleat_d, cleat_top], [x_out, cleat_bot + cleat_t]]);
+
 module hi2d(d = hi_d) let (n = hi_neck / 2, t = n + d * tan(tail_a))   // (X, Z), from inside the plate to the tip, wider at the tip
     polygon([[x_out - 1, hi_z - n], [x_out, hi_z - n], [x_out + d, hi_z - t], [x_out + d, hi_z + t], [x_out, hi_z + n], [x_out - 1, hi_z + n]]);
 
@@ -150,7 +167,8 @@ module brush_holder() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, 
         }
         translate([xn - 1, y0, head_z]) cube([xf - xn + 2, w, head_slot[1]]);                                       // the head, open at both ends
         translate([brace ? bristle_x0 - 0.4 : xn - 1, y0 + lip_in, head_z]) cube([xf - xn + 2, w - 2 * lip_in, 20]);   // the bristles' way out, between the lips
-        if (brace) xz(-1, len + 1) offset(delta = hi_slip) hi2d();                                                  // the high tenon's socket, open along Y
+        if (brace && joint == "dovetail") xz(-1, len + 1) offset(delta = hi_slip) hi2d();                           // the high tenon's socket, open along Y
+        if (brace && joint == "cleat") xz(-1, len + 1) cleat_way2d();                                              // the cleat's pocket and its way on
         if (low_hook) xz(-1, len + 1) pass2d(b_seat, x_out, 1);                                                                   // the shelf and rail with their slip
         translate([xn - 5, -1, b_seat - 5]) cube([5, len + 2, 30]);                                                // its near end, one plane rail_clear off the plate
         yz(xn - 1, xf + 1) {
@@ -184,7 +202,8 @@ module mount() difference() {
         translate([x_face, 0, deck_top - wall_t]) cube([wall_t - x_face, len, wall_t]);                  // deck, top at the main edge
         if (spring) xz(0, len) { translate([s_back, base_bottom]) square([x_in - s_back, base_h]); tail2d(); }   // the L's foot, under the plate too, and its dovetail
         if (brush && low_hook) xz(0, len) { shelf2d(b_seat, x_out, 1); rail2d(b_seat, x_out, 1); }                   // and at the screw plate's, facing out
-        if (brush && brace) for (y = hi_ys) xz(y[0], y[1]) hi2d();                                                 // the brush holder's high tenon
+        if (brush && brace && joint == "dovetail") for (y = hi_ys) xz(y[0], y[1]) hi2d();                          // the brush holder's high tenons
+        if (brush && brace && joint == "cleat") xz(0, len) cleat2d();                                              // or its cleat, the full length
     }
     xz(-1, len + 1) translate([x_face, deck_top]) difference() { translate([-0.01, -deck_r]) square(deck_r + 0.01); translate([deck_r, -deck_r]) circle(r = deck_r, $fn = 64); }   // the deck's round
     for (y = screws_y) translate([0, y, 0]) {
