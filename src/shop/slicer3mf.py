@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import uuid
 import zipfile
 from io import BytesIO
 from pathlib import Path
@@ -157,15 +158,47 @@ def _unstamped(data: bytes) -> dict[str, bytes] | None:
     return members
 
 
+FIXED_DATE = "1980-01-01T00:00:00Z"
+FIXED_ZIP_TIME = (1980, 1, 1, 0, 0, 0)
+
+
+def normalize(path: Path) -> None:
+    """Rewrite a freshly built 3mf so the same geometry always gives the same bytes.
+
+    The creation date becomes a fixed one, each ``p:UUID`` is derived from the model's content, and the zip
+    entries get a fixed time. A slicer project (it carries settings) is the user's and is left alone.
+    """
+    path = Path(path)
+    with zipfile.ZipFile(path) as z:
+        if SETTINGS in z.namelist():
+            return
+        members = [(i, z.read(i.filename)) for i in z.infolist()]
+    out = BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for info, body in members:
+            if info.filename.endswith(".model"):
+                text = body.decode(errors="surrogateescape")
+                blank = STAMPS[1].sub(r"\1", STAMPS[0].sub(r"\g<1>" + FIXED_DATE, text))
+                digest = hashlib.sha256(blank.encode(errors="surrogateescape")).hexdigest()
+                n = iter(range(10**6))
+                text = STAMPS[1].sub(lambda m: m[1] + str(uuid.uuid5(uuid.NAMESPACE_URL, f"{digest}/{next(n)}")), text)
+                text = STAMPS[0].sub(r"\g<1>" + FIXED_DATE, text)
+                body = text.encode(errors="surrogateescape")
+            z.writestr(zipfile.ZipInfo(info.filename, FIXED_ZIP_TIME), body, zipfile.ZIP_DEFLATED)
+    path.write_bytes(out.getvalue())
+
+
 def keep_if_unchanged(old: bytes | None, path: Path) -> bool:
-    """Put ``old`` back over a rebuilt ``path`` when the two differ only in creation date and UUIDs.
+    """Settle a rebuilt 3mf: make it reproducible, then put ``old`` back if only stamps differed.
 
     OpenSCAD stamps every 3mf with the build time and fresh random UUIDs, so a rebuild of an unchanged model
-    would otherwise show up as a modified file in git.
+    would otherwise show up as a modified file in git. ``old`` may predate ``normalize``; it is compared
+    with its stamps blanked and kept byte for byte, so committed files change only when rebuilt for a reason.
     """
+    path = Path(path)
+    normalize(path)
     if old is None:
         return False
-    path = Path(path)
     a, b = _unstamped(old), _unstamped(path.read_bytes())
     if a is None or a != b:
         return False

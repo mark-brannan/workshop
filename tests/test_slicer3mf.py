@@ -108,15 +108,34 @@ def test_rebuild_with_changed_geometry_is_kept_new(tmp_path):
     stamped(p, "2026-11-26T01:30:18Z", "aaaa", h=4)
     old = slicer3mf.read_existing(p)
     stamped(p, "2026-12-05T08:50:58Z", "bbbb", h=5)
-    new = p.read_bytes()
     assert not slicer3mf.keep_if_unchanged(old, p)
-    assert p.read_bytes() == new
+    assert p.read_bytes() != old
+    assert b'z="5"' in zipfile.ZipFile(p).read("3D/3dmodel.model")
 
 
 def test_no_old_file_or_not_a_zip_is_kept_new(tmp_path):
     p = tmp_path / "a.3mf"
     stamped(p, "2026-12-05T08:50:58Z", "bbbb")
-    new = p.read_bytes()
     assert not slicer3mf.keep_if_unchanged(None, p)
+    first = p.read_bytes()
     assert not slicer3mf.keep_if_unchanged(b"not a zip", p)
-    assert p.read_bytes() == new
+    assert p.read_bytes() == first
+
+
+def test_normalized_rebuilds_are_byte_identical_and_uuids_follow_content(tmp_path):
+    a, b, c = tmp_path / "a.3mf", tmp_path / "b.3mf", tmp_path / "c.3mf"
+    stamped(a, "2026-11-26T01:30:18Z", "aaaa")
+    stamped(b, "2026-12-05T08:50:58Z", "bbbb")
+    stamped(c, "2026-12-05T08:50:58Z", "bbbb", h=5)
+    for p in (a, b, c):
+        slicer3mf.normalize(p)
+    assert a.read_bytes() == b.read_bytes()
+    assert a.read_bytes() != c.read_bytes()
+
+
+def test_normalize_leaves_a_slicer_project_alone(tmp_path):
+    p = tmp_path / "p.3mf"
+    project(p, 4)
+    before = p.read_bytes()
+    slicer3mf.normalize(p)
+    assert p.read_bytes() == before
