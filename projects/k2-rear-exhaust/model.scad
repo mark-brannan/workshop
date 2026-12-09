@@ -224,7 +224,12 @@ module lip_ring(s) difference() {
 }
 // ramp: the box's bottom-front corner a 45 degree ramp from the back's outer face up to the front wall, the bottom's outside
 // kept flat through back and lip for the friction fit, its inside rising at 45 there, the lip walls' ends cut at 45: mouth down, nothing flat overhead
-module bracket(s, ov = over) color(TEAL) {
+module bracket(s, ov = over) color(TEAL) difference() { bracket_solid(s, ov); if (cut && ramp && ramp_skin > 0) ramp_cavity(s, ov); }
+// the sealed space between the ramp and its inner wall, closed by the side walls, the front wall and, at zc, a face square to the bed
+module ramp_cavity(s, ov) let(g = outlet[2], yb = ybi - g - ov, r = g * sqrt(2), ts = ramp_skin * sqrt(2), zc = D - (r - g - ov), zw = zf - g,
+        inner = function(z) yb + r + z - D, L = function(z) ybi + z - z_in - ts)
+    along(ox(s) + g, outlet[0] - 2 * g) polygon([[inner(zc) + e, zc], [L(zc), zc], [L(zw), zw], [inner(zw) + e, zw]]);
+module bracket_solid(s, ov) {
     g = outlet[2]; yb = ybi - g - ov; r = g * sqrt(2);
     difference() {
         bracket_body(s, ov);
