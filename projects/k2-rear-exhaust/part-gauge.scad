@@ -6,4 +6,5 @@ D = 29;
 outlets = "cutaway";
 posts_on = false;
 joint = "friction_lip";
+boss = "round";   // as printed 2026-12-08: the corbel boss would stand loose in the window slice
 part = "gauge";

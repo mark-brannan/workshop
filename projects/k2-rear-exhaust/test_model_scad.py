@@ -135,7 +135,7 @@ def test_thin_shell_takes_flat_brackets_screwed_on_that_carry_1503481s_outlet(tm
         assert b.volume < 40e3                                       # a thin-walled box, not a block
         for dx in (-26.5, 26.5):                                     # each screw: down the mouth, through the floor, into its pad
             down = lambda o: ray_hits(m["brackets_mounted"], (sx * 105 + dx + o, -19.5, 100), (0, 0, -1))[0][2]
-            assert down(0) == pytest.approx(50.6 + 1 - 11, abs=0.01)     # down the hole, through floor and top, to the pilot's end
+            assert down(0) < 0     # down the hole, through floor, top and the corbel boss: the pilot runs right through
             assert down(2.4) == pytest.approx(53.6, abs=0.01)            # beside it, the floor the head bears on
         hits = ray_hits(m["brackets_mounted"], (sx * 105, -15, 100), (0, 0, -1))
         assert hits[0][2] < 0                                        # straight down the outlet into the shell: nothing in the way
@@ -158,7 +158,7 @@ def test_cutaway_opens_the_back_under_each_outlet_and_the_box_bracket_seats_over
         assert ray_hits(s, (sx * 105, 35, 100), (0, 0, -1)) == []     # the window: straight through the back to the panel
         assert ray_hits(s, (sx * 105, 10, 100), (0, 0, -1))[0][2] == pytest.approx(29, abs=0.01)   # below it, the back
         for dx in (-26.5, 26.5):
-            assert ray_hits(s, (sx * 105 + dx, 45, 100), (0, 0, -1))[0][2] == pytest.approx(22.5 if "friction" in joint else 29, abs=0.01)   # each pad kept; friction: its round boss, no back tab
+            assert ray_hits(s, (sx * 105 + dx, 47, 100), (0, 0, -1))[0][2] == pytest.approx(29, abs=0.01)   # each pad kept: its corbel boss runs to the back plane by the wall, 45 degrees from y 45.1 out
     for n, sx in (("bracket_left", -1), ("bracket_right", 1)):
         b = m[n]                                                       # mounted frame: x across, -y out from the panel, z up
         assert b.is_watertight and len(b.split()) == 1
@@ -201,4 +201,4 @@ def test_cutaway_bracket_prints_front_face_down_with_one_roof(tmp_path):
     roof = (n[:, 2] < -0.708) & (c[:, 2] > 0.01)
     back = roof & (np.abs(c[:, 2] - (48 - 1.85)) < 0.01)                      # the outlet's back wall: the one roof
     assert 2 * 1500 < a[back].sum() < 2 * 2000, a[back].sum()
-    assert a[roof & ~back].sum() < 150                                       # the rest: screw holes and the floor tabs' ends
+    assert a[roof & ~back].sum() < 250                                       # the rest: screw holes, the floor tabs' ends, and the four counterbores' seats (~22 each)
