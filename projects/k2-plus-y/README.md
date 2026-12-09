@@ -2,7 +2,7 @@
 
 Purpose: feed the K2 Plus from the spool and from the CFS through one PTFE run, with no swapping. The spool
 (ASA-CF now, maybe TPU later) takes the straight leg; the CFS, via the vertical buffer, takes the curved one.
-The Y hangs inline on its tubes, with no mount. Printables 1166317 does not hang: its designer screws it to the back panel
+Two zip ties wrap it onto adhesive tie mounts (Mounting). Printables 1166317 does not hang: its designer screws it to the back panel
 through a printed screw adapter on an M3 × 35 (the page, read 2026-12-08). Why our own Y and not a published one:
 [small-mods.md](../k2-plus-mods/small-mods.md), the Y row.
 
@@ -20,7 +20,10 @@ was dropped, with its marking rings, after the 2026-12-04 print (owner, 2026-12-
   apart; two M10 fittings need more, so the sockets sit 15 mm apart, as on
   [Printables 1109060](https://www.printables.com/model/1109060). The body is 98.5 mm long, against 1166317's 80 mm.
 - Body: 7.5 mm round tubes (1.6 mm round the 4.3 PTFE pocket), swelling into 14 mm bosses (2 mm round the M10),
-  on a 6 mm foot, with a 2 mm web in the crotch and two zip-tie slits (Mounting). 10.8 cm³. Walls were 3 mm and more (10 mm tubes, 16 mm bosses,
+  on a 6 mm foot. The bore sits 6.6 mm up, so the bosses' undersides are cut flat at the bed, 1.5 mm under the
+  thread. A 1.2 mm web fills the crotch from the merge to just past tie B; upstream of it the inlets stand free.
+  Two tie grooves (Mounting). 10.5 cm³ (10.9 with the slits, 2 mm web and 7 mm bore height). A 4.5 mm foot would
+  save 0.4 cm³ more (measured), at the cost of a narrower stance. Walls were 3 mm and more (10 mm tubes, 16 mm bosses,
   8 mm foot, 17.5 cm³) until 2026-12-08, when the owner found it "nice and heavy but ... too thick".
 
 ## Fits (all pencil)
@@ -45,7 +48,7 @@ was dropped, with its marking rings, after the 2026-12-04 print (owner, 2026-12-
 ## Print
 
 Lying flat, as printed, ASA, epoxy plate, 5 mm outer brim. Not yet sliced since thinning; the two thick Ys were 30.9 g together, so about 10 g is expected (a guess, from volume). Every
-tube section is round on top and leans in to an 8 mm foot at 45° or steeper; the bosses' undersides lean in at 47°.
+tube section is round on top and leans in to its 6 mm foot at 45° or steeper; the bosses' undersides lean in at 47°.
 The threads and bores print sideways, as on 1109060.
 
 First print, 2026-12-01, on the `k2-wiper-y-asa` plate: both Ys let go between layers 42 and 50 and one was knocked
@@ -53,16 +56,16 @@ over. They stood 16 mm tall on a 3 mm keel (about 520 mm² on the bed each) with
 8 mm foot and a full outer brim; since 2026-12-08 a 6 mm foot, still with the full brim.
 
 `shop build` warnings, read:
-- flat overhang at z 10.13: the top facet of the horizontal 4.3 PTFE pocket. That is a round hole's roof.
-- thin sliver 0.42 mm near x -22.7: the plastic wedge where the two 2.5 bores part. The slicer drops its first
+- flat overhang at z 8.73: the top facet of the horizontal 4.3 PTFE pocket. That is a round hole's roof.
+- thin slivers 0.43 mm near x -17 to -24: the plastic wedge where the two 2.5 bores part. The slicer drops its first
   sliver, so the merge slot prints about 1 mm longer. Harmless.
 
 ## Mounting
 
-Two zip ties onto two adhesive tie mounts (owner, 2026-12-08). Each tie threads through a closed slit across the foot,
-5.2 mm along the tube (ties up to 4.8 wide) and 1.6 mm tall (ties up to 1.3 thick), then round its mount. The tie
-pulls against the slit's floor, so the floor gets the plastic: 2.05 mm, with 1.2 mm left from the slit's roof to the
-PTFE pocket (owner: "tie pulls against the floor, so floor must be strongest"; 1 to 1.5 mm to the PTFE is enough).
-The slit's outer edges are rounded 0.9 mm where the tie turns. Slit A sits on the outlet waist, 5 mm past the merge;
-slit B 40 mm upstream, under both legs, turned to split the angle between them. Each slit's roof is a 5.5 mm flat
-span for the print stage. An open notch with no floor (797b1c9) held nothing: the loop enclosed no plastic.
+Two zip ties onto two adhesive tie mounts (owner, 2026-12-08). Each tie wraps the tube, and the mount under the foot;
+a 5.2 mm groove, 0.4 deep, keeps it from sliding (ties up to 4.8 wide), leaving 1.2 mm over the PTFE pocket. Tie A
+wraps the outlet waist, 5 mm past the merge; tie B wraps both legs together 40 mm upstream, its groove turned to split
+the angle between them and flat across their tops. The loop holds the whole section, and nothing is cut through the
+foot. Slits through the foot (af10436) were dropped on 2026-12-09 (owner: "wrap the tubes"): each tie held only the
+2 mm strip under its slit, the slit left a 5.5 mm flat roof under the tube, and slit B's rounded edges missed where
+the tie turned.
