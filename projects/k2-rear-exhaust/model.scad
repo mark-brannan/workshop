@@ -334,7 +334,15 @@ module shell() color(SAND) difference() {
     if (brk && boss == "corbel") for (s = [-1, 1], x = screw_x(s)) translate([x, pill_d/2 + 1, screw_z]) rotate([90, 0, 0]) cylinder(d = pilot, h = pad[1] + 2);
 }
 // the shell less its screw pilots; the corbel bosses go on after the opening is cut, so the cut leaves them whole
-module shell_body() union() { shell_cut(); if (brk && boss == "corbel") for (s = [-1, 1], x = screw_x(s)) shell_boss(s, x); }
+module shell_body() union() {
+    shell_cut();
+    if (brk && boss == "corbel") for (s = [-1, 1], x = screw_x(s)) { shell_boss(s, x); top_corner(s, x); }
+}
+// the shell's top at each screw corner: one triangle, gusset along the front wall and its side leg on to where the opening
+// ends, so no strip of top is left along the side wall past the corner
+module top_corner(s, x) let(k = x > s * port_x ? 1 : -1, w = (k > 0 ? ox(s) + outlet[0] - outlet[2] : ox(s) + outlet[2]) + k * e,
+        z0 = wing_z - e, z1 = cut ? D - W - 1 + e : D - slot_z)
+    translate([0, pill_d/2 - W, 0]) rotate([-90, 0, 0]) linear_extrude(W) polygon([[w, -z0], [w - k * gusset, -z0], [w, -z1]]);
 module shell_cut() difference() {
     union() {
         linear_extrude(D) walls2d();
