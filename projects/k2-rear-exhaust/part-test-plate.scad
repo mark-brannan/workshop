@@ -1,6 +1,6 @@
 // Test plate: the left outlet's full bracket, mouth down, and the shell cut out round its window, back down, with
 // breakaway fins. For the risers slipping over the outlet and the bracket mating the shell.
-// parts: bracket, fin-rim, shell-piece, fin-boss-left, fin-boss-right, fin-tab-left, fin-tab-right
+// parts: bracket, fin-rim, shell-piece
 include <model.scad>
 D = 29;
 outlets = "cutaway";
