@@ -60,7 +60,7 @@ pilot = 2.6;       // in the shell's pad, for an M3 self-tapping screw
 boss = "corbel";   // [corbel, round] corbel: the screw's boss a 6-wide block, pilot right through, its back face at 45 degrees down
                    // to the back's plane, and on the bracket a 45 degree corbel under each screw's floor tab: grown from the wall, no fins;
                    // round: the 6 round boss hanging 12, pilot blind, on breakaway fins (printed 2026-12-08)
-pad = [6, 12, 10]; // the screw's boss under the raised top: round, across; down; where its keep-out starts out from the panel
+pad = [6, 12];     // the screw's boss under the raised top: round, across; down. It and the wing run from the front wall
 
 /* [Cutaway outlets, mm: pencil] */
 joint = "friction";   // [lap, lip, friction, friction_lip] friction: the box's walls fitted into the window, line on line, through the back only, held by the two top screws, welded if wanted; friction_lip: the same and a thin lip round the window inside, a stop; lap: a flange round the box lies on the back, screwed through it into bosses inside;
@@ -186,15 +186,16 @@ module hood_inner(s) intersection() {
 // today. Air comes up through the slot and the plate's hole where the outlet overlies the shell; past the face the plate is
 // the outlet's floor.
 function screw_x(s) = [s * port_x - screw_dx, s * port_x + screw_dx];
-screw_z = (pad[2] + D) / 2;
 oz = 4;            // the outlet's back, out from the panel: room for the riser's edge
+wing_z = oz + outlet[2];                     // the front wall's inner face: wings and pads grow from it
+screw_z = wing_z + outlet[0]/2 - outlet[2] - screw_dx;   // as far from the front wall as from the side: the screw sits in the corner
 // the opening up from the shell into the outlet, both through the shell's top and the bracket's floor: the outlet's
 // inside, as far as the slot runs, less the two pads
 module opening(s, y, h, z1 = cut ? D + 1 : D - slot_z) difference() {
     g = outlet[2];
     translate([s * port_x - outlet[0]/2 + g, y, max(slot_z, oz + g)]) cube([outlet[0] - 2 * g, h, z1 - max(slot_z, oz + g)]);
-    for (x = screw_x(s)) translate([x - pad[0]/2, y - 1, pad[2]]) cube([pad[0], h + 2, D]);
-    if (cut) for (k = [-1, 1]) translate([s * port_x + k * (screw_dx + pad[0]/2) - (k > 0 ? 0 : 5), y - 1, pad[2]]) cube([5, h + 2, D]);  // the top kept beside each pad, out to the wall
+    for (x = screw_x(s)) translate([x - pad[0]/2, y - 1, wing_z - 1]) cube([pad[0], h + 2, D]);
+    if (cut) for (k = [-1, 1]) translate([s * port_x + k * (screw_dx + pad[0]/2) - (k > 0 ? 0 : 5), y - 1, wing_z - 1]) cube([5, h + 2, D]);  // the top kept beside each pad, out to the wall
 }
 // The cutaway: under each outlet a window in the back, and the bracket a box over it, open to the window and up into
 // the outlet, no floor past the back. lap: the window is the box's inside, and a flange round its three sides lies on
@@ -217,7 +218,7 @@ module window(s) difference() {
     translate([ox(s) + g, b, D - W - 1]) cube([outlet[0] - 2 * g, yt + 1 - b, W + 2]);
     if (friction && boss == "corbel") for (x = screw_x(s)) along(x - pad[0]/2, pad[0]) boss_corbel2d();   // the corbel stays, nothing more
     if (!friction) for (x = screw_x(s)) let(w = pad[0] + (lap_j ? 1 : 0))              // the pads stay; lap: out to the edge
-        translate([x - pad[0]/2 - (lap_j && x < s * port_x ? 1 : 0), yt - pad[1], pad[2]]) cube([w, pad[1] + 2, D]);
+        translate([x - pad[0]/2 - (lap_j && x < s * port_x ? 1 : 0), yt - pad[1], wing_z]) cube([w, pad[1] + 2, D]);
 }
 module lip_ring(s) difference() {
     o = gap + lipd[0]; b = ybi - outlet[2] - o;
@@ -281,7 +282,7 @@ module boss_corbel2d() let(t = pill_d/2, L = pad[1], z0 = screw_z - pad[0]/2, z1
 cbore = 6.4;
 module wing_corbels(s) for (x = screw_x(s)) let(y = pill_d/2 + plate_t, k = x > s * port_x ? 1 : -1,
         w = k > 0 ? ox(s) + outlet[0] - outlet[2] : ox(s) + outlet[2], xi = x - k * pad[0]/2, h = abs(w - xi))
-    translate([0, 0, pad[2]]) linear_extrude(D - pad[2]) polygon([[xi, y - e], [w + k * e, y - e], [w + k * e, y + h]]);
+    translate([0, 0, wing_z - e]) linear_extrude(D - wing_z + e) polygon([[xi, y - e], [w + k * e, y - e], [w + k * e, y + h]]);
 module along(x0, w) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(w) children();   // a (y, z) profile run along x
 module bracket_body(s, ov) {
     y0 = pill_d/2; g = outlet[2];
@@ -439,7 +440,7 @@ module test_shell_fins(s = -1) let(zr = D - max(slot_z, oz + outlet[2]), zb = D 
 }
 module test_bracket(s = -1) translate([0, 0, outlet_top]) rotate([-90, 0, 0]) translate([-s * port_x, 0, 0]) bracket(s);
 module test_bracket_fins(s = -1) if (boss == "round") for (k = [-1, 1]) let(x = k * (screw_dx - pad[0]/2 + 0.6 + fin_t/2))   // under each screw's floor tab
-    fin([x, pad[2] + 0.6], D - pad[2] - 1.2, 90, outlet_top - pill_d/2 - plate_t - fin_gap) test_bracket(s);
+    fin([x, wing_z + 0.6], D - wing_z - 1.2, 90, outlet_top - pill_d/2 - plate_t - fin_gap) test_bracket(s);
 module test_plate() {
     translate([port_x, 29, 0]) { test_shell(); test_shell_fins(); }
     translate([82, -28, 0]) { test_bracket(); test_bracket_fins(); }
