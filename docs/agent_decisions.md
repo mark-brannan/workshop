@@ -48,3 +48,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261204t110339z
 - The 45-degree tilt mismatch sits under Breakaway supports, beside the fins it was said about Undo: move or edit the line ([#21](https://github.com/mark-brannan/workshop/pull/21))
+
+### 20261209t100848z
+- slivers GAP 0.15 not 0.3: 0.3 fired on drawn 0.2 print clearances slivers EDGE 0.06: the mount's lip-root edges are 0.0500 slivers print a place only where two checks agree: alone they gave 671 lines over 89 STLs slivers thin pieces kept only 0.8 to 3 mm long: shorter is a corner, longer runs along a drawn edge slivers slice at vertex-level midpoints, at most 60 per axis ([#26](https://github.com/mark-brannan/workshop/pull/26))
