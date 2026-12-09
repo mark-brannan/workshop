@@ -76,7 +76,7 @@ BASE_TOP = 1.7 - 2.0 - 6.7 / 2 - 2 * (1.8 + 2.5)    # -12.25: the S's base and t
 def test_the_mount_is_one_closed_body_with_its_tail_2_past_the_foot(mount):
     assert mount.is_watertight and len(mount.split()) == 1
     (x0, _, z0), _ = mount.bounds
-    assert (round(x0, 2), round(z0, 2)) == (-9.5, -21.8)   # the tail's tip; the brush shelf's foot, now 0.24 under the S's (tips 2.0 over the crown)
+    assert (round(x0, 2), round(z0, 2)) == (-9.5, -21.56)   # the tail's tip; the S's foot, now the lowest (the brush shelf gone)
 
 
 def _z_span(mesh, x):
@@ -121,9 +121,9 @@ def brush(tmp_path_factory):
 def test_the_brush_holder_is_one_closed_body_off_the_screw_plate(holder):
     assert holder.is_watertight and len(holder.split()) == 1
     (x0, y0, _), (x1, y1, _) = holder.bounds
-    assert (round(x0, 2), round(x1, 2)) == (2.2, 42.4)   # 0.2 off the plate's outer face; the head's 40 and 0.4 end play
-    assert (round(y0, 2), round(y1, 2)) == (0.0, 20.0)   # the hook band, the mount's length
-    assert 3500 < holder.volume < 5000   # 3.0 cm3 before the high tenon's block and the walls beside the bristles (2026-12-08)
+    assert (round(x0, 2), round(x1, 2)) == (2.2, 32.0)   # 0.2 off the plate's outer face; the cradle 30 from it
+    assert (round(y0, 2), round(y1, 2)) == (0.0, 20.0)   # the block over the head's near end, the mount's length
+    assert 3000 < holder.volume < 4500
 
 
 def test_the_brush_head_touches_the_screw_plate_with_its_tips_2_over_the_crown(brush):
@@ -146,67 +146,104 @@ def test_the_brush_head_sits_in_its_cradle(tmp_path, holder, brush, move, engage
 
 @pytest.mark.parametrize("move, engaged", [
     ("", False),                         # seated: clear on every face
-    ("translate([0.5, 0, 0])", True),    # the wipe's pull off the plate: the lip catches under the lean
-    ("translate([0, 0, 0.5])", True),    # lifted: the lip again
+    ("translate([0.5, 0, 0])", True),    # the wipe's pull off the plate: the tongue on the bevel
     ("translate([-0.5, 0, 0])", True),   # toward the plate: its face
-    ("translate([0, 0, -0.5])", True),   # the nozzle's push down: the shelf
-    ("translate([0, 25, 0])", False),    # slid off along Y, its one way off
+    ("translate([0, 0, -0.5])", True),   # the nozzle's push down: the bevel
+    ("translate([0.4, 0, -0.4])", True), # rolled out and down: the bevel
+    ("translate([3, 0, 3])", False),     # up and out along the bevel, its way off
+    ("translate([0, 25, 0])", False),    # slid off along Y
 ])
-def test_the_brush_holder_rides_the_rail(tmp_path, mount, holder, move, engaged):
+def test_the_brush_holder_hangs_on_the_cleat(tmp_path, mount, holder, move, engaged):
     from shop.testing import seated_overlap
     assert (seated_overlap(tmp_path, mount, holder, move) > 0.001) == engaged
 
 
-def test_the_head_rests_on_the_rail_and_clears_the_rest_of_the_mount(tmp_path, mount, brush):
+def test_the_screw_plate_turns_out_under_the_cradle_level_with_the_chute_side(mount, holder):
+    assert round(mount.bounds[0][2], 2) == -21.56                       # one bottom plane, both sides
+    under = mount.section(plane_origin=[5, 10, 0], plane_normal=[1, 0, 0]).bounds   # 3 out from the face, under the cradle
+    assert round(under[1][2], 2) == round(holder.bounds[0][2] - 0.2, 2)  # the shelf's top 0.2 under the cradle
+
+
+def _yz(m, x):
+    """The mesh's section at one X, as (Y, Z) polygons."""
+    from shapely.geometry import LineString
+    from shapely.ops import polygonize, unary_union
+    segs = trimesh.intersections.mesh_plane(m, [1, 0, 0], [x, 0, 0])
+    return unary_union(list(polygonize([LineString([(a[1], a[2]), (b[1], b[2])]) for a, b in segs])))
+
+
+@pytest.mark.parametrize("y", [5.2, 15.2])
+def test_a_driver_reaches_each_screw_head_through_the_cleat(mount, y):
+    from shapely.geometry import Point
+    for x in (2.05, 3.0, 3.95):                                          # out from the head, flush at the slot's top end
+        assert _yz(mount, x).intersection(Point(y, -7.05).buffer(1.5)).area < 0.01   # a Ø3 shank's way
+
+
+def test_the_cleat_is_cut_over_the_bristles(mount):
+    from shapely.geometry import box
+    for x in (2.05, 3.0, 3.95):
+        assert _yz(mount, x).intersection(box(10 - 4.4, -7.5, 10 + 4.4, -0.5)).area < 0.01   # the bristles' 8 and slip, at the plate
+
+
+def test_the_head_clears_the_mount(tmp_path, mount, brush):
     from shop.testing import seated_overlap
     assert seated_overlap(tmp_path, mount, brush, "") < 0.001
-    assert seated_overlap(tmp_path, mount, brush, "translate([0, 0, -0.3])") > 0.001   # the rail's top under it
 
 
 @pytest.fixture(scope="module")
 def print_plate(tmp_path_factory):
+    """(parts, props): the plate as shop build exports it, the parts and their brims and fins as separate objects."""
     d = tmp_path_factory.mktemp("bare")
     halves = []
-    for v in ("off", "only"):   # as shop build exports it: the brims overlap their parts, so they are laid beside, not unioned
+    for v in ("off", "only"):
         out = d / f"print-{v}.stl"
         subprocess.run(["openscad", "-q", "--backend=manifold", "-D", f'breakaway_fins="{v}"', "-o", str(out),
                         str(HERE / "part-bare-print.scad")], check=True)
-        halves.append(trimesh.load(out))
-    return trimesh.util.concatenate(halves)
+        halves.append(sorted(trimesh.load(out).split(), key=lambda b: b.bounds[0][0]))   # left to right: the mount, the holder
+    return halves
 
 
-def test_the_print_poses_are_the_parts_turned_each_on_the_bed(print_plate, mount, sprung):
-    bodies = sorted([b for b in print_plate.split() if b.bounds[1][2] > 0.5], key=lambda b: b.volume)   # the brims aside
-    assert [round(b.volume, 1) for b in bodies] == [round(sprung.volume, 1), round(mount.volume, 1)]   # turns only: no prop, nothing lost
-    s, m = bodies
-    assert round(s.bounds[0][2], 2) == 0 and round(s.bounds[1][2], 2) == round(-7.5 + 9.5 + 6.7 / 2, 2)   # the S on its back, ears 5.35 up
-    assert round(m.bounds[0][2], 2) == 0 and round(m.bounds[1][2], 2) == 20.0                             # the mount on its end, 20 tall
-    assert s.bounds[1][0] < m.bounds[0][0] - 4.9                                                          # apart on the plate
+def test_the_print_poses_are_the_parts_turned_each_on_the_bed(print_plate, mount, holder):
+    (m, h), _ = print_plate
+    assert round(m.volume, 1) == round(mount.volume, 1)                                                # turns only, nothing lost
+    assert 0 < holder.volume - h.volume < 0.6 * 0.3 / 2 * 20 + 0.1                                     # but the 0.3 sunk under the bed edge
+    assert round(m.bounds[0][2], 2) == 0 and round(m.bounds[1][2], 2) == 20.0                          # the mount on its end, 20 tall
+    assert round(h.bounds[0][2], 2) == 0 and 34 < h.bounds[1][2] < 36                                  # the holder turned 45°, 35 tall
+    assert h.bounds[0][0] - m.bounds[1][0] > 35                                                        # apart by more than the taller
 
 
-def test_each_part_stands_in_its_own_brim_fused_to_it(print_plate):
-    bodies = print_plate.split()
-    brims = sorted([b for b in bodies if b.bounds[1][2] <= 0.5], key=lambda b: b.bounds[0][0])
-    parts = sorted([b for b in bodies if b.bounds[1][2] > 0.5], key=lambda b: b.bounds[0][0])
-    assert len(brims) == len(parts) == 2                                                       # each its own object
-    for b, p in zip(brims, parts):
-        assert round(b.bounds[1][2], 2) == 0.4                                                 # two layers
-        foot = p.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1]).bounds
-        assert (b.bounds[0][:2] < foot[0][:2] - 5.9).all() and (b.bounds[1][:2] > foot[1][:2] + 5.9).all()   # 6 out from the foot
-        for z, lap in ((0.1, 0.4), (0.3, 0.1)):   # layer 1 overlaps by twice Orca's elephant-foot 0.15 more, so both print 0.1 in
-            flat = np.eye(4)
-            flat[2, 3] = -z
-            bs, ps = (reduce(lambda a, q: a.symmetric_difference(q),   # loops nest: holes and islands by parity
-                             m.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1]).to_planar(to_2D=flat)[0].polygons_closed)
-                      for m in (b, p))
-            ring = bs.intersection(ps)
-            assert ring.area > 0 and abs(ring.buffer(-lap / 2 + 0.02).area) > 0                # the brim runs lap under the part's edge
-            assert ring.buffer(-lap / 2 - 0.02).area < 0.05 * ring.area                       # and no further
-    assert brims[0].bounds[1][0] < brims[1].bounds[0][0] - 3.9                                 # the brims 4 apart
+def test_the_holder_stands_on_its_fins_over_one_sheet(tmp_path, print_plate):
+    from shop.testing import seated_overlap
+    (_, h), props = print_plate
+    fins = max(props, key=lambda b: b.bounds[0][0])
+    assert len(props) == 2 and fins.bounds[1][2] < h.bounds[1][2] / 3                    # one fins object, low on the part
+    com = h.center_mass[0]
+    foot = h.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1]).bounds
+    assert fins.bounds[0][0] < foot[0][0] - 4 and fins.bounds[1][0] > com + 5                           # props both sides, past the centre of mass
+    area = lambda z: max(p.area for p in fins.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1]).to_planar()[0].polygons_closed)   # the outer loop
+    assert area(0.5) < area(0.3) / 3   # a two-layer sheet, fins above
+    assert seated_overlap(tmp_path, h, fins, "") < 0.05                                                          # touching at ribs, never welded
+
+
+def test_the_mount_stands_in_its_own_brim_fused_to_it(print_plate):
+    (p, _), props = print_plate
+    b = min(props, key=lambda q: q.bounds[0][0])
+    assert round(b.bounds[1][2], 2) == 0.4                                                             # two layers
+    foot = p.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1]).bounds
+    assert (b.bounds[0][:2] < foot[0][:2] - 5.9).all() and (b.bounds[1][:2] > foot[1][:2] + 5.9).all()   # 6 out from the foot
+    for z, lap in ((0.1, 0.4), (0.3, 0.1)):   # layer 1 overlaps by twice Orca's elephant-foot 0.15 more, so both print 0.1 in
+        flat = np.eye(4)
+        flat[2, 3] = -z
+        bs, ps = (reduce(lambda a, q: a.symmetric_difference(q),
+                         m.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1]).to_planar(to_2D=flat)[0].polygons_closed)
+                  for m in (b, p))
+        ring = bs.intersection(ps)
+        assert ring.area > 0 and abs(ring.buffer(-lap / 2 + 0.02).area) > 0
+        assert ring.buffer(-lap / 2 - 0.02).area < 0.05 * ring.area
 
 
 def test_the_mounts_end_on_the_bed_is_its_whole_profile(print_plate, mount):
-    m = max(print_plate.split(), key=lambda b: b.volume)
+    m = print_plate[0][0]
     foot = m.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1])
     profile = mount.section(plane_origin=[0, 0.1, 0], plane_normal=[0, 1, 0])
     assert abs(foot.to_planar()[0].area - profile.to_planar()[0].area) < 1.0   # every layer is the profile: nothing starts in mid-air

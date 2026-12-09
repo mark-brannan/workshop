@@ -1,11 +1,11 @@
 #!/bin/sh
 # Run the K2 Plus nozzle wipe (WIPE_TUBE_BRUSH: tube, then brush) on demand, to watch it or to clean the nozzle.
-# Usage: scripts/k2-wipe [SPEED_MM_S]   default 10, the slow speed to watch at. Homes X and Y first if they are not.
+# Usage: scripts/k2-wipe [SPEED_MM_S]   default 200, the default speed for a real wipe. Homes X and Y first if they are not.
 # Needs projects/k2-plus-mods/wipe_tube_brush.cfg on the printer (patches/apply.sh). PRINTER overrides the address.
 set -e
 P=${PRINTER:-192.168.0.190}
-SPEED=${1:-10}
-api() { curl -s -m "${2:-10}" -X POST "http://$P:7125/printer/gcode/script?script=$1"; }
+SPEED=${1:-200}
+api() { curl -s -m "${2:-200}" -X POST "http://$P:7125/printer/gcode/script?script=$1"; }
 q=$(curl -s -m 5 "http://$P:7125/printer/objects/query?print_stats=state&toolhead=homed_axes&gcode_macro%20WIPE_TUBE_BRUSH")
 case "$q" in *'"state": "printing"'*|*'"state":"printing"'*|*'"state": "paused"'*|*'"state":"paused"'*) echo "k2-wipe: a job is running; not moving"; exit 1;; esac
 case "$q" in *'WIPE_TUBE_BRUSH'*) ;; *) echo "k2-wipe: WIPE_TUBE_BRUSH not loaded; run patches/apply.sh and restart Klipper"; exit 1;; esac

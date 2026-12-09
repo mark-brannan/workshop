@@ -2,7 +2,8 @@
 
 The slicer is the judge of what prints. Our own checks read the mesh (closed solid, flat
 overhangs); Orca reads the layers, and catches what they miss: a feature standing on a root
-narrower than one line, which Orca reports as "floating regions".
+narrower than one line, which Orca reports as "floating regions". The g-code it writes is then read
+for long bridges (``shop.bridges``): plastic laid on air across more than ~10 mm.
 
 Only a 3MF that carries saved Orca settings (``Metadata/project_settings.config``, written once
 the user saves the project in the GUI) can be sliced headless; the rest are skipped, as is a box
@@ -18,6 +19,8 @@ import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
+
+from . import bridges
 
 SETTINGS = "Metadata/project_settings.config"
 
@@ -57,6 +60,8 @@ def warnings(threemf: Path | str, timeout: float = 300) -> list[str]:
         except subprocess.TimeoutExpired:
             return [f"Orca slice did not finish in {timeout:.0f}s"]
         res = Path(tmp) / "result.json"
+        gcodes = sorted(Path(tmp).glob("plate_*.gcode"))
+        long = [w for g in gcodes for w in bridges.warnings(g)]
         if not res.exists():  # the Mac build writes none on a clean slice, so it has no warnings to read
-            return [] if r.returncode == 0 and list(Path(tmp).glob("plate_*.gcode")) else ["Orca slice wrote no result.json"]
-        return [f"Orca: {m}" for m in messages(json.loads(res.read_text()))]
+            return long if r.returncode == 0 and gcodes else ["Orca slice wrote no result.json"]
+        return [f"Orca: {m}" for m in messages(json.loads(res.read_text()))] + long

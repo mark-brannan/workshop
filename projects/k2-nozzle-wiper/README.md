@@ -117,13 +117,22 @@ No gauge of this joint exists yet; the rail gauge proves only the brush side now
 |---|---|---|
 | Mount | on its Y 0 end, 20 tall | every profile (tail, rail, shelf, deck) is flat in each layer, and the joints' necks don't cross layers |
 | S | on its back, X -7.5 | flat, as the owner asked; the clamp face is the bed face |
-| Brush holder | not printed: the 2026-12-06 tilted cartridge is used | its cradle, rail groove, shelf and band are the same numbers (`rail_*`, `seat_h`, `reach` 9.8, `ru` 5.9, `head_slot`, lips): the head rests on the rail's top either way, so the tips stand where this mount's rail puts them, 2.0 over the crown (5.0 until 2026-12-08). Its base plate hangs 8 out past the shelf, as on the old mount (agent's reading of the parameters, not a mesh test) |
+| Brush holder | turned 45° about Y, X toward Z, on the edge where its back meets its floor, sunk 0.3 for a 0.6 flat (2026-12-08, agent's pose after the 2026-12-06 confidence plate's tilted cartridge, which stood on its fins and finished) | every square face lies at exactly 45° and the cleat pocket's 45° faces stand vertical: nothing steeper than 45°, no bridge. Layers cross the cleat's neck on the diagonal ("useful for strength", 2026-12-03) |
 
 | Overhang | Rung | Held by |
 |---|---|---|
 | Mount: the screw slots' roofs, 5.1 flat across a 2.0 plate (the tap pilots' 1.1) | 1 | bare; a rough roof, filed if the screw drags |
 | Mount: tipping, 20 tall on a 6.5 mean foot | 3 | the modelled brim; it grips the deck's top, the shelf's end, the foot and the tail |
 | S: the socket's floor, 5.7 across, 2.2 up, clear of the tail's tip by 0.2 | 1 | bare; a sag that meets the tip is sanded |
+
+Since 2026-12-08 the plate holds the mount and the brush holder; the S is off it, unchanged since its print. `plates/k2-wiper-bare.plate`: ASA, 0.20 Strength, the settings of the 2026-12-08 print, 6.88 g, 41 min 30 s, no Orca warnings. Layers: [out/bare-print-slice.png](out/bare-print-slice.png).
+
+| Holder face | Rung | Held by |
+|---|---|---|
+| Every square face, at 45° | 1 | bare |
+| Tipping: 35 tall on a 0.6 line, centre of mass 4.1 out toward the cradle and 15.4 up | 3 | fins 1.6 thick (four lines) at 5 and 10 under the cradle's floor and at 4 under its back, a 0.2 gap and one-layer ribs (0.6 x 0.5, five to seven each), all on one two-layer sheet 5 wide, 0.1 off the part: a stance of 14, the tip rule's 35 / 2.5. Agent's numbers, pencil |
+
+Fins and sheet 0.61 cm3 (measured, the mesh); the holder 3.37 cm3. Ribs nub the cradle's underside and the back's outer face: file flush where the back meets the plate.
 
 The S's socket mouth is on the bed: elephant's foot narrows the neck's 0.2 slip, so Orca's compensation stays on.
 
@@ -139,9 +148,13 @@ shelf. The screw plate now runs down to its shelf, foot at Z -21.8 (the S's side
 
 The high grip (owner, 2026-12-08: installed, the brush "still sagging a little low"; "a dovetail similar to the spring, but then put that dove tail a higher point", the cradle "up alongside the bristles a little further to hold them in and brace itself"). Agent's reading of the sag, not measured: the low hook was the holder's only grip, about 5 from the edge it tips over, with 0.2 slip, under a 40 reach. Now a flared tenon on the screw plate's outer face (the spring tail's 30° flanks, neck 2.0, 1.8 out, middle Z -3.6), between the countersinks (Y 8.7 to 11.7) and above the head, sits in a socket the holder's full width, 0.2 slip; a block over the head's near end carries the socket and holds the head down; the walls rise 2.0 thick beside the bristles to Z -0.5, 2.2 under the tube's crown and 4.2 under the tips. The holder still slides on along Y. 4.3 cm3 (was 3.0). All pencil; not printed.
 
+The French cleat (owner, 2026-12-08: "strong cleats/dovetails and minimizing brush distance from the chute"; covering the screws acceptable). In place of the three short tenons, one strip the mount's full 20 on the screw plate's outer face, Z -5.1 to -1.1: 2.0 at its root, its top a 45° bevel rising 2.0 out to its outer edge. The holder's block over the head's near end hangs on it, the brush where it was: a tongue in the pocket between the bevel and the plate, a 1.5 neck over the strip, a 1.4 front down past it. It goes on and off diagonally, up and out along the bevel; it no longer slides along Y. The strip's underside stays over a driver on the M3 heads at their slots' top ends (a Ø3 shank clears it by 0.45); a head goes in with the mount raised 1.3 or more in its slots. `joint = "dovetail"` draws the tenons, the second tab of the 3D view.
+
+Agent's statics, not tested: a 45° cleat holds by gravity and friction. A push on the bristles' far half would roll the holder off a frictionless one; at ASA's friction (about 0.3) it holds with about twice the margin it needs.
+
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
-| High tenon in its socket | slip, the pull at the top; the foot then pushes on the plate | 0.2 flanks and tip, pencil | tight: sand the tenon's flanks. Loose: some sag left, a reprint at 0.1 |
+| Holder on the French cleat | slip, seated by the load: the brush's weight and the nozzle's push slide the tongue down the 45° bevel toward the plate, so no play is left that way; the foot pushes on the plate | 0.2 every face, pencil | tight: sand the bevel. Loose: it sits 0.3 lower, no sag |
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
