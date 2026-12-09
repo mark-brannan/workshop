@@ -178,7 +178,7 @@ Mesh frame: x across, y toward the chute, z through the body (z -2 is probably t
 | Port centres | (+-105, 0): 210 apart, 90 across each |
 | Centre screws | 4.1 hole in an 11.2 boss, at each port centre |
 | Seal groove | 2.5 wide, a ring around the opening, z -2 to 2.5 |
-| Chute opening | 46 x 42, centre near x 41; y 64 at one face to 54 at the other (it tapers) |
+| Chute opening | 46 x 42, x 17.5 to 63.5; y 43 to 85 at the panel face, leaning down to y 31 to 73 at the outer face (read again 2026-12-07) |
 | Chute screw ears | 3.6 at (15.0, 67.1) and (66.0, 67.1): 51.0 apart, centred on x 40.5 |
 | Top rim | four 36 x 30 tabs around each port at z 26.5, probably the gate rails |
 
@@ -206,3 +206,35 @@ Mesh frame: x across, y toward the chute, z through the body (z -2 is probably t
 
 A new plenum or chute here is drawn from calipers, not remixed: this repo is public, 1555867 forbids
 derivatives and 1503481 has no editable source.
+
+## Screw points on the back panel (2026-12-06)
+
+Asked (owner, 2026-12-06): look again for points a screw could take on the back, beyond the magnets and the two chute
+screws; the old Exhaust Manager had a screw at the centre of each round vent, which needed the back off or a fastener
+on the other side ("if I recall correctly").
+
+Read from 1503481's meshes (agent; picture `out/rear-exhaust-1503481-centre-boss.png`): the screw main body has an
+11.2 boss at each port centre with a blind 4.1 hole, 8 deep, open toward the panel: an M3 heat-insert seat (a guess),
+so the screw came from inside the printer through the panel. The magnet main body keeps the boss but closes that hole
+and adds a pin about 2.7 across and 3 long toward the panel at each centre: it only locates. Its twelve 6 x 2 magnets
+sit round the rim, with the two chute screws.
+
+Read from other makers' pages (agent, by a research sub-agent; pages and photos not seen by the owner):
+
+| Point | What is there | Used by | Source |
+|---|---|---|---|
+| Centre of each round grille | a small hole punched in the steel panel; the grille is the panel's own perforations, a plastic fan housing behind; size unread | 1232105: 2.5 x 15 wood screws from inside, back off. 1117526: 4 x 15 self-tapper from outside, through an access hole in its duct | [1232105](https://www.printables.com/model/1232105), [1117526](https://www.printables.com/model/1117526) |
+| The grille's own perforations | small holes in the panel | 1193116: M2 x 6 through them into 1.5 holes tapped in the printed part | [1193116](https://www.printables.com/model/1193116) |
+| Back-panel perimeter screws | about 12 to 14 (a count from one photo); H2.0 and H2.5 keys take the panel off; two at the top are M3, shared by a bracket with 22 long M3 | 1232105 (top two), 1107705 and 1144308 (bottom left and bottom middle) | [Creality wiki](https://wiki.creality.com/en/k2-flagship-series/k2-plus/replace-mainboard), [1144308](https://www.printables.com/model/1144308), [1107705](https://www.printables.com/model/1107705) |
+| Chute screws | two, beside the chute hole | most chute mods | as above |
+| Rear fans' own screws | 80 mm fans in plastic housings behind the panel | none: not reachable from outside | 1193116 photos |
+
+Still unread: the centre hole's size, and what a screw from outside bites behind it (the fan housing, by the photos).
+
+## Mounts (2026-12-07)
+
+- 2026-12-07: "let's use 6mm magnets to start" (owner); 1503481's magnet body has fifteen 6 mm, in small ears just outside the rim at the panel face (mesh, agent).
+- 2026-12-07: no screws for now; "I'd like the option to perhaps have screws in the center of the fans the way we did with the other version. Deferrable" (owner).
+- 2026-12-07, on the outlets: "I do not think it is necessary for the mounts for the outlets need to be so far back. I do not like the design" (owner, of the proud hoods at 29 and 48.4); keep "the flat back that we intended to print the shell on".
+- 2026-12-07: "then we need inserts for them to mount on that are the 52/48 on one end, and the narrower dimension on the other. I want to stay with the assumption that we WILL find a way to make the shell thinner yet accomodate the right size of mounts. The mounts do not have to mate with the shell at exactly the same depth, they can use a transition piece of some kind" (owner).
+- 2026-12-07, on the flared outlet inserts: "These are excessively bulky and have more transitional surfaces that we actually need. I want a simple flattened, rectangular/squareish bracket that can sit on top of the shell and be screwed on. The tapers and widening shapes are over-engineered and look pointless" (owner).

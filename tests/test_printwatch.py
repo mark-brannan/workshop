@@ -1,3 +1,7 @@
+from pathlib import Path
+
+import pytest
+
 from shop.printwatch import MACROS, PATCHES, Job, Soak, job_checks
 
 ASA = Job("box.gcode", "ASA-CF", 90.0, 102.4)
@@ -92,6 +96,19 @@ def test_soak_waits_out_the_bed_hold_when_the_chamber_is_already_warm():
     assert s.update(15 * 60, soaking(90, ch_t=48)) == "PASS"
 
 
+def test_soak_credits_the_time_a_bed_already_held_target_before_it_began():
+    s = Soak(bed=90, chamber=45, deadline_s=110 * 60)
+    s.seed([60.0, 90.0] + [90.0] * 600, [90.0] * 602)  # the dip at the start is not credited
+    assert s.update(0, soaking(90, ch_t=48)) == ""  # 10 min credited, 5 to go
+    assert s.update(5 * 60, soaking(90, ch_t=48)) == "PASS"
+
+
+def test_soak_seed_ignores_history_where_the_bed_target_was_off():
+    s = Soak(bed=90, chamber=45, deadline_s=110 * 60)
+    s.seed([90.0] * 100, [0.0] * 100)
+    assert s.held_min(0) == 0
+
+
 def test_soak_clock_restarts_when_the_bed_drops_out_of_band():
     s = Soak(bed=90, chamber=45, deadline_s=200 * 60)
     s.update(0, soaking(90))
@@ -121,6 +138,13 @@ def test_soak_fails_at_the_deadline():
     assert s.update(110 * 60, soaking(70)).startswith("FAIL: not soaked")
 
 
+def look(state):
+    from shop import bedclear, camera
+
+    v = bedclear.Verdict(state)
+    return bedclear.Look(camera.CAMERAS[0], Path("bed.jpg"), "z1.0-lighton", v, v)
+
+
 def run_start(monkeypatch, preflight_rc=0, box_after=0, cfs=False):
     import argparse
 
@@ -128,11 +152,13 @@ def run_start(monkeypatch, preflight_rc=0, box_after=0, cfs=False):
 
     sent = []
     monkeypatch.setattr(pw, "preflight", lambda a, fix=None: preflight_rc)
+    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict("CLEAR"), [look("CLEAR")]))
+    monkeypatch.setattr(pw.bedclear, "remember", lambda f: None)
     monkeypatch.setattr(pw, "gcode", lambda s: sent.append(s))
     monkeypatch.setattr(pw.time, "sleep", lambda s: None)
     monkeypatch.setattr(pw, "api", lambda path, body=None, timeout=5: sent.append(path) or {})
     monkeypatch.setattr(pw, "fetch", lambda objs: {"box": {"enable": box_after}, "print_stats": {"state": "printing", "filename": "box.gcode"}})
-    a = argparse.Namespace(file="box.gcode", plate="frosted", vents="closed", cfs=cfs, fix=False)
+    a = argparse.Namespace(file="box.gcode", plate="frosted", vents="closed", cfs=cfs, fix=False, bed_confirmed=True)
     return pw.start(a), sent
 
 
@@ -282,6 +308,31 @@ def test_next_watches_the_printing_job(monkeypatch, tmp_path, capsys):
     assert "CHECKPOINT" in capsys.readouterr().out
 
 
+def test_next_reprint_of_the_same_file_gets_its_own_checkpoints(monkeypatch, tmp_path, capsys):
+    pw = fake_printer(monkeypatch, tmp_path, "printing", "lid.gcode")
+    monkeypatch.setattr(pw, "api", lambda path, body=None, timeout=5: {"gcode_store": [], "jobs": [{"job_id": "0002"}]})
+    monkeypatch.setattr(pw, "frame", lambda a: 0)
+    frames = tmp_path / ".local/state/print-watch/lid"
+    frames.mkdir(parents=True)
+    for name in ("layer-0002.jpg", "layer-0010.jpg"):
+        (frames / name).write_bytes(b"")
+    (frames / "last-duration").write_text("245.0")
+    (frames / "job").write_text("0001")
+    assert pw.next_(watch_args()) == 0
+    assert "CHECKPOINT layer 2 " in capsys.readouterr().out
+    assert (frames / "job").read_text() == "0002"
+
+
+def test_fresh_frames_keeps_the_same_jobs_checkpoints(tmp_path):
+    from shop.printwatch import fresh_frames
+
+    (tmp_path / "layer-0002.jpg").write_bytes(b"")
+    (tmp_path / "job").write_text("7")
+    fresh_frames(tmp_path, "7")
+    fresh_frames(tmp_path, "")  # the printer could not say: keep what is there
+    assert (tmp_path / "layer-0002.jpg").exists()
+
+
 def test_next_with_no_job_printing_refuses(monkeypatch, tmp_path, capsys):
     pw = fake_printer(monkeypatch, tmp_path, "standby", "")
     assert pw.next_(watch_args()) == 1
@@ -306,7 +357,7 @@ def test_start_carries_on_when_the_start_request_times_out(monkeypatch):
 
     rc, sent = run_start(monkeypatch)
     monkeypatch.setattr(pw, "api", slow)
-    a = __import__("argparse").Namespace(file="box.gcode", plate="frosted", vents="closed", cfs=False, fix=False)
+    a = __import__("argparse").Namespace(file="box.gcode", plate="frosted", vents="closed", cfs=False, fix=False, bed_confirmed=True)
     assert pw.start(a) == 0
 
 
@@ -369,14 +420,14 @@ def test_exact_gcode_name_resolves_without_listing_the_folder(monkeypatch):
     assert len(calls) == 1 and "metadata" in calls[0] and "files/list" not in calls[0]
 
 
-def test_preflight_defaults_the_plate_to_epoxy_for_asa(monkeypatch, capsys):
+def test_defaults_assume_the_printer_is_set_up_for_asa():
     import argparse
 
     import shop.printwatch as pw
 
-    monkeypatch.setattr(pw, "read_job", lambda f: ASA)
-    a = argparse.Namespace(file="x.gcode", plate=None, vents=None, cfs=False, fix=False)
-    assert pw.preflight(a) == 1 and "--vents" in capsys.readouterr().out and a.plate is None
+    a = argparse.Namespace(plate=None, vents=None)
+    pw.defaults(a, ASA)
+    assert (a.plate, a.vents) == ("epoxy", "closed")
 
 
 def test_spool_job_keeps_runout_sensor_on():
@@ -433,3 +484,67 @@ def test_asks_missing_warns_not_available(monkeypatch):
 
 def test_asks_timeout_warns_not_available(monkeypatch):
     assert levels(stub_asks(monkeypatch, hang=True)[0]) == NOT_AVAILABLE
+
+
+def test_a_pulled_andon_cord_refuses_start_and_soak(tmp_path, monkeypatch, capsys):
+    """After `andon pull`, nothing starts, heats or restarts the printer until the user resets the cord."""
+    import argparse
+
+    from shop import printwatch
+
+    def never(*a, **k):
+        raise AssertionError("touched the printer with the cord pulled")
+
+    monkeypatch.setattr(printwatch, "ANDON", tmp_path / "pulled")
+    monkeypatch.setattr(printwatch, "fetch", never)
+    monkeypatch.setattr(printwatch, "preflight", never)
+    (tmp_path / "pulled").write_text("2026-12-04T10:05:36-0800 /somewhere\n")
+    a = argparse.Namespace(file="x.gcode", cfs=False, bed=None, chamber=None)
+    assert printwatch.start(a) == 1
+    assert printwatch.soak(a) == 1
+    assert "andon cord pulled 2026-12-04T10:05:36-0800" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("state", "confirmed", "unattended", "passes"), [
+    ("NOT CLEAR", True, False, True),  # the user saw the frame and said clear: their word starts it
+    ("NOT CLEAR", False, False, False),  # evidence against: ask first
+    ("NOT CLEAR", False, True, False),
+    ("CLEAR", False, False, True),  # assumed set up: no question (owner, 2026-12-05)
+    ("CLEAR", True, False, True),
+    ("UNSURE", True, False, True),
+    ("UNSURE", False, False, True),  # unsure is not evidence against
+    ("CLEAR", False, True, True),  # a restart before layer 1
+    ("UNSURE", False, True, True),
+])
+def test_the_bed_gate(monkeypatch, capsys, state, confirmed, unattended, passes):
+    from shop import printwatch as pw
+
+    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict(state, "x" if state != "CLEAR" else ""), [look(state)]))
+    remembered = []
+    monkeypatch.setattr(pw.bedclear, "remember", lambda f: remembered.append(f))
+    assert pw.bed_ok(confirmed, unattended) is passes
+    out = capsys.readouterr().out
+    assert "bed.jpg" in out and pw.bedclear.CAMERA in out  # every outcome names the frame and the live view
+    assert bool(remembered) == (passes and confirmed and not unattended)  # only a bed the user called clear becomes the reference
+
+
+def test_start_on_a_full_bed_touches_nothing(monkeypatch):
+    rc, sent = run_start(monkeypatch)
+    from shop import printwatch as pw
+
+    def never(*a, **k):
+        raise AssertionError("touched the printer with the bed not clear")
+
+    monkeypatch.setattr(pw.bedclear, "live", lambda: (pw.bedclear.Verdict("NOT CLEAR", "parts mid-plate"), [look("NOT CLEAR")]))
+    monkeypatch.setattr(pw, "preflight", never)
+    monkeypatch.setattr(pw, "api", never)
+    monkeypatch.setattr(pw, "gcode", never)
+    a = __import__("argparse").Namespace(file="box.gcode", plate="epoxy", vents="open", cfs=False, fix=False, bed_confirmed=False)
+    assert pw.start(a) == 1
+
+
+def test_a_shortened_flag_is_not_the_confirmation():
+    from shop import printwatch as pw
+
+    with pytest.raises(SystemExit):
+        pw.main(["start", "box.gcode", "--bed"])

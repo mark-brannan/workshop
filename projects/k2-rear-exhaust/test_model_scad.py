@@ -30,8 +30,8 @@ def built(tmp_path_factory):
 def test_shell_bounds_volume_closed(built):
     s = built["shell"]
     assert s.is_watertight
-    assert np.allclose(s.bounds, [[-155.6, -72, 0], [155.6, -Y_END, D]], atol=0.05)   # on the bed: y is turned over
-    assert 190_000 < s.volume < 250_000
+    assert np.allclose(s.bounds, [[-155.6, -86.6, 0], [155.6, -Y_END, D + 3]], atol=0.05)   # on the bed: y turned over; pins on top
+    assert 240_000 < s.volume < 280_000
     assert len(s.split()) == 1
 
 
@@ -93,3 +93,112 @@ def test_each_rib_is_open_but_for_one_thin_fin(built):
         assert ys[0] - ys[1] == pytest.approx(tv, abs=0.01), dx
     for yy in (y - 6, y + run + 8):                                   # below and above it, straight across: open to the plenum
         assert all(h[0] < xi - 40 for h in ray_hits(s, (CX, yy, 28), (-1, 0, 0))), yy
+
+
+def test_each_port_centre_has_a_post_with_a_pin_and_a_magnet_pocket(built):
+    s = built["fit"]                                                   # as mounted: z = 0 is the panel, the rim's plane
+    for sx in (-1, 1):
+        first = lambda x: ray_hits(s, (sx * x, 0, -10), (0, 0, 1))[0][2]
+        assert first(105) == pytest.approx(-3, abs=0.01)              # the pin, 3 past the rim into the grille's hole
+        assert first(105 + 6.7) == pytest.approx(0.3 + 3.2, abs=0.01)  # the magnet's pocket floor, outboard of the pin
+        assert first(105 - 11) == pytest.approx(0.3, abs=0.01)        # the post's end, 0.3 shy of the panel
+        assert ray_hits(s, (sx * 105, 0, 100), (0, 0, -1))[0][2] == pytest.approx(D, abs=0.01)   # closed at the face
+
+
+@pytest.mark.parametrize("depth", [29, 48.4])
+def test_shallow_shell_with_proud_outlets_is_one_closed_body_open_at_each_outlet(tmp_path, depth):
+    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
+    (tmp_path / "part-v.scad").write_text(f'include <model.scad>\npart = "fit";\nD = {depth};\noutlets = "proud";\nposts_on = false;\n')
+    (tmp_path / "part-w.scad").write_text((tmp_path / "part-v.scad").read_text().replace('"fit"', '"shell"'))
+    alone = trimesh.load(build_scad(tmp_path / "part-w.scad", tmp_path, "w", render=False)["stl"])
+    assert alone.is_watertight and len(alone.split()) == 1
+    s = trimesh.load(build_scad(tmp_path / "part-v.scad", tmp_path, "v", render=False)["stl"])
+    assert s.bounds[1][2] == pytest.approx(depth - 2.4 + 48, abs=0.05)               # the outlets stand 48 out from the face's back
+    assert len(ray_hits(s, (CX, 40, 200), (0, 0, -1))) == 2                          # the face still closes the chute
+    for sx in (-1, 1):
+        assert ray_hits(s, (sx * 105, 200, depth + 20), (0, -1, 0))[0][1] < -20      # down the outlet's mouth into the hood
+
+
+def test_thin_shell_takes_flat_brackets_screwed_on_that_carry_1503481s_outlet(tmp_path):
+    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
+    head = 'include <model.scad>\nD = 29;\noutlets = "bracket";\nposts_on = false;\n'
+    m = {}
+    for n in ("shell", "fit", "bracket_left", "bracket_right", "brackets", "brackets_mounted"):
+        (tmp_path / f"part-{n}.scad").write_text(head + f'part = "{n}";\n')
+        m[n] = trimesh.load(build_scad(tmp_path / f"part-{n}.scad", tmp_path, n, render=False)["stl"])
+    assert m["shell"].is_watertight and len(m["shell"].split()) == 1
+    assert ray_hits(m["fit"], (145, 100, 1.5), (0, -1, 0))[0][1] == pytest.approx(50.6, abs=0.01)    # raised flat out to the end
+    for n, sx in (("bracket_left", -1), ("bracket_right", 1)):
+        b = m[n]                                                     # mounted frame: x across, -y out from the panel, z up
+        assert b.is_watertight and len(b.split()) == 1
+        assert np.allclose(b.bounds, [[sx * 105 - 31.5, -52, 50.6], [sx * 105 + 31.5, -4, 80]], atol=0.05)  # 63 x 48, 4 off the panel
+        assert b.volume < 40e3                                       # a thin-walled box, not a block
+        for dx in (-26.5, 26.5):                                     # each screw: down the mouth, through the floor, into its pad
+            down = lambda o: ray_hits(m["brackets_mounted"], (sx * 105 + dx + o, -9.0, 100), (0, 0, -1))[0][2]
+            assert down(0) < 0     # down the hole, through floor, top and the corbel boss: the pilot runs right through
+            assert down(2.4) == pytest.approx(53.6, abs=0.01)            # beside it, the floor the head bears on
+        hits = ray_hits(m["brackets_mounted"], (sx * 105, -15, 100), (0, 0, -1))
+        assert hits[0][2] < 0                                        # straight down the outlet into the shell: nothing in the way
+    assert m["bracket_right"].bounds[0][0] > 70.5                    # clear of the chute's cover
+    assert m["brackets"].bounds[0][2] == pytest.approx(0, abs=0.01) and m["brackets"].bounds[1][2] == pytest.approx(29.4, abs=0.01)
+    assert len(m["brackets"].split()) == 2
+
+
+@pytest.mark.parametrize("joint", ["lap", "lip", "friction", "friction_lip"])
+def test_cutaway_opens_the_back_under_each_outlet_and_the_box_bracket_seats_over_it(tmp_path, joint):
+    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
+    head = f'include <model.scad>\nD = 29;\noutlets = "cutaway";\nposts_on = false;\njoint = "{joint}";\n'
+    m = {}
+    for n in ("shell_mounted", "fit", "bracket_left", "bracket_right"):
+        (tmp_path / f"part-{n}.scad").write_text(head + f'part = "{n}";\n')
+        m[n] = trimesh.load(build_scad(tmp_path / f"part-{n}.scad", tmp_path, n, render=False)["stl"])
+    s = m["fit"]                                                       # model frame: x across, y up, z out from the panel
+    assert m["shell_mounted"].is_watertight and len(m["shell_mounted"].split()) == 1   # the screw pads stay attached
+    for sx in (-1, 1):
+        assert ray_hits(s, (sx * 105, 35, 100), (0, 0, -1)) == []     # the window: straight through the back to the panel
+        assert ray_hits(s, (sx * 105, 10, 100), (0, 0, -1))[0][2] == pytest.approx(29, abs=0.01)   # below it, the back
+        for dx in (-26.5, 26.5):
+            assert ray_hits(s, (sx * 105 + dx, 47, 100), (0, 0, -1))[0][2] == pytest.approx(12 + 47 - 38.6 if joint.startswith("friction") else 29, abs=0.05)   # each pad kept: friction, its corbel boss in the corner at z 6 to 12, back face 45 degrees up to the top; lap, lip: the back kept behind it
+    for n, sx in (("bracket_left", -1), ("bracket_right", 1)):
+        b = m[n]                                                       # mounted frame: x across, -y out from the panel, z up
+        assert b.is_watertight and len(b.split()) == 1
+        assert b.bounds[0][2] == pytest.approx(50.6 - 30 - 1.85 - (9 if joint == "lap" else 0), abs=0.05)   # the box, down the back
+        assert b.bounds[1][2] == pytest.approx(80, abs=0.05) and b.bounds[0][1] == pytest.approx(-52, abs=0.05)
+        assert seated_overlap(tmp_path, m["shell_mounted"], b, "translate([0, 0, 0])") == pytest.approx(0, abs=1e-6)   # friction: line on line
+        down = [h[2] for h in ray_hits(b, (sx * 105, -40, 100), (0, 0, -1))]   # down the outlet past the back: no floor
+        assert len(down) == 2 and down[0] == pytest.approx(50.6 - 30, abs=0.01), down   # only the box's own bottom
+
+
+GAUGE_HEAD = 'include <model.scad>\nD = 29;\noutlets = "cutaway";\nposts_on = false;\njoint = "friction_lip";\n'
+
+
+def test_gauge_is_the_window_and_two_box_slices_and_each_box_seats_as_designed(tmp_path):
+    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
+    shutil.copy(HERE / "part-gauge.scad", tmp_path / "part-gauge.scad")
+    g = trimesh.load(build_scad(tmp_path / "part-gauge.scad", tmp_path, "gauge", render=False)["stl"])
+    window, box, over = sorted(g.split(), key=lambda b: (round(b.bounds[0][1], 1), round(b.bounds[0][0], 1)))
+    for b in (window, box, over):
+        assert b.is_watertight and b.bounds[0][2] == pytest.approx(0, abs=0.01)
+        n, c, a = b.face_normals, b.triangles_center, b.area_faces
+        assert a[(n[:, 2] < -0.708) & (c[:, 2] > 0.01)].sum() < 1.0          # nothing flat overhead on the bed
+    assert window.bounds[1][2] == pytest.approx(5.4, abs=0.01)                # back 2.4 and the lip 3 standing on it
+    assert box.bounds[1][2] == pytest.approx(11.4, abs=0.01)                  # through back and lip, and 6 out
+    assert 3000 < window.volume < 6000 and 2500 < box.volume < 5000 and over.volume > box.volume
+    # the hand's move from the box's print pose into the window's: turned about the bed's normal, set down inside
+    at_size = "translate([-40, -7.15, -6]) rotate([0, 0, 180])"
+    assert seated_overlap(tmp_path, window, box, at_size) == pytest.approx(0, abs=1e-6)        # line on line
+    assert seated_overlap(tmp_path, window, box, at_size.replace("-40,", "-39.5,")) > 10       # and it engages
+    ov = seated_overlap(tmp_path, window, over, "translate([40, -7.05, -6]) rotate([0, 0, 180])")
+    assert 30 < ov < 120, ov                                                  # +0.1 a side: interference by design, to sand
+
+
+def test_cutaway_bracket_prints_front_face_down_with_one_roof(tmp_path):
+    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
+    (tmp_path / "part-b.scad").write_text(GAUGE_HEAD + 'part = "brackets";\n')
+    m = trimesh.load(build_scad(tmp_path / "part-b.scad", tmp_path, "b", render=False)["stl"])
+    assert len(m.split()) == 2 and m.bounds[0][2] == pytest.approx(0, abs=0.01) and m.bounds[1][2] == pytest.approx(48, abs=0.01)
+    n, c, a = m.face_normals, m.triangles_center, m.area_faces
+    roof = (n[:, 2] < -0.708) & (c[:, 2] > 0.01)
+    back = roof & (np.abs(c[:, 2] - (48 - 1.85)) < 0.01)                      # the outlet's back wall: the one roof
+    assert 2 * 1500 < a[back].sum() < 2 * 2000, a[back].sum()
+    assert a[roof & ~back].sum() < 250                                       # the rest: screw holes, the floor tabs' ends, and the four counterbores' seats (~22 each)

@@ -3,6 +3,7 @@
 out/assembly.png  as installed, props off, with the PTFE tube (white) and the brass brush (dark head, brass bristles)
 out/seated.png    the same, seated on the chute stand-in (grey; the inserts brass)
 out/k2-nozzle-wiper_3d.html  rotatable: the wiper, tube and brush on the chute stand-in, each toggled and see-through
+out/k2-nozzle-wiper_bare_3d.html  rotatable: the bare mount, tube and brush on the chute stand-in
 """
 
 import tempfile
@@ -14,19 +15,26 @@ from shop.scad import OpenSCAD
 from shop.viewer import scad_body, write_viewer
 
 HERE = Path(__file__).parent
-AT = "10,-18,-9"   # the middle of the part, as installed
-# label, camera eye; the nozzle wipes along Y: chute (+Y), tube, lip, brush (-Y)
+DATUM_C = (-0.2, -4.0, 3.1)   # model.scad's datum_c: the datum in its construction frame
+
+
+def d(x, y, z):   # a construction-frame point in the installed (datum) frame, as model.scad's to_datum(): origin at the datum, machine axes
+    return f"{-(y - DATUM_C[1]):g},{x - DATUM_C[0]:g},{z - DATUM_C[2]:g}"
+
+
+AT = d(10, -18, -9)   # the middle of the part, as installed
+# label, camera eye; the nozzle wipes along machine X: chute (-X), tube, chute wall, brush (+X)
 SHOTS = [
-    ("One side: the brush in its cradle, the far end open, the head butting the jaw", "100,-95,75"),
-    ("Side on: the cradle's wall and the brush above it", "-170,-18,-5"),
-    ("From above: chute side at the top", "10,-18.1,160"),
-    ("The other side: the clear run in front of the mount screws", "-80,-95,60"),
+    ("One side: the brush in its cradle, the far end open, the head butting the jaw", d(100, -95, 75)),
+    ("Side on: the cradle's wall and the brush above it", d(-170, -18, -5)),
+    ("From above: chute side at the top", d(10, -18.1, 160)),
+    ("The other side: the clear run in front of the mount screws", d(-80, -95, 60)),
 ]
-SEATED = [   # the front end, X 0, is where the chute's forward wall stands
-    ("Front end, from outside the chute: the screw wall beside the forward wall", "-55,-75,45"),
-    ("Front end, from inside the chute: the forward wall, the gap, the deck past it", "-55,60,45"),
-    ("From above: chute side at the top, the forward wall on the left", "10,-18.1,160"),
-    ("Along the lip from the front end: the part in the cut-out, below the main edge", "-150,-4,6"),
+SEATED = [   # the forward wall stands at the part's front end, toward the printer's front door
+    ("Front end, from outside the chute: the screw wall beside the forward wall", d(-55, -75, 45)),
+    ("Front end, from inside the chute: the forward wall, the gap, the deck past it", d(-55, 60, 45)),
+    ("From above: chute side at the top, the forward wall on the left", d(10, -18.1, 160)),
+    ("Along the lip from the front end: the part in the cut-out, below the main edge", d(-150, -4, 6)),
 ]
 SIZE = (1000, 760)
 BG = (29, 31, 33)
@@ -63,9 +71,29 @@ if __name__ == "__main__":
     scad = HERE / "model.scad"
     with ThreadPoolExecutor(4) as pool:   # (name, part, colour)
         bodies = list(pool.map(lambda b: scad_body(b[0], scad, [f'part="{b[1]}"'], b[2]), [
-            ("wiper", "wiper", "#b9a8e0"), ("spring cartridge", "cartridge", "#e0a050"), ("PTFE tube", "tube", "#f2f2f2"),
+            ("wiper", "wiper", "#b9a8e0"), ("spring cartridge", "cartridge", "#e0a050"), ("brush cartridge", "brush_cartridge", "#7ec8a0"), ("PTFE tube", "tube", "#f2f2f2"),
             ("brush", "brush", "#b08d3c"), ("chute stand-in", "chute", "#7d858f")]))
     print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_3d.html", "k2-nozzle-wiper on the chute stand-in", bodies,
-                                    note="as installed · X along the lip, Y to the chute, Z up",
-                                    views={"datum corner": ((-2, -2, 0), (-35, -30, 28))}, start="datum corner")))
+                                    note="as installed · origin at the datum, machine axes: +X outward from the chute, +Y toward the back of the chamber, Z up",
+                                    views={"datum corner": ((-2, -1.8, -3.1), (26, -34.8, 24.9))}, start="datum corner")))
+    tube, chute = bodies[3], bodies[5]
+    from shop.viewer import Scene
+
+    def bare_scene(name, joint):   # one tab per high grip: the cleat, or the dovetails it replaces
+        j = f'joint="{joint}"'
+        return Scene(name, [
+            scad_body("bare mount", HERE / "part-bare.scad", ['piece="mount"', j], color="#b9a8e0", ghost=False),
+            scad_body("S spring", HERE / "part-bare.scad", ['piece="spring"'], "#e0a050"),
+            # the head's end against the screw plate's outer face, X 2.0: the M3 heads sit flush in their countersinks
+            scad_body("M3 heads", HERE / "part-bare.scad", ["screw_heads=true"], "#c0c4c8"),
+            scad_body("brush holder", HERE / "part-bare.scad", ['piece="brush"', j], "#7ec8a0"),
+            tube, scad_body("brush", HERE / "part-bare.scad", ['piece="brush_standin"'], "#b08d3c"), chute],
+            {"datum corner": ((-2, 10, -6), (26, -24, 18)), "along the wipe": ((20, 10, -4), (20, -60, 10)),
+             "end on": ((3, 0, -6), (3, -60, -6))},
+            "as installed · origin at the datum, machine axes: +X outward from the chute, +Y toward the back of the chamber, Z up",
+            "end on")
+
+    with ThreadPoolExecutor(2) as pool:
+        scenes = list(pool.map(lambda a: bare_scene(*a), [("French cleat", "cleat"), ("dovetails (before)", "dovetail")]))
+    print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_bare_3d.html", "bare mount on the chute stand-in", scenes=scenes)))
     osc.cleanup()

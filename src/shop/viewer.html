@@ -7,55 +7,22 @@ html,body{margin:0;height:100%;background:#1e2228;color:#d8dbe0;font:14px system
 table{border-collapse:collapse} td{padding:0 8px 0 0}
 label{cursor:pointer}
 button{background:#3a414c;color:#d8dbe0;border:0;border-radius:5px;padding:4px 9px;margin:2px 4px 0 0;cursor:pointer}
+#tabs{margin:4px 0 6px} #tabs button.on{background:#6b5fa8;color:#fff}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <div id="ui">
-<b>__TITLE__</b><br><span class="c">__NOTE__</span>
+<b>__TITLE__</b>
+<div id="tabs"></div>
+<span class="c" id="note"></span>
 <table id="bodies"><tr class="c"><td></td><td>shown</td><td>see-through</td></tr></table>
 <div id="views"></div>
-<span class="c">drag: rotate · right-drag: pan · wheel: zoom<br>axes: red X · green Y · blue Z up</span>
+<span class="c">drag: rotate · right- or shift-drag, arrow keys: pan · wheel: zoom · double-click: turn about that point<br>axes: red X · green Y · blue Z up</span>
 </div>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const D = __DATA__;
-const r = new THREE.WebGLRenderer({antialias:true}); r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight);
-document.body.appendChild(r.domElement);
-const scene = new THREE.Scene(); scene.background = new THREE.Color('#1e2228');
-const cam = new THREE.PerspectiveCamera(35, innerWidth/innerHeight, 0.1, 5000); cam.up.set(0,0,1);
-scene.add(new THREE.HemisphereLight('#ffffff', '#30343c', 1.6));
-const dl = new THREE.DirectionalLight('#ffffff', 1.4); dl.position.set(-40,-60,80); scene.add(dl);
-const dl2 = new THREE.DirectionalLight('#ffffff', 0.6); dl2.position.set(50,60,-30); scene.add(dl2);
-const raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
-const box = new THREE.Box3(), rows = document.getElementById('bodies');
-const ghost = (M, on) => { M.material.transparent = on; M.material.opacity = on ? 0.35 : 1; M.material.depthWrite = !on; M.material.needsUpdate = true; };
-for (const b of D.bodies) {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(raw(b.v)), 3));
-  g.setIndex(new THREE.BufferAttribute(new Uint32Array(raw(b.f)), 1));
-  const ng = g.toNonIndexed(); ng.computeVertexNormals();
-  const m = new THREE.Mesh(ng, new THREE.MeshStandardMaterial({color:b.color, roughness:0.75, metalness:0, side:THREE.DoubleSide, flatShading:true}));
-  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(ng, 25), new THREE.LineBasicMaterial({color:'#15181d'})));
-  scene.add(m); box.expandByObject(m);
-  const tr = rows.insertRow();
-  tr.innerHTML = `<td><span class="sw" style="background:${b.color}"></span>${b.name}</td><td><input type="checkbox" checked></td><td><input type="checkbox"></td>`;
-  const [shown, see] = tr.querySelectorAll('input');
-  shown.onchange = () => m.visible = shown.checked;
-  see.onchange = () => ghost(m, see.checked);
-  if (b.ghost) { see.checked = true; ghost(m, true); }
-  if (b.hidden) { shown.checked = false; m.visible = false; }
-}
-scene.add(new THREE.AxesHelper(Math.max(8, box.getSize(new THREE.Vector3()).length() / 8)));
-const ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true;
-const c = box.getCenter(new THREE.Vector3()), R = box.getSize(new THREE.Vector3()).length();
-const views = {whole: [[c.x, c.y, c.z], [c.x - R, c.y - 1.2 * R, c.z + 0.8 * R]], ...D.views};
-const vd = document.getElementById('views');
-for (const [name, [t, p]] of Object.entries(views)) {
-  const btn = document.createElement('button'); btn.textContent = name; vd.appendChild(btn);
-  btn.onclick = () => { ctl.target.set(...t); cam.position.set(...p); ctl.update(); };
-}
-vd.firstChild.onclick(); if (D.start) [...vd.children].find(b => b.textContent === D.start)?.onclick();
-addEventListener('resize', () => { cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); r.setSize(innerWidth, innerHeight); });
-(function loop(){ requestAnimationFrame(loop); ctl.update(); r.render(scene, cam); })();
+__VIEWER_JS__
+shopView(document.body, document.getElementById('ui'), D, THREE, OrbitControls);
 </script></body></html>

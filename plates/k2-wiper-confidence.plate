@@ -1,0 +1,10 @@
+# Nozzle wiper, one ASA job for a working part (owner, 2026-12-06): the mount, the brush cartridge twice (tilted 45° on brimmed
+# fins; as installed over a brimmed block) and the 45° rail gauge. No spring cartridge: its lip support is not reworked yet.
+# Spacing: every pair stands apart by at least the taller one's height (mount 22.9, tilted cartridge 24.0, upright 14.0, gauge
+# 14.5), so one that tips or sheds a strip cannot reach a neighbour; nothing shares a brim across objects. The two cartridges,
+# the likeliest to fail, are the outermost, left and right; the mount and the gauge sit between, 30 apart.
+# Rebuild with: shop plate plates/k2-wiper-confidence.plate   (after `shop build projects/k2-nozzle-wiper`)
+projects/k2-nozzle-wiper/out/k2-nozzle-wiper_mount.stl          at 0 -25
+projects/k2-nozzle-wiper/out/k2-nozzle-wiper_gauge-dovetail.stl at 0 35
+projects/k2-nozzle-wiper/out/k2-nozzle-wiper_brush-upright.stl  at -70 0
+projects/k2-nozzle-wiper/out/k2-nozzle-wiper_brush-tilted.stl   at 70 0

@@ -1,7 +1,7 @@
 """The printer's recorded wipe path drawn on the assembly: out/wipe_overlay.png.
 
-Printer frame to model frame is a turn (+90° about Z) and a shift that pins one shared point, the ANCHOR:
-model X = printer Y - Y0 + mx0, model Y = -(printer X - X0) + my0. The chute is toward printer -X and model +Y.
+The assembly is drawn in model.scad's datum frame, whose axes are the printer's: printer to model is a shift that pins one
+shared point, the ANCHOR: model X = printer X - X0 + mx0, model Y = printer Y - Y0 + my0. The chute is toward -X in both.
 """
 
 import csv
@@ -17,26 +17,31 @@ PATH_CSV = HERE.parent / "k2-plus-mods" / "out" / "2026-12-01-box-nozzle-clean.c
 
 # Pencil, from the owner's photos with the nozzle parked at printer (158.5, 374), 2026-12-01: the tip "looks very close to
 # the chute edge", over the stock comb's chute end ("that silicone comb starts just before the chute edge"). The chute edge
-# is the slot's chute-side face, model Y 0.
+# is the slot's chute-side face, 4.0 chute-ward of the chute wall's outer face: datum X -4.0.
 # Along the lip, pencil, 2026-12-01 datum session: with the head at printer Y366.8 the nozzle's axis stood 5.1 before the
-# first insert's centre in the owner's photo (scaled on the 10.05 insert spacing); the screws are at model X 5 and 15.
+# first insert's centre in the owner's photo (scaled on the 10.05 insert spacing); the screws are at datum Y 5.2 and 15.2.
+# This anchor predates the pen datum (X159.2, Y366.8 at datum 0, 0) and is kept as it was drawn.
 ANCHOR_PRINTER = (158.5, 366.8)
-ANCHOR_MODEL = (-0.1, 0.0)
-# Heights are above the datum: the chute's main top edge (README, The datum). Model Z 0 sits on it unless the lip is cut down there.
+ANCHOR_MODEL = (-4.0, 0.1)
+# Heights are above the datum: the chute's main top edge (README, The datum), datum Z 0; the recess floor is 3.1 below it.
 NOZZLE_Z = float(re.search(r"^nozzle_z = ([\d.]+);", (HERE / "model.scad").read_text(), re.M)[1])
 TIP_Z = NOZZLE_Z        # where the path is drawn: the tip against the part at its lowest setting, the tube's top 0.5 over it
-TIP_BAND = (NOZZLE_Z, 6.0)   # the tip: from the lowest setting to the photo read of 2026-12-01 (pencil); the part slides up to meet it
+TIP_BAND = (NOZZLE_Z, 6.0 - 3.1)   # the tip: from the lowest setting to the photo read of 2026-12-01, 6.0 over the recess floor (pencil); the part slides up to meet it
 # Phases of the recording, seconds from its start: what each colour is
 PHASES = [(2.14, 2.37, "#9e9e9e"), (2.37, 2.90, "#ff1744"), (2.90, 3.98, "#ffd600")]
 # (label, eye, centre, orthographic)
-VIEWS = [("From above, chute at top. Grey approach, red circles, yellow chute swings", "10,-22,260", "10,-22,0", True),
-         (f"From the front. White: chute's top edge. Blue: nozzle tip, {TIP_BAND[0]} to {TIP_BAND[1]} up (pencil)", "-200,-18,-6", "10,-18,-6", True),
-         ("From the front of the chamber, above", "-90,-60,70", "10,-10,0", False)]
+def d(x, y, z):   # a point of the views as first drawn (model.scad's construction frame) in the datum frame
+    return f"{-(y + 4.0):g},{x + 0.2:g},{z - 3.1:g}"
+
+
+VIEWS = [("From above, chute at top. Grey approach, red circles, yellow chute swings", d(10, -22.01, 260), d(10, -22, 0), True),
+         (f"From the front. White: chute's top edge. Blue: nozzle tip, {TIP_BAND[0]:g} to {TIP_BAND[1]:g} up (pencil)", d(-200, -18, -6), d(10, -18, -6), True),
+         ("From the front of the chamber, above", d(-90, -60, 70), d(10, -10, 0), False)]
 SIZE = (900, 820)
 
 
 def to_model(x, y):
-    return (y - ANCHOR_PRINTER[1] + ANCHOR_MODEL[0], -(x - ANCHOR_PRINTER[0]) + ANCHOR_MODEL[1])
+    return (x - ANCHOR_PRINTER[0] + ANCHOR_MODEL[0], y - ANCHOR_PRINTER[1] + ANCHOR_MODEL[1])
 
 
 def path_points(step=0.5):
@@ -63,8 +68,8 @@ def scad_source():
     cx, cy = to_model(163, 374)   # where the circles begin
     lines.append(f'color("#4fc3f7", 0.35) translate([{cx:.2f}, {cy:.2f}, {TIP_Z}]) cylinder(d1 = 0.4, d2 = 4, h = 6);')
     lo, hi = TIP_BAND   # two plates in front of the part: an edge from above, a line and a band from the front
-    lines.append(f'color("#ffffff") translate([-6, -48, -0.06]) cube([0.2, 64, 0.12]);')
-    lines.append(f'color("#4fc3f7", 0.3) translate([-6, -48, {lo}]) cube([0.2, 64, {hi - lo}]);')
+    lines.append(f'color("#ffffff") translate([-20, -5.8, -0.06]) cube([64, 0.2, 0.12]);')
+    lines.append(f'color("#4fc3f7", 0.3) translate([-20, -5.8, {lo}]) cube([64, 0.2, {hi - lo}]);')
     return "\n".join(lines)
 
 

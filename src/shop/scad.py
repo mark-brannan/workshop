@@ -199,11 +199,30 @@ def export_apart(osc: OpenSCAD, scad_path: Path, stl: Path, *args: str) -> int:
     return sum(len(h.split(only_watertight=False)) for h in halves)
 
 
+def bodies(mesh) -> list:
+    """A mesh's separate bodies. A sealed cavity's surface is a shell of its own, turned inward; it stays with the
+    body round it, or the slicer gets the body solid and the cavity as a loose object."""
+    import trimesh
+
+    shells = mesh.split(only_watertight=False)
+    voids = [s for s in shells if s.is_watertight and s.volume < 0]
+    solids = [s for s in shells if not any(s is v for v in voids)]
+    held = {id(s): [s] for s in solids}
+    for v in voids:
+        around = [s for s in solids if (s.bounds[0] <= v.bounds[0]).all() and (s.bounds[1] >= v.bounds[1]).all()]
+        if around:
+            held[id(min(around, key=lambda s: s.volume))].append(v)
+        else:
+            solids.append(v)
+            held[id(v)] = [v]
+    return [trimesh.util.concatenate(held[id(s)]) if len(held[id(s)]) > 1 else s for s in solids]
+
+
 def split_bodies(stl: Path) -> list:
     """The STL's separate bodies, front to back then left to right (stable names across builds)."""
     import trimesh
 
-    parts = trimesh.load(stl, force="mesh").split(only_watertight=False)
+    parts = bodies(trimesh.load(stl, force="mesh"))
     return sorted(parts, key=lambda b: (round(b.bounds[0][1], 1), round(b.bounds[0][0], 1)))
 
 
@@ -272,6 +291,7 @@ def build_scad(scad_path: Path | str, outdir: Path | str, name: str, two_d: bool
     if threemf:
         tmf = outdir / f"{name}.3mf"
         prior = slicer3mf.read_prior(tmf)
+        before = slicer3mf.read_existing(tmf)
         if apart is None:
             osc.run(scad_path, tmf, *three_d)
         paths["3mf"] = tmf
@@ -293,6 +313,7 @@ def build_scad(scad_path: Path | str, outdir: Path | str, name: str, two_d: bool
             name_object(tmf, declared[0] if declared else base)
             if prior is not None:
                 paths["3mf_note"] = slicer3mf.carry(prior, tmf)
+        slicer3mf.keep_if_unchanged(before, tmf)
     paths["times"]["export"] = time.perf_counter() - t0
 
     if render:

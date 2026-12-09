@@ -23,7 +23,13 @@ prints the list; `shop watch <cmd> --help` prints each one's flags.
 | start a job and watch it to the end; a cheap model checks each frame | `shop watch <file.gcode>` |
 | watch whatever is printing now | `shop watch` |
 | watch a running job, frame by frame | `shop watch next` |
+| stop everything in the shop now: every watcher on this box, then every printer | `shop stop` (no virtualenv: `python3 src/shop/stop.py`) |
+| stop the printers only, or one by name | `shop printer stop`, `shop printer stop k2` |
+| see each printer's state and whether the cord is pulled | `shop stop status` |
+| let jobs start again after a pull (yours, never an agent's) | `shop stop reset` |
 | grab the camera frame after a layer | `shop watch frame <layer> out.jpg` |
+| switch the outside exhaust fan, or purge the chamber air | `shop vent on`, `shop vent off`, `shop vent purge [--min N]` |
+| ask whether the bed is clear now, job or none | `shop bed-clear` (or `shop bed-clear out.jpg` for a frame from elsewhere) |
 | find the Fusion scripts folder | `shop fusion` |
 | see which parts plug into other repos | `shop related` |
 
@@ -37,8 +43,15 @@ shop build projects/<slug>
 ```
 
 Writes `projects/<slug>/out/`: the 3MF to print, the STL, and a PNG to look at.
-Warnings, never failures: a flat overhang and its unsupported span, a mesh that
-is not a closed solid, geometry that changed when no `.scad` did. A 3MF you
+Warnings, never failures: a flat overhang and its unsupported span; a place
+that starts in mid-air (a downward tip, a wedge hanging below its neighbour,
+an island), with its z, x/y extent and length; a mesh that is not a closed
+solid; revision debris, the leftovers of a model built up box by box (a stub
+cut from a run, square, 45° and rounded breaks mixed on one kind of edge, a
+curved cut meeting a face at a sharp edge, a ledge under a line wide), with
+its body and x, y, z; geometry that changed when no `.scad` did; and, for a 3MF carrying
+saved Orca settings, Orca's own warnings and any bridge in its g-code longer
+than 10 mm. A 3MF you
 saved from OrcaSlicer keeps its settings across a rebuild; when the mesh
 changed, the old one is kept under `out/printed/`.
 
@@ -55,7 +68,8 @@ under a part that would tip, that snaps off after the print.
 - A part tilted, or standing on a narrow foot, gets fins that reach to, or
   just past, the point under its centre of mass. An educated guess is enough.
 - A fin stops a gap short of the part and touches only at small ribs.
-- A fin stands on a foot, or the slicer gives it a brim.
+- A fin stands on a full brim: the slicer's, a painted one, or a foot modelled as its brim. Brim ears are not
+  enough for a fin (owner, 2026-12-06; best-practices.md, Breakaway supports).
 - The outermost fin sits just inside a free edge; the lip past the last fin
   curls.
 - Fins and part are separate objects in the 3MF, so the ribs touch the part
@@ -121,7 +135,7 @@ It leaves `<slug>_scad.3mf` carrying those settings (kept by the next `shop
 build`) and `<slug>_scad.gcode`, prints the g-code header, then Orca's
 warnings on the kept 3MF; exit 0 is a clean slice. Saved projects to borrow:
 K2 Plus PETG at 0.20 Strength, `projects/shower-sump-platform/out/shower-sump-platform_scad.3mf`;
-K2 Plus ASA, `projects/k2-spool-holder-mount/out/k2-spool-holder-mount_scad.3mf`.
+K2 Plus ASA, `projects/k2-clip-in-filament-buffer-side-mount/out/printed/k2-clip-in-filament-buffer-side-mount_scad.95a873b1.3mf`.
 The raw CLI slices with the settings carried in a 3MF saved from OrcaSlicer,
 so slice the user's saved project, not a bare mesh:
 
@@ -224,6 +238,12 @@ and prints the file.
 
 ```
   quote: 5.44 g  cost 0.16 at 30 per kg (profile price)  36m 52s
+```
+
+then one line per bridge in the g-code, and a warning for any over 10 mm long:
+
+```
+  bridge at z 58.8: 57.4 mm long, x 101.0 to 158.4, y 27.8 to 30.2, strokes up to 2.4 mm
 ```
 
 ## On the printer's own console

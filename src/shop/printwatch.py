@@ -3,11 +3,16 @@
     shop watch preflight <file.gcode> --plate frosted|pattern|smooth|epoxy --vents closed|open [--cfs] [--fix]
     shop watch soak <file.gcode> --plate ... [--over-rating] [--bed C] [--chamber C] [--bed-min 15]
     shop watch upload <local.gcode> [--cfs]   send a sliced file; a spool job loses its tool changes
-    shop watch start <file.gcode> --plate ... --vents ... [--cfs]
+    shop watch start <file.gcode> --plate ... --vents ... [--cfs] [--bed-confirmed]
     shop watch frame <layer> <out.jpg>   the camera frame after that layer, during or after a job
     shop watch next <file.gcode> --plate ... --vents ... [--cfs] [--frames DIR] [--taper-from 60] [--taper-to 70] [--no-taper]
 
-Start re-runs preflight, re-sends the feed setting the screen undoes on idle, and starts the job.
+Start looks at the bed first (a fresh camera frame, ``shop bed-clear``) and assumes the printer is set up
+(owner, 2026-12-05): CLEAR or UNSURE starts with no question. NOT CLEAR is the evidence that earns one; it
+starts only with --bed-confirmed, which the agent passes after the user has seen that frame and said the
+bed is clear. A restart before layer 1 refuses only on NOT CLEAR. Vents default to the material's own
+(closed for ASA/ABS, open otherwise) and the plate to epoxy.
+Start then re-runs preflight, re-sends the feed setting the screen undoes on idle, and starts the job.
 Next blocks until the next checkpoint frame (after layers 2 and 10, then whenever 15 minutes of
 print time have passed since the last frame), the job's end or a fault, tapering speed (M220) on a tall part as it goes. Before layer 1 it restarts
 Klipper and the job on a known fault, at most twice; after layer 1 it never touches the job.
@@ -21,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shlex
 import shutil
@@ -33,13 +39,14 @@ from pathlib import Path
 import urllib.request
 from dataclasses import dataclass, field
 
-from . import gcodeage
+from . import bedclear, gcodeage, stop, vent
 from .printer import URL, _key, api, fetch
 
 ROOT = Path(__file__).resolve().parents[2]
 
 SAFE_Z = 10.0
 HIGH_TEMP = ("ASA", "ABS")
+HOLD_BED = 90  # END_PRINT holds the bed and chamber hot after a job at this bed target or above (printer-notes.md, heat hold)
 PLATES = {"frosted": 120, "smooth": 120, "pattern": 80, "epoxy": None}  # rated bed C; printer notes, Build plates
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "root@192.168.0.190"]
 CONFIG = "/mnt/UDISK/printer_data/config"
@@ -144,6 +151,16 @@ class Soak:
     chamber_band: float = 1
     since: float | None = None
 
+    def seed(self, temps: list[float], targets: list[float], step_s: float = 1.0) -> None:
+        """Credit time the bed already spent at target before the soak began (Moonraker's 1 Hz history, ~10 min)."""
+        n = 0
+        for temp, tgt in zip(reversed(temps), reversed(targets)):
+            if tgt < self.bed - 0.5 or temp < self.bed - self.band:
+                break
+            n += 1
+        if n:
+            self.since = -n * step_s
+
     def held_min(self, t: float) -> float:
         return 0.0 if self.since is None else (t - self.since) / 60
 
@@ -227,6 +244,14 @@ def read_job(name: str) -> Job:
     return Job(name, meta.get("filament_type", "?"), float(meta.get("first_layer_bed_temp", 0)), float(meta.get("object_height", 0)), toolchanges(name), float(meta.get("chamber_temp") or 0))
 
 
+def material_of(name: str) -> str | None:
+    """The job's filament type, or None when the printer does not say; for the vent, which must never fail a start."""
+    try:
+        return api("/server/files/metadata?filename=" + urllib.parse.quote(name), timeout=30).get("filament_type")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def on_printer(cmd: str, timeout: float = 60) -> str:
     """Run a shell command on the printer. Reads and edits gcode on its own disk: the web front end
     gives 504 or times out on a whole-file download a few seconds after an upload."""
@@ -293,10 +318,7 @@ def feed_gcode(cfs: bool) -> str:
 
 def preflight(a: argparse.Namespace, fix: bool | None = None) -> int:
     job = read_job(a.file)
-    if job.high_temp and a.vents is None:
-        print(f"preflight: {job.material} job needs --vents; it is not guessed for it")
-        return 1
-    a.plate, a.vents = a.plate or "epoxy", a.vents or "open"
+    defaults(a, job)
     macros = {o.split(" ", 1)[1] for o in api("/printer/objects/list")["objects"] if o.startswith("gcode_macro ")}
     patches = read_patches()
     print(f"preflight  {a.file}")
@@ -321,7 +343,49 @@ def started(st: dict, name: str) -> bool:
     return ps["state"] == "printing" and ps.get("filename") == name
 
 
-def start(a: argparse.Namespace) -> int:
+ANDON = Path(os.environ.get("ANDON_STATE", Path.home() / ".local/state/andon")) / "pulled"
+
+
+def andon_pulled(verb: str) -> bool:
+    """The andon cord (`andon pull`, ~/.claude/bin/andon) stays pulled until the user resets it: nothing starts, heats or restarts."""
+    if ANDON.exists():
+        print(f"{verb} refused: andon cord pulled {ANDON.read_text().split()[0]}; only the user resets it (andon reset)")
+        return True
+    if stop.pulled():
+        print(f"{verb} refused: shop stop pulled {stop.pulled()}; only the user resets it (shop stop reset)")
+        return True
+    return False
+
+
+def bed_ok(confirmed: bool, unattended: bool = False) -> bool:
+    """Look at the bed before the bed or nozzle moves, and assume it is set up (owner, 2026-12-05).
+    CLEAR or UNSURE passes. NOT CLEAR passes only on the user's word after seeing the frame (--bed-confirmed);
+    unattended, it never does."""
+    v, looks = bedclear.live()
+    frames = ", ".join(str(lk.frame) for lk in looks if lk.frame) or "none"
+    views = ", ".join(lk.cam.live for lk in looks if lk.cam.live)
+    seen = f"{v.line()}; frames {frames}; live view {views}"
+    if v.state == bedclear.NOT_CLEAR and (unattended or not confirmed):
+        why = "unattended restart" if unattended else "send the user the frame; only their yes (--bed-confirmed) starts it"
+        print(f"start refused: the bed reads NOT CLEAR ({why}): bed {seen}")
+        return False
+    print(f"  bed  {seen}")
+    if confirmed and not unattended:  # the user has said this bed is clear: the free look's references
+        bedclear.remember(looks)
+    return True
+
+
+def defaults(a: argparse.Namespace, job) -> None:
+    """Assume the printer is set up for the job: the epoxy plate, vents as the material wants them."""
+    a.plate = a.plate or "epoxy"
+    a.vents = a.vents or ("closed" if job.high_temp else "open")
+
+
+def start(a: argparse.Namespace, unattended: bool = False) -> int:
+    if andon_pulled("start"):
+        return 1
+    if not bed_ok(getattr(a, "bed_confirmed", False), unattended):
+        return 1
     if preflight(a, fix=True):
         print("start refused: preflight failed")
         return 1
@@ -337,6 +401,7 @@ def start(a: argparse.Namespace) -> int:
         time.sleep(5)
         if started(fetch(["print_stats"]), a.file):
             print(f"start  {a.file} printing")
+            vent.at_start(material_of(a.file))
             return 0
     print(f"start FAIL: {a.file} not printing 60 s after start")
     return 1
@@ -377,6 +442,8 @@ def upload(a: argparse.Namespace) -> int:
 
 
 def soak(a: argparse.Namespace) -> int:
+    if andon_pulled("soak"):
+        return 1
     st = fetch(OBJECTS)
     if st["print_stats"]["state"] in ("printing", "paused"):
         print("soak FAIL: a job is running")
@@ -397,7 +464,13 @@ def soak(a: argparse.Namespace) -> int:
     hold = int(st["gcode_macro _HEAT_HOLD_VARS"]["hold_min"])
     s = Soak(bed, chamber, (hold - 10) * 60, a.bed_min)
     print(f"soak  bed {bed:.0f}  chamber {chamber:.0f}  hold {hold} min  pass: chamber >= {chamber - s.chamber_band:.0f} C, bed {a.bed_min:.0f} min at target", flush=True)
-    gcode(f"HEAT_HOLD BED={bed:.0f} CHAMBER={chamber:.0f}")
+    hist = api("/server/temperature_store", timeout=30)
+    b0, c0 = hist["heater_bed"], hist["heater_generic chamber_heater"]
+    if b0["targets"][-1] >= bed - 0.5 and c0["targets"][-1] >= chamber - 0.5:
+        s.seed(b0["temperatures"], b0["targets"])  # already holding: a second HEAT_HOLD would restart its timer
+        print(f"soak  already holding; bed at target {s.held_min(0):.0f} min already", flush=True)
+    else:
+        gcode(f"HEAT_HOLD BED={bed:.0f} CHAMBER={chamber:.0f}")
     t0, last = time.monotonic(), -1
     while True:
         time.sleep(a.poll)
@@ -494,6 +567,25 @@ def running_file() -> str | None:
     return ps.get("filename") if ps["state"] in ("printing", "paused") and ps.get("filename") else None
 
 
+def job_id() -> str:
+    """Moonraker's id for the newest job, '' when it cannot say."""
+    try:
+        jobs = api("/server/history/list?limit=1&order=desc").get("jobs") or []
+    except OSError:
+        return ""
+    return str(jobs[0].get("job_id", "")) if jobs else ""
+
+
+def fresh_frames(frames: Path, jid: str) -> None:
+    """Forget an earlier job's checkpoints in a reused frames folder, or a reprint of the same file gets none."""
+    marker = frames / "job"
+    if not jid or (marker.exists() and marker.read_text() == jid):
+        return
+    for f in [*frames.glob("layer-*.jpg"), frames / "last-duration", frames / "final.jpg"]:
+        f.unlink(missing_ok=True)
+    marker.write_text(jid)
+
+
 def next_(a: argparse.Namespace) -> int:
     a.file = running_file()
     if a.file is None:
@@ -502,12 +594,14 @@ def next_(a: argparse.Namespace) -> int:
     print(f"watching {a.file}")
     frames = Path(a.frames or Path.home() / ".local/state/print-watch" / Path(a.file).stem)
     frames.mkdir(parents=True, exist_ok=True)
+    fresh_frames(frames, job_id())
     done = {int(f.stem.split("-")[1]) for f in frames.glob("layer-*.jpg")}
     rec_file = frames / "recoveries"
     at_file = frames / "last-duration"  # print_duration at the last checkpoint frame
     at = float(at_file.read_text()) if at_file.exists() else 0.0
     recoveries = int(rec_file.read_text()) if rec_file.exists() else 0
-    height = read_job(a.file).height
+    job = read_job(a.file)
+    height = job.height
     since, sent, stall, misses, last = None, None, (None, time.monotonic()), 0, 0
     while True:
         try:
@@ -539,8 +633,7 @@ def next_(a: argparse.Namespace) -> int:
             if not recoverable(keys, layer, recoveries):
                 print(f"watch FAULT at layer {layer}: {why}; {st['webhooks'].get('state_message', '').strip()[:160]}")
                 return 1
-            if a.plate is None or a.vents is None:
-                print(f"watch FAULT at layer {layer}: {why}; a restart needs --plate and --vents, none given; touching nothing")
+            if andon_pulled(f"watch FAULT at layer {layer}: {why}; restart"):
                 return 1
             recoveries += 1
             rec_file.write_text(str(recoveries))
@@ -548,13 +641,14 @@ def next_(a: argparse.Namespace) -> int:
             if not restart_klipper():
                 print("watch FAULT: Klipper not ready after restart")
                 return 1
-            if start(a):
+            if start(a, unattended=True):  # a home that stalled on a part looks like a stall: the bed is looked at again
                 print("watch FAULT: job did not restart")
                 return 1
             since, sent, stall = None, None, (None, time.monotonic())
             continue
         if ps["state"] == "complete" or (ps["state"] == "standby" and not ps.get("filename")):
             print(f"watch DONE: job {ps['state']} at layer {last}")
+            vent.at_end(job.material, hold=job.bed >= HOLD_BED)
             return 3
         if a.taper and ps["state"] == "printing":
             pct = taper_pct(st["gcode_move"]["gcode_position"][2], height, a.taper_from, a.taper_to)
@@ -574,21 +668,15 @@ def next_(a: argparse.Namespace) -> int:
         time.sleep(a.poll)
 
 
-JUDGE = ("Read the image {path}: a camera frame of a PETG 3D print on a bed, after layer {layer} of {count}. "
+JUDGE = ("a camera frame of a PETG 3D print on a bed, after layer {layer} of {count}. "
          "Reply with one line only: OK, or PROBLEM: <reason> for spaghetti, a part detached or lifted, "
          "a blob on the nozzle, or an empty bed.")
 
 
 def judge(path: str, layer: int, count: int | str) -> tuple[str, float]:
     """A cheap model's one-line verdict on a frame, and what the call cost in dollars."""
-    r = subprocess.run(["claude", "-p", "--model", "haiku", "--tools", "Read", "--allowedTools", "Read", "--setting-sources", "project",
-                        "--strict-mcp-config", "--output-format", "json", JUDGE.format(path=path, layer=int(layer), count=int(count))],
-                       capture_output=True, text=True, timeout=180, cwd=Path(path).parent)
-    try:
-        j = json.loads(r.stdout)
-        return str(j["result"]).strip().splitlines()[0], float(j.get("total_cost_usd", 0))
-    except (ValueError, KeyError, IndexError):
-        return "UNCHECKED: the judge gave no answer", 0.0
+    line, cost = bedclear.look(path, JUDGE.format(layer=int(layer), count=int(count)))
+    return line or "UNCHECKED: the judge gave no answer", cost
 
 
 def run(a: argparse.Namespace) -> int:
@@ -618,17 +706,20 @@ COMMANDS = ("preflight", "start", "next", "run", "soak", "upload", "frame", "-h"
 def main(argv: list[str]) -> int:
     if not argv or argv[0] not in COMMANDS:  # `shop watch [file]` is `run`
         argv = ["run", *argv]
-    p = argparse.ArgumentParser(prog="shop watch")
+    p = argparse.ArgumentParser(prog="shop watch", allow_abbrev=False)
     sub = p.add_subparsers(dest="cmd", required=True)
     for name in ("preflight", "start", "next", "run"):
-        pf = sub.add_parser(name)
+        pf = sub.add_parser(name, allow_abbrev=False)  # a shortened flag is never taken for the confirmation
         watching = name == "next"  # a running job needs them only for a pre-layer-1 restart
         if not watching:  # next watches whatever is printing
             pf.add_argument("file", **({"nargs": "?"} if name == "run" else {}))
-        pf.add_argument("--plate", choices=PLATES, help="default: epoxy, the plate on the printer")
-        pf.add_argument("--vents", choices=("closed", "open"), help="default for a PETG job: open; required for ASA/ABS")
+        pf.add_argument("--plate", choices=PLATES, help="default: epoxy, assumed on the printer")
+        pf.add_argument("--vents", choices=("closed", "open"), help="default: closed for ASA/ABS, open otherwise; assumed set")
         pf.add_argument("--cfs", action="store_true", help="feed from the CFS; default is the spool")
         pf.add_argument("--fix", action="store_true", help="send the fixes the failed checks name, then re-check")
+        if name in ("start", "run"):
+            pf.add_argument("--bed-confirmed", action="store_true",
+                            help="the user has seen this session's bed frame and the live view and said the bed is clear")
         if name in ("next", "run"):
             pf.add_argument("--frames", help="where frames go; default ~/.local/state/print-watch/<file stem>")
             pf.add_argument("--no-taper", dest="taper", action="store_false")

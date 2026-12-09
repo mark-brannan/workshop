@@ -5,12 +5,16 @@
     shop plate plates/<name>.plate     many parts' STLs packed onto one K2 Plus plate (3MF)
     shop slice <settings.3mf> <model.3mf> <outdir>   graft a saved Orca project's settings onto a model, slice, keep both
     shop views <file.scad> <view> [out.png] [-D k=v ...]   six labelled views of one model view, montaged
-    shop widget projects/<slug> [file.stl]   an inline 3D view of the pushed STL, as HTML for the chat's widget
+    shop widget projects/<slug> [name]  an inline 3D view, as HTML for the chat's widget; name picks out/<slug>_<name>_3d.html
     shop doctor                        which shop tools this box has
     shop printer                       K2 Plus status (read-only)
+    shop printer stop [name]           stop every printer, or one by name (k2): emergency stop, then confirms shutdown
+    shop stop                          stop everything in the shop: every printer, then every shop watch on this box
     shop ledger [pull] [--last N]      K2 Plus filament and cost per job, kept in a file outside the repo (read-only)
     shop watch preflight|upload|soak|start|next <file>   K2 Plus job preflight, upload, heat soak, start, watch
     shop watch frame <layer> <out.jpg>   the camera frame after a layer
+    shop vent [on|off|purge [--min N]|plan <material>]   the workshop's outside exhaust fan, through Home Assistant
+    shop bed-clear [frame.jpg]         is the bed clear? grabs a frame now when none given; exit 0 only on CLEAR
     shop fusion                      the folder to add in Fusion's Scripts panel
     shop related                       projects and the related-repo paths they link
 """
@@ -68,6 +72,10 @@ def main(argv: list[str] | None = None) -> int:
     if cmd == "doctor":
         return doctor()
     if cmd == "printer":
+        if rest[:1] == ["stop"]:
+            from . import stop
+
+            return stop.printer_main(rest[1:])
         from . import printer
 
         return printer.main()
@@ -79,6 +87,18 @@ def main(argv: list[str] | None = None) -> int:
         from . import printwatch
 
         return printwatch.main(rest)
+    if cmd == "stop":
+        from . import stop
+
+        return stop.main(rest)
+    if cmd == "vent":
+        from . import vent
+
+        return vent.main(rest)
+    if cmd == "bed-clear":
+        from . import bedclear
+
+        return bedclear.main(rest)
     if cmd == "related":
         from . import related
 
