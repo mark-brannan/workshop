@@ -46,7 +46,10 @@ Writes `projects/<slug>/out/`: the 3MF to print, the STL, and a PNG to look at.
 Warnings, never failures: a flat overhang and its unsupported span; a place
 that starts in mid-air (a downward tip, a wedge hanging below its neighbour,
 an island), with its z, x/y extent and length; a mesh that is not a closed
-solid; geometry that changed when no `.scad` did; and, for a 3MF carrying
+solid; revision debris, the leftovers of a model built up box by box (a stub
+cut from a run, square, 45° and rounded breaks mixed on one kind of edge, a
+curved cut meeting a face at a sharp edge, a ledge under a line wide), with
+its body and x, y, z; geometry that changed when no `.scad` did; and, for a 3MF carrying
 saved Orca settings, Orca's own warnings and any bridge in its g-code longer
 than 10 mm. A 3MF you
 saved from OrcaSlicer keeps its settings across a rebuild; when the mesh
