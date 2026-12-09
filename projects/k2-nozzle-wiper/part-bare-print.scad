@@ -3,7 +3,7 @@
 // Each stands in a modelled brim, two layers, fused to the part (best-practices.md, Brims), Orca's brim off. The S's runs round
 // the hull of its first layer, spanning its folds' mouths; the mount's hugs its whole first layer but for the slot over the
 // chute wall (mount_brim below). The brims are drawn as breakaway_fins so the build keeps them objects of their own.
-// parts: bare-mount-brim, s-spring-brim, bare-mount, s-spring
+// parts: bare-mount-brim, brush-holder-fins, bare-mount, brush-holder
 use <part-bare.scad>
 
 breakaway_fins = "on";   // [on, off, only] the brims
@@ -33,5 +33,45 @@ module mount_brim() for (i = [0, 1]) translate([0, 0, i * brim_l]) linear_extrud
     translate([-4, -1]) square([4, 1 + slot_mouth - slot_brim]);   // the slot, X -4 to 0, but for its mouth
 }
 
-if (breakaway_fins != "only") { mount_pose(); s_pose(); }
-if (breakaway_fins != "off") { mount_brim(); brim() s_pose(); }
+// The brush holder diagonally, as the 2026-12-06 confidence plate's tilted cartridge (model.scad tilted(), tilt_fin, tilt_sheet;
+// it stood on its fins and finished). Turned 45° about Y, X toward Z: every square face lies at 45°, and the cleat pocket's
+// 45° faces stand vertical, so nothing is steeper than 45°. It stands on the edge where its back meets its floor (installed X 2.2,
+// Z -19.3), the full 20 along Y, sunk 0.3 for a 0.6 flat. Turns only, never a mirror.
+// The S is not on this plate: it has not changed since the 2026-12-08 print, which is installed.
+hold_dx = 75;                  // the holder's bed edge along print X: the parts stand more than the taller one's 35 apart
+sink = 0.3;                    // model.scad tilt_sink
+fin_t = 1.6;                   // model.scad tilt_fin_t: four lines (the 1.0 footless fin of 2026-12-05 left the bed)
+fin_top = [0.6, 1.5];          // narrows to 0.6 over its last 1.5
+fin_gap = 0.2;                 // a layer, the fin's top to the underside
+rib = [0.6, 0.5];              // across the fin, along Y; one layer, filling the gap
+sheet = [5, 0.4];              // the fins' brim: this far round them, two layers (owner, 2026-12-06: fins stand on a full brim)
+// Out from the bed edge (+ under the cradle's floor, the side it leans to; - under its back). Centre of mass 4.1 out, 15.4 up,
+// on a part 35 tall: the fins at 5 and 10 reach just past it and beyond, the one at -4 under the back makes the stance 14, the
+// tip rule's 35 / 2.5. Agent's numbers, pencil.
+fins = [[5, 3.25, 16.75, [3.5, 6.5, 10, 13.5, 16.5]], [10, 3.25, 16.75, [3.5, 6.5, 10, 13.5, 16.5]],
+        [-4, 0.6, 19.4, [1.2, 4, 7, 10, 13, 16, 18.8]]];   // [s, y0, y1, rib Y]; the cradle's floor is Y 2.65 to 17.35, the back 0 to 20
+module holder_pose() translate([hold_dx, 0, 0]) intersection() {
+    translate([-(2.2 + 19.3) / sqrt(2), 0, -(2.2 - 19.3) / sqrt(2) - sink]) rotate([0, -45, 0]) brush_holder();
+    translate([-100, -100, 0]) cube(200);
+}
+module holder_fin(s, y0, y1, ribs) let (xc = hold_dx + s, top = abs(s) - fin_top[0] / 2 - sink - fin_gap) {
+    hull() {
+        translate([xc - fin_t / 2, y0, 0]) cube([fin_t, y1 - y0, top - fin_top[1]]);
+        translate([xc - fin_top[0] / 2, y0, 0]) cube([fin_top[0], y1 - y0, top]);
+    }
+    difference() {
+        for (y = ribs) translate([xc - rib[0] / 2, y - rib[1] / 2, top - 0.01]) cube([rib[0], rib[1], 0.9]);
+        translate([0, 0, -0.03]) holder_pose();
+        translate([0, 0, 0.3]) holder_pose();
+    }
+}
+module holder_fins() {
+    for (f = fins) holder_fin(f[0], f[1], f[2], f[3]);
+    linear_extrude(sheet[1]) difference() {
+        offset(r = sheet[0]) translate([hold_dx - 4 - fin_t / 2, 0]) square([14 + fin_t, 20]);
+        offset(delta = 0.1) projection(cut = true) translate([0, 0, -sheet[1] + 0.001]) holder_pose();
+    }
+}
+
+if (breakaway_fins != "only") { mount_pose(); holder_pose(); }
+if (breakaway_fins != "off") { mount_brim(); holder_fins(); }

@@ -117,13 +117,22 @@ No gauge of this joint exists yet; the rail gauge proves only the brush side now
 |---|---|---|
 | Mount | on its Y 0 end, 20 tall | every profile (tail, rail, shelf, deck) is flat in each layer, and the joints' necks don't cross layers |
 | S | on its back, X -7.5 | flat, as the owner asked; the clamp face is the bed face |
-| Brush holder | not printed: the 2026-12-06 tilted cartridge is used | its cradle, rail groove, shelf and band are the same numbers (`rail_*`, `seat_h`, `reach` 9.8, `ru` 5.9, `head_slot`, lips): the head rests on the rail's top either way, so the tips stand where this mount's rail puts them, 2.0 over the crown (5.0 until 2026-12-08). Its base plate hangs 8 out past the shelf, as on the old mount (agent's reading of the parameters, not a mesh test) |
+| Brush holder | turned 45° about Y, X toward Z, on the edge where its back meets its floor, sunk 0.3 for a 0.6 flat (2026-12-08, agent's pose after the 2026-12-06 confidence plate's tilted cartridge, which stood on its fins and finished) | every square face lies at exactly 45° and the cleat pocket's 45° faces stand vertical: nothing steeper than 45°, no bridge. Layers cross the cleat's neck on the diagonal ("useful for strength", 2026-12-03) |
 
 | Overhang | Rung | Held by |
 |---|---|---|
 | Mount: the screw slots' roofs, 5.1 flat across a 2.0 plate (the tap pilots' 1.1) | 1 | bare; a rough roof, filed if the screw drags |
 | Mount: tipping, 20 tall on a 6.5 mean foot | 3 | the modelled brim; it grips the deck's top, the shelf's end, the foot and the tail |
 | S: the socket's floor, 5.7 across, 2.2 up, clear of the tail's tip by 0.2 | 1 | bare; a sag that meets the tip is sanded |
+
+Since 2026-12-08 the plate holds the mount and the brush holder; the S is off it, unchanged since its print. `plates/k2-wiper-bare.plate`: ASA, 0.20 Strength, the settings of the 2026-12-08 print, 6.88 g, 41 min 30 s, no Orca warnings. Layers: [out/bare-print-slice.png](out/bare-print-slice.png).
+
+| Holder face | Rung | Held by |
+|---|---|---|
+| Every square face, at 45° | 1 | bare |
+| Tipping: 35 tall on a 0.6 line, centre of mass 4.1 out toward the cradle and 15.4 up | 3 | fins 1.6 thick (four lines) at 5 and 10 under the cradle's floor and at 4 under its back, a 0.2 gap and one-layer ribs (0.6 x 0.5, five to seven each), all on one two-layer sheet 5 wide, 0.1 off the part: a stance of 14, the tip rule's 35 / 2.5. Agent's numbers, pencil |
+
+Fins and sheet 0.61 cm3 (measured, the mesh); the holder 3.37 cm3. Ribs nub the cradle's underside and the back's outer face: file flush where the back meets the plate.
 
 The S's socket mouth is on the bed: elephant's foot narrows the neck's 0.2 slip, so Orca's compensation stays on.
 
