@@ -13,7 +13,8 @@ model's bodies as one. Each ``part-<name>.scad`` beside it is a further printed 
 ``out/<slug>_<name>.*``. Without
 OpenSCAD the .scad models are skipped, not failed (CI has none). An ``assembly.py`` beside them runs
 last, so its views are redrawn from the meshes just built; then `out/<slug>_3d.html`, a rotatable view
-(``shop.viewer``), unless `assembly.py` wrote its own. Each fresh 3MF that carries saved Orca
+(``shop.viewer``), unless `assembly.py` wrote its own. Each fresh STL is read by the mesh checks (open mesh,
+footing, flat overhangs, thin walls, slivers where cuts nearly meet) and their warnings printed. Each fresh 3MF that carries saved Orca
 settings is then sliced headless and Orca's warnings printed (``shop.orcacheck``); never a failure.
 """
 
@@ -24,7 +25,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import footing, orcacheck, overhang, solid, thinwall, viewer
+from . import footing, orcacheck, overhang, slivers, solid, thinwall, viewer
 from .scad import build_scad, find_openscad, has_mode_variable
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -65,7 +66,8 @@ def build_project(proj: Path) -> int:
     _default_viewer(proj, name, started)
     for stl in sorted((proj / "out").glob("*.stl")):
         if stl.stat().st_mtime >= started - 1:
-            for w in solid.warnings(stl) + footing.warnings(stl) + overhang.warnings(stl) + thinwall.warnings(stl):
+            checks = (solid, footing, overhang, thinwall, slivers)   # each a list of lines, never a failure
+            for w in [w for c in checks for w in c.warnings(stl)]:
                 print(f"   WARNING {stl.name}: {w}")
     for tmf in sorted((proj / "out").glob("*.3mf")):   # the slicer's own verdict, where the 3MF carries its settings
         if tmf.stat().st_mtime >= started - 1:
