@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -40,8 +41,12 @@ def _say(text):
     return [{"type": "text", "text": text}]
 
 
+def _port():
+    return int(os.environ.get("SHOP_VIEW_TEST_PORT", "0")) or 18740 + os.getpid() % 1000
+
+
 def _run(tmp_path, transcript, active=False):
-    port = int(os.environ.get("SHOP_VIEW_TEST_PORT", "0")) or 18740 + os.getpid() % 1000
+    port = _port()
     env = {**os.environ, "SHOP_VIEW_PORT": str(port), "SHOP_VIEW_STATE": str(tmp_path / "state")}
     p = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(
         {"transcript_path": str(transcript), "cwd": str(tmp_path), "stop_hook_active": active}),
@@ -50,15 +55,15 @@ def _run(tmp_path, transcript, active=False):
     return (json.loads(p.stdout) if p.stdout.strip() else None), port
 
 
-@pytest.fixture(autouse=True)
-def _stop_servers(tmp_path):
+@pytest.fixture
+def server():
+    """The view server answering on the test port, in this process: the hook only reads, it never starts one."""
+    srv = serve.make_server(_port())
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
     yield
-    pid = tmp_path / "state" / "server.pid"
-    if pid.exists():
-        try:
-            os.kill(int(pid.read_text()), 15)
-        except OSError:
-            pass
+    srv.shutdown()
+    srv.server_close()
 
 
 def test_no_model_work_is_silent(tmp_path, proj):
@@ -71,8 +76,8 @@ def test_model_edit_without_the_link_blocks_with_the_exact_link(tmp_path, proj):
     assert serve.url(proj / "out/wiper_3d.html", port) in out["reason"]
 
 
-def test_the_link_in_the_reply_lets_the_turn_end_and_the_hook_shows_it_too(tmp_path, proj):
-    url = serve.url(proj / "out/wiper_3d.html", 18740 + os.getpid() % 1000)
+def test_the_link_in_the_reply_lets_the_turn_end_and_the_hook_shows_it_too(tmp_path, proj, server):
+    url = serve.url(proj / "out/wiper_3d.html", _port())
     out, _ = _run(tmp_path, _turn(tmp_path, _edit(proj / "model.scad"), _say(f"see {url}")))
     assert "decision" not in out and url in out["systemMessage"]
 
@@ -128,3 +133,23 @@ def test_a_named_view_alone_is_enough(tmp_path, proj):
     (proj / "out/wiper_3d.html").rename(proj / "out/wiper_bare_3d.html")
     out, port = _run(tmp_path, _turn(tmp_path, _edit(proj / "model.scad")))
     assert serve.url(proj / "out/wiper_bare_3d.html", port) in out["reason"]
+
+
+def test_a_down_server_blocks_and_the_hook_starts_nothing(tmp_path, proj):
+    url = serve.url(proj / "out/wiper_3d.html", _port())
+    out, _ = _run(tmp_path, _turn(tmp_path, _edit(proj / "model.scad"), _say(f"see {url}")))
+    assert out["decision"] == "block" and "shop view --ensure" in out["reason"]
+    assert not (tmp_path / "state").exists()
+
+
+def test_a_test_runs_bytecode_cache_is_not_work(tmp_path, proj):
+    t = _turn(tmp_path, _say("ran the suite"))
+    lines = t.read_text().splitlines()
+    first = json.loads(lines[0]); first["timestamp"] = "2001-01-01T00:00:00Z"
+    t.write_text("\n".join([json.dumps(first)] + lines[1:]))
+    for f in proj.rglob("*"):
+        if f.is_file():
+            os.utime(f, (1000, 1000))
+    (proj / "__pycache__").mkdir()
+    (proj / "__pycache__" / "test_model.cpython-312.pyc").write_bytes(b"")
+    assert _run(tmp_path, t)[0] is None

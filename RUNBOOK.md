@@ -11,7 +11,7 @@ prints the list; `shop watch <cmd> --help` prints each one's flags.
 | see which tools this box has | `shop doctor` |
 | rebuild every part | `shop build` |
 | rebuild one part (STL, 3MF, PNG) | `shop build projects/<slug>` |
-| get a link to click to a part's 3D view (or any file in its `out/`) | `shop view projects/<slug>`; a Stop hook shows it after every turn that touched the project |
+| get a link to a part's 3D view | `shop view projects/<slug>` |
 | check a part from six sides | `shop views projects/<slug>/model.scad <view>` |
 | print a thin fit-check before the real part | `shop gauge projects/<slug> "mount()" <z_plate> [<z_wall>]` |
 | slice a 3MF to g-code, no GUI | `orca-slicer --slice 0 --outputdir <dir> <file.3mf>` |

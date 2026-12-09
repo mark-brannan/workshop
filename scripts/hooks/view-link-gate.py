@@ -3,12 +3,14 @@
 
 A project counts as touched when, this turn (everything after the user's last prompt), an edit landed on
 any file under ``projects/<slug>/``, ``shop build`` ran on it, or any file under it changed on disk since
-the prompt (so a script's writes count too). For each touched project, in any worktree:
+the prompt (so a script's writes count too; caches and hidden folders such as ``__pycache__`` do
+not). For each touched project, in any worktree:
 
   1. its views (``out/<slug>_3d.html``, ``out/<slug>_<name>_3d.html``) all older than its newest model
      source, or none built: block, and say to run ``shop build projects/<slug>``;
-  2. otherwise the turn's own words must carry one view's ``http://localhost`` link (``shop.serve``,
-     started here if down): block, naming the exact links to give.
+  2. otherwise the turn's own words must carry one view's ``http://localhost`` link (``shop.serve``),
+     and that server must be answering: block, naming the exact links to give, or ``shop view --ensure``.
+     The hook only reads; it never starts the server.
 
 Whenever the turn does end, the hook itself shows the user the links as a system message, so the link
 reaches the user whatever the agent wrote. A second stop in a row (``stop_hook_active``) is let through
@@ -72,11 +74,17 @@ def changed_on_disk(cwd: Path, since: float | None) -> list[Path]:
     out = []
     for proj in sorted(d for d in root.iterdir() if d.is_dir()):
         try:
-            if any(f.stat().st_mtime > since for f in proj.rglob("*") if f.is_file()):
+            if any(f.stat().st_mtime > since for f in proj.rglob("*")
+                   if f.is_file() and not _cache(f.relative_to(proj))):
                 out.append(proj)
         except OSError:
             continue
     return out
+
+
+def _cache(rel: Path) -> bool:
+    """True for a path inside a hidden or cache folder (``__pycache__``, ``.pytest_cache``): a test run, not work."""
+    return any(part.startswith((".", "__pycache__")) for part in rel.parts[:-1]) or rel.name.startswith(".")
 
 
 def _blocks(turn: list[dict]):
@@ -139,19 +147,19 @@ def main() -> int:
     text = said(turn)
     problems, links = [], []
     serve = _serve()
+    up = None
     for proj in found:
         pages = views(proj)
         if stale(proj, pages):
             problems.append(f"the 3D view of {proj.name} is older than its model: run `shop build projects/{proj.name}`, "
                             f"then end your reply with the link `shop view projects/{proj.name}` prints")
             continue
-        try:
-            serve.ensure()
-        except (RuntimeError, OSError) as e:
-            problems.append(f"no link to {proj.name}'s 3D view: {e}")
-            continue
         urls = [serve.url(p) for p in pages]
         links.append(f"{proj.name}: " + " ".join(urls))
+        if up is None:
+            up = serve.running() is True
+        if not up:
+            problems.append(f"the view server is down, so {proj.name}'s link will not open: run `shop view --ensure`")
         if not any(u in text for u in urls):
             problems.append(f"end your reply with the link to {proj.name}'s 3D view, as given: " + " or ".join(urls))
     shown = "3D view " + " · ".join(links or problems)
