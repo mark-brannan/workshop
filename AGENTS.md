@@ -97,7 +97,8 @@ What the user says in words is kept in those words: "close, probably slightly le
 - The user says stop: `andon pull`, alone in its own call, at once. It halts every agent and machine, the shop through
   `scripts/workshop-andon`, linked once per box into `~/.config/andon/cords/`.
 
-- A print the user asked for is never blocked or delayed by a question. Assume the printer is set up (bed clear, vents right for the material, the epoxy plate) and start; ask only on evidence to the contrary, such as a `shop bed-clear` frame that reads NOT CLEAR, and then the user's answer is final (owner, 2026-12-05). The print-watch skill's "Look before you ask" holds the steps; `shop watch start` enforces them.
+- A print the user asked for is never blocked or delayed by a question. Assume the printer is set up (bed clear, vents right for the material, the epoxy plate) and start; ask only on evidence to the contrary, such as a `shop bed-clear` frame that reads NOT CLEAR, and then the user's answer is final (owner, 2026-12-05).
+  This covers the printer's setup, not the design. Where the user has said they want to see or approve the model first ("I want to see the new model while it heats"), the model is shown and their word taken before the start; a soak finishing, or an earlier "print it", is not that word. The start waits for it (agent's draft, 2026-12-09; a check cannot see approval, so prose, not a guard). The print-watch skill's "Look before you ask" holds the steps; `shop watch start` enforces them.
 
 - Tools differ from box to box. `shop doctor` lists this one's; a build skips what the box lacks, never fails on it.
 
