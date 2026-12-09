@@ -314,5 +314,8 @@ def warnings(stl: Path | str) -> list[str]:
     mesh = trimesh.load(stl)
     if not hasattr(mesh, "face_normals") or len(mesh.faces) == 0:
         return []
-    return lines(findings(mesh))
+    try:
+        return lines(findings(mesh))
+    except Exception as e:  # noqa: BLE001 -- a check never fails the build: an odd mesh (not a closed solid) costs one line
+        return [f"sliver check skipped: {type(e).__name__}: {e}"]
 

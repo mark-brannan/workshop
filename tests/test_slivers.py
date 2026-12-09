@@ -107,6 +107,16 @@ def test_warnings_read_an_stl(tmp_path):
     assert slivers.warnings(p)[0].startswith("sliver near x ")
 
 
+def test_an_odd_mesh_costs_one_line_not_the_build(tmp_path, monkeypatch):
+    p = tmp_path / "pocket.stl"
+    prism(BLOCK.difference(box(5, 0.1, 7, 8)), 4).export(p)
+
+    def broken(mesh):
+        raise shapely.errors.GEOSException("TopologyException: side location conflict")
+    monkeypatch.setattr(slivers, "findings", broken)
+    assert slivers.warnings(p) == ["sliver check skipped: GEOSException: TopologyException: side location conflict"]
+
+
 # The k2-nozzle-wiper bare mount and brush holder as of d936aa0 (2026-12-08), the design the owner flagged: rendered once and
 # kept, so the check is held to the defects it must catch after the live model is redrawn.
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -116,10 +126,16 @@ def _render(piece: str, out: Path) -> trimesh.Trimesh:
     return trimesh.load(FIXTURES / f"wiper-bare-d936aa0-{piece}.stl")
 
 
-def _printed_near(lines, x, y, z):
+def _line_near(lines, x, y, z):
+    """The printed place whose spot is within PLACE of (x, y, z): a place is named by its worst finding, any of
+    the findings gathered within PLACE, so the spot printed may sit that far from the defect it names."""
     def at(line):
         return np.array([float(line.split(k)[1].split()[0].rstrip(",")) for k in ("near x ", " y ", " z ")])
-    return any(np.linalg.norm(at(w) - (x, y, z)) < 1.0 for w in lines if w.startswith("sliver"))
+    return next((w for w in lines if w.startswith("sliver") and np.linalg.norm(at(w) - (x, y, z)) < slivers.PLACE), None)
+
+
+def _printed_near(lines, x, y, z):
+    return _line_near(lines, x, y, z) is not None
 
 
 def test_wiper_mount_cleat_and_screw_slivers_are_printed(tmp_path):
@@ -128,7 +144,7 @@ def test_wiper_mount_cleat_and_screw_slivers_are_printed(tmp_path):
     assert _printed_near(lines, 2.0, 5.5, -5.3)
     assert _printed_near(lines, 3.0, 14.5, -5.4)
     # the cleat foot's lip over a countersink mouth (its mirror at Y 18 is the "more alike")
-    assert _printed_near(lines, 2.0, 2.0, -7.1) and "(and 1 more alike)" in next(w for w in lines if "y 2.0 z -7.1" in w)
+    assert "(and 1 more alike)" in (_line_near(lines, 2.0, 2.0, -7.1) or "")
 
 
 def test_wiper_brush_holder_screw_slivers_are_printed(tmp_path):
