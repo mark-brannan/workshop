@@ -43,8 +43,12 @@ shop build projects/<slug>
 ```
 
 Writes `projects/<slug>/out/`: the 3MF to print, the STL, and a PNG to look at.
-Warnings, never failures: a flat overhang and its unsupported span, a mesh that
-is not a closed solid, geometry that changed when no `.scad` did. A 3MF you
+Warnings, never failures: a flat overhang and its unsupported span; a place
+that starts in mid-air (a downward tip, a wedge hanging below its neighbour,
+an island), with its z, x/y extent and length; a mesh that is not a closed
+solid; geometry that changed when no `.scad` did; and, for a 3MF carrying
+saved Orca settings, Orca's own warnings and any bridge in its g-code longer
+than 10 mm. A 3MF you
 saved from OrcaSlicer keeps its settings across a rebuild; when the mesh
 changed, the old one is kept under `out/printed/`.
 
@@ -231,6 +235,12 @@ and prints the file.
 
 ```
   quote: 5.44 g  cost 0.16 at 30 per kg (profile price)  36m 52s
+```
+
+then one line per bridge in the g-code, and a warning for any over 10 mm long:
+
+```
+  bridge at z 58.8: 57.4 mm long, x 101.0 to 158.4, y 27.8 to 30.2, strokes up to 2.4 mm
 ```
 
 ## On the printer's own console
