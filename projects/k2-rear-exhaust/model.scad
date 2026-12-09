@@ -72,7 +72,8 @@ in_lip = [3, 6];   // the inside lip: thick, in from the back's inner face
 lip_gap = 0.3;     // between the box's walls and the lip
 thin_lip = [1.2, 3]; // friction_lip: the lip, thick and in from the back's inner face
 top_fillet = 4;    // cutaway: inside fillet where the raised top meets the back, beside each window: the bracket's shelf; 0 drops it
-lip_gusset = [1.6, 3]; // lip: 45 degree gussets on its outside, thick, out along the back (the lip's height); three under, one each side
+side_gusset = [15, 2]; // lip: a gusset each side of the box, in line with the lip's side: up the raised top from the back, thick
+                   // (inner face flush with the lip's); its face 45 degrees from there down into the lip's open end; 0 drops it
 joint_y = [5, 7];  // the joint's screws, each side: up from the box's inside bottom, down from the back's upper edge
 over = 0;          // the box's outside past the window, each side and the bottom: 0 is line on line; +0.1 is the bracket
                    // printed a hair over and sanded down to a close friction fit (owner, 2026-12-08)
@@ -234,13 +235,10 @@ module top_fillet(s) if (top_fillet > 0) let(f = top_fillet, y = yt - W, z = D -
             difference() { translate([y - f, z - f]) square([f + e, f + e]); translate([y - f, z - f]) circle(r = f, $fn = 48); }
         linear_extrude(D) offset(delta = -W + e) outline2d();
     }
-// gussets on the lip's outside, each a 45 degree triangle from the lip's open end down to the back
-module lip_gussets(s) if (lip_gusset[0] > 0) let(t = lip_gusset[0], r = lip_gusset[1], o = gap + lipd[0], b = ybi - outlet[2] - o,
-        z = D - W, xl = ox(s) - o, xr = ox(s) + outlet[0] + o, ym = (b + yt - W) / 2) {
-    for (k = [1, 2, 3]) along(ox(s) + outlet[0] * k / 4 - t/2, t) polygon([[b + e, z_in], [b + e, z + e], [b - r, z + e]]);
-    for (x = [[xl, -1], [xr, 1]]) translate([0, ym + t/2, 0]) rotate([90, 0, 0]) linear_extrude(t)
-        polygon([[x[0] - x[1] * e, z_in], [x[0] - x[1] * e, z + e], [x[0] + x[1] * r, z + e]]);
-}
+// the lip's sides carried up the raised top as one web: from side_gusset[0] up the top wall, 45 degrees down to the lip
+module side_gussets(s) if (side_gusset[0] > 0) let(h = side_gusset[0], t = side_gusset[1], y = yt - W + e, z = D - W + e)
+    for (x = [ox(s) - gap - t, ox(s) + outlet[0] + gap]) along(x, t)
+        polygon([[y, z], [y, z - h], [y - (h - lipd[1]) - 1, z_in + 1], [y - (h - lipd[1]) - 1, z]]);   // the face runs 1 on into the lip
 // ramp: the box's floor an even wall at ramp_a from the lip's open end up to the front wall, the bottom's outside kept flat
 // through back and lip for the friction fit and stepped up, filleted, at the shell's back; the lip walls' ends cut at 45:
 // mouth down, nothing flat overhead
@@ -331,7 +329,7 @@ module shell() color(SAND) difference() {
             if (boss == "corbel") along(x - pad[0]/2, pad[0]) boss_corbel2d();
             else translate([x, pill_d/2, screw_z]) rotate([90, 0, 0]) cylinder(d = pad[0], h = pad[1]);   // walls round the pilot, no solid block
         if (cut) for (s = [-1, 1]) if (lap_j) for (x = joint_x(s), y = joint_ys) translate([x, y, D - W - lap_boss]) cylinder(d = boss_d, h = lap_boss + e);
-                                   else if (lipd[1] > 0) { lip_ring(s); lip_gussets(s); }
+                                   else if (lipd[1] > 0) { lip_ring(s); side_gussets(s); }
         if (cut) for (s = [-1, 1]) top_fillet(s);
         if (outlets == "proud") for (s = [-1, 1]) hood_outer(s);
     }

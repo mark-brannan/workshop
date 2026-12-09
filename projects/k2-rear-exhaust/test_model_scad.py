@@ -204,14 +204,14 @@ def test_cutaway_bracket_prints_front_face_down_with_one_roof(tmp_path):
     assert a[roof & ~back].sum() < 250                                       # the rest: screw holes, the floor tabs' ends, and the four counterbores' seats (~22 each)
 
 
-def test_thin_lip_has_gussets_and_the_raised_top_a_fillet_into_the_back(tmp_path):
+def test_thin_lip_carries_up_the_raised_top_as_a_gusset_each_side_and_the_top_has_a_fillet_into_the_back(tmp_path):
     shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
     (tmp_path / "part-s.scad").write_text(GAUGE_HEAD + 'part = "fit";\n')
     s = trimesh.load(build_scad(tmp_path / "part-s.scad", tmp_path, "s", render=False)["stl"])
     up = lambda x, y: ray_hits(s, (x, y, -100), (0, 0, 1))[0][2]   # from the panel side, the first face met
     for sx in (-1, 1):
-        o = sx * 105 + (31.5 + 1.2 + 1)                                # 1 past the lip's right side
-        assert up(o, 47.7) == pytest.approx(26.6 - 4 + (4**2 - 3.5**2) ** 0.5, abs=0.1)   # R4 fillet, 0.5 under the top wall
-        assert up(o, 32.9) == pytest.approx(26.6 - 2, abs=0.1)        # the side gusset's 45 degree face
-        assert up(sx * 105, 17.55 - 1.5) == pytest.approx(26.6 - 1.5, abs=0.1)   # the middle gusset under the window
-        assert up(sx * 105 + 8, 17.55 - 1.5) == pytest.approx(26.6, abs=0.01)    # between gussets, the bare back
+        assert up(sx * 105 - 31.5 - 3, 47.7) == pytest.approx(26.6 - 4 + (4**2 - 3.5**2) ** 0.5, abs=0.1)   # R4 fillet, 0.5 under the top wall
+        for x in (sx * 105 - 31.5 - 1, sx * 105 + 31.5 + 1):         # in line with the lip's sides, each side of the box
+            assert up(x, 48.2 - 2) == pytest.approx(26.6 - 15 + 2, abs=0.1)    # 15 up the top wall, falling 45 degrees
+            assert up(x, 48.2 - 14) == pytest.approx(26.6 - 3, abs=0.1)        # into the lip's open end
+        assert up(sx * 105, 17.55 - 1.5) == pytest.approx(26.6, abs=0.01)     # nothing under the window's lip

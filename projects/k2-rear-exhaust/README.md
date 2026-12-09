@@ -61,7 +61,7 @@ Plastic, solid volume, shell and both brackets (measured from the model): flat b
 The lip prints upright on the shell; the lap's bosses do too. `outlets = "cutaway"`; in the main 3D view, lap then lip; the two friction joints side by side in `out/k2-rear-exhaust_outlets_3d.html`.
 Fit: friction, not a machined press fit. The box is drawn at the window's size, nothing over or under; sanding or an acetone weld finishes it, or a second bracket a hair over (+0.1 a side) is sanded down to a close friction fit (owner, 2026-12-08). Unproven, so a gauge slice of the window and box prints first (below).
 Screw bosses: a 6 round boss round each pilot, hanging 12 from the top, not a solid block; wall strength over bulk (owner, 2026-12-08). Friction, thin lip, measured from the model: 195.1 cm³ solid, shell and both brackets.
-Where the bracket and risers bear on the shell: an R4 fillet in the inside corner of the raised top and the back, beside each window out to the lip; on the thin lip's outside, 1.6-thick 45° gussets, three under the window and one each side (`top_fillet`, `lip_gusset`; about 0.3 cm³ more, by hand). Both grow up from the back as the shell prints.
+Where the bracket and risers bear on the shell: an R4 fillet in the inside corner of the raised top and the back, beside each window; and each side of the box a 2-thick gusset in line with the lip's side, 15 up the raised top from the back, its face falling 45° into the lip's open end, lip and gusset one web (`top_fillet`, `side_gusset`). Both grow up from the back as the shell prints.
 
 ![screw bosses, panel side](out/screw-bosses.png)
 
