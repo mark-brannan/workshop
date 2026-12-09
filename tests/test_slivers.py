@@ -5,7 +5,6 @@ brush holder, rendered fresh, have their cleat and screw-mouth slivers printed."
 from pathlib import Path
 
 import numpy as np
-import pytest
 import shapely
 import trimesh
 from shapely.geometry import Polygon, box

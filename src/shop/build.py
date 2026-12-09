@@ -14,7 +14,8 @@ model's bodies as one. Each ``part-<name>.scad`` beside it is a further printed 
 OpenSCAD the .scad models are skipped, not failed (CI has none). An ``assembly.py`` beside them runs
 last, so its views are redrawn from the meshes just built; then `out/<slug>_3d.html`, a rotatable view
 (``shop.viewer``), unless `assembly.py` wrote its own. Each fresh STL is read by the mesh checks (open mesh,
-footing, flat overhangs, thin walls, slivers where cuts nearly meet) and their warnings printed. Each fresh 3MF that carries saved Orca
+footing, flat overhangs, hanging features, thin walls, revision debris, slivers where cuts nearly meet) and their
+warnings printed. Each fresh 3MF that carries saved Orca
 settings is then sliced headless and Orca's warnings printed (``shop.orcacheck``); never a failure.
 """
 

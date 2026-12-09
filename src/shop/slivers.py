@@ -224,7 +224,7 @@ def findings(mesh) -> list[dict]:
     """
     raw = slice_findings(mesh) + close_faces(mesh) + tiny_bits(mesh)
     kept: list[dict] = []
-    for f in sorted(raw, key=lambda f: f["size"]):
+    for f in sorted(raw, key=lambda f: f["size"] / LIMIT[FAMILY[f["kind"]] if FAMILY[f["kind"]] != "tiny" else f["kind"]]):
         f = {**f, "at": np.asarray(f["at"], dtype=float)}
         if not any(FAMILY[k["kind"]] == FAMILY[f["kind"]] and np.linalg.norm(k["at"] - f["at"]) < NEAR for k in kept):
             kept.append(f)
@@ -298,11 +298,12 @@ def lines(fs: list[dict]) -> list[str]:
         more = f" (and {len(group) - 1} more alike)" if len(group) > 1 else ""
         out.append(f"sliver {_where(group[0][0]['at'])}{more}, where cuts nearly meet: {what}")
     told = {id(p) for _, group in shown for p in group}
-    rest = [f for p in ps if id(p) not in told for f in p]
+    rest = [p for p in ps if id(p) not in told]
     if rest:
-        n = {c: sum(FAMILY[f["kind"]] == c for f in rest) for c in ("thin", "chip", "close", "tiny")}
+        agreed = sum(len({FAMILY[f["kind"]] for f in p}) >= AGREE for p in rest)
+        n = {c: sum(FAMILY[f["kind"]] == c for p in rest for f in p) for c in ("thin", "chip", "close", "tiny")}
         names = {"thin": "thin", "chip": "chips", "close": "near faces", "tiny": "tiny edges or faces"}
-        out.append(f"and {len(ps) - len(told)} more sliver places, most where one check fired alone ("
+        out.append(f"and {len(rest)} more sliver places ({agreed} where checks agree; "
                    + ", ".join(f"{names[c]} {v}" for c, v in n.items() if v) + ")")
     return out
 
