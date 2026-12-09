@@ -76,7 +76,9 @@ over = 0;          // the box's outside past the window, each side and the botto
                    // printed a hair over and sanded down to a close friction fit (owner, 2026-12-08)
 
 ramp = false;      // cutaway: the box's bottom-front corner at 45 degrees, for printing mouth down (bracket())
-ramp_skin = 1.2;   // ramp: the inner wall under the box-bottom shelf, thick; 0 is the wedge printed 2026-12-08, which started in mid-air
+ramp_out = 52;     // ramp: the outside face, degrees off the back's plane, from the lip's outer corner to the front wall; steeper
+                   // lands it higher on the front wall, and it must land below the outlet's floor
+ramp_in = 45;      // ramp: the inside face, degrees, from the lip's open end until it meets the outside wall: solid between, no cavity
 mouth_ch = 0;      // a chamfer round the outlet mouth's outer edge: against elephant foot, and a lead-in for the risers
 
 /* [Test plate and breakaway fins, mm: pencil, RUNBOOK Breakaway fins] */
@@ -223,14 +225,18 @@ module lip_ring(s) difference() {
     translate([ox(s) - o, b, z_in]) cube([outlet[0] + 2 * o, yt - e - b, lipd[1] + e]);
     translate([ox(s) - gap, b + lipd[0], z_in - 1]) cube([outlet[0] + 2 * gap, yt, lipd[1] + 2]);
 }
-// ramp: the box's bottom-front corner a 45 degree ramp from the back's outer face up to the front wall, the bottom's outside
-// kept flat through back and lip for the friction fit, its inside rising at 45 there, the lip walls' ends cut at 45: mouth down, nothing flat overhead
+// ramp: the box's bottom-front corner cut by a ramp_out face from the back's outer face up to the front wall, the bottom's
+// outside kept flat through back and lip for the friction fit; inside, a ramp_in face from the lip's open end up until it
+// meets the outside wall, solid between; the lip walls' ends cut at 45: mouth down, nothing flat overhead
 module bracket(s, ov = over) color(TEAL) {
     g = outlet[2]; yb = ybi - g - ov; r = g * sqrt(2);
     difference() {
-        bracket_body(s, ov);
+        union() {
+            bracket_body(s, ov);
+            if (cut && ramp) ramp_fill(s, ov);
+        }
         if (cut && ramp) {
-            along(ox(s) - ov - 1, outlet[0] + 2 * ov + 2) polygon([[yb - 1, D - 1], [yb - 1, zf + 1], [yb + zf + 1 - D, zf + 1]]);
+            along(ox(s) - ov - 1, outlet[0] + 2 * ov + 2) polygon([[yb - tan(ramp_out), D - 1], [ramp_y(yb), zf], [ramp_y(yb), zf + 1], [yb - 2, zf + 1], [yb - 2, D - 1]]);
             along(ox(s) - ov - 1, outlet[0] + 2 * ov + 2) let(y = yt - W - gap, t = D - W + 0.02)
                 polygon([[y, t], [y + 1, t], [y + 1, z_in - 1], [y - (t - z_in + 1), z_in - 1]]);
         }
@@ -246,15 +252,17 @@ module bracket(s, ov = over) color(TEAL) {
         wing_corbels(s);
         for (x = screw_x(s)) translate([x, pill_d/2 + plate_t - 1, screw_z]) rotate([-90, 0, 0]) cylinder(d = cbore, h = 20);
     }
-    if (cut && ramp) along(ox(s) - ov, outlet[0] + 2 * ov) {
-        polygon([[yb, D - 1], [yb - 1 + r, D - 1], [yb + zf - D + r, zf], [yb + zf - D, zf], [yb, D]]);
-        if (ramp_skin > 0) let(ts = ramp_skin * sqrt(2), zc = D - (r - g - ov), z2 = zf - g + 0.5, U = function(z) ybi + z - z_in)
-            // inside: a second wall at 45 degrees from the shelf's open end down to the front wall, so the shelf (the box's
-            // bottom through back and lip) grows from it; solid to zc, where the ramp's own inner face meets the shelf
-            polygon([[ybi - e, z_in], [U(z2), z2], [U(z2) - ts, z2], [U(zc) - ts, zc], [ybi - e, zc]]);
-        else polygon([[ybi - e, z_in], [ybi + D - z_in, D], [ybi - e, D]]);   // inside, through back and lip: 45 up from the open end (printed 2026-12-08: starts in mid-air)
-    }
 }
+// inside the ramp: solid from the outside face (cut after, so one face) up to a ramp_in face from the lip's open end,
+// which meets the outside wall's inner face at zm, before the front wall's inside
+module ramp_fill(s, ov) let(g = outlet[2], yb = ybi - g - ov, to = tan(ramp_out), ti = tan(ramp_in), gv = g / cos(ramp_out),
+        zm = (ybi - ti * z_in - yb - gv + to * D) / (to - ti), zc = zf - g) {
+    assert(to > ti && zm < zc, "ramp: the inside face never meets the outside wall; steepen ramp_out or ease ramp_in");
+    assert(ramp_y(yb) < yt, "ramp: the outside face lands above the outlet's floor; ease ramp_out");
+    along(ox(s) - ov, outlet[0] + 2 * ov)
+        polygon([[yb + e, z_in], [ybi - e, z_in], [ybi + (zm - z_in) * ti, zm], [yb + gv + (zc + 0.5 - D) * to, zc + 0.5], [yb + e, zc + 0.5]]);   // e inside the faces it joins
+}
+function ramp_y(yb) = yb + (zf - D) * tan(ramp_out);   // where the ramp's outside face meets the front wall
 // the shell's boss, in (y, z): hangs pad[1] from the top, its back face 45 degrees out to the back's plane (or the top wall)
 module boss_corbel2d() let(t = pill_d/2, L = pad[1], z0 = screw_z - pad[0]/2, z1 = screw_z + pad[0]/2, run = D - z1)
     polygon(run <= L ? [[t, z0], [t - L, z0], [t - L, z1], [t - L + run, D], [t, D]]
