@@ -2,7 +2,6 @@
 found where they are; a plain block is quiet; a place prints only where two checks agree. The wiper mount and its
 brush holder, rendered fresh, have their cleat and screw-mouth slivers printed."""
 
-import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -12,7 +11,6 @@ import trimesh
 from shapely.geometry import Polygon, box
 
 from shop import slivers
-from shop.scad import find_openscad
 
 
 def prism(poly, h: float, plane: str = "xy") -> trimesh.Trimesh:
@@ -110,14 +108,13 @@ def test_warnings_read_an_stl(tmp_path):
     assert slivers.warnings(p)[0].startswith("sliver near x ")
 
 
-WIPER = Path(__file__).resolve().parents[1] / "projects" / "k2-nozzle-wiper" / "part-bare.scad"
+# The k2-nozzle-wiper bare mount and brush holder as of d936aa0 (2026-12-08), the design the owner flagged: rendered once and
+# kept, so the check is held to the defects it must catch after the live model is redrawn.
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
 def _render(piece: str, out: Path) -> trimesh.Trimesh:
-    stl = out / f"{piece}.stl"
-    subprocess.run([str(find_openscad()), "-q", "--backend=manifold", "-D", f'piece="{piece}"', "-o", str(stl), str(WIPER)],
-                   check=True)
-    return trimesh.load(stl)
+    return trimesh.load(FIXTURES / f"wiper-bare-d936aa0-{piece}.stl")
 
 
 def _printed_near(lines, x, y, z):
@@ -126,7 +123,6 @@ def _printed_near(lines, x, y, z):
     return any(np.linalg.norm(at(w) - (x, y, z)) < 1.0 for w in lines if w.startswith("sliver"))
 
 
-@pytest.mark.skipif(find_openscad() is None, reason="openscad not on this box")
 def test_wiper_mount_cleat_and_screw_slivers_are_printed(tmp_path):
     lines = slivers.lines(slivers.findings(_render("mount", tmp_path)))
     # where the bristle gap's edges (Y 5.5, 14.5) and the driver bores (Y 5.2, 15.2) cut the cleat a hair apart
@@ -136,7 +132,6 @@ def test_wiper_mount_cleat_and_screw_slivers_are_printed(tmp_path):
     assert _printed_near(lines, 2.0, 2.0, -7.1) and "(and 1 more alike)" in next(w for w in lines if "y 2.0 z -7.1" in w)
 
 
-@pytest.mark.skipif(find_openscad() is None, reason="openscad not on this box")
 def test_wiper_brush_holder_screw_slivers_are_printed(tmp_path):
     lines = slivers.lines(slivers.findings(_render("brush", tmp_path)))
     assert _printed_near(lines, 2.2, 2.6, -8.8)

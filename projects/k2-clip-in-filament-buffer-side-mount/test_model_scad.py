@@ -127,3 +127,48 @@ def test_holes_behind_the_buffer_have_no_tab_and_three_countersunk_holes(under):
         assert not low.contains(Point(x, y))                    # the 4.3 bore
         assert low.contains(Point(x + 3.0, y))               # land round the bore at the panel side
         assert not high.contains(Point(x + 3.0, y))          # opened to the countersink near the top
+
+
+# Fit on the printed meshes: the mount, broken off its fins and turned from the 45° print pose back onto the panel,
+# seated over the printer's two bracket screws, 30 apart (README). The stand-in screws are M4 (pencil): shanks 4
+# across in the 4.3 holes, and in the holes behind the buffer a 90° flat head 8.4 across, flush with the plate top.
+# Both hole layouts read the same mirrored, so the test checks what engages: a nudge of 0.5 meets a screw.
+HOLES = {"tab": [(10, 45), (10, 75)], "under": [(x, y) for x in (25.43, 55.43) for y in (17.5, 47.5, 77.5, 107.5)]}
+LIFT = (19.93 + 41 + 0.02 - 2.0) / np.sqrt(2)  # model.scad's print_pose() lift, undone below by a turn
+
+
+@pytest.fixture(scope="module")
+def under_printed(tmp_path_factory):
+    d = tmp_path_factory.mktemp("under_printed")
+    src = re.sub(r'^mount_holes = "\w+";', 'mount_holes = "under";', (HERE / "model.scad").read_text(), flags=re.M)
+    (d / "model.scad").write_text(src)
+    return trimesh.load(build_scad(d / "model.scad", d, "under_printed", render=False)["stl"])
+
+
+@pytest.fixture(scope="module")
+def screws(tmp_path_factory):
+    out = {}
+    for layout, top, head in (("tab", PLATE_T, ""), ("under", 4.0, "translate([0, 0, 4.0 - 2.2]) cylinder(h = 2.2, d1 = 4, d2 = 8.4);")):
+        d = tmp_path_factory.mktemp(f"screws_{layout}")
+        each = "".join(f"translate([{x}, {y}, 0]) {{ translate([0, 0, -6]) cylinder(h = {top} + 12, d = 4); {head} }}\n"
+                       for x, y in HOLES[layout])
+        (d / "screws.scad").write_text(f"$fn = 64;\nunion() {{\n{each}}}\n")
+        out[layout] = trimesh.load(build_scad(d / "screws.scad", d, "screws", render=False)["stl"])
+    return out
+
+
+@pytest.mark.parametrize("move, engaged", [
+    ("", False),                          # seated: every screw clear in its hole
+    ("translate([0.5, 0, 0])", True),     # half a millimetre across: a bore wall meets a shank
+    ("translate([0, 0.5, 0])", True),     # half a millimetre along: the same
+    ("translate([0, 0, 40])", False),     # lifted clear off the screws (control)
+])
+@pytest.mark.parametrize("layout", ["tab", "under"])
+def test_the_printed_mount_seats_over_the_bracket_screws(tmp_path, printed, under_printed, screws, layout, move, engaged):
+    from shop.testing import seated_overlap
+    mesh = printed if layout == "tab" else under_printed
+    part = max(mesh.split(), key=lambda b: b.volume)                   # the fins break off before it goes on
+    place = f"{move} rotate([0, -45, 0]) translate([0, 0, {-LIFT}])"
+    # 0.05 mm³, not 0: seated, the flush heads in y 17.5 share 0.004 mm³ each with the foot of the next clip's end
+    # root fillet, which starts 0.05 inside the plate and so hangs 0.01 into the countersink's rim
+    assert (seated_overlap(tmp_path, screws[layout], part, place) > 0.05) == engaged

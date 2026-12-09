@@ -220,7 +220,7 @@ def test_the_holder_stands_on_its_fins_over_one_sheet(tmp_path, print_plate):
     com = h.center_mass[0]
     foot = h.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1]).bounds
     assert fins.bounds[0][0] < foot[0][0] - 4 and fins.bounds[1][0] > com + 5                           # props both sides, past the centre of mass
-    area = lambda z: fins.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1]).to_planar()[0].polygons_closed[0].area   # the outer loop
+    area = lambda z: max(p.area for p in fins.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1]).to_planar()[0].polygons_closed)   # the outer loop
     assert area(0.5) < area(0.3) / 3   # a two-layer sheet, fins above
     assert seated_overlap(tmp_path, h, fins, "") < 0.05                                                          # touching at ribs, never welded
 

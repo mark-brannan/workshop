@@ -42,7 +42,9 @@ def warnings(stl: Path | str) -> list[str]:
     if not hasattr(mesh, "face_normals"):
         return []
     out = []
-    for body in mesh.split(only_watertight=False):
+    from .scad import bodies
+
+    for body in bodies(mesh):
         z0, z1 = body.bounds[:, 2]
         contact = section(body, float(z0) + 0.1)
         if tips(contact, float(z1 - z0)):
