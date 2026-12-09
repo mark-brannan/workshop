@@ -17,7 +17,7 @@ Times and grams are OrcaSlicer's estimate, Generic ASA, 0.20 Strength (2026-12-0
 |---|---|---|---|
 | Nozzle wiper | [k2-nozzle-wiper](../k2-nozzle-wiper/README.md) | own design; on the printer, 38 min | first fit test |
 | Bowden strain add-on | [1208583](https://www.printables.com/model/1208583) | 3MF ready; 17 min, 1.4 g | print; drill the tube hole if tight |
-| Vertical buffer mount | [1877354](https://www.printables.com/model/1877354) | [3MF ready](../k2-spool-holder-mount/README.md); 1 h 35, 29 g | print |
+| Vertical buffer mount | [1877354](https://www.printables.com/model/1877354) | [3MF ready](../k2-clip-in-filament-buffer-side-mount/README.md); 1 h 35, 29 g | print |
 | Chain cover, tube holder | [1211984](https://www.printables.com/model/1211984) | [3MF built](../k2-chain-cover/README.md); 24° flanks unsupported | design breakaway supports |
 | Drag chain link | [k2-drag-chain-link](../k2-drag-chain-link/README.md) | printed, ASA-CF | fit on the chain |
 | Y (one of three, or our own mix) | [1109060](https://www.printables.com/model/1109060) splitter, [1166317](https://www.printables.com/model/1166317) coupling, [1163166](https://www.printables.com/model/1163166) union | our own Y (owner, 2026-12-01); [3MF built](../k2-plus-y/README.md), two variants | print both, try them when the fittings come. Was: model it: 1166317's paths (one straight 2.5 mm bore, one gently curved leg) with M10 threaded sockets for PC4-M10, spool on the straight leg. Why, from the cut meshes: 1109060 bends both legs ~8.5° into a 10 x 5 mm funnel (TPU would buckle); 1166317 has press-fit 8.5 mm sockets and its "Screw Adapter" is an unthreaded 6 mm stub. 1163166 "would probably conflict with the CFS buffer" on the spool holder holes (owner) |
@@ -25,7 +25,7 @@ Times and grams are OrcaSlicer's estimate, Generic ASA, 0.20 Strength (2026-12-0
 | PTFE swingarm | [1304825](https://www.printables.com/model/1304825) | not started | needs a lid riser, spring, M3/M4 hardware |
 | Extruder tube guide | [1431354](https://www.printables.com/model/1431354) | not started | needs a 50 mm+ riser |
 | Re-routed chain | [MakerWorld 2621446](https://makerworld.com/en/models/2621446) | not started | a longer chain; a bigger job |
-| Nozzle camera | [1268383](https://www.printables.com/model/1268383) | not started | USB endoscope, Pi; M2.6 hardware |
+| Nozzle camera | [1268383](https://www.printables.com/model/1268383) | mount remix drawn, gauge first: [k2-nozzle-cam-mount](../k2-nozzle-cam-mount/README.md) | USB endoscope, Pi; M2.6 hardware |
 | Rear exhaust | [rear-exhaust.md](rear-exhaust.md) | drawn, not ready | review the shape |
 | Spool dry box | below | not started | photos and the beam's size |
 
@@ -123,6 +123,20 @@ The Y is plumbing only. The screen switches CFS printing back on when idle and a
 [Mount, 1268383](https://www.printables.com/model/1268383-k2-plus-nozzle-camera-mount): a USB endoscope with its head off the
 board, viewed on a Raspberry Pi running Motion; M2.6x20 screws and Y-axis spacers ("You will break your door glass
 if you don't"); no shroud fits; the author trimmed the extruder.
+
+- Camera seat, measured from the no-Cartographer V2 mesh (2026-12-04): a half-round cradle open underneath, about
+  16 across at its middle, flaring to about 18 at its mouth; the head is held by foam tape, not a bore. Built for the
+  author's autofocus endoscope; the author says a fixed-focus camera sits too close to focus.
+- On hand: a USB endoscope with a 5.5 head (owner, 2026-12-04). It would lie loose in the cradle, about 5 clear each
+  side; it needs a sleeve or its own seat. Focus: "Sharp at 3–5 cm" (owner, 2026-12-04); the cradle's distance
+  to the nozzle is not yet measured.
+- Cradle, from the mesh (2026-12-04): level, on the mount's centreline, looking side-on at the nozzle at nozzle height
+  (the author's photos); tapered, about 17.8 across at its mouth to 15 at its back, 11 long. Its mouth is roughly
+  10–20 from the nozzle (pencil, an agent's estimate from the mesh): fine for the author's autofocus head, too close
+  for one sharp at 3–5 cm.
+- Next: adapt the mount itself (owner, 2026-12-04): drawn, no-Cartographer V2 only, bore gauge first:
+  [k2-nozzle-cam-mount](../k2-nozzle-cam-mount/README.md). The `nozzle-cam-sleeve` project was an agent's
+  substitute, not asked for.
 
 ## Drag chain link
 

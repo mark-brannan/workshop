@@ -51,7 +51,7 @@ SVG is an intermediate only; never the deliverable handed to the user.
   The README lists each overhang and its rung. Supports are modelled, not left to the slicer. `shop build` warns on a flat overhang with its unsupported span; it never fails.
 - Soft edges are offered for the part's own sake: strength, the hand, the look. While modelling, the agent looks for reasonable places for a fillet, a rounded edge, a chamfer or 45° in an inside corner, and now and then a gusset, and offers them, shown on the part. The easy ones are offered without waiting to be asked; none is added unasked, and holding up an overhang is rarely the only reason for one. A downward-facing edge takes a 45° chamfer, since a fillet goes flat at its foot; vertical and upward edges take fillets.
 - Every feature grows from the layer below it by at least one line width (~0.45 mm), never from a sliver, an edge or a point: a lip or hook stands on its rib's full width and leans out at 45°. The slicer drops what is narrower than a line, and the layer above it floats. A feature may end in an edge or a point; it may not start from one. A breakaway support obeys this too: it is weak where it touches the part, never where it stands. `shop build` prints OrcaSlicer's own warnings for each 3MF that carries saved Orca settings.
-- A part stands on its foot: no taller than about 2.5 times its foot's mean width (bed contact over its length), or it gets a wider foot, and a full outer brim on a round or narrow foot; brim ears only where it has sharp corners. `shop build` warns on a part that may tip; `shop slice` prints the brim before upload.
+- A part stands on its foot: no taller than about 2.5 times its foot's mean width (bed contact over its length), or it gets a wider foot, and a full outer brim on a round or narrow foot; brim ears only where it has sharp corners. A full brim grips the part's whole first-layer outline: the slicer's outer brim, or a modelled one hugging that outline; a ring that touches it at a few corners is not one. `shop build` warns on a part that may tip; `shop slice` refuses a part over the ratio without a full brim, and only the user's word overrides it (`--tip-ok`).
 - Inside corners get a fillet where the mating object allows; square only where it must be. Inside a rounded outside corner the inside radius is the outside radius less the wall. `shop build` warns where a wall narrows under one line.
 - A cable-tie point is a slit, a staple (a bar over a recess) or a gentle curve, never a V or teardrop. A slit's long side is square to the tie's run where it enters, and every edge the tie bends round is rounded or smooth. Draw the tie's path on the part before the print.
 - Prefer a method that builds the same mesh every time over one that doesn't, where either will do. `minkowski()` of non-convex shapes is one that doesn't: on Manifold its mesh changes from run to run and is often not a closed solid. `shop build` warns on a mesh that is not a closed solid, and on geometry that changed when no `.scad` did.
@@ -59,6 +59,11 @@ SVG is an intermediate only; never the deliverable handed to the user.
 - Every model has a test file asserting bounding box, a volume window and feature counts.
 - Every build writes a PNG; the agent looks at it before reporting.
 - A plate-like part whose hole spacing or fit against a measured object is unproven gets a `part-gauge.scad`, and the gauge prints first. By default it is sliced from the model: `shop gauge projects/<slug> "mount()" <z_plate> [<z_wall>]`. It is hand-written where the gauge should drop features or save plastic. Which fits a gauge covers, and who decides to skip it: Measurements and fits.
+
+## Best practices
+
+[`best-practices.md`](best-practices.md) holds what the trades know about the features drawn here, and what this shop has found by trying them: knowledge to weigh, not rules.
+Before drawing a joint or mechanism a trade already makes (a dovetail, a snap, a hinge, a thread), read its entry. Where there is none, say what the trade does, marked as borrowed, before drawing, and add the entry.
 
 ## Fit numbers (calibration)
 
@@ -89,6 +94,11 @@ What the user says in words is kept in those words: "close, probably slightly le
 
 ## Repo rules
 
+- The user says stop: `andon pull`, alone in its own call, at once. It halts every agent and machine, the shop through
+  `scripts/workshop-andon`, linked once per box into `~/.config/andon/cords/`.
+
+- A print the user asked for is never blocked or delayed by a question. Assume the printer is set up (bed clear, vents right for the material, the epoxy plate) and start; ask only on evidence to the contrary, such as a `shop bed-clear` frame that reads NOT CLEAR, and then the user's answer is final (owner, 2026-12-05). The print-watch skill's "Look before you ask" holds the steps; `shop watch start` enforces them.
+
 - Tools differ from box to box. `shop doctor` lists this one's; a build skips what the box lacks, never fails on it.
 
 - Push to `main`. No PRs, no drafts, no "shall I commit" turns.
@@ -105,7 +115,9 @@ Build, `uv run pytest -q`, read the PNG, then report with the picture.
 
 The rotatable 3D view is the picture that is always there. `shop build` writes `out/<slug>_3d.html` for every model: the parts as assembled where the project has an `assembly.py`, as they lie on the plate otherwise.
 
-While a design is being talked over and changed in small steps, each report puts the fresh view in front of the user in the chat itself, where the channel can draw it: `shop widget projects/<slug>` prints that same view, assembled or on the plate, which the agent hands to the chat's widget whole. It travels by a throwaway `views/` branch, never `main`; `shop widget --drop` deletes the session's own at the end. Where the chat cannot draw it, the report gives the bare browser address `shop build` prints, which opens as given. That page is generated, never committed, so it is built before it is shown.
+While a design is being talked over and changed in small steps, each report puts the fresh view in front of the user in the chat itself, where the channel can draw it: `shop widget projects/<slug>` prints that same view, assembled or on the plate, which the agent hands to the chat's widget whole. It travels by a throwaway `views/` branch, never `main`; `shop widget --drop` deletes the session's own at the end. The agent tries the inline view every time, even where the session nudges toward sending files (a remote-device reminder, say); the HTML page is not sent as an attachment in its place. Where the chat cannot draw it, the report gives the bare browser address `shop build` prints, which opens as given. That page is generated, never committed, so it is built before it is shown.
+
+One design to a view. Alternatives drawn beside each other (two depths, two joints, today's part and a rival) each get their own tab in the page, at their own origin with their own camera views and the stand-ins they are seen against, never side by side in one scene: one scene turns about one point, and a design off to its side is reached only by a camera preset. `write_viewer(..., scenes=[Scene(...), ...])` draws the tabs.
 
 A quick 2D drawing is sometimes enough, or better: one section, one dimension, one before-and-after. It goes in place of the view or beside it. The PNG stays the agent's own check; the agent cannot turn the view.
 

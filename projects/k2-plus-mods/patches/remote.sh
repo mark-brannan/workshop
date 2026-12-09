@@ -38,16 +38,18 @@ copystep() {
 for p in heaters heater_fan verify_heater gcode_macro sensorless; do patchstep $p; done
 copystep chamber_soak.cfg
 copystep bed_view.cfg
+copystep wipe_tube_brush.cfg
 
 # printer.cfg: edited in place, never patched, because SAVE_CONFIG rewrites its tail.
 PC=$CFG/printer.cfg
-for inc in chamber_soak.cfg bed_view.cfg; do
+for inc in chamber_soak.cfg bed_view.cfg wipe_tube_brush.cfg; do
   if grep -qx "\[include $inc\]" "$PC"; then ok "printer.cfg include $inc"
   elif [ "$MODE" = --check ]; then miss "printer.cfg include $inc"
   elif grep -qx '\[include motor_control.cfg\]' "$PC"; then
     backup "$PC"
-    last=$(grep -x '\[include [a-z_]*\.cfg\]' "$PC" | grep -v -x -e '\[include chamber_soak.cfg\]' -e '\[include bed_view.cfg\]' | tail -1)
+    last=$(grep -x '\[include [a-z_]*\.cfg\]' "$PC" | grep -v -x -e '\[include chamber_soak.cfg\]' -e '\[include bed_view.cfg\]' -e '\[include wipe_tube_brush.cfg\]' | tail -1)
     [ "$inc" = bed_view.cfg ] && grep -qx '\[include chamber_soak.cfg\]' "$PC" && last='[include chamber_soak.cfg]'
+    [ "$inc" = wipe_tube_brush.cfg ] && grep -qx '\[include bed_view.cfg\]' "$PC" && last='[include bed_view.cfg]'
     awk -v a="$last" -v n="[include $inc]" '{ print } $0 == a { print n }' "$PC" > "$PC.new" &&
       mv "$PC.new" "$PC" && did "printer.cfg include $inc"
   else fail "printer.cfg include $inc: no [include motor_control.cfg] to follow"

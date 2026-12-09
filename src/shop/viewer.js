@@ -1,0 +1,69 @@
+// The 3D view both pages draw: shop/viewer.html (a file in a browser) and shop/widget.html (inline in the chat).
+// shopView(el, ui, D, THREE, OrbitControls): el holds the canvas and sets its size; ui holds the panel.
+// D: {meshes: [{v, f}], scenes: [{name, note, bodies: [{name, color, ghost, hidden, mesh}], views, start}]}.
+// One tab per scene; each opens on its own "whole" view, so alternatives never share a camera.
+function shopView(el, ui, D, THREE, OrbitControls) {
+  const W = () => el.clientWidth || innerWidth, H = () => el.clientHeight || innerHeight;
+  const r = new THREE.WebGLRenderer({antialias: true}); r.setPixelRatio(devicePixelRatio); r.setSize(W(), H());
+  el.prepend(r.domElement);
+  const cam = new THREE.PerspectiveCamera(35, W() / H(), 0.1, 5000); cam.up.set(0, 0, 1);
+  const ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.listenToKeyEvents?.(window);
+  const raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+  const geoms = D.meshes.map(m => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(raw(m.v)), 3));
+    g.setIndex(new THREE.BufferAttribute(new Uint32Array(raw(m.f)), 1));
+    const ng = g.toNonIndexed(); ng.computeVertexNormals();
+    return [ng, new THREE.EdgesGeometry(ng, 25)];
+  });
+  const ghost = (M, on) => { M.material.transparent = on; M.material.opacity = on ? 0.35 : 1; M.material.depthWrite = !on; M.material.needsUpdate = true; };
+  const $ = id => ui.querySelector('#' + id), tabs = $('tabs'), rows = $('bodies'), vd = $('views'), note = $('note');
+  let scene, meshes = [];
+  function show(S, tab) {
+    [...tabs.children].forEach(t => t.classList.toggle('on', t === tab));
+    scene = new THREE.Scene(); scene.background = new THREE.Color('#1e2228');
+    scene.add(new THREE.HemisphereLight('#ffffff', '#30343c', 1.6));
+    const dl = new THREE.DirectionalLight('#ffffff', 1.4); dl.position.set(-40, -60, 80); scene.add(dl);
+    const dl2 = new THREE.DirectionalLight('#ffffff', 0.6); dl2.position.set(50, 60, -30); scene.add(dl2);
+    const box = new THREE.Box3(); meshes = [];
+    while (rows.rows.length > 1) rows.deleteRow(1);
+    for (const b of S.bodies) {
+      const [ng, eg] = geoms[b.mesh];
+      const m = new THREE.Mesh(ng, new THREE.MeshStandardMaterial({color: b.color, roughness: 0.75, metalness: 0, side: THREE.DoubleSide, flatShading: true}));
+      m.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({color: '#15181d'})));
+      scene.add(m); box.expandByObject(m); meshes.push(m);
+      const tr = rows.insertRow();
+      tr.innerHTML = `<td><span class="sw" style="background:${b.color}"></span>${b.name}</td><td><input type="checkbox" checked></td><td><input type="checkbox"></td>`;
+      const [shown, see] = tr.querySelectorAll('input');
+      shown.onchange = () => m.visible = shown.checked;
+      see.onchange = () => ghost(m, see.checked);
+      if (b.ghost) { see.checked = true; ghost(m, true); }
+      if (b.hidden) { shown.checked = false; m.visible = false; }
+    }
+    const R = box.getSize(new THREE.Vector3()).length(), c = box.getCenter(new THREE.Vector3());
+    scene.add(new THREE.AxesHelper(Math.max(8, R / 8)));
+    note.textContent = S.note || '';
+    vd.replaceChildren();
+    for (const [name, [t, p]] of Object.entries({whole: [[c.x, c.y, c.z], [c.x - R, c.y - 1.2 * R, c.z + 0.8 * R]], ...S.views})) {
+      const btn = document.createElement('button'); btn.textContent = name; vd.appendChild(btn);
+      btn.onclick = () => { ctl.target.set(...t); cam.position.set(...p); ctl.update(); };
+    }
+    vd.firstChild.onclick(); if (S.start) [...vd.children].find(b => b.textContent === S.start)?.onclick();
+  }
+  D.scenes.forEach((S, i) => {
+    const t = document.createElement('button'); t.textContent = S.name; t.onclick = () => show(S, t); tabs.appendChild(t);
+  });
+  tabs.style.display = D.scenes.length > 1 ? '' : 'none';
+  tabs.firstChild.onclick();
+  // double-click a part: it becomes the point the view turns about
+  const ray = new THREE.Raycaster(), px = new THREE.Vector2();
+  r.domElement.addEventListener('dblclick', e => {
+    const b = r.domElement.getBoundingClientRect();
+    px.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1);
+    ray.setFromCamera(px, cam);
+    const hit = ray.intersectObjects(meshes.filter(m => m.visible), false)[0];
+    if (hit) { cam.position.add(hit.point.clone().sub(ctl.target)); ctl.target.copy(hit.point); ctl.update(); }
+  });
+  new ResizeObserver(() => { cam.aspect = W() / H(); cam.updateProjectionMatrix(); r.setSize(W(), H()); }).observe(el);
+  (function loop() { requestAnimationFrame(loop); ctl.update(); r.render(scene, cam); })();
+}

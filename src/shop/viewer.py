@@ -10,6 +10,12 @@ parts mate shows them assembled instead, from its ``assembly.py``, a few lines:
         scad_body("chute stand-in", HERE / "model.scad", ['part="chute"'], "#7d858f"),
     ], views={"datum corner": ((-2, -2, 0), (-35, -30, 28))})
 
+Alternatives (two depths, two joints, a design drawn beside today's) go one per tab, each a ``Scene``
+at its own origin with its own views, never side by side in one scene:
+
+    write_viewer(out, "k2-rear-exhaust", scenes=[Scene("56 deep", [shell, door, panel]),
+                                                 Scene("29 deep, brackets", [thin, thin_door, panel])])
+
 When ``assembly.py`` has written the file, the build leaves it alone. The file is generated, never
 committed (``.gitignore``): it is redrawn on every build and runs to hundreds of kB.
 """
@@ -27,6 +33,7 @@ from urllib.parse import quote
 import numpy as np
 
 TEMPLATE = Path(__file__).with_name("viewer.html")
+SCRIPT = Path(__file__).with_name("viewer.js")
 PALETTE = ["#b9a8e0", "#7fb7a4", "#e0b37a", "#8fb3e0", "#d98c8c", "#c9c97a"]
 STANDIN = "#7d858f"
 
@@ -36,12 +43,22 @@ class Body:
     name: str
     mesh: object                 # anything with .vertices and .faces (a trimesh.Trimesh)
     color: str = ""
-    ghost: bool = False          # start see-through
+    ghost: bool = True           # start see-through (ticked); an assembly preview opens transparent
     hidden: bool = False         # start unticked in "shown"
     extra: dict = field(default_factory=dict)
 
 
-def scad_body(name: str, scad: Path, defines: list[str] = (), color: str = "", ghost: bool = False) -> Body:
+@dataclass
+class Scene:
+    """One tab: a design (or one alternative of it) with the stand-ins it is seen against."""
+    name: str
+    bodies: list[Body]
+    views: dict | None = None    # button name -> (target xyz, camera xyz); a "whole" view is always added
+    note: str = ""
+    start: str = ""              # the view it opens on (default "whole")
+
+
+def scad_body(name: str, scad: Path, defines: list[str] = (), color: str = "", ghost: bool = True) -> Body:
     """One body exported from ``scad`` with ``-D`` defines, e.g. ``['part="chute"']``."""
     import trimesh
 
@@ -59,14 +76,29 @@ def _pack(mesh) -> dict:
     return {"v": base64.b64encode(v.tobytes()).decode(), "f": base64.b64encode(f.tobytes()).decode()}
 
 
-def write_viewer(out: Path, title: str, bodies: list[Body], *, note: str = "", views: dict | None = None,
-                 start: str = "") -> Path:
-    """Write the viewer. ``views``: button name -> (target xyz, camera xyz); a "whole" view is always added.
-    ``start``: the view it opens on (default "whole")."""
-    data = {"bodies": [{"name": b.name, "color": b.color or PALETTE[i % len(PALETTE)], "ghost": b.ghost, "hidden": b.hidden, **_pack(b.mesh)}
-                       for i, b in enumerate(bodies)],
-            "views": {k: [list(t), list(p)] for k, (t, p) in (views or {}).items()}, "start": start, "note": note}
-    html = TEMPLATE.read_text().replace("__TITLE__", title).replace("__NOTE__", note).replace("__DATA__", json.dumps(data))
+def write_viewer(out: Path, title: str, bodies: list[Body] | None = None, *, note: str = "",
+                 views: dict | None = None, start: str = "", scenes: list[Scene] | None = None) -> Path:
+    """Write the viewer: ``bodies`` (with ``note``, ``views``, ``start``) for one scene, or ``scenes``, one tab
+    each. A mesh shared between tabs (a stand-in) is stored once."""
+    if (bodies is None) == (scenes is None):
+        raise TypeError("write_viewer takes bodies or scenes, not both")
+    scenes = scenes if scenes is not None else [Scene(title, bodies, views, note, start)]
+    meshes, index = [], {}
+
+    def mesh(m) -> int:
+        if id(m) not in index:
+            index[id(m)] = len(meshes)
+            meshes.append(_pack(m))
+        return index[id(m)]
+
+    data = {"meshes": meshes, "scenes": [
+        {"name": S.name, "note": S.note, "start": S.start,
+         "views": {k: [list(t), list(p)] for k, (t, p) in (S.views or {}).items()},
+         "bodies": [{"name": b.name, "color": b.color or PALETTE[i % len(PALETTE)], "ghost": b.ghost, "hidden": b.hidden,
+                     "mesh": mesh(b.mesh)} for i, b in enumerate(S.bodies)]}
+        for S in scenes]}
+    html = (TEMPLATE.read_text().replace("__TITLE__", title).replace("__VIEWER_JS__", SCRIPT.read_text())
+            .replace("__DATA__", json.dumps(data)))
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html)
@@ -86,4 +118,4 @@ def plate_viewer(stl: Path, scad: Path | None, out: Path, title: str) -> Path:
 
     parts = split_bodies(stl)
     names, _ = body_names(part_names(scad) if scad else [], len(parts), stl.stem)
-    return write_viewer(out, title, [Body(n, p) for n, p in zip(names, parts)], note="as printed, on the plate")
+    return write_viewer(out, title, [Body(n, p, ghost=False) for n, p in zip(names, parts)], note="as printed, on the plate")

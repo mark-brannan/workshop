@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv run shop stop)",
+      "Bash(uv run shop printer stop)",
+      "Bash(uv run shop printer stop k2)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard-bed-confirmed.py\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 15,
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && { timeout 10 uv run --quiet shop printer 2>/dev/null | head -8 || true; } | sed 's/^/printer: /'"
+          },
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/stale-outputs.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -24,7 +24,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import footing, orcacheck, overhang, solid, thinwall, viewer
+from . import debris, footing, hanging, orcacheck, overhang, solid, thinwall, viewer
 from .scad import build_scad, find_openscad, has_mode_variable
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -65,7 +65,8 @@ def build_project(proj: Path) -> int:
     _default_viewer(proj, name, started)
     for stl in sorted((proj / "out").glob("*.stl")):
         if stl.stat().st_mtime >= started - 1:
-            for w in solid.warnings(stl) + footing.warnings(stl) + overhang.warnings(stl) + thinwall.warnings(stl):
+            for w in (solid.warnings(stl) + footing.warnings(stl) + overhang.warnings(stl) + hanging.warnings(stl) + thinwall.warnings(stl)
+                      + debris.warnings(stl)):
                 print(f"   WARNING {stl.name}: {w}")
     for tmf in sorted((proj / "out").glob("*.3mf")):   # the slicer's own verdict, where the 3MF carries its settings
         if tmf.stat().st_mtime >= started - 1:
