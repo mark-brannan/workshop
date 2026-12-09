@@ -60,7 +60,9 @@ pilot = 2.6;       // in the shell's pad, for an M3 self-tapping screw
 boss = "corbel";   // [corbel, round] corbel: the screw's boss a 6-wide block, pilot right through, its back face at 45 degrees down
                    // to the back's plane, and on the bracket a 45 degree corbel under each screw's floor tab: grown from the wall, no fins;
                    // round: the 6 round boss hanging 12, pilot blind, on breakaway fins (printed 2026-12-08)
-pad = [6, 12];     // the screw's boss under the raised top: round, across; down. It and the wing run from the front wall
+pad = [6, 12];     // the screw's boss under the raised top: round, across; down
+gusset = 13;       // each screw's corner: a triangle, this along the side wall and along the front wall, in the bracket's floor and the
+                   // shell's top; under it on the bracket a gusset narrowing at 45 degrees into the corner, on the shell a boss 12 down
 
 /* [Cutaway outlets, mm: pencil] */
 joint = "friction";   // [lap, lip, friction, friction_lip] friction: the box's walls fitted into the window, line on line, through the back only, held by the two top screws, welded if wanted; friction_lip: the same and a thin lip round the window inside, a stop; lap: a flange round the box lies on the back, screwed through it into bosses inside;
@@ -197,8 +199,7 @@ screw_z = wing_z + outlet[0]/2 - outlet[2] - screw_dx;   // as far from the fron
 module opening(s, y, h, z1 = cut ? D + 1 : D - slot_z) difference() {
     g = outlet[2];
     translate([s * port_x - outlet[0]/2 + g, y, max(slot_z, oz + g)]) cube([outlet[0] - 2 * g, h, z1 - max(slot_z, oz + g)]);
-    for (x = screw_x(s)) translate([x - pad[0]/2, y - 1, wing_z - 1]) cube([pad[0], h + 2, D]);
-    if (cut) for (k = [-1, 1]) translate([s * port_x + k * (screw_dx + pad[0]/2) - (k > 0 ? 0 : 5), y - 1, wing_z - 1]) cube([5, h + 2, D]);  // the top kept beside each pad, out to the wall
+    for (x = screw_x(s)) corner_tri(s, x, gusset, y - 1, h + 2);
 }
 // The cutaway: under each outlet a window in the back, and the bracket a box over it, open to the window and up into
 // the outlet, no floor past the back. lap: the window is the box's inside, and a flange round its three sides lies on
@@ -219,8 +220,7 @@ module window(s) difference() {
     g = lap_j ? outlet[2] : -gap;
     b = lap_j ? ybi : ybi - outlet[2] - gap;
     translate([ox(s) + g, b, D - W - 1]) cube([outlet[0] - 2 * g, yt + 1 - b, W + 2]);
-    if (friction && boss == "corbel") for (x = screw_x(s)) along(x - pad[0]/2, pad[0]) boss_corbel2d();   // the corbel stays, nothing more
-    if (!friction) for (x = screw_x(s)) let(w = pad[0] + (lap_j ? 1 : 0))              // the pads stay; lap: out to the edge
+    if (lap_j) for (x = screw_x(s)) let(w = pad[0] + (lap_j ? 1 : 0))              // the pads stay; lap: out to the edge
         translate([x - pad[0]/2 - (lap_j && x < s * port_x ? 1 : 0), yt - pad[1], wing_z]) cube([w, pad[1] + 2, D]);
 }
 module lip_ring(s) difference() {
@@ -263,7 +263,7 @@ module bracket(s, ov = over) color(TEAL) {
         }
     }
     if (boss == "corbel") difference() {
-        wing_corbels(s);
+        for (x = screw_x(s)) wing_gusset(s, x);
         for (x = screw_x(s)) translate([x, pill_d/2 + plate_t - 1, screw_z]) rotate([-90, 0, 0]) cylinder(d = cbore, h = 20);
     }
 }
@@ -287,16 +287,25 @@ module ramp_cut2d(yb) let(t = ramp_a, C = [ramp_oy(D), D], d1 = [-1, 0], d2 = [s
         }
     }
 }
-// the shell's boss, in (y, z): hangs pad[1] from the top, its back face 45 degrees out to the back's plane (or the top wall)
-module boss_corbel2d() let(t = pill_d/2, L = pad[1], z0 = screw_z - pad[0]/2, z1 = screw_z + pad[0]/2, run = D - z1)
-    polygon(run <= L ? [[t, z0], [t - L, z0], [t - L, z1], [t - L + run, D], [t, D]]
-                     : [[t, z0], [t - L, z0], [t - L, z1], [t, z1 + L]]);
-// the bracket's screw wing: under the floor tab (mouth side) a 45 degree corbel out of the side wall, the full tab length;
-// a counterbore for the pan head leaves the seat on the tab as before
+function ramp_y(yb) = yb + (zf - D) * tan(ramp_out);   // where the ramp's outside face meets the front wall
+// the corner nearest screw x, inside the outlet's side and front walls: a right triangle, legs L, from y0 up h
+module corner_tri(s, x, L, y0, h) let(k = x > s * port_x ? 1 : -1, w = (k > 0 ? ox(s) + outlet[0] - outlet[2] : ox(s) + outlet[2]) + k * e, z = wing_z - e)
+    translate([0, y0, 0]) rotate([-90, 0, 0]) linear_extrude(h) polygon([[w, -z], [w - k * (L + e), -z], [w, -z - L - e]]);
+// the bracket's screw gusset: under the floor's corner (mouth side) narrowing at 45 degrees into the corner; a counterbore
+// for the pan head through it leaves the floor as the seat
 cbore = 6.4;
-module wing_corbels(s) for (x = screw_x(s)) let(y = pill_d/2 + plate_t, k = x > s * port_x ? 1 : -1,
-        w = k > 0 ? ox(s) + outlet[0] - outlet[2] : ox(s) + outlet[2], xi = x - k * pad[0]/2, h = abs(w - xi))
-    translate([0, 0, wing_z - e]) linear_extrude(D - wing_z + e) polygon([[xi, y - e], [w + k * e, y - e], [w + k * e, y + h]]);
+module wing_gusset(s, x) let(y = pill_d/2 + plate_t) hull() {
+    corner_tri(s, x, gusset, y - e, e);
+    corner_tri(s, x, 0.9, y + (gusset - 0.9) / sqrt(2), e);   // ends two lines wide in the corner
+}
+// the shell's boss: the corner triangle hanging from the top, its underside as printed (back down) cut at 45 degrees from the
+// top wall down to one line past the pilot, so it grows from the wall; printed, its long face is 45 degrees too
+module shell_boss(s, x) let(k = x > s * port_x ? 1 : -1, o = 0, w = (k > 0 ? ox(s) + outlet[0] - outlet[2] : ox(s) + outlet[2]) + k * o,
+        L = gusset + 2 * o, d = L - (screw_z + pilot/2 + 0.9 - wing_z + o), yi = pill_d/2 - W, z0 = wing_z - o) hull() {
+    translate([0, yi, 0]) rotate([-90, 0, 0]) linear_extrude(W) polygon([[w, -z0], [w - k * L, -z0], [w, -z0 - L]]);
+    translate([0, yi - d, 0]) rotate([-90, 0, 0]) linear_extrude(e)
+        polygon([[w, -z0], [w - k * L, -z0], [w - k * d, -z0 - L + d], [w, -z0 - L + d]]);
+}
 module along(x0, w) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(w) children();   // a (y, z) profile run along x
 module bracket_body(s, ov) {
     y0 = pill_d/2; g = outlet[2];
@@ -321,13 +330,18 @@ module bracket_body(s, ov) {
 }
 
 module shell() color(SAND) difference() {
+    shell_body();
+    if (brk && boss == "corbel") for (s = [-1, 1], x = screw_x(s)) translate([x, pill_d/2 + 1, screw_z]) rotate([90, 0, 0]) cylinder(d = pilot, h = pad[1] + 2);
+}
+// the shell less its screw pilots; the corbel bosses go on after the opening is cut, so the cut leaves them whole
+module shell_body() union() { shell_cut(); if (brk && boss == "corbel") for (s = [-1, 1], x = screw_x(s)) shell_boss(s, x); }
+module shell_cut() difference() {
     union() {
         linear_extrude(D) walls2d();
         translate([0, 0, D - W]) linear_extrude(W) footprint2d();
         if (posts_on) posts();
         if (brk) for (s = [-1, 1], x = screw_x(s))
-            if (boss == "corbel") along(x - pad[0]/2, pad[0]) boss_corbel2d();
-            else translate([x, pill_d/2, screw_z]) rotate([90, 0, 0]) cylinder(d = pad[0], h = pad[1]);   // walls round the pilot, no solid block
+            if (boss != "corbel") translate([x, pill_d/2, screw_z]) rotate([90, 0, 0]) cylinder(d = pad[0], h = pad[1]);   // walls round the pilot, no solid block
         if (cut) for (s = [-1, 1]) if (lap_j) for (x = joint_x(s), y = joint_ys) translate([x, y, D - W - lap_boss]) cylinder(d = boss_d, h = lap_boss + e);
                                    else if (lipd[1] > 0) { lip_ring(s); side_gussets(s); }
         if (cut) for (s = [-1, 1]) top_fillet(s);
@@ -342,7 +356,7 @@ module shell() color(SAND) difference() {
     }
     if (brk) for (s = [-1, 1]) {
         opening(s, pill_d/2 - W - 1, W + 2);
-        for (x = screw_x(s)) translate([x, pill_d/2 + 1, screw_z]) rotate([90, 0, 0]) cylinder(d = pilot, h = boss == "corbel" ? pad[1] + 2 : pad[1] - 2 + 1);
+        if (boss != "corbel") for (x = screw_x(s)) translate([x, pill_d/2 + 1, screw_z]) rotate([90, 0, 0]) cylinder(d = pilot, h = pad[1] - 2 + 1);   // corbel: shell() bores it
     }
     translate([cx - throat/2 - groove, y_door - slot_t, -1]) cube([throat + 2 * groove, slot_t, D + 2]);   // door slot and grooves
     for (p = ear) translate([p[0], p[1], -1]) cylinder(d = screw_d, h = D + 2);
