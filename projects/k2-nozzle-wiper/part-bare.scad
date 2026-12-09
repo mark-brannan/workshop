@@ -56,12 +56,6 @@ module xz(y0, y1) translate([0, y1, 0]) rotate([90, 0, 0]) linear_extrude(y1 - y
 module rail2d(z, face = x_face, s = -1) let (n = rail_w / 2) offset(r = 0.3) offset(delta = -0.3)
     polygon(ux(face = face, s = s, pts = [[ru - n, z - 1], [ru + n, z - 1], [ru + n, z], [ru + n - rail_h, z + rail_h], [ru - n - rail_h, z + rail_h], [ru - n, z]]));   // leans toward the face; its foot buried in the shelf
 module shelf2d(z, face = x_face, s = -1) polygon(ux(face = face, s = s, pts = [[-wall_t, z - seat_h], [reach, z - seat_h], [reach, z], [-wall_t, z]]));   // under the plate too: one foot, no faces shared
-module pass2d(z, face = x_face, s = -1) union() {   // the shelf and rail with their slip: the band slides over both
-    offset(delta = rail_clear) polygon(ux(face = face, s = s, pts = [[-1, z - seat_h - 1], [reach, z - seat_h - 1], [reach, z], [-1, z]]));
-    offset(r = rail_clear) rail2d(z, face, s);
-    polygon(ux(face = face, s = s, pts = [[ru - rail_w / 2 - rail_clear, z - 2], [ru + rail_w / 2 + rail_clear, z - 2], [ru + rail_w / 2 + rail_clear, z], [ru - rail_w / 2 - rail_clear, z]]));
-}
-module band_rect2d(z, face = x_face, s = -1) polygon(ux(face = face, s = s, pts = [[rail_clear, z + rail_clear], [reach, z + rail_clear], [reach, z + band_h], [rail_clear, z + band_h]]));   // the face to the shelf's edge, band_h tall
 
 // The spring side, option A (owner, 2026-12-07: "Let's go with A for now"): the inner plate a backwards L, its foot carried
 // chute-ward to the S's back and ending in a flared-tail dovetail into the S's thickened base. The S's back and the foot's end
@@ -138,57 +132,51 @@ shelf = true;
 shelf_reach = 6.0;             // out from the plate's face under the cradle. Pencil
 shelf_t = 2.0;                 // at its outer edge
 shelf_slip = rail_clear;       // under the cradle as modelled; the cleat's slip lets the holder settle onto it
-back_t = 2.0;                  // the holder's back: its full face against the plate, the mount's length, the shelf to the block
 head_trim = (brush_head[0] - bristles[0]) / 2;   // the head's bare near end cut off (owner, 2026-12-08: "if we modify the brush"), so the bristles start at the plate; 0 for an uncut head. Pencil
 bristle_x0 = x_out + (brush_head[0] - bristles[0]) / 2 - head_trim;   // where the bristles start; the block stops 0.4 short
 // The French cleat (owner, 2026-12-08: "strong cleats/dovetails and minimizing brush distance from the chute"; covering the screws
 // acceptable) in place of the high tenons: one strip the mount's full length on the screw plate's outer face, above the head, its
 // top a 45° bevel high at its outer edge. The holder's block hangs on it: a tongue in the pocket between the bevel and the plate,
 // a neck over the strip, its front down past it. It slides on from the side (owner, 2026-12-08), so the strip's underside is
-// filled to a 45° parallel to the bevel: a parallelogram, solid, no flat overhang in any pose. A bore at each screw lets a
-// driver reach the head anywhere in its slot; the strip is cut over the bristles so they run to the plate. All pencil.
+// filled to a 45° parallel to the bevel: a parallelogram, solid, no flat overhang in any pose. It stands above a driver's way to
+// the heads, so only the bristles cut it, to run to the plate. All pencil.
 joint = "cleat";               // [cleat, dovetail] the holder's high grip: the 45° French cleat, or the three short tenons before it
 cleat_d = 2.0;                 // the bevel's depth out from the plate: the tongue's bite (the tenons' hi_d)
-cleat_t = 2.0;                 // the strip at its root on the plate, under the bevel
-cleat_bot = -5.1;              // the strip's outer bottom corner; the underside runs 45° down from it to the plate
+cleat_root = -5.15;            // the underside's root on the plate: clear of a driver's way to each screw head at its slot's top (-7.05 + 3.6 / 2), so no bore cuts the strip
 cleat_slip = 0.2;              // every face, as the tenons'
-cleat_top = cleat_bot + cleat_t + cleat_d;   // -1.1, the bevel's outer edge; the holder's neck over it 1.5 to brace_top
-driver_d = 3.6;                // the bore through the strip at each screw: a Ø3 shank with slip, the slot's whole travel
+cleat_top = -1.1;              // the bevel's outer edge; the holder's neck over it 1.5 to brace_top
 bristle_gap = bristles[1] + 1.0;   // the strip cut away over the bristles, centred on the brush, 0.5 each side
 cleat_foot = 0.5;              // a flat at the underside's root on the face, so it meets the plate on a face, never an edge
-cleat_pts = [[x_out, cleat_bot - cleat_d], [x_out + cleat_foot, cleat_bot - cleat_d], [x_out + cleat_d, cleat_bot - cleat_foot], [x_out + cleat_d, cleat_top], [x_out, cleat_bot + cleat_t]];
+cleat_pts = [[x_out, cleat_root], [x_out + cleat_foot, cleat_root], [x_out + cleat_d, cleat_root + cleat_d - cleat_foot], [x_out + cleat_d, cleat_top], [x_out, cleat_top - cleat_d]];
 module cleat2d() polygon(cleat_pts);   // on the face, none of it inside the plate
 module cleat_way2d() offset(delta = cleat_slip) polygon(cleat_pts);   // the strip's pocket in the holder, the full length: it slides on along Y
 
 module hi2d(d = hi_d) let (n = hi_neck / 2, t = n + d * tan(tail_a))   // (X, Z), from inside the plate to the tip, wider at the tip
     polygon([[x_out - 1, hi_z - n], [x_out, hi_z - n], [x_out + d, hi_z - t], [x_out + d, hi_z + t], [x_out, hi_z + n], [x_out - 1, hi_z + n]]);
 
-module mask2(r, sa, sb) scale([sa, sb]) difference() { translate([-0.01, -0.01]) square(r + 0.01); translate([r, r]) circle(r, $fn = 32); }   // model.scad's
+// The holder is two profiles, each run along its own axis with every corner of the profile rounded alike (edge_r) and its
+// ends square: the cradle's (Y, Z) section run out along X, and the end plate's run the plate's 3.2 against the screw plate.
+// One void, the head's slot, the lips' chamfers and the bristles' way, cuts both; the cleat's pocket cuts the end plate.
+edge_r = 0.8;                  // every convex corner of both profiles; concave corners square, so the head seats on its slot's corners
+end_t = 3.2;                   // the end plate, out from xn: the cleat's pocket and 1.0 in front of it
+module round2d(r = edge_r) offset(r = r, $fn = 32) offset(delta = -r) children();   // rounds convex corners only
+module holder_void2d() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, zt = head_z + head_slot[1], c = lip_chamfer) {
+    polygon([[y0, head_z], [y1, head_z], [y1, zt - c], [y1 - c, zt], [y1 - lip_in, zt], [y1 - lip_in, brace_top + 1],
+             [y0 + lip_in, brace_top + 1], [y0 + lip_in, zt], [y0 + c, zt], [y0, zt - c]]);   // the head, the 45° under each lip, the bristles' way
+}
+module cradle2d() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, zf = head_z - base_t, yo = cradle_wall_t, yb = lip_in - brace_wall, zs = cradle_top - (yo + yb)) round2d() difference() {
+    polygon([[y0 - yo, zf], [y1 + yo, zf], [y1 + yo, zs], [y1 - yb, cradle_top], [y1 - yb, brace_top],
+             [y0 + yb, brace_top], [y0 + yb, cradle_top], [y0 - yo, zs]]);   // the walls, each stepping in at 45° to the brace beside the bristles
+    holder_void2d();
+}
+module end2d() round2d() difference() { translate([0, head_z - base_t]) square([len, brace_top - head_z + base_t]); holder_void2d(); }
 module yz(x0, x1) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children();   // a (Y, Z) profile run along X, x0 to x1
-module brush_holder() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, xn = x_out + rail_clear, xf = x_out + chan, zt = head_z + head_slot[1], c = lip_chamfer) {
+module brush_holder() let (xn = x_out + rail_clear) {
+    assert(brace && !low_hook, "the holder is drawn for the high grip only");
     difference() {
-        union() {
-            translate([xn - 1, y0 - cradle_wall_t, head_z - base_t]) cube([xf - xn + 1, w + 2 * cradle_wall_t, cradle_top - head_z + base_t]);   // the cradle, trimmed at xn below
-            if (low_hook) xz(0, len) { band_rect2d(b_seat, x_out, 1); translate([x_out - 1, b_seat + rail_clear]) square([2, band_h - rail_clear]); }
-            if (brace) {
-                for (e = [y0 + lip_in - brace_wall, y1 - lip_in]) translate([xn - 1, e, cradle_top - 0.01]) cube([xf - xn + 1, brace_wall, brace_top - cradle_top + 0.01]);   // walls beside the bristles
-                translate([xn - 1, 0, zt]) cube([max(x_out + 3.4, bristle_x0 - 0.4) - xn + 1, len, brace_top - zt]);   // the block over the head's near end, the mount's full length (owner, 2026-12-08)
-                translate([xn - 1, 0, head_z - base_t]) cube([back_t + 1, len, zt - head_z + base_t]);   // its back, the plate's full face below the block (owner, 2026-12-08)
-            }   // the hook band, the mount's length; carried past xn to its trim
-        }
-        translate([xn - 1, y0, head_z]) cube([xf - xn + 2, w, head_slot[1]]);                                       // the head, open at both ends
-        translate([brace ? min(bristle_x0 - 0.4, xn - 1) : xn - 1, y0 + lip_in, head_z]) cube([xf - xn + 2, w - 2 * lip_in, 20]);   // the bristles' way out, between the lips
-        if (brace && joint == "dovetail") xz(-1, len + 1) offset(delta = hi_slip) hi2d();                           // the high tenon's socket, open along Y
-        if (brace && joint == "cleat") xz(-1, len + 1) cleat_way2d();                                              // the cleat's pocket and its way on
-        if (low_hook) xz(-1, len + 1) pass2d(b_seat, x_out, 1);                                                                   // the shelf and rail with their slip
-        translate([xn - 5, -1, b_seat - 5]) cube([5, len + 2, 30]);                                                // its near end, one plane rail_clear off the plate
-        yz(xn - 1, xf + 1) {
-            for (e = [[y0 - cradle_wall_t, 1], [y1 + cradle_wall_t, -1]]) translate([e[0], cradle_top]) mask2(1.0, e[1], -1);   // the cradle's top outside edges
-            if (brace) for (e = [[y0 + lip_in - brace_wall, 1], [y1 - lip_in + brace_wall, -1]]) translate([e[0], brace_top]) mask2(1.0, e[1], -1);   // the walls' outer top edges
-            for (e = [[y0 + lip_in, -1], [y1 - lip_in, 1]]) translate([e[0], brace ? brace_top : cradle_top]) mask2(0.6, e[1], -1);   // the lips' or walls' inner top edges
-        }
+        union() { yz(xn, x_out + chan) cradle2d(); yz(xn, xn + end_t) end2d(); }
+        xz(-1, len + 1) if (joint == "cleat") cleat_way2d(); else offset(delta = hi_slip) hi2d();   // the pocket and its way on
     }
-    yz(xn, xf) for (e = [[y0, 1], [y1, -1]]) polygon([[e[0] - 0.01 * e[1], zt + 0.01], [e[0] + c * e[1], zt + 0.01], [e[0] - 0.01 * e[1], zt - c]]);   // the chamfers under the lips
 }
 module brush_standin() let (y = brush_y) {   // the brush, its head's end on the plate's face
     color("#33373d") translate([x_out, y - brush_head[1] / 2, head_z]) cube([brush_head[0] - head_trim, brush_head[1], brush_head[2]]);
@@ -227,7 +215,6 @@ module mount() union() { difference() {
         if (brush && brace && joint == "cleat") difference() {                                                     // the brush holder's cleat, the full length, on the face after its countersinks
             xz(0, len) cleat2d();
             translate([x_out - 0.5, brush_y - bristle_gap / 2, -20]) cube([cleat_d + 1, bristle_gap, 30]);         // cut over the bristles
-            for (y = screws_y) translate([x_out - 0.01, y, 0]) hull() for (z = pill_z) translate([0, 0, z]) rotate([0, 90, 0]) cylinder(d = driver_d, h = cleat_d + 1, $fn = 40);   // a driver's way to each head
         }
 }
 module tube() color("#f2f2f2") translate([tube_x, tube_y[0], tube_z]) rotate([-90, 0, 0]) cylinder(d = tube_d, h = tube_y[1] - tube_y[0], $fn = 64);

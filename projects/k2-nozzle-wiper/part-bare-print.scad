@@ -48,8 +48,8 @@ sheet = [5, 0.4];              // the fins' brim: this far round them, two layer
 // Out from the bed edge (+ under the cradle's floor, the side it leans to; - under its back). Centre of mass 4.1 out, 15.4 up,
 // on a part 35 tall: the fins at 5 and 10 reach just past it and beyond, the one at -4 under the back makes the stance 14, the
 // tip rule's 35 / 2.5. Agent's numbers, pencil.
-fins = [[5, 3.25, 16.75, [3.5, 6.5, 10, 13.5, 16.5]], [10, 3.25, 16.75, [3.5, 6.5, 10, 13.5, 16.5]],
-        [-4, 0.6, 19.4, [1.2, 4, 7, 10, 13, 16, 18.8]]];   // [s, y0, y1, rib Y]; the cradle's floor is Y 2.65 to 17.35, the back 0 to 20
+fins = [[5, 3.45, 16.55, [3.75, 6.5, 10, 13.5, 16.25]], [10, 3.45, 16.55, [3.75, 6.5, 10, 13.5, 16.25]],
+        [-4, 0.6, 19.4, [1.2, 4, 7, 10, 13, 16, 18.8]]];   // [s, y0, y1, rib Y]; the cradle's floor is flat Y 3.45 to 16.55 inside its rounded corners, the back 0 to 20
 module holder_pose() translate([hold_dx, 0, 0]) intersection() {
     translate([-(2.2 + 19.3) / sqrt(2), 0, -(2.2 - 19.3) / sqrt(2) - sink]) rotate([0, -45, 0]) brush_holder();
     translate([-100, -100, 0]) cube(200);

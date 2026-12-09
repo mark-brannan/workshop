@@ -10,14 +10,16 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 
 ## Drawn
 
-- Shell 311.2 x 171.8 x 56, flat face on the bed, open side up; the printer's back panel closes it.
+- The default build is the thin cutaway shell, 29 deep, friction-lip joint, no port posts (owner, 2026-12-09); below.
+  The first design, 56 deep with the outlets inside and the port posts, is still drawn with `D = 56`, `outlets = "inside"`, `posts_on = true`.
+- Shell 311.2 x 171.8 x 56 (first design), flat face on the bed, open side up; the printer's back panel closes it.
 - Chute between two full-depth ribs, 44.76 apart: the inside of the chute cover on the printer today.
 - Below the chute hole each rib is open but for one fin, 1.3 thick, leaning 45 degrees into the chute over the recess.
   A piece that strays past it sits in the plenum until it is cleared out.
 - Recess: a 76 mouth in the pill's floor, shoulders sloping about 49 degrees to a 42 throat 20 below, radius 5 at each turn.
 - Door: 2 x 45.4 plate through the flat face, 2 into each side wall; its lip stops it against the face.
 - Below the door, 12 of U-section for whatever hangs there.
-- A solid post, 24 across, at each port centre, in the fan hub's shadow (owner chose pin plus magnet, 2026-12-06).
+- First design only: a solid post, 24 across, at each port centre, in the fan hub's shadow (owner chose pin plus magnet, 2026-12-06).
   Its end stops 0.3 short of the panel; a pin 2.7 tapering to 2.4 stands 3 past the rim into the hole at the grille's
   centre, and an 8 x 3 magnet pocket sits 6.7 outboard of it. What else on the back takes a screw:
   [`../k2-plus-mods/rear-exhaust.md`](../k2-plus-mods/rear-exhaust.md), Screw points.
@@ -28,7 +30,7 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 
 Two depths, each beside 1503481's own stack, with the outlets standing out from the face on hoods as its ducts do; posts left off.
 29 is 1503481's body; 48.4 is its falling chute, 46 inside, plus our face. The recess and door set no depth.
-The model's default stays 56 with the outlets inside until one is picked (`outlets`, `posts_on`, `D`).
+The model's default was 56 with the outlets inside until 2026-12-09; it is now the cutaway below (`outlets`, `posts_on`, `D`, `joint`).
 Drawn by `depths.py`, which reads 1503481's 3MFs from a folder given to it; they are not kept here.
 
 ![shell depths](out/shell-depths.png)
@@ -46,7 +48,7 @@ Air rises through an opening in the top and floor, the outlet's inside as far as
 ![bracket screws](out/outlet-bracket-screws.png)
 ![brackets as they print](out/outlet-brackets-print.png)
 
-Cutaway (2026-12-08, drawn, not chosen): the same thin shell, and under each outlet a window cut in the back (the flat face on the bed) 30 down from its upper edge, so the 23 of outlet past the back draws air. The bracket becomes a box with no floor over that window, open up into the outlet. The top's opening runs through the corner into the window. The two top screws and their pads stay; a pad keeps the top beside it, out past the outlet's wall, so it stays attached once the back is gone.
+Cutaway (2026-12-08; the default build since 2026-12-09): the same thin shell, and under each outlet a window cut in the back (the flat face on the bed) 30 down from its upper edge, so the 23 of outlet past the back draws air. The bracket becomes a box with no floor over that window, open up into the outlet. The top's opening runs through the corner into the window. The two top screws and their pads stay; a pad keeps the top beside it, out past the outlet's wall, so it stays attached once the back is gone.
 Air into each outlet, by hand from the model's sizes: the window's 1,610 mm² plus the top's 1,140 makes about 2,750, against the outlet's 2,630 and the bracket's 1,000.
 The flat bracket is dropped; the cutaway goes on, simplified to fewer fasteners and a friction fit, in ASA or ABS (owner, 2026-12-08).
 Plastic, solid volume, shell and both brackets (measured from the model): flat bracket 195, lap 207, lip 202, friction 196, friction with thin lip 198 cm³.
@@ -61,6 +63,8 @@ Plastic, solid volume, shell and both brackets (measured from the model): flat b
 The lip prints upright on the shell; the lap's bosses do too. `outlets = "cutaway"`; in the main 3D view, lap then lip; the two friction joints side by side in `out/k2-rear-exhaust_outlets_3d.html`.
 Fit: friction, not a machined press fit. The box is drawn at the window's size, nothing over or under; sanding or an acetone weld finishes it, or a second bracket a hair over (+0.1 a side) is sanded down to a close friction fit (owner, 2026-12-08). Unproven, so a gauge slice of the window and box prints first (below).
 Screw bosses: a 6 round boss round each pilot, hanging 12 from the top, not a solid block; wall strength over bulk (owner, 2026-12-08). Friction, thin lip, measured from the model: 195.1 cm³ solid, shell and both brackets.
+Screw corners (2026-12-09): each screw sits in the outlet's corner, 3.15 from the side and the front wall; the floor and the shell's top keep a triangle there, 13 along each wall. Under the bracket's, a gusset narrowing at 45° into the corner; under the shell's, the same triangle hanging 7.65, its underside 45° from the top wall. The round boss stays for the gauge (`boss = "round"`).
+Where the bracket and risers bear on the shell: an R4 fillet in the inside corner of the raised top and the back, beside each window; and each side of the box a gusset as thick as the lip (1.2) in line with the lip's side, 15 up the raised top from the back, its face falling 45° into the lip's open end, lip and gusset one web (`top_fillet`, `side_gusset`). Both grow up from the back as the shell prints.
 
 ![screw bosses, panel side](out/screw-bosses.png)
 

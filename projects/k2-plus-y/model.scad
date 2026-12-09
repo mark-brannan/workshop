@@ -1,4 +1,4 @@
-// K2 Plus Y: the spool and the CFS into one PTFE run to the printer. Hangs inline on its tubes; no mount.
+// K2 Plus Y: the spool and the CFS into one PTFE run to the printer. Two zip ties wrap it onto adhesive tie mounts.
 // Paths after Printables 1166317 (one straight 2.5 bore, one gently curved leg merging into it);
 // sockets M10 x 1 threaded for PC4-M10 screw-in fittings, as on Printables 1109060.
 // The PTFE runs on through the fittings, deep into the body, to where the legs crowd;
@@ -26,18 +26,19 @@ ptfe_hole = 4.3;   // 4 mm OD PTFE, slip
 seat     = 3;      // PTFE pocket below each socket's thread
 /* [Body] */
 tube_w   = 7.5;    // tube diameter away from the sockets: 1.6 mm round the 4.3 PTFE pocket
-boss_w   = 14;     // around an M10 socket (2 mm wall)
-zc       = 7;      // bore height above the bed: half the boss
-foot     = 3;      // half-width of the foot under each tube: 6 mm on the bed, with a full outer brim
+boss_w   = 13.4;   // around an M10 socket (1.6 mm wall)
+zc       = 6.6;    // bore height above the bed: the bosses' undersides cut flat, 1.5 mm under the M10
+foot     = 3;      // half-width of the flange under each tube: 6 mm on the bed, with a full outer brim
+flange_h = 0.6;    // the flange's thickness: three layers
+keel_w   = 1.6;    // the keel each tube stands on; its sides lean in from the tube at about 55°
                    // (a 3 mm foot and brim ears only, 2026-12-01, let the Ys be knocked over at layer ~45)
-web_h    = 2;      // the web between the legs
-/* [Zip-tie slits: each tie threads through a slit in the foot and round an adhesive tie mount] */
-tie_w    = 5.2;    // along the tube: ties up to 4.8 wide
-tie_z0   = 2.05;   // slit floor: the tie pulls against it, so it gets the plastic
-tie_z1   = 3.65;   // slit roof: 1.6 tall for ties up to 1.3 thick; 1.2 under the PTFE pocket
-tie_a_x  = 5;      // slit A: outlet waist, past the merge
-tie_b_x  = -40;    // slit B: under both legs, upstream
-tie_wall = [3.25, 3.5];  // a tube's wall, off its axis, at the floor and at the roof (from a section)
+web_h    = 1.2;    // the web between the legs
+web_end  = -45;    // the web stops here, just upstream of tie B; the inlets stand free
+/* [Zip ties: each wraps the tube (B: both legs) and an adhesive tie mount under the foot] */
+tie_w    = 5.2;    // groove width along the tube: ties up to 4.8 wide
+groove   = 0.4;    // groove depth: keeps the tie from sliding; 1.2 mm left over the PTFE pocket
+tie_a_x  = 5;      // tie A: outlet waist, past the merge
+tie_b_x  = -40;    // tie B: round both legs, upstream
 crowd    = 5.1;    // the PTFE pockets stop where the legs' centres are this close (4.3 + 0.8 wall)
 
 $fn = 48;
@@ -62,18 +63,23 @@ arc_steps = [for (i = [0:24]) arc_pt(theta * i / 24)];
 
 module stroke(pts, w) { for (i = [0:len(pts) - 2]) hull() { translate(pts[i]) circle(d = w); translate(pts[i + 1]) circle(d = w); } }
 
-// A station is [x, y, r]: a ball of radius r on the bore axis, with a foot on the bed under it, so every
-// section is round on top and leans in to an 8 mm foot at 45° or steeper.
+// A station is [x, y, r]: a ball of radius r on the bore axis on a thin keel, so every section is a tube
+// whose underside leans in to the keel steeper than 45°. A thin flange on the bed under it holds it up.
 module station(s) {
   translate([s[0], s[1], zc]) sphere(r = s[2], $fn = 48);
-  translate([s[0], s[1], 0]) cylinder(r = foot, h = 0.5, $fn = 32);
+  translate([s[0], s[1], 0]) cylinder(d = keel_w, h = zc, $fn = 16);
 }
-module sweep(ss) { for (i = [0:len(ss) - 2]) hull() { station(ss[i]); station(ss[i + 1]); } }
+module sweep(ss) {
+  for (i = [0:len(ss) - 2]) {
+    hull() { station(ss[i]); station(ss[i + 1]); }
+    hull() for (t = [ss[i], ss[i + 1]]) translate([t[0], t[1], 0]) cylinder(r = foot, h = flange_h, $fn = 32);
+  }
+}
 function at(p, r) = [p[0], p[1], r];
 function lerp(a, b, t) = a + (b - a) * t;
 
 rb = boss_w / 2;        // boss radius round a socket
-swell = 10;             // tube to boss, along the path
+swell = 6;              // tube to boss, along the path
 
 // The tube swells into each socket's boss and rounds off at the mouth; the mouth face is cut flat after.
 function leg_end(floor_pt, d, rt) = [
@@ -89,9 +95,12 @@ module body() {
   // curved leg: from the merge along the arc, then swelling into its socket
   sweep(concat([for (i = [0:24]) at(arc_steps[i], rt)], leg_end(lead_end, dir_c, rt)));
   // a thin web fills the crotch between the legs, as 1166317's does
-  linear_extrude(web_h) offset(r = -4) offset(r = 4) {
-    stroke([[x_in, 0], [x_out, 0]], 2 * foot - 0.4);
-    stroke(concat(arc_steps, [lead_end]), 2 * foot - 0.4);
+  intersection() {
+    linear_extrude(web_h) offset(r = -4) offset(r = 4) {
+      stroke([[x_in, 0], [x_out, 0]], 2 * foot - 0.4);
+      stroke(concat(arc_steps, [lead_end]), 2 * foot - 0.4);
+    }
+    translate([web_end, -50, -1]) cube([100, 100, web_h + 2]);
   }
 }
 
@@ -130,39 +139,33 @@ module bores() {
   }
 }
 
-// One tie slit through the foot, across the tubes whose axes sit at ya < yb (at its middle), turned by ang about Z.
-// The tie turns round the slit's outer edges, top and bottom, so those are rounded.
-module tie_slit(x, ya, yb, ang) {
-  r = 0.9;
-  translate([x, 0, 0]) rotate([0, 0, ang]) rotate([90, 0, 90])
-    linear_extrude(tie_w, center = true) {
-      translate([ya - 10, tie_z0]) square([yb - ya + 20, tie_z1 - tie_z0]);
-      for (k = [-1, 1]) let (c = k < 0 ? ya : yb) {
-        // roof edge
-        let (w = c + k * tie_wall[1]) difference() {
-          translate([k < 0 ? w - 5 : w - r, tie_z1 - e]) square([5 + r, r]);
-          translate([w - k * r, tie_z1 + r]) circle(r = r, $fn = 24);
-        }
-        // floor edge
-        let (w = c + k * tie_wall[0]) difference() {
-          translate([k < 0 ? w - 5 : w - r, tie_z0 - r + e]) square([5 + r, r]);
-          translate([w - k * r, tie_z0 - r]) circle(r = r, $fn = 24);
-        }
-      }
-    }
+// A tie groove: a slab across the tubes, less each tube's own section shrunk by `groove`.
+// core(p, ang): one tube's section at p, its axis turned ang about Z, `groove` inside the surface.
+module core(p, ang) {
+  translate([p[0], p[1], 0]) rotate([0, 0, ang]) hull() {
+    translate([0, 0, zc]) rotate([0, 90, 0]) cylinder(r = tube_w / 2 - groove, h = 4 * tie_w, center = true);
+    translate([-2 * tie_w, -(foot - groove), -1]) cube([4 * tie_w, 2 * (foot - groove), 1.5]);
+  }
 }
-function arc_y(x) = hand * (R - sqrt(R * R - x * x));   // the curved leg's centreline over the straight bore at x
-b_ang = -hand * asin(-tie_b_x / R) / 2;                 // slit B splits the angle between the legs
+module tie_groove(x, ang) {
+  difference() {
+    translate([x, 0, 0]) rotate([0, 0, ang]) cube([tie_w, 80, 40], center = true);
+    hull() children();
+  }
+}
+a_b   = asin(-tie_b_x / R);                         // the curved leg's turn where tie B crosses it
+b_ang = -hand * a_b / 2;                            // tie B splits the angle between the legs
 
 module y() {
   difference() {
     body();
+    translate([-200, -200, -20]) cube([400, 400, 20]);   // the bosses' undersides, cut flat at the bed
     mouth_cut([x_in, 0], 0);
     mouth_cut(lead_end, -hand * theta);
     mouth_cut([x_out, 0], 180);
     bores();
-    tie_slit(tie_a_x, 0, 0, 0);
-    tie_slit(tie_b_x, min(arc_y(tie_b_x), 0), max(arc_y(tie_b_x), 0), b_ang);
+    tie_groove(tie_a_x, 0) core([tie_a_x, 0], 0);
+    tie_groove(tie_b_x, b_ang) { core([tie_b_x, 0], 0); core(arc_pt(a_b), -hand * a_b); }
     translate(p3([x_in, 0])) socket();
     translate(p3(lead_end)) rotate([0, 0, -hand * theta]) socket();
     translate(p3([x_out, 0])) rotate([0, 0, 180]) socket();
