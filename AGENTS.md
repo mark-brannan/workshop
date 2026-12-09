@@ -98,6 +98,7 @@ What the user says in words is kept in those words: "close, probably slightly le
   `scripts/workshop-andon`, linked once per box into `~/.config/andon/cords/`.
 
 - A print the user asked for is never blocked or delayed by a question. Assume the printer is set up (bed clear, vents right for the material, the epoxy plate) and start; ask only on evidence to the contrary, such as a `shop bed-clear` frame that reads NOT CLEAR, and then the user's answer is final (owner, 2026-12-05). The print-watch skill's "Look before you ask" holds the steps; `shop watch start` enforces them.
+  This covers the printer, not the design: where the user asked to see the model first, the start waits for their word; a soak ending or an earlier "print it" is not that word.
 
 - Tools differ from box to box. `shop doctor` lists this one's; a build skips what the box lacks, never fails on it.
 

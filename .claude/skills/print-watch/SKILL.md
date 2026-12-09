@@ -52,6 +52,8 @@ A print the user asked for is never blocked or delayed by a question
 for the material, epoxy plate. Ask only on evidence to the contrary, and
 the user's answer is final.
 
+This covers the printer, not the design. Where the user said they want to see or approve the model first, show it and wait for their word before `start`; a soak's PASS or an earlier "print it" is not that word.
+
 - **CLEAR, UNSURE or no frame:** no question. Start, and send the frame with
   the start line.
 - **NOT CLEAR:** the evidence that earns a question. Send the frame, say what
@@ -82,7 +84,7 @@ look needs a fresh yes.
    `curr_bed_type` label is the slicer's and is not the plate on the bed;
    never raise it.
 2. `preflight … --fix`. A FAIL with no fix goes to the user with its line. A `STALE GCODE` warning goes to the user with its line before `start`: the file on the printer was sliced before the model last changed shape.
-3. ASA or ABS: `soak` in the background; on PASS, go on.
+3. ASA or ABS: `soak` in the background; on PASS, go on, unless the user is still to approve the model (above).
 4. `start`: it looks at the bed itself. Only on NOT CLEAR, ask (Look before you ask).
 5. `next` in the background. On `CHECKPOINT`, Read the frame, send it with one
    line on what it shows (brim down or lifting, part on the bed or moved,
