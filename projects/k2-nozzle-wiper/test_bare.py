@@ -158,6 +158,33 @@ def test_the_brush_holder_hangs_on_the_cleat(tmp_path, mount, holder, move, enga
     assert (seated_overlap(tmp_path, mount, holder, move) > 0.001) == engaged
 
 
+def test_the_screw_plate_turns_out_under_the_cradle_level_with_the_chute_side(mount, holder):
+    assert round(mount.bounds[0][2], 2) == -21.56                       # one bottom plane, both sides
+    under = mount.section(plane_origin=[5, 10, 0], plane_normal=[1, 0, 0]).bounds   # 3 out from the face, under the cradle
+    assert round(under[1][2], 2) == round(holder.bounds[0][2] - 0.2, 2)  # the shelf's top 0.2 under the cradle
+
+
+def _yz(m, x):
+    """The mesh's section at one X, as (Y, Z) polygons."""
+    from shapely.geometry import LineString
+    from shapely.ops import polygonize, unary_union
+    segs = trimesh.intersections.mesh_plane(m, [1, 0, 0], [x, 0, 0])
+    return unary_union(list(polygonize([LineString([(a[1], a[2]), (b[1], b[2])]) for a, b in segs])))
+
+
+@pytest.mark.parametrize("y", [5.2, 15.2])
+def test_a_driver_reaches_each_screw_head_through_the_cleat(mount, y):
+    from shapely.geometry import Point
+    for x in (2.05, 3.0, 3.95):                                          # out from the head, flush at the slot's top end
+        assert _yz(mount, x).intersection(Point(y, -7.05).buffer(1.5)).area < 0.01   # a Ø3 shank's way
+
+
+def test_the_cleat_is_cut_over_the_bristles(mount):
+    from shapely.geometry import box
+    for x in (2.05, 3.0, 3.95):
+        assert _yz(mount, x).intersection(box(10 - 4.4, -7.5, 10 + 4.4, -0.5)).area < 0.01   # the bristles' 8 and slip, at the plate
+
+
 def test_the_head_clears_the_mount(tmp_path, mount, brush):
     from shop.testing import seated_overlap
     assert seated_overlap(tmp_path, mount, brush, "") < 0.001
