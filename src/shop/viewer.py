@@ -25,6 +25,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -106,8 +107,21 @@ def write_viewer(out: Path, title: str, bodies: list[Body] | None = None, *, not
 
 
 def browser_url(path: Path) -> str:
-    """The address a desktop browser opens ``path`` at; from WSL, the form a Windows browser reaches."""
+    """The address a desktop browser opens ``path`` at, as a link the chat makes clickable.
+
+    A project's ``out/`` file is served at ``http://localhost`` (``shop.serve``, started here when it is
+    not running). Anything else, or a server that will not start, gets the ``file://`` form; from WSL,
+    the form a Windows browser reaches, which opens when pasted but is not clickable in the chat.
+    """
+    from . import serve
+
     p = Path(path).resolve()
+    if serve.servable(p):
+        try:
+            serve.ensure()
+            return serve.url(p)
+        except (RuntimeError, OSError) as e:
+            print(f"warning: no clickable link: {e}", file=sys.stderr)
     distro = os.environ.get("WSL_DISTRO_NAME")
     return f"file://wsl.localhost/{distro}{quote(p.as_posix())}" if distro else p.as_uri()
 
