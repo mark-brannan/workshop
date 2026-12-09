@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Stop guard: a turn that worked on a model ends with a link the user can click to its fresh 3D view.
+"""Stop guard: a turn that touched a project ends with a link the user can click to its fresh 3D view.
 
-Reads this turn of the session transcript (everything after the user's last prompt). A project counts as
-worked on when the turn edited a model source in it (a ``.scad`` or ``.py`` under ``projects/<slug>/``,
-outside ``out/``) or ran ``shop build`` on it. For each such project, in any worktree:
+A project counts as touched when, this turn (everything after the user's last prompt), an edit landed on
+any file under ``projects/<slug>/``, ``shop build`` ran on it, or any file under it changed on disk since
+the prompt (so a script's writes count too). For each touched project, in any worktree:
 
-  1. its views (``out/<slug>_3d.html``, ``out/<slug>_<name>_3d.html``) all older than its newest model source,
-     or none built: block, and say to run
-     ``shop build projects/<slug>``;
-  2. otherwise the turn's own words must carry the view's ``http://localhost`` link (``shop.serve``,
-     started here if down) for one of them: block once, naming the exact links to give.
+  1. its views (``out/<slug>_3d.html``, ``out/<slug>_<name>_3d.html``) all older than its newest model
+     source, or none built: block, and say to run ``shop build projects/<slug>``;
+  2. otherwise the turn's own words must carry one view's ``http://localhost`` link (``shop.serve``,
+     started here if down): block, naming the exact links to give.
 
-A second stop in a row (``stop_hook_active``) is let through rather than looping, but the user is
-still shown the link (or that the view is stale) as a system message, so the link is never missing.
-Standard library only; a hook must not depend on the project's venv. Anything it cannot read lets
-the turn end: it guards a convenience, not safety.
+Whenever the turn does end, the hook itself shows the user the links as a system message, so the link
+reaches the user whatever the agent wrote. A second stop in a row (``stop_hook_active``) is let through
+rather than looping, with that message (or, for a stale view, that it is stale).
+Standard library only; a hook must not depend on the project's venv. Anything it cannot read lets the
+turn end: it guards a convenience, not safety.
 """
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ import importlib.util
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 SERVE = Path(__file__).resolve().parents[2] / "src" / "shop" / "serve.py"
@@ -45,7 +46,8 @@ def _is_prompt(entry: dict) -> bool:
     return isinstance(content, list) and not any(isinstance(b, dict) and b.get("type") == "tool_result" for b in content)
 
 
-def this_turn(transcript: Path) -> list[dict]:
+def this_turn(transcript: Path) -> tuple[list[dict], float | None]:
+    """This turn's assistant entries, and when its prompt was sent (epoch seconds; None when unknown)."""
     entries = []
     for line in transcript.read_text(errors="replace").splitlines():
         try:
@@ -53,7 +55,28 @@ def this_turn(transcript: Path) -> list[dict]:
         except ValueError:
             continue
     last = max((i for i, e in enumerate(entries) if _is_prompt(e)), default=-1)
-    return [e for e in entries[last + 1:] if e.get("type") == "assistant" and not e.get("isSidechain")]
+    since = None
+    if last >= 0:
+        try:
+            since = datetime.fromisoformat(str(entries[last].get("timestamp")).replace("Z", "+00:00")).timestamp()
+        except ValueError:
+            pass
+    return [e for e in entries[last + 1:] if e.get("type") == "assistant" and not e.get("isSidechain")], since
+
+
+def changed_on_disk(cwd: Path, since: float | None) -> list[Path]:
+    """Projects under cwd with any file modified after since."""
+    root = cwd / "projects"
+    if since is None or not root.is_dir():
+        return []
+    out = []
+    for proj in sorted(d for d in root.iterdir() if d.is_dir()):
+        try:
+            if any(f.stat().st_mtime > since for f in proj.rglob("*") if f.is_file()):
+                out.append(proj)
+        except OSError:
+            continue
+    return out
 
 
 def _blocks(turn: list[dict]):
@@ -64,7 +87,7 @@ def _blocks(turn: list[dict]):
 
 
 def projects(turn: list[dict], cwd: Path) -> list[Path]:
-    """Project folders this turn edited a model source in, or ran ``shop build`` on, in first-seen order."""
+    """Project folders this turn edited a file in, or ran ``shop build`` on, in first-seen order."""
     found: dict[Path, None] = {}
     for b in _blocks(turn):
         if b.get("type") != "tool_use":
@@ -75,7 +98,7 @@ def projects(turn: list[dict], cwd: Path) -> list[Path]:
             f = f if f.is_absolute() else cwd / f
             parts = f.parts
             for i in range(len(parts) - 2):
-                if parts[i] == "projects" and parts[i + 2] != "out" and f.suffix in (".scad", ".py"):
+                if parts[i] == "projects":
                     found.setdefault(Path(*parts[:i + 2]), None)
                     break
         elif b.get("name") == "Bash":
@@ -106,9 +129,9 @@ def said(turn: list[dict]) -> str:
 def main() -> int:
     try:
         ev = json.loads(sys.stdin.read() or "{}")
-        turn = this_turn(Path(ev["transcript_path"]))
+        turn, since = this_turn(Path(ev["transcript_path"]))
         cwd = Path(ev.get("cwd") or ".")
-        found = projects(turn, cwd)
+        found = list(dict.fromkeys(projects(turn, cwd) + changed_on_disk(cwd.resolve(), since)))
     except (OSError, KeyError, ValueError, TypeError):
         return 0
     if not found:
@@ -131,15 +154,12 @@ def main() -> int:
         links.append(f"{proj.name}: " + " ".join(urls))
         if not any(u in text for u in urls):
             problems.append(f"end your reply with the link to {proj.name}'s 3D view, as given: " + " or ".join(urls))
-    if not problems:
-        return 0
-    if ev.get("stop_hook_active"):
-        shown = links or problems
-        print(json.dumps({"systemMessage": "3D view " + " · ".join(shown)}))
-        return 0
-    print(json.dumps({"decision": "block", "reason": "This turn worked on a model. " + "; ".join(problems) + "."}))
+    shown = "3D view " + " · ".join(links or problems)
+    if problems and not ev.get("stop_hook_active"):
+        print(json.dumps({"decision": "block", "reason": "This turn worked on a project. " + "; ".join(problems) + "."}))
+    else:  # the turn ends here: the user gets the link from the hook itself, whatever the reply said
+        print(json.dumps({"systemMessage": shown}))
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
