@@ -71,9 +71,10 @@ def test_model_edit_without_the_link_blocks_with_the_exact_link(tmp_path, proj):
     assert serve.url(proj / "out/wiper_3d.html", port) in out["reason"]
 
 
-def test_the_link_in_the_reply_lets_the_turn_end(tmp_path, proj):
+def test_the_link_in_the_reply_lets_the_turn_end_and_the_hook_shows_it_too(tmp_path, proj):
     url = serve.url(proj / "out/wiper_3d.html", 18740 + os.getpid() % 1000)
-    assert _run(tmp_path, _turn(tmp_path, _edit(proj / "model.scad"), _say(f"see {url}")))[0] is None
+    out, _ = _run(tmp_path, _turn(tmp_path, _edit(proj / "model.scad"), _say(f"see {url}")))
+    assert "decision" not in out and url in out["systemMessage"]
 
 
 def test_a_stale_view_blocks_with_the_build_command(tmp_path, proj):
@@ -88,8 +89,18 @@ def test_shop_build_counts_as_work(tmp_path, proj):
     assert _run(tmp_path, _turn(tmp_path, bash))[0]["decision"] == "block"
 
 
-def test_out_files_and_readmes_are_not_model_work(tmp_path, proj):
-    t = _turn(tmp_path, _edit(proj / "out/wiper_3d.html"), _edit(proj / "README.md"))
+def test_any_project_file_counts(tmp_path, proj):
+    assert _run(tmp_path, _turn(tmp_path, _edit(proj / "README.md")))[0]["decision"] == "block"
+
+
+def test_a_file_changed_on_disk_this_turn_counts_without_any_tool_call(tmp_path, proj):
+    t = _turn(tmp_path, _say("ran a script"))
+    lines = t.read_text().splitlines()
+    first = json.loads(lines[0]); first["timestamp"] = "2001-01-01T00:00:00Z"   # prompt long before any mtime
+    t.write_text("\n".join([json.dumps(first)] + lines[1:]))
+    assert _run(tmp_path, t)[0]["decision"] == "block"
+    first["timestamp"] = "2999-01-01T00:00:00Z"                                  # nothing changed since
+    t.write_text("\n".join([json.dumps(first)] + lines[1:]))
     assert _run(tmp_path, t)[0] is None
 
 
