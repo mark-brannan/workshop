@@ -7,5 +7,5 @@
 set -e
 cd "$(dirname "$0")"
 P=${PRINTER:-root@192.168.0.190}
-tar -cf - ./*.patch remote.sh -C .. chamber_soak.cfg bed_view.cfg |
+tar -cf - ./*.patch remote.sh -C .. chamber_soak.cfg bed_view.cfg wipe_tube_brush.cfg |
   ssh -q -o LogLevel=ERROR "$P" "rm -rf /tmp/wsapply && mkdir /tmp/wsapply && cd /tmp/wsapply && tar -xf - && ROOT='${ROOT:-}' sh remote.sh $1"

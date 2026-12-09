@@ -20,24 +20,70 @@ check exists: `projects/k2-plus-mods/printer-notes.md`.
 |---|---|---|
 | `shop watch preflight <file> [--plate … --vents …] [--fix]` | Checks the job against the printer. `--fix` sends the fixes and strips tool changes from a spool job, on the printer over SSH | `ok`/`FAIL` lines, then PASS or FAIL |
 | `shop watch soak <file> --plate …` | One `HEAT_HOLD` for ASA/ABS; ends by the macro's own timer | PASS, or FAIL with the reason |
-| `shop watch start <file> [--plate … --vents …]` | preflight `--fix`, CFS switch, start, confirms it is printing | `start … printing` or FAIL |
+| `shop watch start <file> [--plate … --vents …] [--bed-confirmed]` | a fresh look at the bed (Look before you ask), preflight `--fix`, CFS switch, start, confirms it is printing | `start … printing` or FAIL |
 | `shop watch next` | Blocks until the next checkpoint layer, then grabs the frame | `CHECKPOINT` + frame path, `DONE`, or `FAULT` |
 | `shop watch frame <layer> <out.jpg>` | One camera frame now | the file |
+| `shop stop` | Stops everything in the shop: ends every `shop watch` on this box, then emergency-stops every printer by whichever path reaches it. No arguments, no questions. Leaves a mark that start, soak and a fault restart refuse on; only the user clears it (`shop stop reset`) | one line per printer; exit 0 only when each says shutdown, 2 sent but not confirmed, 1 not reached |
+| `shop printer stop [k2]` | The same for the printers only, all or one by name | the same lines |
+| `shop bed-clear [machine] [frame.jpg]` | Grabs a frame from every camera of the machine (default `k2`; cameras in `src/shop/camera.py`) now, any time (or takes one frame from any source); a free comparison and a cheap model look for anything a nozzle could hit; the worst camera decides | `CLEAR` (exit 0), `NOT CLEAR: …` (1) or `UNSURE: …` (2), the look's cost, the frame's path and the live view |
 | `shop watch upload <file.gcode>` | Upload from this box, tool changes stripped unless `--cfs` | bytes sent |
 
 `<file>` may be the 3MF name; it resolves to the newest matching gcode on
 the printer, and says which.
 
+## Look before you ask
+
+Every question to the user about the printer's state (is the bed clear, did
+that print, what is that) comes after a look, never instead of one. An ask
+you could have settled by looking is toil, and a risk: asked too often, a
+confirmation gets clicked through by habit, and that is how a job starts on
+a full bed (2026-12-04).
+
+`shop bed-clear` with no argument grabs a frame from the printer's camera
+now, job or none, and looks twice: a free comparison with a clear-plate
+reference at the same bed height and light (`--free` runs only this, no API
+cost; every session start runs it), then the model. The free look can only
+make the answer stricter. A start the user confirmed keeps its frame as the
+reference. It prints the verdict, the frame's path and the live view's
+address. Then:
+
+A print the user asked for is never blocked or delayed by a question
+(owner, 2026-12-05). Assume the printer is set up: bed clear, vents right
+for the material, epoxy plate. Ask only on evidence to the contrary, and
+the user's answer is final.
+
+- **CLEAR, UNSURE or no frame:** no question. Start, and send the frame with
+  the start line.
+- **NOT CLEAR:** the evidence that earns a question. Send the frame, say what
+  is on the bed and where, the bare link `http://192.168.0.190:4408/camera.html`,
+  and one dialog (AskUserQuestion): is the bed clear? Their yes lets you pass
+  `--bed-confirmed`; the job starts on it.
+- **Vents and plate:** never asked. Defaults are closed for ASA/ABS, open
+  otherwise, and epoxy; ask only if something seen says otherwise. A frame
+  can show the plate, but the default holds unless it plainly reads another.
+  For the vents the evidence is heating: a bed or chamber climbing slower
+  than its usual curve during the soak or start (printer notes) may mean
+  the vents are open, and that earns one question (owner, 2026-12-05).
+
+`shop watch start` takes its own fresh look and refuses only on NOT CLEAR
+without `--bed-confirmed`. A restart before layer 1 (`next`) refuses only on
+NOT CLEAR.
+
+A hook enforces this: `scripts/hooks/guard-bed-confirmed.py` blocks any
+`--bed-confirmed` unless the session's transcript holds a `shop bed-clear`
+verdict and, after it, the user's yes to a question about the bed. A fresh
+look needs a fresh yes.
+
 ## The loop
 
-1. **Ask once, both, unless the message says:** rear vents (`closed`, `open`),
-   feed (spool, or `--cfs`). The plate is `epoxy`, always, unless the message
-   names another (owner, 2026-12-01). The file's `curr_bed_type` label is the
-   slicer's and is not the plate on the bed; never raise it. A PETG job with
-   vents open and the spool needs no question.
+1. **No questions.** Vents follow the material (closed for ASA/ABS, open
+   otherwise), feed is the spool unless the message says CFS, and the plate is
+   `epoxy` unless the message names another (owner, 2026-12-01). The file's
+   `curr_bed_type` label is the slicer's and is not the plate on the bed;
+   never raise it.
 2. `preflight … --fix`. A FAIL with no fix goes to the user with its line. A `STALE GCODE` warning goes to the user with its line before `start`: the file on the printer was sliced before the model last changed shape.
 3. ASA or ABS: `soak` in the background; on PASS, go on.
-4. `start`.
+4. `start`: it looks at the bed itself. Only on NOT CLEAR, ask (Look before you ask).
 5. `next` in the background. On `CHECKPOINT`, Read the frame, send it with one
    line on what it shows (brim down or lifting, part on the bed or moved,
    spaghetti). Run `next` again. `DONE` ends it.
@@ -51,6 +97,8 @@ Act, then tell. The print is unattended; a question waits while the mess grows.
   `curl -s -X POST 'http://192.168.0.190:4408/printer/gcode/script?script=EXCLUDE_OBJECT%20NAME=<name>'`.
 - Nothing good left, or filament balling at the nozzle: cancel,
   `curl -s -X POST http://192.168.0.190:4408/printer/print/cancel`.
+- The user says stop, in any words, or the printer may be hurting itself: `andon pull`,
+  alone in its own call, before anything else. It halts everything until the user resets it.
 - Then send the frame and say what you did.
 
 ## When a part fails
