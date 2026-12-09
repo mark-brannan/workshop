@@ -19,11 +19,11 @@ was dropped, with its marking rings, after the 2026-12-04 print (owner, 2026-12-
 - Curved leg: a 100 mm radius arc turning 25°, then 13.5 mm straight to its socket. 1166317 puts its inlets 11 mm
   apart; two M10 fittings need more, so the sockets sit 15 mm apart, as on
   [Printables 1109060](https://www.printables.com/model/1109060). The body is 98.5 mm long, against 1166317's 80 mm.
-- Body: 7.5 mm round tubes (1.6 mm round the 4.3 PTFE pocket), swelling into 14 mm bosses (2 mm round the M10),
-  on a 6 mm foot. The bore sits 6.6 mm up, so the bosses' undersides are cut flat at the bed, 1.5 mm under the
+- Body: 7.5 mm round tubes (1.6 mm round the 4.3 PTFE pocket), swelling over 6 mm into 13.4 mm bosses (1.6 mm
+  round the M10). Each tube stands on a 1.6 mm keel, its underside leaning in to it at about 55°, on a 0.6 mm
+  flange 6 mm wide. The bore sits 6.6 mm up, so the bosses' undersides are cut flat at the bed, 1.5 mm under the
   thread. A 1.2 mm web fills the crotch from the merge to just past tie B; upstream of it the inlets stand free.
-  Two tie grooves (Mounting). 10.5 cm³ (10.9 with the slits, 2 mm web and 7 mm bore height). A 4.5 mm foot would
-  save 0.4 cm³ more (measured), at the cost of a narrower stance. Walls were 3 mm and more (10 mm tubes, 16 mm bosses,
+  Two tie grooves (Mounting). 8.9 cm³ (2026-12-09; 10.5 with solid 6 mm feet and 2 mm bosses, 10.9 with the slits). Walls were 3 mm and more (10 mm tubes, 16 mm bosses,
   8 mm foot, 17.5 cm³) until 2026-12-08, when the owner found it "nice and heavy but ... too thick".
 
 ## Fits (all pencil)
