@@ -28,9 +28,9 @@ def test_one_closed_body_on_the_bed(mesh):
     assert len(mesh.split(only_watertight=False)) == 1
     assert mesh.is_watertight
     assert mesh.bounds[0][2] == pytest.approx(0, abs=1e-6)
-    assert mesh.extents[2] == pytest.approx(13.6, abs=0.05)        # the boss, its underside cut flat at the bed
+    assert mesh.extents[2] == pytest.approx(13.3, abs=0.05)        # the boss, 1.6 round the M10, its underside cut flat at the bed
     assert 97 < mesh.extents[0] < 100
-    assert 9 < mesh.volume / 1000 < 12                            # cm3; the 3 mm-wall Y was 17.5
+    assert 8 < mesh.volume / 1000 < 10                            # cm3; the 3 mm-wall Y was 17.5
 
 
 def test_ptfe_pocket_upstream_of_the_merge(mesh):
@@ -60,6 +60,6 @@ def test_tie_grooves_wrap_the_tube_and_leave_the_foot_whole(mesh):
         top_out, _ = top_and_bottom(merge_x + dx + 4)
         assert top_out - top_in == pytest.approx(0.4, abs=0.1)
         assert seg[:, 2].min() == pytest.approx(0, abs=0.01)
-        under = seg[(np.abs(seg[:, 1]) < 2) & (seg[:, 2] > 0.05) & (seg[:, 2] < 4)]
+        under = seg[(np.abs(seg[:, 1]) < 0.5) & (seg[:, 2] > 0.05) & (seg[:, 2] < 4)]
         assert len(under) == 0      # no slit: plastic unbroken from the bed to the PTFE pocket
 

@@ -26,9 +26,11 @@ ptfe_hole = 4.3;   // 4 mm OD PTFE, slip
 seat     = 3;      // PTFE pocket below each socket's thread
 /* [Body] */
 tube_w   = 7.5;    // tube diameter away from the sockets: 1.6 mm round the 4.3 PTFE pocket
-boss_w   = 14;     // around an M10 socket (2 mm wall)
+boss_w   = 13.4;   // around an M10 socket (1.6 mm wall)
 zc       = 6.6;    // bore height above the bed: the bosses' undersides cut flat, 1.5 mm under the M10
-foot     = 3;      // half-width of the foot under each tube: 6 mm on the bed, with a full outer brim
+foot     = 3;      // half-width of the flange under each tube: 6 mm on the bed, with a full outer brim
+flange_h = 0.6;    // the flange's thickness: three layers
+keel_w   = 1.6;    // the keel each tube stands on; its sides lean in from the tube at about 55°
                    // (a 3 mm foot and brim ears only, 2026-12-01, let the Ys be knocked over at layer ~45)
 web_h    = 1.2;    // the web between the legs
 web_end  = -45;    // the web stops here, just upstream of tie B; the inlets stand free
@@ -61,18 +63,23 @@ arc_steps = [for (i = [0:24]) arc_pt(theta * i / 24)];
 
 module stroke(pts, w) { for (i = [0:len(pts) - 2]) hull() { translate(pts[i]) circle(d = w); translate(pts[i + 1]) circle(d = w); } }
 
-// A station is [x, y, r]: a ball of radius r on the bore axis, with a foot on the bed under it, so every
-// section is round on top and leans in to an 8 mm foot at 45° or steeper.
+// A station is [x, y, r]: a ball of radius r on the bore axis on a thin keel, so every section is a tube
+// whose underside leans in to the keel steeper than 45°. A thin flange on the bed under it holds it up.
 module station(s) {
   translate([s[0], s[1], zc]) sphere(r = s[2], $fn = 48);
-  translate([s[0], s[1], 0]) cylinder(r = foot, h = 0.5, $fn = 32);
+  translate([s[0], s[1], 0]) cylinder(d = keel_w, h = zc, $fn = 16);
 }
-module sweep(ss) { for (i = [0:len(ss) - 2]) hull() { station(ss[i]); station(ss[i + 1]); } }
+module sweep(ss) {
+  for (i = [0:len(ss) - 2]) {
+    hull() { station(ss[i]); station(ss[i + 1]); }
+    hull() for (t = [ss[i], ss[i + 1]]) translate([t[0], t[1], 0]) cylinder(r = foot, h = flange_h, $fn = 32);
+  }
+}
 function at(p, r) = [p[0], p[1], r];
 function lerp(a, b, t) = a + (b - a) * t;
 
 rb = boss_w / 2;        // boss radius round a socket
-swell = 10;             // tube to boss, along the path
+swell = 6;              // tube to boss, along the path
 
 // The tube swells into each socket's boss and rounds off at the mouth; the mouth face is cut flat after.
 function leg_end(floor_pt, d, rt) = [
