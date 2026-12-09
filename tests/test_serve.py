@@ -1,0 +1,116 @@
+"""The local view server: serves projects/<slug>/out/ to localhost, nothing else; one server, reused."""
+
+import http.client
+import os
+import signal
+import socket
+import threading
+
+import pytest
+
+from shop import serve, view, viewer
+
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@pytest.fixture
+def tree(tmp_path):
+    out = tmp_path / "projects" / "wiper" / "out"
+    out.mkdir(parents=True)
+    (out / "wiper_3d.html").write_text("<html>view</html>")
+    (tmp_path / "secret.txt").write_text("key")
+    (out / "escape").symlink_to(tmp_path / "secret.txt")
+    return tmp_path
+
+
+@pytest.fixture
+def server():
+    srv = serve.make_server(_free_port())
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield srv.server_address[1]
+    srv.shutdown()
+    srv.server_close()
+
+
+def _get(port, path, host="localhost"):
+    c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+    c.request("GET", path, headers={"Host": f"{host}:{port}"})
+    r = c.getresponse()
+    return r.status, r.read()
+
+
+def test_servable_is_inside_an_out_folder_only(tree):
+    assert serve.servable(tree / "projects/wiper/out/wiper_3d.html")
+    assert serve.servable(tree / "projects/wiper/out")
+    assert not serve.servable(tree / "secret.txt")
+    assert not serve.servable(tree / "projects/wiper/model.scad")
+    assert not serve.servable(tree / "projects/wiper/out/escape")   # a link out of out/ is judged by its target
+
+
+def test_serves_out_files_and_nothing_else(tree, server):
+    page = tree / "projects/wiper/out/wiper_3d.html"
+    assert _get(server, serve.url(page, server).split(str(server), 1)[1]) == (200, b"<html>view</html>")
+    assert _get(server, str(tree / "secret.txt"))[0] == 404
+    assert _get(server, str(tree / "projects/wiper/out/escape"))[0] == 404
+    assert _get(server, str(tree / "projects/wiper/out/../../../secret.txt"))[0] == 404
+    assert _get(server, "/etc/passwd")[0] == 404
+
+
+def test_answers_localhost_only(tree, server):
+    page = str(tree / "projects/wiper/out/wiper_3d.html")
+    assert _get(server, page, host="127.0.0.1")[0] == 200
+    assert _get(server, page, host="evil.example")[0] == 403      # a rebound DNS name gets nothing
+
+
+def test_url_is_a_clickable_http_link(tree):
+    assert serve.url(tree / "projects/wiper/out/a b.html", 8740) == \
+        f"http://localhost:8740{tree}/projects/wiper/out/a%20b.html"
+
+
+def test_ensure_starts_one_detached_server_and_reuses_it(tree, tmp_path, monkeypatch):
+    monkeypatch.setattr(serve, "STATE", tmp_path / "state")
+    port = _free_port()
+    assert serve.running(port) is False
+    serve.ensure(port)
+    pid = int((tmp_path / "state/server.pid").read_text())
+    try:
+        assert serve.running(port) is True
+        serve.ensure(port)                                          # reused, not a second one
+        assert int((tmp_path / "state/server.pid").read_text()) == pid
+        assert _get(port, str(tree / "projects/wiper/out/wiper_3d.html"))[0] == 200
+    finally:
+        os.kill(pid, signal.SIGTERM)
+
+
+def test_ensure_refuses_a_port_someone_else_holds(server, monkeypatch):
+    monkeypatch.setattr(serve, "running", lambda port: None)
+    with pytest.raises(RuntimeError, match="something other"):
+        serve.ensure(server)
+
+
+def test_browser_url_gives_the_served_link_for_out_files(tree, monkeypatch):
+    monkeypatch.setattr(serve, "ensure", lambda port=serve.PORT: None)
+    page = tree / "projects/wiper/out/wiper_3d.html"
+    assert viewer.browser_url(page) == serve.url(page)
+
+
+def test_browser_url_falls_back_to_the_file_form_when_the_server_fails(tree, monkeypatch, capsys):
+    def boom(port=serve.PORT):
+        raise RuntimeError("port held")
+    monkeypatch.setattr(serve, "ensure", boom)
+    monkeypatch.delenv("WSL_DISTRO_NAME", raising=False)
+    page = tree / "projects/wiper/out/wiper_3d.html"
+    assert viewer.browser_url(page) == page.resolve().as_uri()
+    assert "no clickable link: port held" in capsys.readouterr().err
+
+
+def test_shop_view_prints_the_project_link(tree, monkeypatch, capsys):
+    monkeypatch.setattr(serve, "ensure", lambda port=serve.PORT: None)
+    assert view.main([str(tree / "projects/wiper")]) == 0
+    assert capsys.readouterr().out.strip() == serve.url(tree / "projects/wiper/out/wiper_3d.html")
+    assert view.main([str(tree / "projects/wiper"), "assembly"]) == 1   # not built
+    assert view.main([str(tree / "secret.txt")]) == 2
