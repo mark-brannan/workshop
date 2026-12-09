@@ -30,6 +30,16 @@ def test_bodies_take_declared_names_front_to_back_then_left_to_right(tmp_path):
     assert [n in m for n in ("front-left", "front-right", "back")] == [True] * 3 and "3mf_warning" not in out
 
 
+def test_a_sealed_cavity_stays_in_its_body_not_an_object_of_its_own(tmp_path):
+    from shop.scad import split_bodies
+
+    (tmp_path / "m.scad").write_text("// parts: box, block\ndifference() { cube(10); translate([2,2,2]) cube(6); }\ntranslate([20,0,0]) cube(5);")
+    out = build_scad(tmp_path / "m.scad", tmp_path, "p_scad", render=False, threemf=True)
+    assert objects(out["3mf"]).count("<object ") == 2 and "3mf_warning" not in out
+    box, block = split_bodies(out["stl"])
+    assert box.volume == pytest.approx(1000 - 216) and block.volume == pytest.approx(125)
+
+
 def test_missing_names_warn_and_fall_back_to_a_numbered_name(tmp_path):
     (tmp_path / "m.scad").write_text("cube(5);translate([10,0,0])cube(5);")
     out = build_scad(tmp_path / "m.scad", tmp_path, "p_scad", render=False, threemf=True)
