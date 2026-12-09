@@ -16,9 +16,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # symphony is public: its checkout lets the tests fail on a dead Related: link into it.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: mark-brannan/symphony
           path: .symphony
