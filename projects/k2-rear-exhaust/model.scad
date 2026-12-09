@@ -76,6 +76,7 @@ over = 0;          // the box's outside past the window, each side and the botto
                    // printed a hair over and sanded down to a close friction fit (owner, 2026-12-08)
 
 ramp = false;      // cutaway: the box's bottom-front corner at 45 degrees, for printing mouth down (bracket())
+ramp_skin = 1.2;   // ramp: the inner wall under the box-bottom shelf, thick; 0 is the wedge printed 2026-12-08, which started in mid-air
 mouth_ch = 0;      // a chamfer round the outlet mouth's outer edge: against elephant foot, and a lead-in for the risers
 
 /* [Test plate and breakaway fins, mm: pencil, RUNBOOK Breakaway fins] */
@@ -246,7 +247,11 @@ module bracket(s, ov = over) color(TEAL) {
     }
     if (cut && ramp) along(ox(s) - ov, outlet[0] + 2 * ov) {
         polygon([[yb, D - 1], [yb - 1 + r, D - 1], [yb + zf - D + r, zf], [yb + zf - D, zf], [yb, D]]);
-        polygon([[ybi - e, z_in], [ybi + D - z_in, D], [ybi - e, D]]);   // inside, through back and lip: 45 up from the open end
+        if (ramp_skin > 0) let(ts = ramp_skin * sqrt(2), zc = D - (r - g - ov), z2 = zf - g + 0.5, U = function(z) ybi + z - z_in)
+            // inside: a second wall at 45 degrees from the shelf's open end down to the front wall, so the shelf (the box's
+            // bottom through back and lip) grows from it; solid to zc, where the ramp's own inner face meets the shelf
+            polygon([[ybi - e, z_in], [U(z2), z2], [U(z2) - ts, z2], [U(zc) - ts, zc], [ybi - e, zc]]);
+        else polygon([[ybi - e, z_in], [ybi + D - z_in, D], [ybi - e, D]]);   // inside, through back and lip: 45 up from the open end (printed 2026-12-08: starts in mid-air)
     }
 }
 // the shell's boss, in (y, z): hangs pad[1] from the top, its back face 45 degrees out to the back's plane (or the top wall)
