@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 
+from . import slicer3mf
 from .build import ROOT
 
 BED = (350.0, 350.0, 350.0)  # K2 Plus
@@ -162,7 +163,9 @@ def build(plate: Path) -> Path:
     tmf = out / f"{plate.stem}.3mf"
     if tmf.exists() and "Metadata/project_settings.config" in zipfile.ZipFile(tmf).namelist():
         raise SystemExit(f"{tmf.relative_to(ROOT)} holds your slicer settings; move it aside to rebuild")
+    before = slicer3mf.read_existing(tmf)
     write_3mf(placed, tmf, on_bed=True)
+    slicer3mf.keep_if_unchanged(before, tmf)
     stl = out / f"{plate.stem}.stl"
     trimesh.util.concatenate([p.mesh for p in placed]).export(stl)
     render_png(stl, out / f"{plate.stem}.png")
