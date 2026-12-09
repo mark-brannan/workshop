@@ -73,14 +73,16 @@ lap_boss = 8;      // each boss inside the back, under a flange screw
 in_lip = [3, 6];   // the inside lip: thick, in from the back's inner face
 lip_gap = 0.3;     // between the box's walls and the lip
 thin_lip = [1.2, 3]; // friction_lip: the lip, thick and in from the back's inner face
+top_fillet = 4;    // cutaway: inside fillet where the raised top meets the back, beside each window: the bracket's shelf; 0 drops it
+lip_gusset = [1.6, 3]; // lip: 45 degree gussets on its outside, thick, out along the back (the lip's height); three under, one each side
 joint_y = [5, 7];  // the joint's screws, each side: up from the box's inside bottom, down from the back's upper edge
 over = 0;          // the box's outside past the window, each side and the bottom: 0 is line on line; +0.1 is the bracket
                    // printed a hair over and sanded down to a close friction fit (owner, 2026-12-08)
 
 ramp = false;      // cutaway: the box's bottom-front corner at 45 degrees, for printing mouth down (bracket())
-ramp_out = 52;     // ramp: the outside face, degrees off the back's plane, from the lip's outer corner to the front wall; steeper
-                   // lands it higher on the front wall, and it must land below the outlet's floor
-ramp_in = 45;      // ramp: the inside face, degrees, from the lip's open end until it meets the outside wall: solid between, no cavity
+ramp_a = 48;       // ramp: the box floor an even wall at this angle off the back's plane, from the lip's open end to the front
+                   // wall; outside, a step flush with the shell's back. Steeper lands the floor above the outlet's floor (asserted)
+ramp_r = 3;        // ramp: the fillet in the corner between the step and the floor's outside face
 mouth_ch = 0;      // a chamfer round the outlet mouth's outer edge: against elephant foot, and a lead-in for the risers
 
 /* [Test plate and breakaway fins, mm: pencil, RUNBOOK Breakaway fins] */
@@ -225,9 +227,23 @@ module lip_ring(s) difference() {
     translate([ox(s) - o, b, z_in]) cube([outlet[0] + 2 * o, yt - e - b, lipd[1] + e]);
     translate([ox(s) - gap, b + lipd[0], z_in - 1]) cube([outlet[0] + 2 * gap, yt, lipd[1] + 2]);
 }
-// ramp: the box's bottom-front corner cut by a ramp_out face from the back's outer face up to the front wall, the bottom's
-// outside kept flat through back and lip for the friction fit; inside, a ramp_in face from the lip's open end up until it
-// meets the outside wall, solid between; the lip walls' ends cut at 45: mouth down, nothing flat overhead
+// the raised top's root at the back, inside, beside the window: a fillet out to the lip's sides, kept within the walls
+module top_fillet(s) if (top_fillet > 0) let(f = top_fillet, y = yt - W, z = D - W, o = gap + lipd[0])
+    intersection() {
+        for (r = [[sh_x(s)[0], ox(s) - o + e], [ox(s) + outlet[0] + o - e, sh_x(s)[1]]]) along(r[0], r[1] - r[0])
+            difference() { translate([y - f, z - f]) square([f + e, f + e]); translate([y - f, z - f]) circle(r = f, $fn = 48); }
+        linear_extrude(D) offset(delta = -W + e) outline2d();
+    }
+// gussets on the lip's outside, each a 45 degree triangle from the lip's open end down to the back
+module lip_gussets(s) if (lip_gusset[0] > 0) let(t = lip_gusset[0], r = lip_gusset[1], o = gap + lipd[0], b = ybi - outlet[2] - o,
+        z = D - W, xl = ox(s) - o, xr = ox(s) + outlet[0] + o, ym = (b + yt - W) / 2) {
+    for (k = [1, 2, 3]) along(ox(s) + outlet[0] * k / 4 - t/2, t) polygon([[b + e, z_in], [b + e, z + e], [b - r, z + e]]);
+    for (x = [[xl, -1], [xr, 1]]) translate([0, ym + t/2, 0]) rotate([90, 0, 0]) linear_extrude(t)
+        polygon([[x[0] - x[1] * e, z_in], [x[0] - x[1] * e, z + e], [x[0] + x[1] * r, z + e]]);
+}
+// ramp: the box's floor an even wall at ramp_a from the lip's open end up to the front wall, the bottom's outside kept flat
+// through back and lip for the friction fit and stepped up, filleted, at the shell's back; the lip walls' ends cut at 45:
+// mouth down, nothing flat overhead
 module bracket(s, ov = over) color(TEAL) {
     g = outlet[2]; yb = ybi - g - ov; r = g * sqrt(2);
     difference() {
@@ -236,7 +252,7 @@ module bracket(s, ov = over) color(TEAL) {
             if (cut && ramp) ramp_fill(s, ov);
         }
         if (cut && ramp) {
-            along(ox(s) - ov - 1, outlet[0] + 2 * ov + 2) polygon([[yb - tan(ramp_out), D - 1], [ramp_y(yb), zf], [ramp_y(yb), zf + 1], [yb - 2, zf + 1], [yb - 2, D - 1]]);
+            along(ox(s) - ov - 1, outlet[0] + 2 * ov + 2) ramp_cut2d(yb);
             along(ox(s) - ov - 1, outlet[0] + 2 * ov + 2) let(y = yt - W - gap, t = D - W + 0.02)
                 polygon([[y, t], [y + 1, t], [y + 1, z_in - 1], [y - (t - z_in + 1), z_in - 1]]);
         }
@@ -253,14 +269,25 @@ module bracket(s, ov = over) color(TEAL) {
         for (x = screw_x(s)) translate([x, pill_d/2 + plate_t - 1, screw_z]) rotate([-90, 0, 0]) cylinder(d = cbore, h = 20);
     }
 }
-// inside the ramp: solid from the outside face (cut after, so one face) up to a ramp_in face from the lip's open end,
-// which meets the outside wall's inner face at zm, before the front wall's inside
-module ramp_fill(s, ov) let(g = outlet[2], yb = ybi - g - ov, to = tan(ramp_out), ti = tan(ramp_in), gv = g / cos(ramp_out),
-        zm = (ybi - ti * z_in - yb - gv + to * D) / (to - ti), zc = zf - g) {
-    assert(to > ti && zm < zc, "ramp: the inside face never meets the outside wall; steepen ramp_out or ease ramp_in");
-    assert(ramp_y(yb) < yt, "ramp: the outside face lands above the outlet's floor; ease ramp_out");
-    along(ox(s) - ov, outlet[0] + 2 * ov)
-        polygon([[yb + e, z_in], [ybi - e, z_in], [ybi + (zm - z_in) * ti, zm], [yb + gv + (zc + 0.5 - D) * to, zc + 0.5], [yb + e, zc + 0.5]]);   // e inside the faces it joins
+// the ramp's faces, y at z: inside from the lip's open end; outside a wall's thickness below it
+function ramp_iy(z) = ybi + (z - z_in) * tan(ramp_a);
+function ramp_oy(z) = ramp_iy(z) - outlet[2] / cos(ramp_a);
+// solid under the inside face, unioned before the cut so the outside is one face
+module ramp_fill(s, ov) let(yb = ybi - outlet[2] - ov, zc = zf - outlet[2])
+    along(ox(s) - ov, outlet[0] + 2 * ov) polygon([[yb + e, z_in], [ybi - e, z_in], [ramp_iy(zc + 0.5), zc + 0.5], [yb + e, zc + 0.5]]);
+// what the cut takes, in (y, z): below the outside face from the step at the shell's back out past the front wall, its
+// inside corner at the step rounded by ramp_r
+module ramp_cut2d(yb) let(t = ramp_a, C = [ramp_oy(D), D], d1 = [-1, 0], d2 = [sin(t), cos(t)], n = [cos(t), -sin(t)],
+        h = (90 + t) / 2, b = (d1 + d2) / norm(d1 + d2), tl = ramp_r / tan(h), ctr = C + b * ramp_r / sin(h)) {
+    assert(C[0] > yb, "ramp: no step at the shell's back; steepen ramp_a");
+    assert(ramp_iy(zf - outlet[2]) <= yt + e, "ramp: the floor lands above the outlet's floor; ease ramp_a");
+    difference() {
+        polygon([[yb - 2, D], C, [ramp_oy(zf + 1), zf + 1], [yb - 2, zf + 1]]);
+        if (ramp_r > 0) difference() {
+            polygon([C + d1 * tl, C + d1 * tl - [0, 1], C - b, C + d2 * tl + n, C + d2 * tl]);
+            translate(ctr) circle(r = ramp_r);
+        }
+    }
 }
 function ramp_y(yb) = yb + (zf - D) * tan(ramp_out);   // where the ramp's outside face meets the front wall
 // the corner nearest screw x, inside the outlet's side and front walls: a right triangle, legs L, from y0 up h
@@ -318,7 +345,8 @@ module shell_cut() difference() {
         if (brk) for (s = [-1, 1], x = screw_x(s))
             if (boss != "corbel") translate([x, pill_d/2, screw_z]) rotate([90, 0, 0]) cylinder(d = pad[0], h = pad[1]);   // walls round the pilot, no solid block
         if (cut) for (s = [-1, 1]) if (lap_j) for (x = joint_x(s), y = joint_ys) translate([x, y, D - W - lap_boss]) cylinder(d = boss_d, h = lap_boss + e);
-                                   else if (lipd[1] > 0) lip_ring(s);
+                                   else if (lipd[1] > 0) { lip_ring(s); lip_gussets(s); }
+        if (cut) for (s = [-1, 1]) top_fillet(s);
         if (outlets == "proud") for (s = [-1, 1]) hood_outer(s);
     }
     if (outlets == "proud") for (s = [-1, 1]) hood_inner(s);
