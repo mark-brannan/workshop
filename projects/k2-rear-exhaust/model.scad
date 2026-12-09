@@ -74,7 +74,7 @@ in_lip = [3, 6];   // the inside lip: thick, in from the back's inner face
 lip_gap = 0.3;     // between the box's walls and the lip
 thin_lip = [1.2, 3]; // friction_lip: the lip, thick and in from the back's inner face
 top_fillet = 4;    // cutaway: inside fillet where the raised top meets the back, beside each window: the bracket's shelf; 0 drops it
-side_gusset = [15, 2]; // lip: a gusset each side of the box, in line with the lip's side: up the raised top from the back, thick
+side_gusset = [15, thin_lip[0]]; // lip: a gusset each side of the box, in line with the lip's side: up the raised top from the back, thick
                    // (inner face flush with the lip's); its face 45 degrees from there down into the lip's open end; 0 drops it
 joint_y = [5, 7];  // the joint's screws, each side: up from the box's inside bottom, down from the back's upper edge
 over = 0;          // the box's outside past the window, each side and the bottom: 0 is line on line; +0.1 is the bracket
