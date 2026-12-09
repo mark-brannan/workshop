@@ -11,12 +11,12 @@
 part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, outlet_left, outlet_right, bracket_left, bracket_right, brackets_mounted, brackets, zoom_shell, zoom_bracket, joint_cut]
 door_pull = 0;     // mm the door is drawn out through the flat face
 panel = true;      // the stand-in back panel and outlet sleeves
-outlets = "inside"; // [inside, proud, bracket, cutaway] bracket: the outline raised flat over each port, a slot in that top, and a flat bracket screwed on it carrying the outlet; inside: sleeves within the depth, out through notches; proud: a hood on the face over each port, its outlet standing out as 1503481's ducts do;
+outlets = "cutaway"; // [inside, proud, bracket, cutaway] bracket: the outline raised flat over each port, a slot in that top, and a flat bracket screwed on it carrying the outlet; inside: sleeves within the depth, out through notches; proud: a hood on the face over each port, its outlet standing out as 1503481's ducts do;
                    // cutaway: as bracket, and a window cut in the back under each outlet, the bracket a box with no floor over it
-posts_on = true;   // the port-centre posts
+posts_on = false;  // the port-centre posts, pin and magnet: the 56 shell's, off on the thin one
 
 /* [Shell, mm: 1503481's mesh, unchecked on the printer] */
-D = 56;            // depth, panel to flat face
+D = 29;            // depth, panel to flat face: 1503481's body (the first design was 56)
 W = 2.4;           // walls and face
 port_x = 105;      // port centres
 pill_d = 101.2;    // stadium's height
@@ -65,7 +65,7 @@ gusset = 13;       // each screw's corner: a triangle, this along the side wall 
                    // shell's top; under it on the bracket a gusset narrowing at 45 degrees into the corner, on the shell a boss 12 down
 
 /* [Cutaway outlets, mm: pencil] */
-joint = "friction";   // [lap, lip, friction, friction_lip] friction: the box's walls fitted into the window, line on line, through the back only, held by the two top screws, welded if wanted; friction_lip: the same and a thin lip round the window inside, a stop; lap: a flange round the box lies on the back, screwed through it into bosses inside;
+joint = "friction_lip";   // [lap, lip, friction, friction_lip] friction: the box's walls fitted into the window, line on line, through the back only, held by the two top screws, welded if wanted; friction_lip: the same and a thin lip round the window inside, a stop; lap: a flange round the box lies on the back, screwed through it into bosses inside;
                    // lip: the box's walls pass through the window to an inside lip round it, screwed through or solvent welded
 win_h = 30;        // the box's inside, down from the back's upper edge
 lap = [9, 3];      // the flange: out from the box's walls, thick

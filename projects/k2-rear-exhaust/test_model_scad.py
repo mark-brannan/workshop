@@ -15,15 +15,18 @@ HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
 D, CX, Y_B, Y_DOOR, Y_END = 56.0, 40.5, -50.6, -70.6, -85.2
 EARS = [(15.0, 67.1), (66.0, 67.1)]
+# The tests on `built` are of the first design, 56 deep with the outlets inside and the port posts; the default is the
+# thin cutaway shell (test_default_shell_is_the_thin_cutaway).
+FIRST = 'include <model.scad>\nD = 56;\noutlets = "inside";\nposts_on = true;\njoint = "friction";\n'
 
 
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     d = tmp_path_factory.mktemp("exhaust")
-    for f in ("model.scad", "part-shell.scad", "part-door.scad"):
-        shutil.copy(HERE / f, d / f)
-    (d / "part-fit.scad").write_text('include <model.scad>\npart = "fit";\n')
-    (d / "part-pulled.scad").write_text('include <model.scad>\npart = "fit";\ndoor_pull = 60;\n')
+    shutil.copy(HERE / "model.scad", d / "model.scad")
+    for n, tail in (("shell", ""), ("door", ""), ("fit", ""), ("pulled", "door_pull = 60;\n")):
+        part = "fit" if n == "pulled" else n
+        (d / f"part-{n}.scad").write_text(FIRST + f'part = "{part}";\n' + tail)
     return {n: trimesh.load(build_scad(d / f"part-{n}.scad", d, n, render=False)["stl"]) for n in ("shell", "door", "fit", "pulled")}
 
 
@@ -215,3 +218,16 @@ def test_thin_lip_carries_up_the_raised_top_as_a_gusset_each_side_and_the_top_ha
             assert up(x, 48.2 - 2) == pytest.approx(26.6 - 15 + 2, abs=0.1)    # 15 up the top wall, falling 45 degrees
             assert up(x, 48.2 - 14) == pytest.approx(26.6 - 3, abs=0.1)        # into the lip's open end
         assert up(sx * 105, 17.55 - 1.5) == pytest.approx(26.6, abs=0.01)     # nothing under the window's lip
+
+
+def test_default_shell_is_the_thin_cutaway(tmp_path):
+    # part-shell.scad, as `shop build` makes the shell's 3MF: 29 deep, no port posts, a window under each outlet
+    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
+    shutil.copy(HERE / "part-shell.scad", tmp_path / "part-shell.scad")
+    s = trimesh.load(build_scad(tmp_path / "part-shell.scad", tmp_path, "shell", render=False)["stl"])
+    assert s.is_watertight and len(s.split()) == 1
+    assert s.bounds[1][2] < 29 + 3 + 0.05                                    # the flat face at 29, nothing standing 56
+    t = tmp_path / "part-t.scad"
+    t.write_text(GAUGE_HEAD + 'part = "shell";\n')
+    same = trimesh.load(build_scad(t, tmp_path, "t", render=False)["stl"])
+    assert s.volume == pytest.approx(same.volume, rel=1e-6)                 # the default is the cutaway the other tests draw
