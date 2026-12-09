@@ -134,7 +134,7 @@ def test_thin_shell_takes_flat_brackets_screwed_on_that_carry_1503481s_outlet(tm
         assert np.allclose(b.bounds, [[sx * 105 - 31.5, -52, 50.6], [sx * 105 + 31.5, -4, 80]], atol=0.05)  # 63 x 48, 4 off the panel
         assert b.volume < 40e3                                       # a thin-walled box, not a block
         for dx in (-26.5, 26.5):                                     # each screw: down the mouth, through the floor, into its pad
-            down = lambda o: ray_hits(m["brackets_mounted"], (sx * 105 + dx + o, -19.5, 100), (0, 0, -1))[0][2]
+            down = lambda o: ray_hits(m["brackets_mounted"], (sx * 105 + dx + o, -9.0, 100), (0, 0, -1))[0][2]
             assert down(0) < 0     # down the hole, through floor, top and the corbel boss: the pilot runs right through
             assert down(2.4) == pytest.approx(53.6, abs=0.01)            # beside it, the floor the head bears on
         hits = ray_hits(m["brackets_mounted"], (sx * 105, -15, 100), (0, 0, -1))
@@ -158,7 +158,7 @@ def test_cutaway_opens_the_back_under_each_outlet_and_the_box_bracket_seats_over
         assert ray_hits(s, (sx * 105, 35, 100), (0, 0, -1)) == []     # the window: straight through the back to the panel
         assert ray_hits(s, (sx * 105, 10, 100), (0, 0, -1))[0][2] == pytest.approx(29, abs=0.01)   # below it, the back
         for dx in (-26.5, 26.5):
-            assert ray_hits(s, (sx * 105 + dx, 47, 100), (0, 0, -1))[0][2] == pytest.approx(29, abs=0.01)   # each pad kept: its corbel boss runs to the back plane by the wall, 45 degrees from y 45.1 out
+            assert ray_hits(s, (sx * 105 + dx, 47, 100), (0, 0, -1))[0][2] == pytest.approx(12 + 47 - 38.6 if joint.startswith("friction") else 29, abs=0.05)   # each pad kept: friction, its corbel boss in the corner at z 6 to 12, back face 45 degrees up to the top; lap, lip: the back kept behind it
     for n, sx in (("bracket_left", -1), ("bracket_right", 1)):
         b = m[n]                                                       # mounted frame: x across, -y out from the panel, z up
         assert b.is_watertight and len(b.split()) == 1
