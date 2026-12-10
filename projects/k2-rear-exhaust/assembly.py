@@ -128,7 +128,7 @@ def write_3d():
     printers = [panel, left, right]
     # camera views in the viewer's frame: x across (right seen from behind), -y out from the panel, z up
     around = {"from behind": ((0, -28, 0), (150, -560, 140)), "panel side": ((0, -28, 0), (150, 420, 140))}
-    today = Scene("56 deep, posts (today's)", [
+    first = Scene("first design, 56 deep", [
         scad_body("shell (printed)", model, ['part="shell_mounted"'], sand),
         scad_body("slide door (printed)", model, ['part="door_mounted"'], teal), *printers],
         views={**around,
@@ -137,6 +137,19 @@ def write_3d():
                "screw bosses": ((40.5, -28, 67), (40, 200, 110)),
                "magnet pockets": ((0, 0, 0), (0, 380, 0))},
         note="shell and door print; the see-through panel and outlets are the printer's own, drawn for place only")
+    # the default build, first in the page: as mounted, and the two brackets as they print
+    now = ['D=29', 'outlets="cutaway"', 'posts_on=false', 'joint="friction_lip"']
+    current = Scene("current: 29 deep, ramped brackets", [
+        scad_body("shell (printed)", model, now + ['part="shell_mounted"'], sand, ghost=False),
+        scad_body("slide door (printed)", model, now + ['part="door_mounted"'], teal, ghost=False),
+        scad_body("left bracket (printed)", model, now + ['part="bracket_left"'], teal, ghost=False),
+        scad_body("right bracket (printed)", model, now + ['part="bracket_right"'], teal, ghost=False), *printers],
+        views={**around, "outlet, behind": ((105, -30, 35), (185, -260, -40)), "outlet, panel side": ((105, -20, 35), (160, 200, 20))},
+        note="the default build, as mounted")
+    printing = Scene("current brackets as they print", [
+        scad_body("both brackets, mouth down", model, now + ['part="brackets"'], teal, ghost=False)],
+        views={"from above": ((0, 0, 25), (120, -260, 220)), "the ramp": ((0, 0, 25), (60, 300, 120))},
+        note="mouth on the bed, ramped corner, no flat roof")
     # drawn 2026-12-07, not chosen
     thin = ['D=29', 'outlets="bracket"', 'posts_on=false']
     brackets = Scene("29 deep, outlet brackets", [
@@ -146,7 +159,7 @@ def write_3d():
         scad_body("right outlet bracket (printed, screwed on)", model, thin + ['part="bracket_right"'], teal, ghost=False),
         *printers],
         views={**around, "brackets": ((0, -28, 40), (160, -330, 260)), "bracket screws": ((105, -20, 55), (160, -120, 200))},
-        note="drawn beside today's, not chosen: the thin shell with flat outlet brackets screwed on")
+        note="not chosen: the thin shell with flat outlet brackets screwed on")
     # drawn 2026-12-08, not chosen: a window in the back under each outlet, the bracket a box over it, in two joints
     cutaways = []
     for j, say in (("lap", "flange screwed through the back"), ("lip", "walls through to an inside lip")):
@@ -156,9 +169,9 @@ def write_3d():
             scad_body(f"left box bracket ({j})", model, cut + ['part="bracket_left"'], teal, ghost=False),
             scad_body(f"right box bracket ({j})", model, cut + ['part="bracket_right"'], teal, ghost=False), *printers],
             views={**around, "outlet, behind": ((105, -30, 35), (185, -260, -40)), "outlet, panel side": ((105, -20, 35), (160, 200, 20))},
-            note=f"drawn beside today's, not chosen: the cutaway, {j} joint: {say}"))
+            note=f"not chosen: the cutaway, {j} joint: {say}"))
     return write_viewer(HERE / "out" / "k2-rear-exhaust_3d.html", "k2-rear-exhaust, as mounted",
-                        scenes=[today, brackets, *cutaways])
+                        scenes=[current, printing, first, brackets, *cutaways])
 
 if __name__ == "__main__":
     main()
