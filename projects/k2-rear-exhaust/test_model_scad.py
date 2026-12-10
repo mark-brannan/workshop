@@ -206,3 +206,15 @@ def test_outlet_brackets_are_interchangeable(tmp_path):
     a, b = np.asarray(left.vertices), np.asarray(right.vertices)
     gap = np.linalg.norm(a[:, None] - b[None], axis=2)
     assert gap.min(axis=1).max() < 0.05 and gap.min(axis=0).max() < 0.05
+
+
+def test_bracket_screw_sits_in_a_countersink_in_a_corbel_with_no_flat_roof(tmp_path):
+    """Owner, 2026-12-09: the counterbore left a flat ring hanging over air as the bracket prints mouth down; an M3
+    flat-head countersink in a 45 degree corbel from the shell face, no flat floor tab. Found from the mouth side:
+    the full cone round each screw, and nothing at all straight down the hole."""
+    b = _part(tmp_path, "bracket_right")          # rotate([90, 0, 0]): the model's y is up here, its z is -y
+    for x in (105 - 26.5, 105 + 26.5):
+        assert ray_hits(b, (x, -9.0, 100), (0, 0, -1)) == []                  # the clearance hole, straight through
+        for dx, dy in ((2.4, 0), (-2.4, 0), (0, 2.4), (0, -2.4)):            # all round: a full seat, not half of one
+            z = ray_hits(b, (x + dx, -9.0 + dy, 100), (0, 0, -1))[0][2]
+            assert z == pytest.approx(50.6 + 1.2 + (2.4 - 1.8), abs=0.05)     # on the 45 degree cone, 1.2 above the shell face
