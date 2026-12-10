@@ -65,6 +65,14 @@ def _temp(o: dict) -> str:
     return f"{o['temperature']:.1f} / {o['target']:.0f} C"
 
 
+def bed_words(toolhead: dict) -> str:
+    """Where the bed is, in plain words: its Z once Z is homed; unknown when it is not (after a shutdown,
+    say), whatever number Klipper still holds."""
+    if "z" not in (toolhead.get("homed_axes") or ""):
+        return "bed position unknown: Z is not homed"
+    return f"bed at Z {toolhead['position'][2]:.1f} mm"
+
+
 def format_status(s: dict) -> str:
     ps, sd = s["print_stats"], s.get("virtual_sdcard", {})
     meta = sd.get("cur_print_data", {}).get("metadata", {})
