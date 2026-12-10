@@ -1,21 +1,24 @@
 <style>
 #w3{position:relative;width:100%;height:720px;background:#1e2228;border-radius:8px;overflow:hidden;color:#d8dbe0;font:13px system-ui,sans-serif}
-#w3 .ui{position:absolute;top:8px;left:8px;z-index:1;background:#2b3038e0;padding:8px 10px;border-radius:8px;line-height:1.6;max-width:340px}
+#w3 .ui{position:absolute;top:8px;left:8px;z-index:1;box-sizing:border-box;display:flex;flex-direction:column;max-width:min(340px,calc(100% - 16px));max-height:60%;background:#2b3038e0;padding:6px 10px 8px;border-radius:8px;line-height:1.6}
 #w3 b{color:#e6e8eb} #w3 .c{color:#9aa3ad} #w3 .sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#w3 #hd{display:flex;align-items:center;gap:6px;cursor:move;user-select:none;touch-action:none}
+#w3 #hd .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#w3 #body{overflow:auto;min-height:0}
+#w3 .ui.min{padding:4px} #w3 .ui.min #body,#w3 .ui.min #hd .t{display:none} #w3 .ui.min #hd{cursor:default}
 #w3 table{border-collapse:collapse} #w3 td{padding:0 8px 0 0}
-#w3 .ui.min #body{display:none} #w3 #tog{float:right;margin:0 0 0 8px}
 #w3 button{background:#3a414c;color:#d8dbe0;border:0;border-radius:5px;padding:3px 8px;margin:2px 4px 0 0;cursor:pointer}
-#w3 #tabs{margin:4px 0 6px} #w3 #tabs button.on{background:#6b5fa8;color:#fff}
+#w3 #hd button{margin:0;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+#w3 #tabs{margin:2px 0 6px;max-height:5.6em;overflow:auto} #w3 #tabs button{padding:2px 7px;font-size:12px} #w3 #tabs button.on{background:#6b5fa8;color:#fff}
 </style>
-<div id="w3"><div class="ui"><button id="tog" title="hide or show this panel">–</button><b>__TITLE__</b> <span class="c">· __SHORT__</span><div id="tabs"></div><div id="body"><span class="c" id="note">loading…</span>
+<div id="w3"><div class="ui"><div id="hd" title="drag to move"><span class="t"><b>__TITLE__</b> <span class="c">· __SHORT__</span></span><button id="tog">–</button></div><div id="body"><div id="tabs"></div><span class="c" id="note">loading…</span>
 <table id="bodies"><tr class="c"><td></td><td>shown</td><td>see-through</td></tr></table>
-<div id="views"></div><span class="c">drag: rotate · right- or shift-drag, arrow keys: pan · wheel: zoom · double-click: turn about that point · axes: red X, green Y, blue Z up</span></div></div></div>
+<div id="views"></div><span class="c">drag: rotate · right- or shift-drag, arrow keys: pan · wheel: zoom · double-click: turn about that point · h: hide this panel · axes: red X, green Y, blue Z up</span></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script>
 <script>
 __VIEWER_JS__
-const U='__URL__',el=document.getElementById('w3'),ui=el.querySelector('.ui'),tog=document.getElementById('tog');
-tog.onclick=()=>{ui.classList.toggle('min');tog.textContent=ui.classList.contains('min')?'☰':'–';};
+const U='__URL__',el=document.getElementById('w3'),ui=el.querySelector('.ui');
 fetch(U).then(r=>{if(!r.ok)throw new Error(`${r.status} from ${U}`);return r.json();})
  .then(D=>shopView(el,ui,D,THREE,THREE.OrbitControls))
  .catch(e=>document.getElementById('note').textContent='failed: '+e.message);
