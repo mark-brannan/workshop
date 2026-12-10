@@ -66,3 +66,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261210t063044z
 - part hidden comes from the judge's HIDDEN reply, not toolhead geometry: checkpoint frames are timelapse frames taken before the position Klipper reports Undo: drop HIDDEN from JUDGE ([#30](https://github.com/mark-brannan/workshop/pull/30))
+
+### 20261210t063053z
+- a fault within the post-job watch exits 1, a fault for the user; 10 unanswered polls in the window count as one Undo: return 3 after any end ([#30](https://github.com/mark-brannan/workshop/pull/30))
