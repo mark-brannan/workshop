@@ -14,9 +14,11 @@ bed is clear. A restart before layer 1 refuses only on NOT CLEAR. Vents default 
 (closed for ASA/ABS, open otherwise) and the plate to epoxy.
 Start then re-runs preflight, re-sends the feed setting the screen undoes on idle, and starts the job.
 Next blocks until the next checkpoint frame (after layers 2 and 10, then whenever 15 minutes of
-print time have passed since the last frame), the job's end or a fault, tapering speed (M220) on a tall part as it goes. Before layer 1 it restarts
+print time, or 5% of the job's estimated time when that is less, have passed since the last frame), the job's end or a fault, tapering speed (M220) on a tall part as it goes. Before layer 1 it restarts
 Klipper and the job on a known fault, at most twice; after layer 1 it never touches the job.
-Exit 0 frame ready, 3 job ended, 1 fault for the user. It never cancels a print.
+At the job's end it takes a final frame, keeps watching for a fault for 10 minutes (--after-min), reads where the
+bed is, and writes all of it in plain words to print-status.md, so no one starts from "completed" alone.
+Exit 0 frame ready, 3 job ended, 1 fault for the user (one after the end too). It never cancels a print.
 Preflight reads only, unless ``--fix`` sends the fixes it names. Soak sends one ``HEAT_HOLD``
 and never another, so the macro's own off-timer bounds an unattended soak. Exit 0 pass, 1 fail.
 Why each check exists: projects/k2-plus-mods/printer-notes.md.
@@ -25,6 +27,7 @@ Why each check exists: projects/k2-plus-mods/printer-notes.md.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import os
 import re
@@ -40,7 +43,7 @@ import urllib.request
 from dataclasses import dataclass, field
 
 from . import bedclear, gcodeage, stop, vent
-from .printer import URL, _key, api, fetch
+from .printer import URL, _key, api, bed_words, fetch
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -90,6 +93,8 @@ class Job:
     height: float
     toolchanges: list[str] = field(default_factory=list)
     chamber: float = 0  # the slicer's chamber temperature; 0 when the file names none
+    est_s: float = 0  # the slicer's estimated print time, seconds; 0 when the file names none
+    filament_mm: float = 0  # the slicer's planned filament length; 0 when the file names none
 
     @property
     def high_temp(self) -> bool:
@@ -241,7 +246,8 @@ def resolve(name: str) -> str:
 
 def read_job(name: str) -> Job:
     meta = api("/server/files/metadata?filename=" + urllib.parse.quote(name), timeout=30)
-    return Job(name, meta.get("filament_type", "?"), float(meta.get("first_layer_bed_temp", 0)), float(meta.get("object_height", 0)), toolchanges(name), float(meta.get("chamber_temp") or 0))
+    return Job(name, meta.get("filament_type", "?"), float(meta.get("first_layer_bed_temp", 0)), float(meta.get("object_height", 0)), toolchanges(name), float(meta.get("chamber_temp") or 0),
+               float(meta.get("estimated_time") or 0), float(meta.get("filament_total") or 0))
 
 
 def material_of(name: str) -> str | None:
@@ -503,20 +509,30 @@ def frame(a: argparse.Namespace) -> int:
 
 CHECKPOINTS = (2, 10)  # first-layer adhesion; after these, frames come by print time
 EVERY_MIN = 15  # print minutes at most between checkpoint frames
+FRAME_SHARE = 0.05  # and at most this share of the job's estimated time: 3 frames in a 22 min job left a 15 min gap in which the part failed (2026-12-03)
+AFTER_MIN = 10  # minutes the watch goes on looking for a fault after the job ends: on 2026-12-03 a key559 shutdown came 5.5 min after watch DONE and sat ten hours unseen
+DROPPED_SHARE = 0.97  # filament used under this share of the slicer's plan is named as part of the job not printed
+WATCHED_KEEP = 10  # job ends kept in print-status.md's watched-jobs section, newest first
 RECOVERABLE = ("key22", "key798", "key559", "key852")  # printer notes, Stalls and Heating
 MAX_RECOVERIES = 2
 WATCH_OBJECTS = ["webhooks", "print_stats", "virtual_sdcard", "gcode_move"]
 KEY = re.compile(r"\bkey\d+\b")
 
 
-def checkpoint_due(layer: int, done: set[int], elapsed: float = 0.0) -> int | None:
+def frame_every(est_s: float) -> float:
+    """Print seconds between checkpoint frames: ``EVERY_MIN`` minutes, or ``FRAME_SHARE`` of the job's
+    estimated time when that is less, so a short job is not over between two frames."""
+    return min(EVERY_MIN * 60.0, FRAME_SHARE * est_s) if est_s > 0 else EVERY_MIN * 60.0
+
+
+def checkpoint_due(layer: int, done: set[int], elapsed: float = 0.0, *, every: float = EVERY_MIN * 60) -> int | None:
     """The checkpoint to frame at ``layer`` (frames trail by one), if newer than any done.
 
     Layers 2 and 10 always; after that the newest layer once ``elapsed`` print seconds since the
-    last checkpoint frame reach ``EVERY_MIN`` minutes, however many layers that spans."""
+    last checkpoint frame reach ``every`` (``frame_every``), however many layers that spans."""
     newest, last = layer - 1, max(done, default=0)
     due = [c for c in CHECKPOINTS if last < c <= newest]
-    if newest >= CHECKPOINTS[0] and elapsed >= EVERY_MIN * 60:
+    if newest >= CHECKPOINTS[0] and elapsed >= every:
         due.append(newest)
     latest = max(due, default=None)
     return latest if latest is not None and latest > last else None
@@ -586,6 +602,133 @@ def fresh_frames(frames: Path, jid: str) -> None:
     marker.write_text(jid)
 
 
+END_OBJECTS = ["webhooks", "print_stats", "toolhead", "exclude_object"]
+STATUS = ROOT / "print-status.md"
+WATCHED = "## Watched jobs"
+WATCHED_INTRO = (f"What `shop watch` saw at each watched job's end and just after, newest first, the last {WATCHED_KEEP}: "
+                 "the printer's own word and the camera's last frame. A model's reading of that frame is marked as one; "
+                 "no person has looked at the part yet.")
+
+
+def fault_words(st: dict, keys: list[str]) -> str:
+    """A fault in plain words: its codes, and Klipper's state and message when Klipper is not ready."""
+    web = st["webhooks"]
+    msg = " ".join((web.get("state_message") or st["print_stats"].get("message") or "").split())[:160]
+    codes = ", ".join(keys)
+    if web["state"] != "ready":
+        return f"Klipper {web['state']}" + (f" ({codes})" if codes else "") + (f": {msg}" if msg else "")
+    return f"{codes} in the printer's console, Klipper still ready"
+
+
+def caption(verdict: str) -> str:
+    """The judge's line as a caption: a HIDDEN reply reads "part hidden", so a frame with the toolhead over the
+    part is never taken for a look at it."""
+    return "part hidden" + verdict[len("HIDDEN"):] if verdict.upper().startswith("HIDDEN") else verdict
+
+
+def end_words(job: Job, ended: str, layer: int, st: dict | None, watch: str, final: str, look: str = "", shot: int = 0) -> str:
+    """What a watched job's end left behind, in plain words: what the printer said, any fault after, what was
+    dropped from the job, where the bed is, and the final frame."""
+    st = st or {}
+    said = "said the job was complete" if ended == "complete" else "went to standby with no job loaded"
+    out = [f"{job.file}: the printer {said} at layer {layer}.", watch]
+    dropped = list((st.get("exclude_object") or {}).get("excluded_objects") or [])
+    if dropped:
+        out.append(f"Dropped from the job: {', '.join(map(str, dropped))}.")
+    used = float((st.get("print_stats") or {}).get("filament_used") or 0)
+    if job.filament_mm and used and used < DROPPED_SHARE * job.filament_mm:
+        out.append(f"It used {used:.0f} of the {job.filament_mm:.0f} mm of filament the slicer planned: "
+                   f"{1 - used / job.filament_mm:.0%} of the planned filament was never laid down.")
+    bed = bed_words(st["toolhead"]) if st.get("toolhead") else "bed position not read"
+    out.append(bed[0].upper() + bed[1:] + ".")
+    if final:
+        after = f" after layer {shot}" + (f" of {layer}" if shot != layer else "") if shot else ""
+        out.append(f"Final frame{after}: {final}" + (f"; the model reads it as: {caption(look)}." if look else ", not yet looked at."))
+    else:
+        out.append("No final frame: the camera gave none.")
+    return " ".join(" ".join(out).split())
+
+
+def record_end(path: Path, entry: str) -> bool:
+    """Put ``entry`` first in print-status.md's watched-jobs section, keeping ``WATCHED_KEEP``. The section goes
+    above the deferred list, which the print-status report reads to the file's end. False when there is no file."""
+    try:
+        text = path.read_text()
+    except OSError:
+        return False
+    lines = text.splitlines()
+    old: list[str] = []
+    if WATCHED in lines:
+        i = lines.index(WATCHED)
+        j = next((k for k in range(i + 1, len(lines)) if lines[k].startswith("## ")), len(lines))
+        old = [ln for ln in lines[i + 1:j] if ln.startswith("- ")]
+        del lines[i:j]
+    else:
+        i = next((k for k, ln in enumerate(lines) if ln.startswith("## Indefinitely deferred")), len(lines))
+    block = [WATCHED, "", WATCHED_INTRO, "", f"- {entry}", *old[:WATCHED_KEEP - 1], ""]
+    if i and lines[i - 1].strip():
+        block.insert(0, "")
+    lines[i:i] = block
+    path.write_text("\n".join(lines).rstrip("\n") + "\n")
+    return True
+
+
+def grab_final(final: Path, layers: tuple[int, ...]) -> int:
+    """The first of ``layers`` the camera has a frame after, written to ``final``; 0 when it has none."""
+    return next((n for n in layers if n > 0 and frame(argparse.Namespace(layer=n, out=str(final))) == 0), 0)
+
+
+def end_of_job(a: argparse.Namespace, job: Job, frames: Path, ended: str, layer: int, since: float | None) -> int:
+    """After the printer says the job is over: a final frame, a watch for a fault for ``--after-min`` minutes, then
+    the bed, Klipper's state and anything dropped from the job, written to print-status.md. Exit 3, or 1 on a fault."""
+    t0 = time.monotonic()
+    final = frames / "final.jpg"
+    # the last layer's frame, or for now the one before: at "complete" the encoder may not yet have written the last
+    shot = grab_final(final, (layer, layer - 1))
+    window = max(0.0, getattr(a, "after_min", AFTER_MIN)) * 60
+    st, fault, watch, misses, other = None, "", "", 0, False
+    while True:
+        try:
+            now = fetch(END_OBJECTS)
+            store = api("/server/gcode_store?count=100")["gcode_store"]
+        except OSError as e:
+            misses += 1
+            if misses >= 10:
+                fault = f"the printer stopped answering ({e})"
+                break
+        else:
+            if now["print_stats"]["state"] in ("printing", "paused"):  # its state and faults are the new job's, not this one's
+                watch = f"Another job started {(time.monotonic() - t0) / 60:.1f} min after the end; the watch stopped there."
+                other = True
+                break
+            st, misses = now, 0
+            keys = fault_keys(st, store, since or 0)
+            if keys or st["webhooks"]["state"] != "ready":
+                fault = fault_words(st, keys)
+                break
+        if time.monotonic() - t0 >= window:
+            break
+        time.sleep(a.poll)
+    mins = (time.monotonic() - t0) / 60
+    if fault:
+        down = st is not None and st["webhooks"]["state"] != "ready"
+        watch = f"{mins:.1f} min after the end, a fault: {fault}." + (" The printer is in a fault now." if down else "")
+    elif not watch:
+        watch = f"No fault in the {mins:.0f} min watched after the end." if window else "No fault at the end; not watched after it (--after-min 0)."
+    if shot != layer and not other:  # once more for the last layer's own frame; a new job's timelapse is not this one's
+        shot = grab_final(final, (layer,)) or shot
+    look = ""
+    if shot and getattr(a, "judge_final", False):
+        look, a.end_cost = judge(str(final), shot, layer)
+    words = end_words(job, ended, layer, st, watch, str(final) if shot else "", look, shot)
+    print(f"watch END: {words}", flush=True)
+    if record_end(STATUS, f"{dt.datetime.now():%Y-%m-%d %H:%M}, {words}"):
+        print(f"  written to {STATUS}")
+    else:
+        print(f"  not written: no {STATUS}")
+    return 1 if fault else 3
+
+
 def next_(a: argparse.Namespace) -> int:
     a.file = running_file()
     if a.file is None:
@@ -647,9 +790,10 @@ def next_(a: argparse.Namespace) -> int:
             since, sent, stall = None, None, (None, time.monotonic())
             continue
         if ps["state"] == "complete" or (ps["state"] == "standby" and not ps.get("filename")):
-            print(f"watch DONE: job {ps['state']} at layer {last}")
+            print(f"watch DONE: job {ps['state']} at layer {last}", flush=True)
             vent.at_end(job.material, hold=job.bed >= HOLD_BED)
-            return 3
+            # a watch begun after the last layer never saw one: the job's own count stands in
+            return end_of_job(a, job, frames, ps["state"], last or int(st["virtual_sdcard"].get("layer_count") or 0), since)
         if a.taper and ps["state"] == "printing":
             pct = taper_pct(st["gcode_move"]["gcode_position"][2], height, a.taper_from, a.taper_to)
             if pct != round(st["gcode_move"]["speed_factor"] * 100) and pct != sent:
@@ -657,7 +801,7 @@ def next_(a: argparse.Namespace) -> int:
                 sent = pct
                 print(f"  taper  Z {st['gcode_move']['gcode_position'][2]:.1f} of {height:.1f}: speed {pct}%", flush=True)
         dur = float(ps.get("print_duration") or 0)
-        c = checkpoint_due(layer, done, dur - at)
+        c = checkpoint_due(layer, done, dur - at, every=frame_every(job.est_s))
         if c is not None:
             out = frames / f"layer-{c:04d}.jpg"
             if frame(argparse.Namespace(layer=c, out=str(out))) == 0:
@@ -670,7 +814,7 @@ def next_(a: argparse.Namespace) -> int:
 
 JUDGE = ("a camera frame of a PETG 3D print on a bed, after layer {layer} of {count}. "
          "Reply with one line only: OK, or PROBLEM: <reason> for spaghetti, a part detached or lifted, "
-         "a blob on the nozzle, or an empty bed.")
+         "a blob on the nozzle, or an empty bed, or HIDDEN: <what shows> when the toolhead covers the part.")
 
 
 def judge(path: str, layer: int, count: int | str) -> tuple[str, float]:
@@ -687,6 +831,7 @@ def run(a: argparse.Namespace) -> int:
     if a.file is not None and running_file() != a.file and start(a):
         return 1
     spent = 0.0
+    a.judge_final = True  # the end of job's last frame gets the same look
     while True:
         rc = next_(a)
         if rc == 0:
@@ -694,8 +839,9 @@ def run(a: argparse.Namespace) -> int:
             verdict, cost = judge(str(out), layer, count)
             spent += cost
             bell = "\a" if not verdict.startswith("OK") else ""
-            print(f"{bell}watch VERDICT layer {layer}: {verdict}  (judge ${cost:.4f}, ${spent:.4f} so far)", flush=True)
+            print(f"{bell}watch VERDICT layer {layer}: {caption(verdict)}  (judge ${cost:.4f}, ${spent:.4f} so far)", flush=True)
             continue
+        spent += getattr(a, "end_cost", 0.0)
         print("\a" + f"watch ended: {'DONE' if rc == 3 else 'FAULT'}; the print is left as it is; judge cost ${spent:.4f}", flush=True)
         return 0 if rc == 3 else rc
 
@@ -727,6 +873,7 @@ def main(argv: list[str]) -> int:
             pf.add_argument("--taper-to", type=int, default=70, help="speed %% at the part's top")
             pf.add_argument("--poll", type=float, default=30)
             pf.add_argument("--stall-min", type=float, default=20, help="minutes at one file position before layer 1")
+            pf.add_argument("--after-min", type=float, default=AFTER_MIN, help="minutes to watch for a fault after the job ends")
     sk = sub.add_parser("soak")
     sk.add_argument("file")
     sk.add_argument("--plate", default="epoxy", choices=PLATES)
