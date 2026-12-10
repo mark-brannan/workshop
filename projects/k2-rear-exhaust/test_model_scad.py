@@ -249,23 +249,27 @@ def test_bracket_screw_head_sits_on_a_flat_seat_in_a_corbel_with_nothing_mid_air
         assert z == pytest.approx(55.0, abs=0.05)                            # flat, the lid's rest (owner, 2026-12-10)
 
 
-def test_test_plate_is_cut_from_the_design_it_tests(tmp_path):
-    """The test plate prints the joint the assembly has: its shell piece is the full shell cut round the left window and
-    its bracket is the left bracket, volume for volume, with whatever options part-test-plate.scad sets. A pinned option
-    or a hand-drawn piece shows here as a mismatch, not as a test fit that tried yesterday's joint."""
+def test_test_print_is_the_main_model(tmp_path):
+    """README, Test print. The bodies in the plate that prints are the main assembly's own left bracket and the main
+    shell cut round the left window, volume and size; and part-test-plate.scad sets nothing but `part`, so no option is
+    pinned. A redrawn piece, a pinned option or a bracket that has drifted from the assembly's fails here."""
+    own = [ln for ln in (HERE / "part-test-plate.scad").read_text().splitlines() if ln.strip() and not ln.startswith("//")]
+    assert own == ["include <model.scad>", 'part = "test_plate";']
     for f in ("model.scad", "part-test-plate.scad"):
         shutil.copy(HERE / f, tmp_path / f)
-    m = {}
-    for n, src in (("plate_shell", "part-test-plate.scad"), ("plate_bracket", "part-test-plate.scad"),
-                   ("shell", "model.scad"), ("bracket", "model.scad")):
-        part = {"plate_shell": "test_shell_mounted", "plate_bracket": "bracket_left", "shell": "test_shell_mounted", "bracket": "bracket_left"}[n]
-        (tmp_path / f"part-{n}.scad").write_text(f"include <{src}>\npart = \"{part}\";\n")
-        m[n] = trimesh.load(build_scad(tmp_path / f"part-{n}.scad", tmp_path, n, render=False)["stl"])
-    assert m["plate_bracket"].volume == pytest.approx(m["bracket"].volume, rel=1e-6)
-    assert np.allclose(m["plate_bracket"].bounds, m["bracket"].bounds, atol=1e-3)
-    # the shell piece against the same cut of the design's shell (test_shell_cut is shell() cut by a box, nothing added)
-    assert m["plate_shell"].volume == pytest.approx(m["shell"].volume, rel=1e-6)
-    assert np.allclose(m["plate_shell"].bounds, m["shell"].bounds, atol=1e-3)
+
+    def mesh(n, src, part=None):
+        (tmp_path / f"part-{n}.scad").write_text(f"include <{src}>\n" + (f'part = "{part}";\n' if part else ""))
+        return trimesh.load(build_scad(tmp_path / f"part-{n}.scad", tmp_path, n, render=False)["stl"])
+
+    printed = mesh("printed", "part-test-plate.scad").split(only_watertight=False)
+    for n, part in (("bracket", "bracket_left"), ("shell", "test_shell_mounted")):
+        main = mesh(n, "model.scad", part)
+        same = [b for b in printed if b.volume == pytest.approx(main.volume, rel=1e-5)
+                and np.allclose(sorted(b.extents), sorted(main.extents), atol=1e-2)]
+        assert len(same) == 1, f"the test print has no body that is the main model's {part}"
+        view = mesh(n + "_view", "part-test-plate.scad", part)       # as the test print's 3D view draws it
+        assert view.volume == pytest.approx(main.volume, rel=1e-6) and np.allclose(view.bounds, main.bounds, atol=1e-3)
 
 
 VENT_Y, VENT_Z = 53.0, 41.15   # the lid's knife edge: y up, z out from the panel; 9 in from the front wall

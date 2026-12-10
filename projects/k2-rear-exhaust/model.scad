@@ -8,7 +8,7 @@
 
 // "plate" (the default build) is the two printed parts as they print, one object each; the printer's own panel
 // is a stand-in for the pictures and the 3D view only, never in a 3MF.
-part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, bracket_left, bracket_right, brackets_mounted, brackets, zoom_shell, zoom_bracket, zoom_vent_lid, joint_cut, test_plate, test_shell_mounted, vent_lid_left, vent_lid_right, vent_lids, vent_cut, vent_open]
+part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, bracket_left, bracket_right, brackets_mounted, brackets, joint_cut, test_plate, test_shell_mounted, vent_lid_left, vent_lid_right, vent_lids, vent_cut, vent_open]
 door_pull = 0;     // mm the door is drawn out through the flat face
 panel = true;      // the stand-in back panel
 // Each outlet: the outline raised flat over its port, a window cut in the back under it, and a bracket screwed on the
@@ -611,8 +611,10 @@ module test_shell_cut(s = -1) let(o = thin_lip[0] + plate_m, b = ybi - outlet[2]
     intersection() { shell(); translate([ox(s) - o, b, -1]) cube([outlet[0] + 2 * o, yt - b, D + 2]); }
 module test_shell(s = -1) translate([0, 0, D]) rotate([180, 0, 0]) test_shell_cut(s);
 module test_shell_fins(s = -1) let(zr = D - max(slot_z, oz + outlet[2]), zb = D - screw_z - pad[0]/2, zt = W + 1, xs = screw_x(s)) {
-    // the rim strip over the top's opening: one fin along it in the slot, the pads 0.35 clear at each end
-    fin([xs[0] + pad[0]/2 + 0.35, -(yt - W/2)], xs[1] - xs[0] - pad[0] - 0.7, 0, zr - fin_gap) test_shell(s);
+    // the rim strip over the top's opening: one fin along it in the slot, clear at each end of the round pads (0.35) or
+    // of the top's corner triangles (0.6), never run into either
+    h = boss == "round" ? (xs[1] - xs[0] - pad[0]) / 2 - 0.35 : outlet[0]/2 - outlet[2] - shell_front_leg() - 0.6;
+    fin([s * port_x - h, -(yt - W/2)], 2 * h, 0, zr - fin_gap) test_shell(s);
     if (boss == "round") for (x = xs) {    // each boss, and the top's tab beside its pad where the window cuts it, over the open window
         fin([x, -(yt - W - 0.85)], pad[1] - W - 0.85 - 0.6, 90, zb - fin_gap) test_shell(s);
         fin([x, -(yt - 0.3)], W + 0.55, 90, zt - fin_gap) test_shell(s);
@@ -634,11 +636,11 @@ if (part == "assembly") rotate([90, 0, 0]) { shell(); door(); if (panel) panel_s
 if (part == "shell_mounted") rotate([90, 0, 0]) shell();
 if (part == "door_mounted") rotate([90, 0, 0]) door();
 if (part == "panel") rotate([90, 0, 0]) panel_standin();
-if (part == "bracket_left") rotate([90, 0, 0]) bracket(-1);
+if (part == "bracket_left") rotate([90, 0, 0]) translate([0, explode, 0]) bracket(-1);
 if (part == "test_shell_mounted") rotate([90, 0, 0]) test_shell_cut(-1);   // the test plate's shell piece, as mounted
 if (part == "bracket_right") rotate([90, 0, 0]) bracket(1);
 if (part == "brackets_mounted") rotate([90, 0, 0]) { shell(); door(); bracket(-1); bracket(1); }
-if (part == "vent_lid_left") rotate([90, 0, 0]) vent_lid(-1);
+if (part == "vent_lid_left") rotate([90, 0, 0]) translate([0, explode, 0]) vent_lid(-1);
 if (part == "vent_lid_right") rotate([90, 0, 0]) vent_lid(1);
 vent_cut_x = port_x;   // the section picture: everything this side of x cut away
 if (part == "vent_cut") rotate([90, 0, 0]) intersection() { union() { bracket(1); vent_lid(1); } translate([vent_cut_x, 0, -10]) cube(200); }
@@ -649,11 +651,7 @@ if (part == "fit") { shell(); door(); }
 if (part == "shell") translate([0, 0, D]) rotate([180, 0, 0]) shell();                // flat face on the bed, a turn about x
 if (part == "door") translate([-cx, D/2, y_door - door_gap]) rotate([-90, 0, 0]) door();  // waste side on the bed, lip up
 if (part == "section") section();
-// the outlets view only: the right outlet's corner of the shell, and its bracket and vent lid lifted straight up by `explode`
+// the test print's view only: the left bracket and vent lid lifted straight up off the shell by `explode`
 explode = 0;
-module zoom_box() translate([port_x - 60, pill_d/2 - 50, -1]) cube([120, 50 + outlet_top + 1, 80]);
-if (part == "zoom_shell") rotate([90, 0, 0]) translate([-port_x, -pill_d/2, 0]) intersection() { shell(); zoom_box(); }
 // the joint cut through the right outlet's middle, flat: x out from the panel, y up
 if (part == "joint_cut") for (m = [0, 1]) color(m ? TEAL : SAND) linear_extrude(m ? 1.1 : 1) projection(cut = true) rotate([0, 90, 0]) translate([-port_x, 0, 0]) if (m) bracket(1); else shell();
-if (part == "zoom_bracket") rotate([90, 0, 0]) translate([-port_x, -pill_d/2 + explode, 0]) bracket(1);
-if (part == "zoom_vent_lid") rotate([90, 0, 0]) translate([-port_x, -pill_d/2 + explode, 0]) vent_lid(1);

@@ -121,6 +121,22 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
 ![brackets as they print](out/bracket-print-pose.png)
 ![test plate as it prints: the shell piece round the left window, and the left bracket mouth down](out/test-plate.png)
 
+### Test print (`part-test-plate.scad`): what it must be
+
+Owner, 2026-12-10. AGENTS.md, Derived prints, is the general rule; this is its instance.
+
+- The test print is the left outlet's bracket, whole, and the shell cut away round that outlet's window. Both are the
+  main model's own: `bracket(-1)` turned mouth down, and `shell()` cut by a box. The bracket SHALL NOT differ from the
+  bracket in the main assembly.
+- Its 3D view is `out/k2-rear-exhaust_outlets_3d.html`. That page shows the test print only (as it fits, lifted off,
+  vent open, as it prints), every body drawn from `part-test-plate.scad`.
+- `shop build projects/k2-rear-exhaust` regenerates the test print's 3MF, that view, and each plate in `plates/` that
+  lists it. Nothing else is run by hand.
+- `test_test_print_is_the_main_model` fails when the bracket or the shell piece in the plate that prints is not the
+  main model's, or when `part-test-plate.scad` sets anything but `part`.
+- The shell piece's one breakaway fin, under the rim strip, is a separate body, 0.6 clear of the top's corner
+  triangles at each end.
+
 ### Gauge: the friction joint, thin lip (`part-gauge.scad`, ASA)
 
 Three pieces, cut from the parts that print, in their print poses:

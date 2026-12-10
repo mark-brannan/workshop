@@ -125,12 +125,29 @@ def _scad_edited(proj: Path) -> bool:
     return r.returncode != 0 or any(line.rstrip().endswith(".scad") for line in r.stdout.splitlines())
 
 
+def rebuild_plates(proj: Path) -> int:
+    """Rebuild every plates/*.plate that lists one of this project's parts, so no plate keeps yesterday's part."""
+    from . import plate
+
+    rc = 0
+    for f in sorted((ROOT / "plates").glob("*.plate")):
+        if any(stl.parent == proj / "out" for stl, _ in plate.read_plate(f)):
+            print(f"== {f}")
+            try:
+                plate.build(f)
+            except SystemExit as e:
+                print(f"   WARNING {f.name} not rebuilt: {e}")
+                rc = 1
+    return rc
+
+
 def main(argv: list[str]) -> int:
     projs = [Path(a).resolve() for a in argv[1:]] or sorted(p for p in (ROOT / "projects").iterdir() if p.is_dir())
     rc = 0
     for p in projs:
         if (p / "model.py").exists() or (p / "model.scad").exists():
             rc |= build_project(p)
+            rc |= rebuild_plates(p)
     return rc
 
 

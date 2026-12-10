@@ -4,6 +4,7 @@ out/assembly.png  as mounted, the foot from both sides with the door in and pull
 out/foot-section.png  the foot cut at mid depth, to scale, with its dimensions
 out/screw-bosses.png  the shell's screw pads round the left window, from the panel side
 out/test-plate.png  the test plate as it prints, from part-test-plate.scad
+out/k2-rear-exhaust_outlets_3d.html  the test print's own 3D view, from part-test-plate.scad
 """
 
 import tempfile
@@ -113,23 +114,26 @@ def write_joint_pictures():
 
 
 def write_outlets_3d():
-    """out/k2-rear-exhaust_outlets_3d.html: the printer's right outlet close up, drawn from the same model and the same
-    defaults as the full view, so the two never differ: fitted, the bracket and lid lifted off, and the lid open."""
-    model = HERE / "model.scad"
+    """out/k2-rear-exhaust_outlets_3d.html: the test print's own view, and nothing else. Every body is drawn from
+    part-test-plate.scad, the file that prints, so the page cannot show a bracket or a cut the test print does not have."""
+    plate = HERE / "part-test-plate.scad"
     sand, teal = "#d9c08a", "#7fd1c7"
 
     def bodies(explode=0, pose=0):
         ex = [f"explode={explode}"]
-        return [scad_body("shell, the right outlet's corner (printed)", model, ['part="zoom_shell"'], sand),
-                scad_body("right bracket (printed)", model, ['part="zoom_bracket"', *ex], teal),
-                scad_body("right vent lid (printed)", model, ['part="zoom_vent_lid"', *ex, f"vent_pose={pose}"], sand)]
+        return [scad_body("shell piece, cut round the left window (printed)", plate, ['part="test_shell_mounted"'], sand),
+                scad_body("left bracket (printed)", plate, ['part="bracket_left"', *ex], teal),
+                scad_body("left vent lid (printed)", plate, ['part="vent_lid_left"', *ex, f"vent_pose={pose}"], sand),
+                hidden(scad_body("full shell (the main model)", plate, ['part="shell_mounted"'], STANDIN))]
 
-    views = {"behind": ((0, -28, 0), (90, -260, 60)), "panel side": ((0, -28, 0), (70, 230, 40)),
-             "down the mouth": ((0, -28, 30), (0, -60, 220))}
-    scenes = [Scene("fitted", bodies(), views=views, note="the printer's right outlet, as mounted, the lid shut"),
-              Scene("lifted off", bodies(explode=70), views=views, note="the bracket and its lid lifted 70 straight up off the shell"),
-              Scene("vent open", bodies(pose=65), views=views, note="the lid at its stop, 65 degrees: fans on")]
-    return write_viewer(HERE / "out" / "k2-rear-exhaust_outlets_3d.html", "k2-rear-exhaust, the right outlet", scenes=scenes)
+    views = {"behind": ((-105, -30, 35), (-185, -260, -40)), "panel side": ((-105, -20, 35), (-160, 200, 20)),
+             "down the mouth": ((-105, -28, 30), (-105, -60, 220))}
+    scenes = [Scene("as it fits", bodies(), views=views, note="the test print's two pieces as mounted, the lid shut"),
+              Scene("lifted off", bodies(explode=70), views=views, note="the bracket and its lid lifted 70 straight up off the shell piece"),
+              Scene("vent open", bodies(pose=65), views=views, note="the lid at its stop, 65 degrees: fans on"),
+              Scene("as it prints", [scad_body("test plate", plate, [], teal)],
+                    views={"from above": ((80, 0, 25), (200, -260, 220))}, note="part-test-plate.scad as it lies on the bed")]
+    return write_viewer(HERE / "out" / "k2-rear-exhaust_outlets_3d.html", "k2-rear-exhaust, the test print", scenes=scenes)
 
 
 def write_3d():
@@ -163,19 +167,8 @@ def write_3d():
         scad_body("both brackets, mouth down", model, ['part="brackets"'], teal)],
         views={"from above": ((0, 0, 25), (120, -260, 220)), "the ramp": ((0, 0, 25), (60, 300, 120))},
         note="mouth on the bed, ramped corner, no flat roof")
-    # the test plate, drawn from its own part file so the view shows what prints, options and all: its two pieces as
-    # mounted, in place on the full shell (unticked), and the plate as it lies on the bed
-    plate = HERE / "part-test-plate.scad"
-    fitting = Scene("test plate: the left joint as it fits", [
-        scad_body("shell piece (printed)", plate, ['part="test_shell_mounted"'], sand),
-        scad_body("left bracket (printed)", plate, ['part="bracket_left"'], teal),
-        hidden(scad_body("full shell (the design)", model, ['part="shell_mounted"'], grey)), hidden(panel)],
-        views={"outlet, behind": ((-105, -30, 35), (-185, -260, -40)), "outlet, panel side": ((-105, -20, 35), (-160, 200, 20))},
-        note="cut from the same shell and bracket as the assembly")
-    on_bed = Scene("test plate as it prints", [scad_body("test plate", plate, [], teal)],
-                   views={"from above": ((80, 0, 25), (200, -260, 220))}, note="part-test-plate.scad, fins and all")
     return write_viewer(HERE / "out" / "k2-rear-exhaust_3d.html", "k2-rear-exhaust, as mounted",
-                        scenes=[current, vents, printing, fitting, on_bed])
+                        scenes=[current, vents, printing])
 
 
 def hidden(body):

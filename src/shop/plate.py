@@ -4,7 +4,7 @@ A ``.plate`` file lists STL paths (repo-relative, one per line, ``#`` comments).
 print orientation, may turn 90° about Z, and is shelf-packed onto the K2 Plus bed. Writes
 ``plates/out/<name>.3mf`` (one object per body, named from its model's ``// parts:`` line, so the
 slicer and the printer's EXCLUDE_OBJECT can move or drop each one), a merged ``.stl`` and PNGs. A
-listed STL is one model: its bodies move together and keep their places relative to each other. Rebuild after any part's ``shop build``; the plate reads the current STLs.
+listed STL is one model: its bodies move together and keep their places relative to each other. ``shop build`` of a part's project rebuilds every plate that lists it; a plate whose parts have not changed is left alone, slicer settings and all.
 
 A line may end ``at X Y``: the part's footprint centre, mm from the bed centre, print orientation kept
 (no turn). Then every line needs one and nothing is packed; the same STL may be listed more than once.
@@ -160,14 +160,18 @@ def build(plate: Path) -> Path:
         raise SystemExit(f"{plate.name}: {e}") from None
     out = plate.parent / "out"
     out.mkdir(exist_ok=True)
-    tmf = out / f"{plate.stem}.3mf"
-    if tmf.exists() and "Metadata/project_settings.config" in zipfile.ZipFile(tmf).namelist():
-        raise SystemExit(f"{tmf.relative_to(ROOT)} holds your slicer settings; move it aside to rebuild")
-    before = slicer3mf.read_existing(tmf)
+    tmf, stl = out / f"{plate.stem}.3mf", out / f"{plate.stem}.stl"
+    merged = trimesh.util.concatenate([p.mesh for p in placed]).export(file_type="stl")
+    if tmf.exists() and stl.exists() and stl.read_bytes() == merged:   # its parts have not changed: slicer settings and all stay
+        print(f"{plate.name}: parts unchanged, {tmf.relative_to(ROOT)} kept")
+        return tmf
+    prior, before = slicer3mf.read_prior(tmf), slicer3mf.read_existing(tmf)
     write_3mf(placed, tmf, on_bed=True)
-    slicer3mf.keep_if_unchanged(before, tmf)
-    stl = out / f"{plate.stem}.stl"
-    trimesh.util.concatenate([p.mesh for p in placed]).export(stl)
+    if prior is not None:   # a part changed under a sliced plate: the plate follows the part, the slicer project is kept aside
+        print(f"   {slicer3mf.archive(prior, tmf)}; a part changed, so the plate is rebuilt without its slicer settings: slice it again")
+    else:
+        slicer3mf.keep_if_unchanged(before, tmf)
+    stl.write_bytes(merged)
     render_png(stl, out / f"{plate.stem}.png")
     vol = sum(p.mesh.volume for p in placed) / 1000
     for p in placed:

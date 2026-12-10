@@ -92,6 +92,17 @@ What the user says in words is kept in those words: "close, probably slightly le
 - **A fit is proven by agreement, not by a print.** There is more than one way to prove a fit. Pencil moves to pen only when the user and the agent have talked over how the gauge or test print fitted and decided together.
 - **Cheap prints first.** Orientation and supports are settled on a small, fast print, and every fit that print offers is tried on it and listed before the model changes.
 
+## Derived prints
+
+A derived print is any print that stands for the main one: a test print, a gauge, a cut-away, a subset of the parts.
+
+- **One model.** A derived print is cut from the main model. Its part file includes the project's model and calls the modules the main assembly calls. It MUST NOT redraw a part, copy a module or pin an option. A part in a derived print SHALL NOT differ from that part in the main assembly, except by where it is cut and how it is turned (owner, 2026-12-10).
+- **A support stays apart.** A breakaway support on a derived print is a body of its own; the part it holds is still the main model's part, to the cubic millimetre.
+- **Its own view.** A derived print that is being talked over has a 3D view of its own, `out/<slug>_<name>_3d.html`, drawn from the derived print's own part file: as it fits and as it prints. That page shows the derived print and nothing else.
+- **No extra step.** `shop build projects/<slug>` regenerates everything that follows from the model: each derived 3MF, each view, and each `plates/*.plate` that lists one of the project's parts. A change to the main `.scad` reaches all of them in that one build.
+- **A test holds it.** The project's test file sets each body in the derived print against the main model's, volume and size, and fails on a part file that sets anything but `part`. `projects/k2-rear-exhaust` has one; an older project gets its own when next changed.
+- **A departure is the user's call.** A gauge that drops a feature or saves plastic says so in its part file and its README, with the user's word for it.
+
 ## Repo rules
 
 - The user says stop: `andon pull`, alone in its own call, at once. It halts every agent and machine, the shop through
