@@ -119,6 +119,7 @@ mag_wall = 1.2;    // round the pocket
 mag_boss = mag_d + 2 * mag_wall;
 mag_floor = 45.5;  // two more, for the door's pull: inside on the pill's floor, this far each side of the chute's centre, clear of
                    // where the floor rounds over into the basin; each a seat at the panel face on a 45 degree corbel up the floor wall
+mag_top = 0;       // and one the same way under the pill's top wall, at this x: the shell's middle, between the ports and the chute hole
 
 /* [Hidden] */
 $fn = 96;
@@ -312,11 +313,12 @@ function pad_box(s, x) = let(k = x > s * port_x ? 1 : -1, g = k > 0 ? ox(s) + ou
 // a magnet foot: the pad carried on from its panel-side face to the panel, the pocket in its middle; all of it stands
 // on that face, which is a top face as the shell prints
 MAGS = [for (s = [-1, 1], x = screw_x(s)) let(b = pad_box(s, x)) [b[0] + b[1]/2, yt - W - b[2]/2]];
-MAG_F = [for (s = [-1, 1]) [cx + s * mag_floor, -pill_d/2 + W + mag_d/2 + 0.6]];   // each boss 0.6 into the floor wall
-module mag_floor_feet() let(t = mag_h + mag_wall, run = mag_boss + W) for (p = MAG_F) intersection() {
+// x, y, and the way to its wall (y); each boss 0.6 into the wall
+MAG_F = concat([for (s = [-1, 1]) [cx + s * mag_floor, -pill_d/2 + W + mag_d/2 + 0.6, -1]], [[mag_top, pill_d/2 - W - mag_d/2 - 0.6, 1]]);
+module mag_hung_feet() let(t = mag_h + mag_wall, run = mag_boss + W) for (q = MAG_F) let(p = [q[0], q[1]], n = [0, q[2]]) intersection() {
     hull() {   // the seat's disc slid toward the wall as it drops, clipped to the wall's inner side
         translate(p) cylinder(d = mag_boss, h = t);
-        translate(concat(p - [0, run], [t + run - e])) cylinder(d = mag_boss, h = e);
+        translate(concat(p + run * n, [t + run - e])) cylinder(d = mag_boss, h = e);
     }
     linear_extrude(D) offset(delta = -W / 2) outline2d();
 }
@@ -370,7 +372,7 @@ module shell_cut() difference() {
         translate([0, 0, D - W]) linear_extrude(W) difference() { footprint2d(); clear2d(); }
         wings();
         mag_feet();
-        mag_floor_feet();
+        mag_hung_feet();
         for (s = [-1, 1], x = screw_x(s))
             if (boss == "round") translate([x, pill_d/2, screw_z]) rotate([90, 0, 0]) cylinder(d = pad[0], h = pad[1]);   // walls round the pilot, no solid block
         for (s = [-1, 1]) { lip_ring(s); side_gussets(s); }
