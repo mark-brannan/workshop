@@ -38,7 +38,7 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 - **Gravity vents: drawn 2026-12-10, all pencil, nothing printed.** Under Drawn. Open on them:
   - The open lid stands about 6 above the outlet's mouth (measured off the section picture). Whether the riser has that much straight bore above the outlet is unknown.
   - Open at its stop the lid leaves about 59% of the outlet's area (computed).
-  - The weight screws: M3 x 6 self-tappers at 0.6 g each is a guess; none weighed.
+  - The weight screws: M3 x 4 self-tappers at 0.5 g each is a guess; none weighed.
   - What is still undecided about the system (the outside fan's switch, the purge):
     [`../k2-plus-mods/rear-exhaust.md`](../k2-plus-mods/rear-exhaust.md), Gravity vents.
 
@@ -73,8 +73,8 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
   No axle: a knife under the lid, 2 tall, lies in a V saddle on each side wall, 9 in from the front wall (the one away
   from the panel). The long side, 34.9, runs back to the panel-side wall; its chamfered edge lies on a 45° seat round
   the panel-side and side walls (put back, owner, 2026-12-10), and it rests on the two screw gussets' flat tops;
-  a lip on the front wall covers the tail's end. Under the 8.1 tail a bar, 40 x 6 x 5, with six pilots for M3
-  self-tappers: each screw driven in is a weight. Fans on, the long side lifts off the blocks and the tail drops until
+  a lip on the front wall covers the tail's end. Under the 8.1 tail a bar, 40 x 6 x 5, with six blind pilots for M3 x 4
+  self-tappers: each screw driven in is a weight. Each pilot stops 1.5 short of the lid's top face, so no air passes the lid. Fans on, the long side lifts off the blocks and the tail drops until
   the lid lands on the saddles' low shoulder at 65°, leaning toward the front. It goes in last, lowered down the mouth at
   its open angle; nothing holds it but the walls, and it lifts out the same way to reach the bracket's screws.
   The seat crosses the screws' bores; the bores are cut through it, open from the mouth.
@@ -84,7 +84,7 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
   | Opens at (computed from the mesh, ASA 1.07; nothing measured) | Pa |
   |---|---|
   | bare lid, 3.7 g | 8.8 |
-  | each screw in the bar (0.6 g, pencil) | about 0.7 less |
+  | each screw in the bar (0.5 g, pencil) | about 0.7 less |
   | all six | 4.6 |
 
   A lower figure is a longer or taller bar (`vent_bar`), or heavier steel in it.
