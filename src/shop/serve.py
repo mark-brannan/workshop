@@ -5,9 +5,10 @@ The desktop app's chat makes ``http://`` links clickable but not ``file://`` one
 ``http://localhost:<port>/<absolute path>`` by one long-lived server per box, started on first need
 (``ensure``) and left running, detached, for every later session and worktree to reuse.
 
-It serves only what sits inside some ``projects/<slug>/out/`` folder, files and folder listings,
-and answers only requests addressed to ``localhost`` or ``127.0.0.1``. Nothing else on the disk is
-reachable through it, and a page on another site cannot reach it through a rebound DNS name.
+``/`` is an index of the main checkout's projects, and so is any checkout's own folder. It serves
+what sits inside a checkout (a folder holding ``projects/`` and ``src/shop/``), dot files apart, or
+inside any ``projects/<slug>/out/`` folder, and answers only requests addressed to ``localhost`` or
+``127.0.0.1``, so a page on another site cannot reach it through a rebound DNS name.
 
     python3 src/shop/serve.py [port]    run the server in the foreground (``ensure`` starts it detached)
 
@@ -16,11 +17,15 @@ Standard library only, so the Stop hook can load it without the project's venv.
 
 from __future__ import annotations
 
+import html
 import http.server
+import io
 import os
+import re
 import socket
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -36,6 +41,215 @@ def servable(path: Path) -> bool:
     """True for a path inside a ``projects/<slug>/out/`` folder (or that folder itself)."""
     parts = Path(path).resolve().parts
     return any(parts[i] == "projects" and parts[i + 2] == "out" for i in range(len(parts) - 2))
+
+
+def is_checkout(path: Path) -> bool:
+    return (path / "projects").is_dir() and (path / "src/shop").is_dir()
+
+
+def browsable(path: Path) -> bool:
+    """True inside a checkout, with nothing hidden on the way down but ``.claude/worktrees``."""
+    path = Path(path).resolve()
+    for root in (path, *path.parents):
+        if is_checkout(root):
+            below = path.relative_to(root).parts
+            if below[:2] == (".claude", "worktrees"):
+                below = below[2:]
+            return not any(p.startswith(".") for p in below)
+    return False
+
+
+def main_checkout() -> Path:
+    here = Path(__file__).resolve().parents[2]
+    if here.parent.name == "worktrees" and here.parent.parent.name == ".claude":
+        return here.parents[2]
+    return here
+
+
+def _git(root: Path, *args: str) -> str:
+    try:
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True,
+                              timeout=10, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def _is_model(name: str) -> bool:
+    return name in ("model.scad", "model.py") or (name.startswith("part-") and name.endswith(".scad"))
+
+
+def committed_times(root: Path) -> tuple[dict[str, int], dict[str, int]]:
+    """Per project folder (relative to ``projects/``): when its last 3MF and its model were last committed.
+
+    Git history, not file times: in a checkout every file's mtime is the time git wrote it.
+    """
+    out: dict[str, int] = {}
+    src: dict[str, int] = {}
+    t = 0
+    for line in _git(root, "log", "-n", "4000", "--format=@%ct", "--name-only", "--", "projects").splitlines():
+        if line.startswith("@"):
+            t = int(line[1:])
+            continue
+        parts = line.split("/")
+        if len(parts) < 3 or parts[0] != "projects":
+            continue
+        if "out" in parts[2:-1] and line.endswith(".3mf"):
+            out.setdefault("/".join(parts[1:parts.index("out", 2)]), t)
+        elif _is_model(parts[-1]):
+            src.setdefault("/".join(parts[1:-1]), t)
+    return out, src
+
+
+def print_status(root: Path) -> tuple[dict[str, dict], list[str]]:
+    """``print-status.md``: each project's row keyed by its folder under ``projects/``, and the deferred names."""
+    rows: dict[str, dict] = {}
+    deferred: list[str] = []
+    try:
+        text = (root / "print-status.md").read_text()
+    except OSError:
+        return rows, deferred
+    in_deferred = False
+    plain = lambda cell: re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", cell).strip()
+    for line in text.splitlines():
+        if line.startswith("## "):
+            in_deferred = "deferred" in line.lower()
+        elif in_deferred and line.startswith("- "):
+            deferred.append(line[2:].strip())
+        elif line.startswith("| [") and not in_deferred:
+            cells = line.strip().strip("|").split("|")
+            m = re.search(r"\]\(projects/([^)]+?)/?\)", cells[0])
+            if m and len(cells) >= 5:
+                rows[m.group(1)] = {"state": plain(cells[1]), "last": plain(cells[2]),
+                                    "problems": plain(cells[3]), "notes": plain(cells[4])}
+    return rows, deferred
+
+
+def worktrees(root: Path) -> list[dict]:
+    """The checkout's worktrees under ``.claude/worktrees``: branch, created, last touched, merged into main.
+
+    Created is when git wrote the worktree's admin folder. Last touched is the latest commit or checkout
+    there, or a file made, renamed or deleted in the checkout's own, project or source folders (a folder's
+    time moves then); a ``git status`` does not count, and neither does an edit in place to an old file.
+    """
+    merged = {b.strip("*+ ") for b in _git(root, "branch", "--merged", "main").splitlines()}
+    trees, cur = [], {}
+    for line in _git(root, "worktree", "list", "--porcelain").splitlines() + [""]:
+        if line.startswith("worktree "):
+            cur = {"path": Path(line[9:])}
+        elif line.startswith("branch refs/heads/"):
+            cur["branch"] = line[18:]
+        elif not line and cur:
+            path = cur["path"]
+            if path.parent == root / ".claude/worktrees" and is_checkout(path):
+                admin = root / ".git/worktrees" / path.name
+                stamps = [f.stat().st_mtime for f in (admin / "HEAD", admin / "logs/HEAD") if f.exists()]
+                stamps += [d.stat().st_mtime for d in (path, path / "src/shop", *path.glob("projects/*"),
+                                                       *path.glob("projects/*/out"))]
+                created = admin / "commondir"
+                trees.append({**cur, "created": created.stat().st_mtime if created.exists() else 0,
+                              "touched": max(stamps, default=0),
+                              "merged": cur.get("branch") in merged})
+            cur = {}
+    return sorted(trees, key=lambda t: -t["touched"])
+
+
+def ago(t: float, now: float | None = None) -> str:
+    if not t:
+        return ""
+    s = max(0, (now or time.time()) - t)
+    for unit, size in (("w", 604800), ("d", 86400), ("h", 3600), ("m", 60)):
+        if s >= size:
+            return f"{int(s // size)} {unit}"
+    return "now"
+
+
+def _projects(root: Path) -> list[str]:
+    """Project folders under ``projects/``, a folder of projects (gas-sensors) opened into its own."""
+    found = []
+    for p in sorted((root / "projects").iterdir()):
+        if not p.is_dir():
+            continue
+        kids = [k for k in sorted(p.iterdir()) if k.is_dir() and (k / "out").is_dir()]
+        if not (p / "out").is_dir() and kids:
+            found += [f"{p.name}/{k.name}" for k in kids]
+        else:
+            found.append(p.name)
+    return found
+
+
+STYLE = ("body{background:#14161a;color:#ddd;font:15px/1.7 system-ui;margin:2rem;max-width:72rem}"
+         "a{color:#7cb7ff;text-decoration:none;margin-right:.8rem}"
+         "table{border-collapse:collapse}td,th{padding:0 1.5rem 0 0;vertical-align:top;text-align:left}"
+         "th{font-weight:normal;color:#888;font-size:13px}"
+         "h2{font-weight:500;color:#aaa;margin-top:2.2rem}"
+         ".dim{color:#888}.small{font-size:13px}.warn{color:#e0a050}.ok{color:#7c7}"
+         "tr.done td{color:#888}tr.done a{color:#5a87bb}"
+         "[title]{cursor:help}")
+
+
+def index(root: Path) -> bytes:
+    """A checkout's front page: each project's print state, its last 3MF and its 3D views; then its worktrees."""
+    def link(path: Path, text: str) -> str:
+        slash = "/" if path.is_dir() else ""
+        return f'<a href="{quote(path.as_posix())}{slash}">{html.escape(text)}</a>'
+
+    def when(t: float, cls: str = "") -> str:
+        if not t:
+            return ""
+        stamp = time.strftime("%Y-%m-%d %H:%M", time.localtime(t))
+        return f'<span class="{cls}" title="{stamp}">{ago(t)}</span>'
+
+    status, deferred = print_status(root)
+    out3mf, model = committed_times(root)
+    deferred_set = set(deferred)
+    active, done, untracked = [], [], []
+    for rel in _projects(root):
+        name = rel.rsplit("/", 1)[-1]
+        if name in deferred_set:
+            continue
+        project = root / "projects" / rel
+        row = status.get(rel, {})
+        views = sorted((project / "out").glob("*_3d.html"))
+        links = " ".join(link(v, "3D" if v.name == f"{name}_3d.html" else v.name.removesuffix("_3d.html"))
+                         for v in views)
+        files = link(project / "out", "files") if (project / "out").is_dir() else ""
+        made = out3mf.get(rel, 0)
+        stale = made and model.get(rel, 0) > made
+        three = when(made) + (' <span class="warn" title="model committed after its last 3MF">stale</span>'
+                              if stale else "")
+        tip = " · ".join(x for x in (row.get("problems"), row.get("notes")) if x)
+        state = (f'<span title="{html.escape(tip)}">{html.escape(row["state"])}</span>' if tip
+                 else html.escape(row.get("state", "")))
+        last = html.escape(row.get("last", ""))
+        is_done = row.get("state", "").startswith("done")
+        tr = (f'<tr{" class=done" if is_done else ""}><td>{link(project, name)}<td>{state}'
+              f'<td class="small">{last}<td class="small">{three}<td>{links} {files}')
+        key = (-max(made, model.get(rel, 0)), name)
+        (done if is_done else active if row else untracked).append((key, tr))
+
+    head = "<tr><th>project<th>state<th>last print<th>last 3MF<th>"
+    table = lambda rows: f"<table>{head}{''.join(r for _, r in sorted(rows))}</table>"
+    parts = [f"<h1>{html.escape(root.name)}</h1>", table(active)]
+    if untracked:
+        parts += ['<h2>Not on the print list</h2>', table(untracked)]
+    if done:
+        parts += ["<h2>Done</h2>", table(done)]
+    if deferred:
+        parts += [f'<h2>Deferred</h2><p class="dim small">{html.escape(", ".join(deferred))}</p>']
+
+    trees = worktrees(root)
+    if trees:
+        rows = "".join(
+            f'<tr><td>{link(t["path"], t["path"].name)}<td class="small">'
+            + ('<span class="ok" title="its branch is in main; uncommitted edits not checked">merged</span>'
+               if t["merged"] else '<span class="dim">open</span>')
+            + f'<td class="small">{when(t["created"], "dim")}<td class="small">{when(t["touched"])}'
+            for t in trees)
+        parts += [f'<h2>Worktrees <span class="dim small">{len(trees)}</span></h2>'
+                  '<table><tr><th>worktree<th>branch<th>created<th>last touched'
+                  f"{rows}</table>"]
+    return (f"<!doctype html><meta charset=utf-8><title>{html.escape(root.name)}</title>"
+            f"<style>{STYLE}</style>" + "".join(parts)).encode()
 
 
 def url(path: Path, port: int = PORT) -> str:
@@ -59,27 +273,23 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return None
         path = urlsplit(self.path).path
         if path == HEALTH:
-            self.send_response(200)
-            self.send_header("Content-Type", "text/plain")
-            self.send_header("Content-Length", str(len(SIGNATURE)))
-            self.end_headers()
-            return _Bytes(SIGNATURE)
-        if not servable(Path(self.translate_path(self.path))):  # the file that would be sent, links followed
-            self.send_error(404, "only projects/<slug>/out/ is served")
+            return self._page(SIGNATURE, "text/plain")
+        if path == "/":
+            return self._page(index(main_checkout()))
+        target = Path(self.translate_path(self.path))  # the file that would be sent, links followed
+        if not (browsable(target) or servable(target)):
+            self.send_error(404, "not in a workshop checkout; the index is at /")
             return None
+        if path.endswith("/") and is_checkout(target):
+            return self._page(index(target.resolve()))
         return super().send_head()
 
-
-class _Bytes:
-    def __init__(self, b: bytes):
-        self.b = b
-
-    def read(self, *_):
-        b, self.b = self.b, b""
-        return b
-
-    def close(self):
-        pass
+    def _page(self, body: bytes, kind: str = "text/html; charset=utf-8"):
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        return io.BytesIO(body)
 
 
 def make_server(port: int = PORT) -> http.server.ThreadingHTTPServer:

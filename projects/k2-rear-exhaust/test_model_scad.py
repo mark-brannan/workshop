@@ -113,7 +113,7 @@ def test_cutaway_opens_the_back_under_each_outlet_and_the_box_bracket_seats_over
         assert ray_hits(s, (sx * 105, 35, 100), (0, 0, -1)) == []     # the window: straight through the back to the panel
         assert ray_hits(s, (sx * 105, 10, 100), (0, 0, -1))[0][2] == pytest.approx(29, abs=0.01)   # below it, the back
         for dx in (-26.5, 26.5):
-            assert ray_hits(s, (sx * 105 + dx, 47, 100), (0, 0, -1))[0][2] == pytest.approx(5.85 + (29 - 2.4 - 1 - 5.85 + 0.5) * (13 - 3.15) / 13, abs=0.05)   # each pad kept: the corner triangle's long face, 13 along the front wall and on past the window along the side, 3.15 from the screw's side
+            assert ray_hits(s, (sx * 105 + dx, 47, 100), (0, 0, -1))[0][2] == pytest.approx(14 - 1.2, abs=0.05)   # each pad kept: its V's back face, 45 degrees from z 14 at the top
     for n, sx in (("bracket_left", -1), ("bracket_right", 1)):
         b = m[n]                                                       # mounted frame: x across, -y out from the panel, z up
         assert b.is_watertight and len(b.split()) == 1
@@ -162,8 +162,13 @@ def test_lip_side_gussets_run_along_the_top_to_the_outlets_back_and_the_top_has_
     for sx in (-1, 1):
         assert up(sx * 105 - 31.5 - 3, 47.7) == pytest.approx(26.6 - 4 + (4**2 - 3.5**2) ** 0.5, abs=0.1)   # R4 fillet, 0.5 under the top wall
         for x in (sx * 105 - 31.5 - 1, sx * 105 + 31.5 + 1):         # in line with the lip's sides, each side of the box
-            assert up(x, 48.2 - 2) == pytest.approx(4 + 2, abs=0.1)          # along the top to the outlet's back,
+            assert up(x, 48.2 - 10) == pytest.approx(4 + 10, abs=0.1)        # along the top to the outlet's back,
             assert up(x, 48.2 - 15) == pytest.approx(4 + 15, abs=0.1)        # its face 45 degrees down to the back
+        for x in (sx * 105 - 31.5 + 0.9, sx * 105 + 31.5 - 0.9):     # each screw pad runs across the wall line to its gusset,
+            assert up(x, 48.2 - 2) == pytest.approx(4 + 2, abs=0.05)         # its front face the gusset's diagonal
+        for x in (sx * 105 - 26.5 + 2.5, sx * 105 + 26.5 - 2.5):     # each screw pad a 45/45 V, 5 deep: its ridge at z 9, on the pilot,
+            assert up(x, 48.2 - 4.9) == pytest.approx(8.9, abs=0.1)
+            assert all(h[2] > 20 for h in ray_hits(s, (x, 48.2 - 5.5, -100), (0, 0, 1)))   # and nothing under it
         assert up(sx * 105, 17.55 - 1.5) == pytest.approx(26.6, abs=0.01)     # nothing under the window's lip
 
 
@@ -207,16 +212,36 @@ def test_outlet_brackets_are_interchangeable(tmp_path):
     assert gap.min(axis=1).max() < 0.05 and gap.min(axis=0).max() < 0.05
 
 
-def test_bracket_screw_sits_in_a_countersink_in_a_corbel_with_no_flat_roof(tmp_path):
-    """Owner, 2026-12-09: the counterbore left a flat ring hanging over air as the bracket prints mouth down; an M3
-    flat-head countersink in a 45 degree corbel from the shell face, no flat floor tab. Found from the mouth side:
-    the cone on the walls' side of each screw, open on the outer side (owner, 2026-12-09: less material, nothing starting
-    mid-air), and nothing at all straight down the hole."""
+def test_bracket_screw_head_sits_on_a_flat_seat_in_a_corbel_with_nothing_mid_air(tmp_path):
+    """Owner, 2026-12-10: no countersink; M3 flat or pan head self-tappers on a flat seat, its small overhang as it
+    prints is fine; the 45 degree corbel holds the bracket up as it prints and adds strength. Found from the mouth side:
+    the seat 1.6 above the shell face all round the hole, the whole ring on solid, and outside the bore the corbel's
+    45 degree face no higher than the seat, so nothing starts mid-air."""
     b = _part(tmp_path, "bracket_right")          # rotate([90, 0, 0]): the model's y is up here, its z is -y
-    for x, k in ((105 - 26.5, -1), (105 + 26.5, 1)):                         # k: toward the side wall
+    for x in (105 - 26.5, 105 + 26.5):
         assert ray_hits(b, (x, -9.0, 100), (0, 0, -1)) == []                  # the clearance hole, straight through
-        for dx, dy in ((k * 2.4, 0), (0, 2.4), (k * 1.7, 1.7)):              # toward the side wall, the front wall, the corner
+        for dx, dy in ((2.4, 0), (-2.4, 0), (0, 2.4), (0, -2.4), (1.7, 1.7), (-1.7, -1.7), (1.7, -1.7), (-1.7, 1.7)):
             z = ray_hits(b, (x + dx, -9.0 + dy, 100), (0, 0, -1))[0][2]
-            assert z == pytest.approx(50.6 + 1.2 + (2.4 - 1.8), abs=0.05)     # on the 45 degree cone, 1.2 above the shell face
-        hits = ray_hits(b, (x - k * 1.7, -9.0 - 1.7, 100), (0, 0, -1))      # the outer side: open, no cone
-        assert not hits or hits[0][2] < 50.6 + 1.2
+            assert z == pytest.approx(50.6 + 1.6, abs=0.05)                   # flat, all the way round the ring
+        k = 1 if x > 105 else -1                                             # toward the side wall
+        z = ray_hits(b, (x - k * 2.4, -9.0 - 2.4, 100), (0, 0, -1))[0][2]   # just past the bore's rim, the outer side
+        assert 50.6 < z <= 50.6 + 1.6 + 0.05
+
+
+def test_test_plate_is_cut_from_the_design_it_tests(tmp_path):
+    """The test plate prints the joint the assembly has: its shell piece is the full shell cut round the left window and
+    its bracket is the left bracket, volume for volume, with whatever options part-test-plate.scad sets. A pinned option
+    or a hand-drawn piece shows here as a mismatch, not as a test fit that tried yesterday's joint."""
+    for f in ("model.scad", "part-test-plate.scad"):
+        shutil.copy(HERE / f, tmp_path / f)
+    m = {}
+    for n, src in (("plate_shell", "part-test-plate.scad"), ("plate_bracket", "part-test-plate.scad"),
+                   ("shell", "model.scad"), ("bracket", "model.scad")):
+        part = {"plate_shell": "test_shell_mounted", "plate_bracket": "bracket_left", "shell": "test_shell_mounted", "bracket": "bracket_left"}[n]
+        (tmp_path / f"part-{n}.scad").write_text(f"include <{src}>\npart = \"{part}\";\n")
+        m[n] = trimesh.load(build_scad(tmp_path / f"part-{n}.scad", tmp_path, n, render=False)["stl"])
+    assert m["plate_bracket"].volume == pytest.approx(m["bracket"].volume, rel=1e-6)
+    assert np.allclose(m["plate_bracket"].bounds, m["bracket"].bounds, atol=1e-3)
+    # the shell piece against the same cut of the design's shell (test_shell_cut is shell() cut by a box, nothing added)
+    assert m["plate_shell"].volume == pytest.approx(m["shell"].volume, rel=1e-6)
+    assert np.allclose(m["plate_shell"].bounds, m["shell"].bounds, atol=1e-3)

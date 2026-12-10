@@ -8,7 +8,7 @@
 
 // "plate" (the default build) is the two printed parts as they print, one object each; the printer's own panel
 // is a stand-in for the pictures and the 3D view only, never in a 3MF.
-part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, bracket_left, bracket_right, brackets_mounted, brackets, zoom_shell, zoom_bracket, joint_cut]
+part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, bracket_left, bracket_right, brackets_mounted, brackets, zoom_shell, zoom_bracket, joint_cut, test_plate, test_shell_mounted]
 door_pull = 0;     // mm the door is drawn out through the flat face
 panel = true;      // the stand-in back panel
 // Each outlet: the outline raised flat over its port, a window cut in the back under it, and a bracket screwed on the
@@ -56,17 +56,19 @@ screw_dx = 26.5;   // two M3 screws inside the outlet, each side of the port cen
 screw_hole = 3.6;  // through the floor: printed holes run small
 pilot = 2.6;       // in the shell's pad, for an M3 self-tapping screw
 boss = "corbel";   // [corbel, round] corbel: the screw's boss a 6-wide block, pilot right through, its back face at 45 degrees down
-                   // to the back's plane; any but round: on the bracket a 45 degree corbel from the face on the shell, countersunk, grown from the wall, no fins;
+                   // to the back's plane; any but round: on the bracket a 45 degree corbel from the face on the shell, a flat head seat, grown from the wall, no fins;
                    // round: the 6 round boss hanging 12, pilot blind, on breakaway fins (printed 2026-12-08)
-pad = [6, 12];     // the screw's boss under the raised top: round, across; down
+pad = [6, 12];     // round: the screw's boss under the raised top, across; down
+pad_in = 3.2;      // corbel: how far the shell's screw pad, a 45/45 V prism with its ridge on the pilot, runs past the pilot inward
 gusset = 13;       // each screw's corner: a triangle, this along the side wall and along the front wall, in the bracket's floor and the
                    // shell's top; under it on the bracket a gusset narrowing at 45 degrees into the corner, on the shell a boss 12 down;
                    // corbel: the shell's triangle runs its side leg on to the window, no strip beside it
-wing = 10;         // corbel: the bracket's corner corbel, this along each wall at the face on the shell, falling 45 degrees from
-                   // that face into the corner: no flat floor tab. The countersink breaks out of its outer side: the head bears on
-                   // about two thirds of its ring, the walls' side; 14 closes the ring but leaves a piece outside it starting mid-air
-cs_d = 6.0;        // corbel: 90 degree countersink for an M3 flat-head self-tapper (head 5.5), cut into the corbel's underside
-cs_seat = 1.2;     // corbel: solid between the countersink's narrow end and the face on the shell
+head_bore = 6.0;   // corbel: the head's bore, mouth side, for an M3 flat or pan head self-tapper (head 5.5 to 5.6); 0.15 clear
+                   // of each wall's inside
+seat = 1.6;        // corbel: solid under the head, the screw's clamp; the head bears flat on its top, a flat ring over the bore
+                   // as it prints (owner, 2026-12-10: the small overhang does not matter). The corbel is sized from these two
+                   // (wing, below) so its 45 degree face meets the bore's rim at the seat: the ring is whole and nothing starts
+                   // mid-air
 
 /* [Cutaway outlets, mm: pencil] */
 // The joint: the box's walls fitted into the window, line on line, held by the two top screws, welded if wanted, and a
@@ -108,6 +110,10 @@ mag_boss = mag_d + 2 * mag_wall;
 /* [Hidden] */
 $fn = 96;
 e = 0.01;
+// the bracket's corner corbel, along each wall at the face on the shell, falling 45 degrees into the corner: as small as
+// keeps the head's whole ring on solid at the seat
+screw_c = outlet[0]/2 - outlet[2] - screw_dx;          // the screw, in from the side and the front wall
+wing = 2 * screw_c + sqrt(2) * (head_bore/2 + seat);
 cx = (ear[0][0] + ear[1][0]) / 2;            // chute centre: midway between the screws
 y_b = -pill_d / 2;                           // the pill's bottom line
 y_door = y_b - recess;                       // the slot's upper face
@@ -221,7 +227,7 @@ module bracket(s, ov = over) color(TEAL) {
     }
     if (boss != "round") difference() {
         for (x = screw_x(s)) wing_gusset(s, x);
-        for (x = screw_x(s)) translate([x, pill_d/2, screw_z]) rotate([-90, 0, 0]) countersink();
+        for (x = screw_x(s)) translate([x, pill_d/2, screw_z]) rotate([-90, 0, 0]) head_seat();
     }
 }
 // the ramp's faces, y at z: inside from the lip's open end; outside a wall's thickness below it
@@ -252,26 +258,24 @@ function shell_side_leg() = D - W - 1 - wing_z + 0.5;
 module corner_tri(s, x, L, y0, h, Ls) let(Ls = is_undef(Ls) ? L : Ls, k = x > s * port_x ? 1 : -1, w = (k > 0 ? ox(s) + outlet[0] - outlet[2] : ox(s) + outlet[2]) + k * e, z = wing_z - e)
     translate([0, y0, 0]) rotate([-90, 0, 0]) linear_extrude(h) polygon([[w, -z], [w - k * (L + e), -z], [w, -z - Ls - e]]);
 // the bracket's screw corbel: from the face on the shell, a triangle wing along each wall, narrowing at 45 degrees into the
-// corner; no flat tab. The screw's head sits in a 90 degree countersink in its underside, so every face it leaves is 45
-// degrees or upright as the bracket prints, mouth down
+// corner; no flat tab. The screw's head sits on a flat seat in a bore from the mouth side: as the bracket prints, mouth
+// down, every face is 45 degrees or upright but the seat's ring, flat over the bore
 module wing_gusset(s, x) let(y = pill_d/2) hull() {
     corner_tri(s, x, wing, y, e);
     corner_tri(s, x, 0.9, y + (wing - 0.9) / sqrt(2), e);   // ends two lines wide in the corner
 }
-// along +z from the face on the shell: the clearance hole, the countersink's cone, then a bore for the head on to the mouth
-module countersink() let(c = (cs_d - screw_hole) / 2) {
-    translate([0, 0, -1]) cylinder(d = screw_hole, h = cs_seat + 1 + e);
-    translate([0, 0, cs_seat]) cylinder(d1 = screw_hole, d2 = cs_d, h = c);
-    translate([0, 0, cs_seat + c - e]) cylinder(d = cs_d, h = 20);
+// along +z from the face on the shell: the clearance hole through the seat, then a flat-floored bore for the head on to the mouth
+module head_seat() {
+    translate([0, 0, -1]) cylinder(d = screw_hole, h = seat + 1 + e);
+    translate([0, 0, seat]) cylinder(d = head_bore, h = 20);
 }
-// the shell's boss: the corner triangle hanging from the top, its underside as printed (back down) cut at 45 degrees from the
-// top wall down to one line past the pilot, so it grows from the wall; printed, its long face is 45 degrees too
-module shell_boss(s, x) let(k = x > s * port_x ? 1 : -1, o = e, Ls = shell_side_leg(), w = (k > 0 ? ox(s) + outlet[0] - outlet[2] : ox(s) + outlet[2]) + k * o,
-        L = gusset + 2 * o, d = L - (screw_z + pilot/2 + 0.9 - wing_z + o), yi = pill_d/2 - W, z0 = wing_z - o) hull() {
-    corner_tri(s, x, gusset, yi, W/2, Ls);   // the very triangle opening() leaves, half into the top: no face on the top's own
-    translate([0, yi - d, 0]) rotate([-90, 0, 0]) linear_extrude(e)
-        polygon([[w, -z0], [w - k * L, -z0], [w - k * d, -z0 - L + d], [w, -z0 - L + d]]);
-}
+// the shell's screw pad: a plain prism under the raised top, in side view a 45/45 V whose front face is the side gusset's
+// diagonal carried across and whose ridge is on the pilot's axis, so the hole leaves it evenly; it runs from pad_in
+// inside the pilot out to the gusset's outer face
+module screw_pad(s, x) let(k = x > s * port_x ? 1 : -1, g = k > 0 ? ox(s) + outlet[0] + side_gusset[1] : ox(s) - side_gusset[1],
+        x0 = min(x - k * pad_in, g), y = yt - W, h = screw_z - oz)
+    along(x0, abs(g - (x - k * pad_in)))
+        polygon([[y + e, oz - e], [y + e, oz + 2 * h + e], [y - h, oz + h]]);
 module along(x0, w) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(w) children();   // a (y, z) profile run along x
 module bracket_body(s, ov) {
     y0 = pill_d/2; g = outlet[2];
@@ -316,10 +320,7 @@ module shell_body() union() {
     if (boss != "round") difference() {   // trimmed by the window, and clear of the bracket where it drops in beside it
         // under the top, flush with the opening's front face and 1 um shy of its side face: flush or overlapping, the
         // shell keeps slivers there that do not close; 1 um is no step a printer can lay
-        for (s = [-1, 1], x = screw_x(s)) intersection() {
-            shell_boss(s, x);
-            translate([ox(s) + outlet[2] + 0.001, 0, wing_z]) cube([outlet[0] - 2 * outlet[2] - 0.002, pill_d, D]);
-        }
+        for (s = [-1, 1], x = screw_x(s)) screw_pad(s, x);
         for (s = [-1, 1]) { window(s); bracket(s); }
     }
 }
@@ -429,8 +430,11 @@ module fin(p, l, a, top) translate(p) rotate(a) {
         for (d = [[0, 0], [0.03, 0], [-0.03, 0], [0, 0.03], [0, -0.03]]) rotate(-a) translate(-p) translate([d[0], d[1], -0.03]) children();   // and 0.03 clear beside it
     }
 }
-module test_shell(s = -1) translate([0, 0, D]) rotate([180, 0, 0]) let(o = thin_lip[0] + plate_m, b = ybi - outlet[2] - o)
+// the shell piece as designed (model frame): the shell cut round one window. The test plate turns this; the 3D view
+// shows it mounted, so the piece that prints and the piece in the view are one cut.
+module test_shell_cut(s = -1) let(o = thin_lip[0] + plate_m, b = ybi - outlet[2] - o)
     intersection() { shell(); translate([ox(s) - o, b, -1]) cube([outlet[0] + 2 * o, yt - b, D + 2]); }
+module test_shell(s = -1) translate([0, 0, D]) rotate([180, 0, 0]) test_shell_cut(s);
 module test_shell_fins(s = -1) let(zr = D - max(slot_z, oz + outlet[2]), zb = D - screw_z - pad[0]/2, zt = W + 1, xs = screw_x(s)) {
     // the rim strip over the top's opening: one fin along it in the slot, the pads 0.35 clear at each end
     fin([xs[0] + pad[0]/2 + 0.35, -(yt - W/2)], xs[1] - xs[0] - pad[0] - 0.7, 0, zr - fin_gap) test_shell(s);
@@ -456,6 +460,7 @@ if (part == "shell_mounted") rotate([90, 0, 0]) shell();
 if (part == "door_mounted") rotate([90, 0, 0]) door();
 if (part == "panel") rotate([90, 0, 0]) panel_standin();
 if (part == "bracket_left") rotate([90, 0, 0]) bracket(-1);
+if (part == "test_shell_mounted") rotate([90, 0, 0]) test_shell_cut(-1);   // the test plate's shell piece, as mounted
 if (part == "bracket_right") rotate([90, 0, 0]) bracket(1);
 if (part == "brackets_mounted") rotate([90, 0, 0]) { shell(); door(); bracket(-1); bracket(1); }
 if (part == "brackets") for (s = [-1, 1]) translate([s * 40, 0, 0]) bracket_print(s);

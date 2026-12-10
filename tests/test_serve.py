@@ -1,4 +1,4 @@
-"""The local view server: serves projects/<slug>/out/ to localhost, nothing else; one server, reused."""
+"""The local view server: an index and the checkout's files, to localhost only; one server, reused."""
 
 import http.client
 import os
@@ -60,6 +60,24 @@ def test_serves_out_files_and_nothing_else(tree, server):
     assert _get(server, "/etc/passwd")[0] == 404
 
 
+def test_a_checkout_is_browsable_but_not_its_dot_files(tree, server):
+    (tree / "src/shop").mkdir(parents=True)
+    (tree / "projects/wiper/model.scad").write_text("cube();")
+    (tree / ".env").write_text("key")
+    status, body = _get(server, f"{tree}/")
+    assert status == 200
+    assert f'href="{tree}/projects/wiper/out/wiper_3d.html"'.encode() in body
+    assert _get(server, f"{tree}/projects/")[0] == 200
+    assert _get(server, f"{tree}/projects/wiper/model.scad") == (200, b"cube();")
+    assert _get(server, f"{tree}/.env")[0] == 404
+    assert _get(server, "/etc/passwd")[0] == 404
+
+
+def test_root_is_the_index(server):
+    status, body = _get(server, "/")
+    assert status == 200 and b"<table>" in body
+
+
 def test_answers_localhost_only(tree, server):
     page = str(tree / "projects/wiper/out/wiper_3d.html")
     assert _get(server, page, host="127.0.0.1")[0] == 200
@@ -114,3 +132,28 @@ def test_shop_view_prints_the_project_link(tree, monkeypatch, capsys):
     assert capsys.readouterr().out.strip() == serve.url(tree / "projects/wiper/out/wiper_3d.html")
     assert view.main([str(tree / "projects/wiper"), "assembly"]) == 1   # not built
     assert view.main([str(tree / "secret.txt")]) == 2
+
+
+def test_index_shows_print_state_and_files_deferred_and_nested_projects(tree):
+    (tree / "src/shop").mkdir(parents=True)
+    (tree / "projects/sensors/pod/out").mkdir(parents=True)
+    (tree / "projects/old/out").mkdir(parents=True)
+    (tree / "print-status.md").write_text(
+        "| Project | State | Last print | Problems | Next |\n|---|---|---|---|---|\n"
+        "| [wiper](projects/wiper/) · [out](projects/wiper/out/) | printed, fit check | 2026-12-04 | sags | reprint |\n"
+        "| [pod](projects/sensors/pod/) · [out](projects/sensors/pod/out/) | done | | | |\n"
+        "\n## Indefinitely deferred\n\n- old\n")
+    rows, deferred = serve.print_status(tree)
+    assert rows["wiper"] == {"state": "printed, fit check", "last": "2026-12-04", "problems": "sags",
+                             "notes": "reprint"}
+    assert "sensors/pod" in rows and deferred == ["old"]
+    assert serve._projects(tree) == ["old", "sensors/pod", "wiper"]
+    page = serve.index(tree).decode()
+    assert "printed, fit check" in page and 'title="sags · reprint"' in page
+    assert "<h2>Done</h2>" in page and "<h2>Deferred</h2>" in page
+    assert page.index("wiper") < page.index("<h2>Done</h2>") < page.index(">pod<")
+
+
+def test_ago_reads_in_the_largest_whole_unit():
+    assert [serve.ago(100 - s, 100) for s in (0, 90)] == ["now", "1 m"]
+    assert serve.ago(0) == "" and serve.ago(1, 1 + 3 * 86400 + 5) == "3 d"
