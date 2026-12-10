@@ -173,7 +173,7 @@ module brush_cartridge() let (w = head_slot[0], x0 = slot_x, x1 = slot_x + w, y1
         round_y(x0 + lip_in, cradle_top, y1 - 1, ye + 1, -1, -1, 0.6);   // the lips' inner top edges
         round_y(x1 - lip_in, cradle_top, y1 - 1, ye + 1, 1, -1, 0.6);
     }
-    for (e = [[x0, 1], [x1, -1]]) translate([0, y1, 0]) rotate([-90, 0, 0]) linear_extrude(ye - y1)   // the chamfers under the lips
+    for (e = [[x0, 1], [x1, -1]]) translate([0, y1, 0]) rotate([-90, 0, 0]) linear_extrude(ye - y1 - 0.01)   // the chamfers under the lips; 0.01 short of the end face, or the mesh is left open there
         polygon([[e[0] - 0.01 * e[1], -(zt + 0.01)], [e[0] + c * e[1], -(zt + 0.01)], [e[0] - 0.01 * e[1], -(zt - c)]]);
 }
 // A millimetre scale between the pills on the face the screw heads rest on: grooves from 4 to 11 below the slot's closed end, wider at 5 and 10.

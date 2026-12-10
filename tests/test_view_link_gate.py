@@ -98,6 +98,13 @@ def test_any_project_file_counts(tmp_path, proj):
     assert _run(tmp_path, _turn(tmp_path, _edit(proj / "README.md")))[0]["decision"] == "block"
 
 
+def test_a_project_with_nothing_to_draw_is_silent(tmp_path):
+    notes = tmp_path / "projects" / "mods"
+    notes.mkdir(parents=True)
+    (notes / "plot_heat.py").write_text("")
+    assert _run(tmp_path, _turn(tmp_path, _edit(notes / "README.md")))[0] is None
+
+
 def test_the_harness_own_projects_folder_is_not_a_project(tmp_path):
     memory = tmp_path / ".claude" / "projects" / "-home-user-workshop" / "memory"
     memory.mkdir(parents=True)
