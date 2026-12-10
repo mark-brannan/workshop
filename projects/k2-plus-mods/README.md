@@ -9,6 +9,7 @@ Every step: snapshot first, show the diff with a plain-English line per change,
 apply on the user's yes, check, record the result here.
 
 Machine facts (fan map, tach channels, addresses): [printer-notes.md](printer-notes.md).
+The printer's size and shape (back panel, waste chute, ports): [dimensions/](dimensions/README.md).
 
 ## Steps
 
