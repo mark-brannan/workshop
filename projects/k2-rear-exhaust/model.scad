@@ -63,8 +63,8 @@ boss = "corbel";   // [corbel, round] corbel: the screw's boss a 6-wide block, p
 pad = [6, 12];     // the screw's boss under the raised top: round, across; down
 gusset = 13;       // each screw's corner: a triangle, this along the side wall and along the front wall, in the bracket's floor and the
                    // shell's top; under it on the bracket a gusset narrowing at 45 degrees into the corner, on the shell a boss 12 down
-long_tri = false;  // cutaway corbel only: the shell's corner triangle runs its side leg on to the window, no strip beside it.
-                   // WIP (2026-12-09): the full shell's mesh does not yet close with it on; off builds the shell as before
+long_tri = true;   // cutaway corbel only: the shell's corner triangle runs its side leg on to the window, no strip beside it;
+                   // false builds the short triangle and strip of before 2026-12-09
 
 /* [Cutaway outlets, mm: pencil] */
 joint = "friction_lip";   // [lap, lip, friction, friction_lip] friction: the box's walls fitted into the window, line on line, through the back only, held by the two top screws, welded if wanted; friction_lip: the same and a thin lip round the window inside, a stop; lap: a flange round the box lies on the back, screwed through it into bosses inside;
@@ -368,7 +368,12 @@ module mag_seats() for (i = [0 : 3]) {
 module shell_body() union() {
     shell_cut();
     if (brk && boss == "corbel") difference() {   // trimmed by the window, and clear of the bracket where it drops in beside it
-        for (s = [-1, 1], x = screw_x(s)) shell_boss(s, x);
+        // under the top, flush with the opening's front face and 1 um shy of its side face: flush or overlapping, the
+        // friction_lip shell keeps slivers there that do not close; 1 um is no step a printer can lay
+        for (s = [-1, 1], x = screw_x(s)) if (cut && long_tri) intersection() {
+            shell_boss(s, x);
+            translate([ox(s) + outlet[2] + 0.001, 0, wing_z]) cube([outlet[0] - 2 * outlet[2] - 0.002, pill_d, D]);
+        } else shell_boss(s, x);
         if (cut && long_tri) for (s = [-1, 1]) { window(s); bracket(s); }
     }
 }
