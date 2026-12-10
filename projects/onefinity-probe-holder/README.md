@@ -59,4 +59,4 @@ Hardware: 2 × #8 (4 mm) countersunk wood screws, about 25 mm long, through a 5 
 - Screw holes run horizontally with teardrop tops. Countersinks are 90° cones.
 - No flat overhang left: the test allows under 1 mm².
 
-Volume 75.1 cm³ (about 94 g PETG), down from 87.0 with the quarter-circle support and the ledges.
+Volume 75.1 cm³, down from 87.0 with the quarter-circle support and the ledges. Sliced in ASA with the K2 Plus ASA settings borrowed from the buffer side mount (0.20 Strength, brim ears 5, High Temp Plate): 57.0 g, 2h11 (2026-12-10).
