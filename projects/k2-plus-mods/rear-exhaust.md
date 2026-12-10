@@ -99,6 +99,11 @@ The lines below are the owner's unless marked.
   end, carrying the lid, dropped into a notch from the open side; the chute's round collar likewise.
 - Pencil (agent): the panel is solid between the two fan grilles. If it is open there, B1's chute needs a flat
   cover plate of its own: one more part, no reprint of the shell.
+- 2026-12-09 (agent; from the manual's inside view, 1193116's page and Creality's rear picture, not seen on the
+  printer): it is open there. A third grille sits midway between the two: the chamber heater's intake. It opens
+  into the plenum like the other two, as the owner expected on 2026-11-30. The chute's path between the ribs
+  crosses that grille's right fifth (x 18 to 40 of a field about 80 across); whether that wants a plate is open.
+  Numbers: [dimensions/](dimensions/README.md).
 - 2026-11-30, on concept 3: the shell prints with the flat face of B1 on the bed ("what I was calling back I
   meant what we see when facing the back, i.e. the flat face of B1"). "I would still consider printing it as
   one piece and using snap off fin supports or something simple for the rectangular overhang. There may be
