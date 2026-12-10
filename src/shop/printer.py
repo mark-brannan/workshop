@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -106,6 +107,57 @@ def format_status(s: dict) -> str:
     return "\n".join(lines)
 
 
-def main() -> int:
+BED_DROP_MM = 50  # a Z rise this big between two logged readings is the bed driving down
+_STAMP = r"(?P<t>(?:\d{4}-\d{2}-\d{2}[ T])?\d{2}:\d{2}:\d{2})"
+_Z = re.compile(r"(?:act_z|Current Z)[ =:]+(?P<z>-?\d+(?:\.\d+)?)")
+_KEY = re.compile(r"key\d+")
+
+
+def fetch_log() -> str:
+    """The printer's klippy.log, as Moonraker serves it (a plain-text download)."""
+    req = urllib.request.Request(f"{URL}/server/files/logs/klippy.log", headers={"X-Api-Key": _key()})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read().decode(errors="replace")
+
+
+def events(log: str) -> list[tuple[str, str, str]]:
+    """Notable lines of a klippy.log as (stamp, kind, detail): bed drops, shutdowns, restarts, job starts.
+
+    A line is read when it starts with a ``[YYYY-MM-DD ]HH:MM:SS`` stamp. Z comes from ``act_z`` and
+    ``Current Z`` readings; a rise of ``BED_DROP_MM`` or more between two of them is a bed drop.
+    """
+    out: list[tuple[str, str, str]] = []
+    last_z: float | None = None
+    for line in log.splitlines():
+        m = re.match(rf"\s*{_STAMP}\s+(?P<msg>.*)", line)
+        if not m:
+            continue
+        t, msg = m["t"], m["msg"]
+        if z := _Z.search(msg):
+            z_now = float(z["z"])
+            if last_z is not None and z_now - last_z >= BED_DROP_MM:
+                out.append((t, "bed drop", f"Z {last_z:g} to {z_now:g}"))
+            last_z = z_now
+        if "shutdown" in msg.lower():
+            k = _KEY.search(msg)
+            out.append((t, "shutdown", f"{k[0]}: {msg.strip()}" if k else msg.strip()))
+        elif re.search(r"firmware restart|klippy ready|Start printer at", msg, re.I):
+            out.append((t, "restart", msg.strip()))
+        elif re.search(r"job started", msg, re.I):
+            out.append((t, "job start", msg.strip()))
+    return out
+
+
+def format_events(evs: list[tuple[str, str, str]]) -> str:
+    return "\n".join(f"{t}  {kind:9s} {detail}" for t, kind, detail in evs) or "no events"
+
+
+def main(args: list[str] | None = None) -> int:
+    args = args or []
+    if args[:1] == ["events"]:
+        # With a path: a saved klippy.log, no printer call.
+        log = Path(args[1]).read_text(errors="replace") if len(args) > 1 else fetch_log()
+        print(format_events(events(log)))
+        return 0
     print(format_status(fetch()))
     return 0
