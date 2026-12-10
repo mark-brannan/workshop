@@ -580,20 +580,27 @@ def end_state(job, layer, web="ready", msg="", z=172.81, homed="xyz"):
             "exclude_object": {"excluded_objects": ["spring_b"]}}
 
 
-def watch_a_job_end(monkeypatch, tmp_path, fault_at=None, after_min=10, judged=None):
+def watch_a_job_end(monkeypatch, tmp_path, fault_at=None, after_min=10, judged=None, new_job_at=None):
     """``next`` over the last layer of the spring job, the printer's clock run by the watcher's own sleeps.
-    ``fault_at``: seconds after watch DONE when Klipper shuts down on key559. Returns (exit, stdout lines)."""
+    ``fault_at``: seconds after watch DONE when Klipper shuts down on key559. ``new_job_at``: when another job
+    starts and trips key22 at its home. Returns (exit, final frames grabbed, print-status.md)."""
     pw = fake_printer(monkeypatch, tmp_path, "printing", SPRING)
     (tmp_path / "print-status.md").write_text(STATUS_MD)
     clock, calls, done_at = [0.0], [0], 30.0
     monkeypatch.setattr(pw.time, "monotonic", lambda: clock[0])
     monkeypatch.setattr(pw.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
     down = lambda: fault_at is not None and clock[0] >= done_at + fault_at
+    other = lambda: new_job_at is not None and clock[0] >= done_at + new_job_at
 
     def fetch(objs):
         calls[0] += 1
         if calls[0] <= 2:  # running_file, then the last layer printing
             return end_state("printing", 120)
+        if other():
+            st = end_state("printing", 1, z=0.3)
+            st["print_stats"].update(filename="other.gcode", filament_used=40.0)
+            st["exclude_object"]["excluded_objects"] = ["other_part"]
+            return st
         if down():
             return end_state("complete", 0, "shutdown", "key559 chamber_heater not heating at expected rate")
         return end_state("complete", 0)
@@ -602,6 +609,8 @@ def watch_a_job_end(monkeypatch, tmp_path, fault_at=None, after_min=10, judged=N
         store = [{"message": "echo: END_PRINT", "time": 100.0}]
         if down():
             store.append({"message": '!! {"code":"key559","msg":"chamber_heater not heating at expected rate"}', "time": 500.0})
+        if other():
+            store.append({"message": '!! {"code":"key22","msg":"No trigger on y"}', "time": 400.0})
         return {"gcode_store": store, "jobs": [{"job_id": "0042"}]}
 
     monkeypatch.setattr(pw, "fetch", fetch)
@@ -668,6 +677,15 @@ def test_a_quiet_end_is_written_after_the_whole_watch(monkeypatch, tmp_path, cap
     assert rc == 3
     (entry,) = watched_entries(text)
     assert "No fault in the 10 min watched after the end." in entry and "fault:" not in entry
+
+
+def test_a_new_job_inside_the_window_ends_the_watch_and_lends_nothing_to_the_old_one(monkeypatch, tmp_path):
+    rc, _, text = watch_a_job_end(monkeypatch, tmp_path, new_job_at=180)
+    assert rc == 3  # the new job's key22 at its home is not the ended job's fault
+    (entry,) = watched_entries(text)
+    assert "Another job started 3.0 min after the end; the watch stopped there." in entry
+    assert "key22" not in entry and "other_part" not in entry and "Dropped from the job: spring_b." in entry
+    assert "1858 of the 2055 mm" in entry and "Bed at Z 172.8 mm." in entry
 
 
 def test_after_min_0_reads_once_and_ends(monkeypatch, tmp_path):

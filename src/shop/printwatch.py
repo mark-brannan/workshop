@@ -694,13 +694,13 @@ def end_of_job(a: argparse.Namespace, job: Job, frames: Path, ended: str, layer:
                 fault = f"the printer stopped answering ({e})"
                 break
         else:
+            if now["print_stats"]["state"] in ("printing", "paused"):  # its state and faults are the new job's, not this one's
+                watch = f"Another job started {(time.monotonic() - t0) / 60:.1f} min after the end; the watch stopped there."
+                break
             st, misses = now, 0
             keys = fault_keys(st, store, since or 0)
             if keys or st["webhooks"]["state"] != "ready":
                 fault = fault_words(st, keys)
-                break
-            if st["print_stats"]["state"] in ("printing", "paused"):
-                watch = f"Another job started {(time.monotonic() - t0) / 60:.1f} min after the end; the watch stopped there."
                 break
         if time.monotonic() - t0 >= window:
             break
