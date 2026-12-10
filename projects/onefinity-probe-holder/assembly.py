@@ -143,12 +143,26 @@ def main():
     probes = {f: probe_mesh(f) for f in ("flat", "pocket")}
     three_d(holder, probes, OUT / "assembly.png")
     sections(holder, probes, OUT / "assembly_sections.png")
-    viewer.write_viewer(OUT / "onefinity-probe-holder_3d.html", "onefinity probe holder", [
-        viewer.Body("holder", holder, HOLDER),
-        # measured 63.5 x 63.5 x 18.8; tick one probe at a time
-        viewer.Body("probe, flat face toward you", probes["flat"], PROBE),
-        viewer.Body("probe, machined face toward you", probes["pocket"], "#c7a27a", hidden=True),
-    ], note="probe: measured block; tick the orientation you want, shown / see-through per body")
+    note = "probe: measured block; tick the orientation you want, shown / see-through per body"
+    model = HERE / "model.scad"
+
+    def rival(tilt):   # the same model at the other published lean (part-lean-15.scad); the model's own is the first tab
+        d = [f"tilt={tilt}"]
+        return viewer.Scene(f"lean {tilt}°", [
+            viewer.scad_body("holder", model, d, HOLDER),
+            viewer.scad_body("probe, flat face toward you", model, d + ['part="probe"'], PROBE),
+            viewer.Body(**{**vars(viewer.scad_body("probe, machined face toward you", model, d + ['part="probe"', 'probe_face="pocket"'], "#c7a27a")), "hidden": True}),
+        ], note=note)
+
+    viewer.write_viewer(OUT / "onefinity-probe-holder_3d.html", "onefinity probe holder", scenes=[
+        viewer.Scene(f"lean {P['tilt']:g}°", [
+            viewer.Body("holder", holder, HOLDER),
+            # measured 63.5 x 63.5 x 18.8; tick one probe at a time
+            viewer.Body("probe, flat face toward you", probes["flat"], PROBE),
+            viewer.Body("probe, machined face toward you", probes["pocket"], "#c7a27a", hidden=True),
+        ], note=note),
+        rival(15),
+    ])
     for f in ("assembly.png", "assembly_sections.png"):
         print(OUT / f)
 
