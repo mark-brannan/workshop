@@ -165,9 +165,9 @@ def test_lip_side_gussets_span_the_top_inside_and_the_top_has_a_fillet_into_the_
             assert up(x, 48.2 - 10) == pytest.approx(10, abs=0.1)            # along the top's whole inside, from the panel,
             assert up(x, 48.2 - 15) == pytest.approx(15, abs=0.1)            # its face 45 degrees down to the back
         for x in (sx * 105 - 31.5 + 0.9, sx * 105 + 31.5 - 0.9):     # each screw pad runs across the wall line to its gusset,
-            assert up(x, 48.2 - 2) == pytest.approx(2, abs=0.05)             # its front face on the gusset's long edge
-        for x in (sx * 105 - 26.5 + 2.5, sx * 105 + 26.5 - 2.5):     # each screw pad a 45/45 V, 9 deep: its ridge at z 9, on the pilot,
-            assert up(x, 48.2 - 8.8) == pytest.approx(8.8, abs=0.1)
+            assert up(x, 48.2 - 2) == pytest.approx(9 - 1.3 - 1.6, abs=0.05)  # cut square 1.6 in front of the pilot
+        for x in (sx * 105 - 26.5 + 2.5, sx * 105 + 26.5 - 2.5):     # each screw pad 9 deep, walled 1.6 in front of the pilot at z 9, then 45 up,
+            assert up(x, 48.2 - 8.8) == pytest.approx(9 - 1.3 - 1.6, abs=0.05)
             assert all(h[2] > 20 for h in ray_hits(s, (x, 48.2 - 9.5, -100), (0, 0, 1)))   # and nothing under it
         assert up(sx * 105, 17.55 - 1.5) == pytest.approx(26.6, abs=0.01)     # nothing under the window's lip
 
