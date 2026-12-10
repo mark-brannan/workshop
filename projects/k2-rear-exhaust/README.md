@@ -61,9 +61,9 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
   seat: the head bears on its whole ring and nothing starts mid-air. About 0.16 cm³ more than the countersink, both
   screws. Whether the head seats flat and the bracket does not rock: the test plate, by hand.
 - Where the bracket bears on the shell: an R4 fillet where the raised top meets the back, and a 1.2 gusset each side
-  of the box in line with the lip: a right triangle, 22.6 along the raised top to the outlet's back, 45° down to the back.
-  Each shell screw pad is a plain prism tied to its gusset: from the side a 45/45 V 5 deep, its front face the gusset's
-  diagonal and its ridge on the pilot's axis so the hole leaves it evenly, from 3.2 inside the pilot out to the gusset's outer face (owner, 2026-12-09). Screw bite 7.4 on its axis, 6.1 full round.
+  of the box in line with the lip: a right triangle along the raised top's whole inside, 26.6 from the back to the panel, 45° down to the back (owner, 2026-12-09).
+  Each shell screw pad is a plain prism tied to its gusset: from the side a 45/45 V 9 deep, its front face on the gusset's
+  long edge and its ridge on the pilot's axis so the hole leaves it evenly, from 3.2 inside the pilot out to the gusset's outer face (owner, 2026-12-09). Screw bite 11.4 on its axis, 10.1 full round. The top's corner triangle grows with the pad so the pad ends under solid top.
 - Brackets print mouth on the bed, the box's bottom-front corner ramped at 48° (`ramp`), a 0.6 chamfer round the
   mouth (`mouth_ch`); no flat roof: "it need not be printed with a horizontal overhang at all" (owner, 2026-12-08).
 
