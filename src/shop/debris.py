@@ -394,7 +394,7 @@ def stubs(mesh, pitch: float | None = None) -> list[dict]:
                 continue
             if _same_profile(o, sl, cells) < SAME:   # pieces of different features on one line, not one run cut up
                 continue
-            if _void_beside(o, sl, cells):
+            if _void_beside(o, sl, cells):      # the finer cut of _stub_cells's 2x notch bound: only a gap under NOTCH fires
                 continue
             found.append({"spot": spot, "size": float(vol), "axis": "xyz"[ax], "length": float(length), "parent": float(parent),
                           "box": (sl, ax)})
