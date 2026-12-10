@@ -32,7 +32,7 @@ def built(tmp_path_factory):
 def test_shell_bounds_volume_closed(built):
     s = built["shell"]
     assert s.is_watertight
-    assert np.allclose(s.bounds, [[-163.6, -86.6, 0], [163.6, -Y_END, D]], atol=0.05)   # on the bed: y turned over; magnet ears 8 past each end
+    assert np.allclose(s.bounds, [[-155.6, -86.6, 0], [155.6, -Y_END, D]], atol=0.05)   # on the bed: y turned over
     assert 125_000 < s.volume < 160_000
     assert len(s.split()) == 1
 
@@ -171,7 +171,11 @@ def test_lip_side_gussets_span_the_top_inside_and_the_top_has_a_fillet_into_the_
             assert up(x, 48.2 - 10) == pytest.approx(10, abs=0.1)            # along the top's whole inside, from the panel,
             assert up(x, 48.2 - 15) == pytest.approx(15, abs=0.1)            # its face 45 degrees down to the back
         for x in (sx * 105 - 31.5 + 0.9, sx * 105 + 31.5 - 0.9):     # each screw pad runs across the wall line to its gusset,
-            assert up(x, 48.2 - 2) == pytest.approx(9 - 1.3 - 1.6, abs=0.05)  # cut square 1.6 in front of the pilot
+            assert up(x, 48.2 - 2) == pytest.approx(0, abs=0.01)             # and carries a magnet foot on to the panel face
+        for x in (sx * 105 - 28, sx * 105 + 28):                     # one foot each side of each outlet, on the pad's middle:
+            assert up(x, 48.2 - 4.5) == pytest.approx(3.2, abs=0.02)         # a pocket 3.2 deep, open to the panel
+            for dx, dy in ((3.7, 0), (-3.7, 0), (0, -3.7)):                  # walled all round, the raised top its fourth side
+                assert up(x + dx, 48.2 - 4.5 + dy) == pytest.approx(0, abs=0.01)
         for x in (sx * 105 - 26.5 + 2.5, sx * 105 + 26.5 - 2.5):     # each screw pad 9 deep, walled 1.6 in front of the pilot at z 9, then 45 up,
             assert up(x, 48.2 - 8.8) == pytest.approx(9 - 1.3 - 1.6, abs=0.05)
             assert all(h[2] > 20 for h in ray_hits(s, (x, 48.2 - 9.5, -100), (0, 0, 1)))   # and nothing under it
@@ -197,7 +201,7 @@ def _part(tmp_path, name):
 def test_cutout_stays_where_1503481_has_it(tmp_path):
     """Owner, 2026-12-07: the cutout's place against the holes and the pill is invariant. Numbers from 1503481's mesh."""
     s = _part(tmp_path, "shell")                                # as printed: y mirrored by the turn, the panel face up
-    v = s.vertices[s.vertices[:, 2] < 19]                       # clear of the rim's magnet ears, which stand outside the pill
+    v = s.vertices[s.vertices[:, 2] < 19]                       # the panel-side half
     assert [v[:, 0].min(), v[:, 0].max()] == pytest.approx([-155.6, 155.6], abs=0.05)
     assert -v[:, 1].min() == pytest.approx(86.6, abs=0.05)      # the chute cover's top
     assert -v[np.abs(v[:, 0]) > 100, 1].max() == pytest.approx(-50.6, abs=0.05)  # the pill's bottom, clear of the chute's foot

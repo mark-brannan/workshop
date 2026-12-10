@@ -113,8 +113,9 @@ tab = [10, 6, 1.2]; // the +0.1 box's mark, flat on the bed beside one wall: acr
 /* [Magnets, mm: pencil] */
 mag_d = 6.2;       // 6 mm magnets (owner, 2026-12-07); thickness pencil, 3
 mag_h = 3.2;
-// each seat an ear outside the rim at the panel face, a 45 degree corbel under it up the rim, as 1503481 does
-mag_wall = 1.2;    // round the pocket, and under it
+// each seat a foot inside the shell at the panel face, one each side of each outlet: it stands on the bracket screw's pad,
+// against the raised top and the gusset, so the magnet pulls on the block the screw bites
+mag_wall = 1.2;    // round the pocket
 mag_boss = mag_d + 2 * mag_wall;
 
 /* [Hidden] */
@@ -132,11 +133,6 @@ y_end = y_door - slot_t - stub;
 top = bump[2] - W;
 y_f = y_b + W;                               // the pill floor's top
 rib_y = y_f + open;                          // the solid rib's foot, where the top slat stands
-// centre and the outward normal; an ear touches the outer face
-mag_in = -mag_d/2 - 0.6;
-MAG_N = [[-1, 0], [1, 0], [0, 1], [0, -1]];
-MAG_C = [[-pill_d/2 - port_x, 0], [pill_d/2 + port_x, 0], [-40, pill_d/2], [-40, -pill_d/2]];   // on the outline
-MAGS = [for (i = [0 : 3]) MAG_C[i] - mag_in * MAG_N[i]];
 SAND = "#d9c08a"; TEAL = "#7fd1c7"; DARK = "#3a3f47"; INK = "#f2f2f2";
 
 module outline2d() offset(r = -2) offset(r = 2) union() {            // stadium plus the bump, inside corner filleted
@@ -306,10 +302,24 @@ module head_seat() {
 // the shell's screw pad: a plain prism under the raised top, in side view the 45/45 V on the gusset's long edge with its
 // ridge on the pilot's axis, its panel-side corner cut square pad_wall in front of the pilot: printed panel side up, that
 // cut is a top face, and the bed-side 45 its only overhang; it runs from pad_in inside the pilot out to the gusset's outer face
-module screw_pad(s, x) let(k = x > s * port_x ? 1 : -1, g = k > 0 ? ox(s) + outlet[0] + side_gusset[1] : ox(s) - side_gusset[1],
-        x0 = min(x - k * pad_in, g), y = yt - W, z0 = D - W - side_gusset[0], h = screw_z - z0)
-    along(x0, abs(g - (x - k * pad_in)))
-        let(zc = screw_z - pilot/2 - pad_wall) polygon([[y + e, zc], [y + e, z0 + 2 * h + e], [y - h, z0 + h], [y - h, zc]]);
+module screw_pad(s, x) let(b = pad_box(s, x), y = yt - W, h = b[2], z0 = screw_z - h, zc = b[3])
+    along(b[0], b[1]) polygon([[y + e, zc], [y + e, z0 + 2 * h + e], [y - h, z0 + h], [y - h, zc]]);
+// the pad under screw x: x from, width, how far it hangs under the raised top, and its panel-side face's z
+function pad_box(s, x) = let(k = x > s * port_x ? 1 : -1, g = k > 0 ? ox(s) + outlet[0] + side_gusset[1] : ox(s) - side_gusset[1])
+    [min(x - k * pad_in, g), abs(g - (x - k * pad_in)), screw_z - (D - W - side_gusset[0]), screw_z - pilot/2 - pad_wall];
+// a magnet foot: the pad carried on from its panel-side face to the panel, the pocket in its middle; all of it stands
+// on that face, which is a top face as the shell prints
+MAGS = [for (s = [-1, 1], x = screw_x(s)) let(b = pad_box(s, x)) [b[0] + b[1]/2, yt - W - b[2]/2]];
+module mag_feet() for (s = [-1, 1], x = screw_x(s)) let(b = pad_box(s, x), y = yt - W) {
+    assert(mag_boss <= min(b[1], b[2]), "magnet foot: wider than the screw pad it stands on");
+    assert(b[3] >= mag_h + mag_wall, "magnet foot: the pocket reaches the screw pad");
+    // its two free corners rounded; 1 um shy of the pad's three free faces: flush, the shell keeps slivers that do not close
+    r = min(b[1], b[2]) / 2; u = 0.001;
+    linear_extrude(b[3] + e) hull() {
+        for (x1 = [b[0] + r, b[0] + b[1] - r]) translate([x1, y - b[2] + r]) circle(r = r - u);
+        translate([b[0] + u, y - 1]) square([b[1] - 2 * u, 1 + W/2]);
+    }
+}
 module along(x0, w) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(w) children();   // a (y, z) profile run along x
 module bracket_body(s, ov) {
     y0 = pill_d/2; g = outlet[2];
@@ -333,20 +343,6 @@ module shell() color(SAND) difference() {
     shell_body();
     if (boss != "round") for (s = [-1, 1], x = screw_x(s)) translate([x, pill_d/2 + 1, screw_z]) rotate([90, 0, 0]) cylinder(d = pilot, h = pad[1] + 2);
 }
-// a magnet seat at the panel face outside the rim, held by a 45 degree corbel that runs up the rim: the seat's disc
-// slid along the normal toward the wall as it drops, clipped to the wall's outer side
-module mag_seats() for (i = [0 : 3]) {
-    n = MAG_N[i] * -1;
-    t = mag_h + mag_wall;
-    run = mag_boss + W;
-    intersection() {
-        hull() {
-            translate(MAGS[i]) cylinder(d = mag_boss, h = t);
-            translate(concat(MAGS[i] + run * n, [t + run - e])) cylinder(d = mag_boss, h = e);
-        }
-        linear_extrude(D) difference() { offset(delta = 20) outline2d(); offset(delta = -W / 2) outline2d(); }
-    }
-}
 // the shell less its screw pilots; the corbel bosses go on after the opening is cut, so the cut leaves them whole, and
 // the window trims them as it does the shell
 module shell_body() union() {
@@ -363,7 +359,7 @@ module shell_cut() difference() {
         linear_extrude(D) difference() { union() { walls2d(); flutes2d(); } clear2d(); }
         translate([0, 0, D - W]) linear_extrude(W) difference() { footprint2d(); clear2d(); }
         wings();
-        mag_seats();
+        mag_feet();
         for (s = [-1, 1], x = screw_x(s))
             if (boss == "round") translate([x, pill_d/2, screw_z]) rotate([90, 0, 0]) cylinder(d = pad[0], h = pad[1]);   // walls round the pilot, no solid block
         for (s = [-1, 1]) { lip_ring(s); side_gussets(s); }
