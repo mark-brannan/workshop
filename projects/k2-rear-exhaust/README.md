@@ -26,7 +26,7 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 
 ![port post](out/port-post.png)
 
-Magnet seats (2026-12-09): each rim magnet sits in a short seat at the panel face, 4.4 deep, hung on a 45 degree corbel that grows from the wall, in place of a full-depth column (`mag_seat = "corbel"`). `ear` draws it outside the rim as 1503481 does; `column` is the old post. Shell 151.9 cm³ with 8 mm columns, 145.4 with 6 mm columns, 141.3 with corbels or ears (measured from the model).
+Magnet seats (2026-12-09): each rim magnet sits in a short seat at the panel face, 4.4 deep, outside the rim as 1503481 does, hung on a 45 degree corbel that grows from the wall's outer face (`mag_seat = "ear"`; each ear stands 8 past the rim). `corbel` draws the same seat inside the wall; `column` is the old full-depth post. Shell 151.9 cm³ with 8 mm columns, 145.4 with 6 mm columns, 141.3 with corbels or ears (measured from the model).
 
 ![magnet seats](out/magnet-seats.png)
 

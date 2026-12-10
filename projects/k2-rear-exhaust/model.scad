@@ -104,7 +104,7 @@ tab = [10, 6, 1.2]; // the +0.1 box's mark, flat on the bed beside one wall: acr
 /* [Magnets, mm: pencil] */
 mag_d = 6.2;       // 6 mm magnets (owner, 2026-12-07); thickness pencil, 3
 mag_h = 3.2;
-mag_seat = "corbel"; // [corbel, ear, column] corbel: a short seat at the panel face inside the wall, a 45 degree corbel under it
+mag_seat = "ear"; // [corbel, ear, column] corbel: a short seat at the panel face inside the wall, a 45 degree corbel under it
                    // into the wall; ear: the same outside the rim, as 1503481 does; column: the full-depth post, face to panel
 mag_wall = 1.2;    // round the pocket, and under it
 mag_boss = mag_d + 2 * mag_wall;
