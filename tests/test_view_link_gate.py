@@ -166,3 +166,41 @@ def test_a_test_runs_bytecode_cache_is_not_work(tmp_path, proj):
     (proj / "__pycache__").mkdir()
     (proj / "__pycache__" / "test_model.cpython-312.pyc").write_bytes(b"")
     assert _run(tmp_path, t)[0] is None
+
+
+def _git(tmp_path, *args):
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", str(tmp_path), *args],
+                   check=True, capture_output=True)
+
+
+def _long_ago(tmp_path):
+    """A transcript whose prompt was sent long before any file's mtime, with no tool call."""
+    t = _turn(tmp_path, _say("pulled main"))
+    lines = t.read_text().splitlines()
+    first = json.loads(lines[0]); first["timestamp"] = "2001-01-01T00:00:00Z"
+    t.write_text("\n".join([json.dumps(first)] + lines[1:]))
+    return t
+
+
+def test_files_a_merge_brought_in_are_not_work(tmp_path, proj):
+    """A merge or pull rewrites project files on disk, then commits them: clean against HEAD, so not this turn's work."""
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", "-f", "projects")
+    _git(tmp_path, "commit", "-q", "-m", "merge main")
+    assert _run(tmp_path, _long_ago(tmp_path))[0] is None
+
+
+def test_a_file_changed_since_head_still_counts_in_a_repo(tmp_path, proj):
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", "-f", "projects")
+    _git(tmp_path, "commit", "-q", "-m", "base")
+    (proj / "model.scad").write_text("cube(2);")
+    assert _run(tmp_path, _long_ago(tmp_path))[0]["decision"] == "block"
+
+
+def test_a_new_untracked_file_in_a_repo_counts(tmp_path, proj):
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", "-f", "projects")
+    _git(tmp_path, "commit", "-q", "-m", "base")
+    (proj / "notes.md").write_text("new")
+    assert _run(tmp_path, _long_ago(tmp_path))[0]["decision"] == "block"
