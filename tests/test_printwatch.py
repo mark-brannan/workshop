@@ -580,10 +580,11 @@ def end_state(job, layer, web="ready", msg="", z=172.81, homed="xyz"):
             "exclude_object": {"excluded_objects": ["spring_b"]}}
 
 
-def watch_a_job_end(monkeypatch, tmp_path, fault_at=None, after_min=10, judged=None, new_job_at=None):
+def watch_a_job_end(monkeypatch, tmp_path, fault_at=None, after_min=10, judged=None, new_job_at=None, late=False):
     """``next`` over the last layer of the spring job, the printer's clock run by the watcher's own sleeps.
     ``fault_at``: seconds after watch DONE when Klipper shuts down on key559. ``new_job_at``: when another job
-    starts and trips key22 at its home. Returns (exit, final frames grabbed, print-status.md)."""
+    starts and trips key22 at its home. ``late``: the last layer's frame is not yet encoded at DONE.
+    Returns (exit, final frames grabbed, print-status.md)."""
     pw = fake_printer(monkeypatch, tmp_path, "printing", SPRING)
     (tmp_path / "print-status.md").write_text(STATUS_MD)
     clock, calls, done_at = [0.0], [0], 30.0
@@ -623,7 +624,12 @@ def watch_a_job_end(monkeypatch, tmp_path, fault_at=None, after_min=10, judged=N
     (frames / "last-duration").write_text("1300.0")
     (frames / "job").write_text("0042")
     grabbed = []
-    monkeypatch.setattr(pw, "frame", lambda a: grabbed.append(a.layer) or 0)
+
+    def frame(a):
+        grabbed.append(a.layer)
+        return 1 if late and grabbed == [120] else 0
+
+    monkeypatch.setattr(pw, "frame", frame)
     a = watch_args(poll=30, after_min=after_min)
     if judged is not None:
         a.judge_final = True
@@ -686,6 +692,18 @@ def test_a_new_job_inside_the_window_ends_the_watch_and_lends_nothing_to_the_old
     assert "Another job started 3.0 min after the end; the watch stopped there." in entry
     assert "key22" not in entry and "other_part" not in entry and "Dropped from the job: spring_b." in entry
     assert "1858 of the 2055 mm" in entry and "Bed at Z 172.8 mm." in entry
+
+
+def test_a_last_frame_not_yet_encoded_at_the_end_is_grabbed_again_after_the_watch(monkeypatch, tmp_path):
+    _, grabbed, text = watch_a_job_end(monkeypatch, tmp_path, late=True)
+    assert grabbed == [120, 119, 120]
+    assert "Final frame after layer 120: " in text
+
+
+def test_a_new_jobs_timelapse_is_not_taken_for_the_last_frame(monkeypatch, tmp_path):
+    _, grabbed, text = watch_a_job_end(monkeypatch, tmp_path, late=True, new_job_at=180)
+    assert grabbed == [120, 119]
+    assert "Final frame after layer 119 of 120: " in text
 
 
 def test_after_min_0_reads_once_and_ends(monkeypatch, tmp_path):

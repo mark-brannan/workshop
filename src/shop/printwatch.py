@@ -626,7 +626,7 @@ def caption(verdict: str) -> str:
     return "part hidden" + verdict[len("HIDDEN"):] if verdict.upper().startswith("HIDDEN") else verdict
 
 
-def end_words(job: Job, ended: str, layer: int, st: dict | None, watch: str, final: str, look: str = "") -> str:
+def end_words(job: Job, ended: str, layer: int, st: dict | None, watch: str, final: str, look: str = "", shot: int = 0) -> str:
     """What a watched job's end left behind, in plain words: what the printer said, any fault after, what was
     dropped from the job, where the bed is, and the final frame."""
     st = st or {}
@@ -642,7 +642,8 @@ def end_words(job: Job, ended: str, layer: int, st: dict | None, watch: str, fin
     bed = bed_words(st["toolhead"]) if st.get("toolhead") else "bed position not read"
     out.append(bed[0].upper() + bed[1:] + ".")
     if final:
-        out.append(f"Final frame {final}" + (f"; the model reads it as: {caption(look)}." if look else ", not yet looked at."))
+        after = f" after layer {shot}" + (f" of {layer}" if shot != layer else "") if shot else ""
+        out.append(f"Final frame{after}: {final}" + (f"; the model reads it as: {caption(look)}." if look else ", not yet looked at."))
     else:
         out.append("No final frame: the camera gave none.")
     return " ".join(" ".join(out).split())
@@ -672,18 +673,20 @@ def record_end(path: Path, entry: str) -> bool:
     return True
 
 
+def grab_final(final: Path, layers: tuple[int, ...]) -> int:
+    """The first of ``layers`` the camera has a frame after, written to ``final``; 0 when it has none."""
+    return next((n for n in layers if n > 0 and frame(argparse.Namespace(layer=n, out=str(final))) == 0), 0)
+
+
 def end_of_job(a: argparse.Namespace, job: Job, frames: Path, ended: str, layer: int, since: float | None) -> int:
     """After the printer says the job is over: a final frame, a watch for a fault for ``--after-min`` minutes, then
     the bed, Klipper's state and anything dropped from the job, written to print-status.md. Exit 3, or 1 on a fault."""
     t0 = time.monotonic()
     final = frames / "final.jpg"
-    # the last layer's frame, or the one before when the camera wrote none after the last layer
-    got = any(n > 0 and frame(argparse.Namespace(layer=n, out=str(final))) == 0 for n in (layer, layer - 1))
-    look = ""
-    if got and getattr(a, "judge_final", False):
-        look, a.end_cost = judge(str(final), layer, layer)
+    # the last layer's frame, or for now the one before: at "complete" the encoder may not yet have written the last
+    shot = grab_final(final, (layer, layer - 1))
     window = max(0.0, getattr(a, "after_min", AFTER_MIN)) * 60
-    st, fault, watch, misses = None, "", "", 0
+    st, fault, watch, misses, other = None, "", "", 0, False
     while True:
         try:
             now = fetch(END_OBJECTS)
@@ -696,6 +699,7 @@ def end_of_job(a: argparse.Namespace, job: Job, frames: Path, ended: str, layer:
         else:
             if now["print_stats"]["state"] in ("printing", "paused"):  # its state and faults are the new job's, not this one's
                 watch = f"Another job started {(time.monotonic() - t0) / 60:.1f} min after the end; the watch stopped there."
+                other = True
                 break
             st, misses = now, 0
             keys = fault_keys(st, store, since or 0)
@@ -711,7 +715,12 @@ def end_of_job(a: argparse.Namespace, job: Job, frames: Path, ended: str, layer:
         watch = f"{mins:.1f} min after the end, a fault: {fault}." + (" The printer is in a fault now." if down else "")
     elif not watch:
         watch = f"No fault in the {mins:.0f} min watched after the end." if window else "No fault at the end; not watched after it (--after-min 0)."
-    words = end_words(job, ended, layer, st, watch, str(final) if got else "", look)
+    if shot != layer and not other:  # once more for the last layer's own frame; a new job's timelapse is not this one's
+        shot = grab_final(final, (layer,)) or shot
+    look = ""
+    if shot and getattr(a, "judge_final", False):
+        look, a.end_cost = judge(str(final), shot, layer)
+    words = end_words(job, ended, layer, st, watch, str(final) if shot else "", look, shot)
     print(f"watch END: {words}", flush=True)
     if record_end(STATUS, f"{dt.datetime.now():%Y-%m-%d %H:%M}, {words}"):
         print(f"  written to {STATUS}")
