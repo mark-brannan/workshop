@@ -124,6 +124,11 @@ def views(proj: Path) -> list[Path]:
     return sorted((proj / "out").glob(f"{proj.name}*_3d.html"))
 
 
+def drawn(proj: Path) -> bool:
+    """True where the project has something a view is drawn from; notes, configs and plotting scripts alone have none."""
+    return any(proj.glob("*.scad")) or any((proj / n).is_file() for n in ("model.py", "assembly.py"))
+
+
 def stale(proj: Path, pages: list[Path]) -> bool:
     if not pages:
         return True
@@ -143,6 +148,7 @@ def main() -> int:
         found = list(dict.fromkeys(projects(turn, cwd) + changed_on_disk(cwd.resolve(), since)))
     except (OSError, KeyError, ValueError, TypeError):
         return 0
+    found = [p for p in found if drawn(p) or views(p)]
     if not found:
         return 0
     text = said(turn)
