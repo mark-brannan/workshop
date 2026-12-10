@@ -1,0 +1,5 @@
+# Onefinity probe holder + rear exhaust test print (test plate's bracket and shell piece, the two vent lids), ASA (owner, 2026-12-10).
+# Rebuild with: shop plate plates/probe-holder-exhaust-test-asa.plate
+projects/onefinity-probe-holder/out/onefinity-probe-holder_scad.stl
+projects/k2-rear-exhaust/out/k2-rear-exhaust_test-plate.stl
+projects/k2-rear-exhaust/out/k2-rear-exhaust_vent-lid.stl
