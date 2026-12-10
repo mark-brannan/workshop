@@ -8,7 +8,7 @@
 
 // "plate" (the default build) is the two printed parts as they print, one object each; the printer's own panel
 // is a stand-in for the pictures and the 3D view only, never in a 3MF.
-part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, bracket_left, bracket_right, brackets_mounted, brackets, zoom_shell, zoom_bracket, joint_cut]
+part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, bracket_left, bracket_right, brackets_mounted, brackets, zoom_shell, zoom_bracket, joint_cut, test_plate, test_shell_mounted]
 door_pull = 0;     // mm the door is drawn out through the flat face
 panel = true;      // the stand-in back panel
 // Each outlet: the outline raised flat over its port, a window cut in the back under it, and a bracket screwed on the
@@ -430,8 +430,11 @@ module fin(p, l, a, top) translate(p) rotate(a) {
         for (d = [[0, 0], [0.03, 0], [-0.03, 0], [0, 0.03], [0, -0.03]]) rotate(-a) translate(-p) translate([d[0], d[1], -0.03]) children();   // and 0.03 clear beside it
     }
 }
-module test_shell(s = -1) translate([0, 0, D]) rotate([180, 0, 0]) let(o = thin_lip[0] + plate_m, b = ybi - outlet[2] - o)
+// the shell piece as designed (model frame): the shell cut round one window. The test plate turns this; the 3D view
+// shows it mounted, so the piece that prints and the piece in the view are one cut.
+module test_shell_cut(s = -1) let(o = thin_lip[0] + plate_m, b = ybi - outlet[2] - o)
     intersection() { shell(); translate([ox(s) - o, b, -1]) cube([outlet[0] + 2 * o, yt - b, D + 2]); }
+module test_shell(s = -1) translate([0, 0, D]) rotate([180, 0, 0]) test_shell_cut(s);
 module test_shell_fins(s = -1) let(zr = D - max(slot_z, oz + outlet[2]), zb = D - screw_z - pad[0]/2, zt = W + 1, xs = screw_x(s)) {
     // the rim strip over the top's opening: one fin along it in the slot, the pads 0.35 clear at each end
     fin([xs[0] + pad[0]/2 + 0.35, -(yt - W/2)], xs[1] - xs[0] - pad[0] - 0.7, 0, zr - fin_gap) test_shell(s);
@@ -457,6 +460,7 @@ if (part == "shell_mounted") rotate([90, 0, 0]) shell();
 if (part == "door_mounted") rotate([90, 0, 0]) door();
 if (part == "panel") rotate([90, 0, 0]) panel_standin();
 if (part == "bracket_left") rotate([90, 0, 0]) bracket(-1);
+if (part == "test_shell_mounted") rotate([90, 0, 0]) test_shell_cut(-1);   // the test plate's shell piece, as mounted
 if (part == "bracket_right") rotate([90, 0, 0]) bracket(1);
 if (part == "brackets_mounted") rotate([90, 0, 0]) { shell(); door(); bracket(-1); bracket(1); }
 if (part == "brackets") for (s = [-1, 1]) translate([s * 40, 0, 0]) bracket_print(s);

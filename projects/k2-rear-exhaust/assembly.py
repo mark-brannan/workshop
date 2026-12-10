@@ -100,8 +100,24 @@ def write_3d():
         scad_body("both brackets, mouth down", model, ['part="brackets"'], teal)],
         views={"from above": ((0, 0, 25), (120, -260, 220)), "the ramp": ((0, 0, 25), (60, 300, 120))},
         note="mouth on the bed, ramped corner, no flat roof")
+    # the test plate, drawn from its own part file so the view shows what prints, options and all: its two pieces as
+    # mounted, in place on the full shell (unticked), and the plate as it lies on the bed
+    plate = HERE / "part-test-plate.scad"
+    fitting = Scene("test plate: the left joint as it fits", [
+        scad_body("shell piece (printed)", plate, ['part="test_shell_mounted"'], sand),
+        scad_body("left bracket (printed)", plate, ['part="bracket_left"'], teal),
+        hidden(scad_body("full shell (the design)", model, ['part="shell_mounted"'], grey)), hidden(panel)],
+        views={"outlet, behind": ((-105, -30, 35), (-185, -260, -40)), "outlet, panel side": ((-105, -20, 35), (-160, 200, 20))},
+        note="cut from the same shell and bracket as the assembly")
+    on_bed = Scene("test plate as it prints", [scad_body("test plate", plate, [], teal)],
+                   views={"from above": ((80, 0, 25), (200, -260, 220))}, note="part-test-plate.scad, fins and all")
     return write_viewer(HERE / "out" / "k2-rear-exhaust_3d.html", "k2-rear-exhaust, as mounted",
-                        scenes=[current, printing])
+                        scenes=[current, printing, fitting, on_bed])
+
+
+def hidden(body):
+    body.hidden = True
+    return body
 
 if __name__ == "__main__":
     main()

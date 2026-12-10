@@ -226,3 +226,22 @@ def test_bracket_screw_head_sits_on_a_flat_seat_in_a_corbel_with_nothing_mid_air
         k = 1 if x > 105 else -1                                             # toward the side wall
         z = ray_hits(b, (x - k * 2.4, -9.0 - 2.4, 100), (0, 0, -1))[0][2]   # just past the bore's rim, the outer side
         assert 50.6 < z <= 50.6 + 1.6 + 0.05
+
+
+def test_test_plate_is_cut_from_the_design_it_tests(tmp_path):
+    """The test plate prints the joint the assembly has: its shell piece is the full shell cut round the left window and
+    its bracket is the left bracket, volume for volume, with whatever options part-test-plate.scad sets. A pinned option
+    or a hand-drawn piece shows here as a mismatch, not as a test fit that tried yesterday's joint."""
+    for f in ("model.scad", "part-test-plate.scad"):
+        shutil.copy(HERE / f, tmp_path / f)
+    m = {}
+    for n, src in (("plate_shell", "part-test-plate.scad"), ("plate_bracket", "part-test-plate.scad"),
+                   ("shell", "model.scad"), ("bracket", "model.scad")):
+        part = {"plate_shell": "test_shell_mounted", "plate_bracket": "bracket_left", "shell": "test_shell_mounted", "bracket": "bracket_left"}[n]
+        (tmp_path / f"part-{n}.scad").write_text(f"include <{src}>\npart = \"{part}\";\n")
+        m[n] = trimesh.load(build_scad(tmp_path / f"part-{n}.scad", tmp_path, n, render=False)["stl"])
+    assert m["plate_bracket"].volume == pytest.approx(m["bracket"].volume, rel=1e-6)
+    assert np.allclose(m["plate_bracket"].bounds, m["bracket"].bounds, atol=1e-3)
+    # the shell piece against the same cut of the design's shell (test_shell_cut is shell() cut by a box, nothing added)
+    assert m["plate_shell"].volume == pytest.approx(m["shell"].volume, rel=1e-6)
+    assert np.allclose(m["plate_shell"].bounds, m["shell"].bounds, atol=1e-3)
