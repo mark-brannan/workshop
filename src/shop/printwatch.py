@@ -503,20 +503,25 @@ def frame(a: argparse.Namespace) -> int:
 
 CHECKPOINTS = (2, 10)  # first-layer adhesion; after these, frames come by print time
 EVERY_MIN = 15  # print minutes at most between checkpoint frames
+EVERY_LAYERS = 5  # layers at most between checkpoint frames once layers 2 and 10 are framed: a short job ends inside EVERY_MIN
 RECOVERABLE = ("key22", "key798", "key559", "key852")  # printer notes, Stalls and Heating
 MAX_RECOVERIES = 2
 WATCH_OBJECTS = ["webhooks", "print_stats", "virtual_sdcard", "gcode_move"]
 KEY = re.compile(r"\bkey\d+\b")
 
 
-def checkpoint_due(layer: int, done: set[int], elapsed: float = 0.0) -> int | None:
+def checkpoint_due(layer: int, done: set[int], elapsed: float = 0.0, count: int = 0) -> int | None:
     """The checkpoint to frame at ``layer`` (frames trail by one), if newer than any done.
 
     Layers 2 and 10 always; after that the newest layer once ``elapsed`` print seconds since the
-    last checkpoint frame reach ``EVERY_MIN`` minutes, however many layers that spans."""
+    last checkpoint frame reach ``EVERY_MIN`` minutes, however many layers that spans, or once it
+    is ``max(EVERY_LAYERS, count // 10)`` layers past the last, when the job's layer ``count`` is known (a 35-layer, 25 minute job got frames
+    at 2 and 10 and then none: the print ended before the 15 minutes)."""
     newest, last = layer - 1, max(done, default=0)
     due = [c for c in CHECKPOINTS if last < c <= newest]
     if newest >= CHECKPOINTS[0] and elapsed >= EVERY_MIN * 60:
+        due.append(newest)
+    if count and last >= CHECKPOINTS[-1] and newest - last >= max(EVERY_LAYERS, count // 10):
         due.append(newest)
     latest = max(due, default=None)
     return latest if latest is not None and latest > last else None
@@ -657,7 +662,7 @@ def next_(a: argparse.Namespace) -> int:
                 sent = pct
                 print(f"  taper  Z {st['gcode_move']['gcode_position'][2]:.1f} of {height:.1f}: speed {pct}%", flush=True)
         dur = float(ps.get("print_duration") or 0)
-        c = checkpoint_due(layer, done, dur - at)
+        c = checkpoint_due(layer, done, dur - at, int(st["virtual_sdcard"].get("layer_count") or 0))
         if c is not None:
             out = frames / f"layer-{c:04d}.jpg"
             if frame(argparse.Namespace(layer=c, out=str(out))) == 0:

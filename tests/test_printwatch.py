@@ -255,6 +255,46 @@ def test_a_late_start_takes_the_newest_layer():
     assert checkpoint_due(5, set(), elapsed=0) == 2
 
 
+def test_a_short_job_gets_checkpoints_after_layer_10():
+    # 2026-12-08 03:33 UTC, k2-wiper-bare: 35 layers in about 25 minutes framed 2 and 10, then
+    # went to DONE; the 15 print minute rule fired once, at layer 31, and not at all in a faster run
+    def replay(minutes):
+        per, seen, at, got = minutes * 60 / 35, set(), 0.0, []
+        for layer in range(1, 36):
+            dur = layer * per
+            c = checkpoint_due(layer, seen, dur - at, 35)
+            if c is not None:
+                seen.add(c)
+                at = dur
+                got.append(c)
+        return got
+
+    for minutes in (20, 25, 30):
+        got = replay(minutes)
+        assert got[:2] == [2, 10]
+        assert got[2:] and got[-1] >= 30 and all(12 <= c <= 34 for c in got[2:])
+        assert max(b - a for a, b in zip(got[1:], got[2:])) <= 5
+    assert checkpoint_due(8, set(), count=35) == 2  # before 2 and 10 are framed, layers 2 and 10 come first
+
+
+def test_next_on_the_stored_frames_of_a_short_job_frames_layer_15(monkeypatch, tmp_path, capsys):
+    pw = fake_printer(monkeypatch, tmp_path, "printing", "k2-wiper-bare.gcode")
+    st = pw.fetch(["x"])
+    st["print_stats"]["info"]["current_layer"] = 16
+    st["virtual_sdcard"]["layer_count"] = 35
+    st["print_stats"]["print_duration"] = 420.0
+    monkeypatch.setattr(pw, "api", lambda path, body=None, timeout=5: {"gcode_store": [], "jobs": [{"job_id": "00022E"}]})
+    monkeypatch.setattr(pw, "frame", lambda a: 0)
+    frames = tmp_path / ".local/state/print-watch/k2-wiper-bare"
+    frames.mkdir(parents=True)
+    for name in ("layer-0002.jpg", "layer-0010.jpg"):
+        (frames / name).write_bytes(b"")
+    (frames / "last-duration").write_text("164.4")  # as the folder stood after layer 10
+    (frames / "job").write_text("00022E")
+    assert pw.next_(watch_args()) == 0
+    assert "CHECKPOINT layer 15 of 35" in capsys.readouterr().out
+
+
 def test_taper_is_flat_below_60_and_70_percent_at_the_top():
     assert taper_pct(40, 102.4) == 100
     assert taper_pct(60, 102.4) == 100
