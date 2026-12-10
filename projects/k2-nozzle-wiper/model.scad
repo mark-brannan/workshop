@@ -176,8 +176,6 @@ module brush_cartridge() let (w = head_slot[0], x0 = slot_x, x1 = slot_x + w, y1
     for (e = [[x0, 1], [x1, -1]]) translate([0, y1, 0]) rotate([-90, 0, 0]) linear_extrude(ye - y1 - 0.01)   // the chamfers under the lips; 0.01 short of the end face, or the mesh is left open there
         polygon([[e[0] - 0.01 * e[1], -(zt + 0.01)], [e[0] + c * e[1], -(zt + 0.01)], [e[0] - 0.01 * e[1], -(zt - c)]]);
 }
-// A millimetre scale between the pills on the face the screw heads rest on: grooves from 4 to 11 below the slot's closed end, wider at 5 and 10.
-module ticks() for (z = [-9 : 1 : -4]) let (wd = (z == -5) ? 3 : 2) translate([ref_len / 2 - wd / 2, back_y - 0.01, z - 0.25]) cube([wd, 0.51, 0.5]);
 // The wall gauge, a comb for the chute wall, is its own print: part-gauge-wall.scad.
 
 // The published jaws are tied only by an end wall at each end, one 2 tall and one 4, with the slot open to the top between them.
@@ -354,7 +352,7 @@ module edge_rounds() {
     round_y(ref_len, deck_top, back_y - 1, $deck_y1 + 1, -1, -1);     // its top edge at the X 20 end
 }
 module wiper(joint = spring_joint) let ($jf = joint == "cleat" ? c_face : jaw_front, $deck_y1 = $jf + 0.01) union() {   // "rail": a 45° rail along the front jaw's chute face for the flat spring; "dovetail": the W cartridge's end notches and seat
-    difference() { union() { intersection() { installed() core(); translate([-1, -50, -50]) cube([ref_len + 2, 50 + $jf, 100]); } back_jaw(); deck(); front_end(); bt_shelves(); if (joint == "cleat") along_x(0, ref_len) { c_shelf2d(); c_cleat2d(); } else if (joint != "rail") seat(); else { translate([-0.01, 0, box_z0]) cube([ref_len + 0.02, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); tube_notch(); keeper_pocket(); installed() screw_slots(); ticks(); if (joint == "dovetail") dt_notches(); if (brush_notches) dt_back_notches(); below_seat(); edge_rounds(); }
+    difference() { union() { intersection() { installed() core(); translate([-1, -50, -50]) cube([ref_len + 2, 50 + $jf, 100]); } back_jaw(); deck(); front_end(); bt_shelves(); if (joint == "cleat") along_x(0, ref_len) { c_shelf2d(); c_cleat2d(); } else if (joint != "rail") seat(); else { translate([-0.01, 0, box_z0]) cube([ref_len + 0.02, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); tube_notch(); keeper_pocket(); installed() screw_slots(); if (joint == "dovetail") dt_notches(); if (brush_notches) dt_back_notches(); below_seat(); edge_rounds(); }
     if (with_mound) difference() { mound(); tube_notch(); if (joint == "dovetail") dt_notches(); if (brush_notches) dt_back_notches(); }     // after the deck's trim: it stands over the deck; the arm's notch through it
 }
 

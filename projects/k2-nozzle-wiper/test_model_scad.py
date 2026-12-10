@@ -232,18 +232,18 @@ def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
     assert not any(solid_at(m, h + dx, -15.0, z) for dx in (0.5, 5.0, 8.2, 11.0) for z in (7.0, 10.0, 13.0))
     assert not solid_at(m, h + 5.0, -46.6, 10.0)   # the far end open: the head slides in there
     assert not any(solid_at(m, h + 2.0, y, 10.0) for y in np.arange(-46.0, -26.5, 0.25))   # no fins across the head's slot
-    assert solid_at(wiper_of(built["stl"]), 0.5, -6.0, 10.0)        # its near end butts the back jaw's face, between two grooves of the scale: no pocket
+    assert solid_at(wiper_of(built["stl"]), 0.5, -6.0, 10.0)        # its near end butts the back jaw's face: no pocket
     w = wiper_of(built["stl"])
     for y in (-6.0, -3.2):   # the back jaw stands down to the base (installed Z -18.7), on the mount; the cradle is a part of its own
         assert all(solid_at(w, h - dx, y, 19.5) for dx in (0.2, 1.1, 1.8))
         assert not any(solid_at(m, h - dx, y, 19.5) for dx in (0.2, 1.1, 1.8))
 
 
-# A millimetre scale between the pills, on the face the screw heads rest on: grooves at installed Z -9 to -4, the length of the pills' travel.
-def test_a_millimetre_scale_stands_between_the_pills(built):
+# The face the screw heads rest on is flat between the pills: no scale cut in it (owner, 2026-12-09).
+def test_the_screw_face_is_flat_between_the_pills(built):
     m = wiper_of(built["stl"])
     for zi in range(-9, -3):
-        assert not solid_at(m, zi + 9, -6.25, 10.0) and solid_at(m, zi + 9.5, -6.25, 10.0)
+        assert solid_at(m, zi + 9, -6.25, 10.0)
 
 
 # The wall gauge: a comb printed flat, slots 3.0 to 7.5 wide for the chute wall.

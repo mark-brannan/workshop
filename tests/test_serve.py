@@ -157,3 +157,20 @@ def test_index_shows_print_state_and_files_deferred_and_nested_projects(tree):
 def test_ago_reads_in_the_largest_whole_unit():
     assert [serve.ago(100 - s, 100) for s in (0, 90)] == ["now", "1 m"]
     assert serve.ago(0) == "" and serve.ago(1, 1 + 3 * 86400 + 5) == "3 d"
+
+
+def test_cards_pass_the_repo_to_cards_page_and_refuse_a_bad_one(server, tmp_path, monkeypatch):
+    tool = tmp_path / "cards-page"
+    tool.write_text("import sys\nprint('<p>cards ' + ' '.join(sys.argv[1:]) + '</p>')\n")
+    monkeypatch.setenv("SHOP_CARDS_PAGE", str(tool))
+    serve._cards_cache.clear()
+    status, body = _get(server, "/cards?repo=mark-brannan/workshop&embed=1")
+    assert status == 200 and b"--repo mark-brannan/workshop --fragment" in body
+    assert _get(server, "/cards?repo=x;rm%20-rf")[0] == 400
+
+
+def test_cards_without_the_tool_say_so_instead_of_failing(server, tmp_path, monkeypatch):
+    monkeypatch.setenv("SHOP_CARDS_PAGE", str(tmp_path / "absent"))
+    serve._cards_cache.clear()
+    status, body = _get(server, "/cards")
+    assert status == 200 and b"did not answer" in body
