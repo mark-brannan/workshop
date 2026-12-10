@@ -107,6 +107,8 @@ def test_a_committed_real_mesh_measures_like_trimesh():
 
 
 def _source(name: str) -> Path:
+    # The three tests below are the card's done-when, written before any file could be fetched: which feature
+    # carries each number is a guess, so a failure with a real file may be the guess, not the tool.
     d = os.environ.get("SHOP_MEASURE_DIR")
     f = Path(d) / name if d else None
     if not f or not f.exists():
