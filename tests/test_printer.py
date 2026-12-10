@@ -87,3 +87,84 @@ def test_missing_optional_objects_are_tolerated():
     bare = {k: v for k, v in STATUS.items() if k not in ("temperature_sensor chamber_temp", "filament_switch_sensor filament_sensor")}
     out = format_status(bare)
     assert "chamber  " not in out and "filament " not in out
+
+
+# shop printer gcode: a mocked Moonraker. No test reaches the printer.
+import json
+import urllib.error
+from io import BytesIO
+from pathlib import Path
+
+import pytest
+
+from shop import cli, printer, stop
+
+
+@pytest.fixture
+def moonraker(monkeypatch):
+    """Record every call; the printer is idle unless a test sets ``state``."""
+    m = {"state": "standby", "fetched": [], "sent": []}
+    monkeypatch.setattr(printer, "fetch", lambda objects=printer.OBJECTS: m["fetched"].append(objects) or {"print_stats": {"state": m["state"]}})
+    monkeypatch.setattr(printer, "api", lambda path, body=None, timeout=10: m["sent"].append((path, body, timeout)) or "ok")
+    return m
+
+
+def test_gcode_sends_a_listed_macro_bare(moonraker, capsys):
+    assert cli.main(["printer", "gcode", "BOX_NOZZLE_CLEAN"]) == 0
+    assert moonraker["sent"] == [("/printer/gcode/script", {"script": "BOX_NOZZLE_CLEAN"}, printer.GCODE_TIMEOUT)]
+    assert "BOX_NOZZLE_CLEAN: done" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("name", ["G28", "box_nozzle_clean", "BOX_NOZZLE_CLEAN SPEED=200", "BOX_NOZZLE_CLEAN\nG28", "FIRMWARE_RESTART"])
+def test_gcode_refuses_anything_off_the_list_before_any_call(moonraker, name, capsys):
+    assert printer.main(["gcode", name]) == 2
+    assert moonraker["fetched"] == [] and moonraker["sent"] == []
+    assert "not on the list" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("args", [[], ["BOX_NOZZLE_CLEAN", "SPEED=200"]])
+def test_gcode_takes_exactly_one_name(moonraker, args):
+    assert printer.main(["gcode", *args]) == 2
+    assert moonraker["sent"] == []
+
+
+@pytest.mark.parametrize("state", ["printing", "paused"])
+def test_gcode_refuses_during_a_job(moonraker, state, capsys):
+    moonraker["state"] = state
+    assert printer.main(["gcode", "BOX_NOZZLE_CLEAN"]) == 2
+    assert moonraker["sent"] == []
+    assert f"a job is {state}" in capsys.readouterr().out
+
+
+def test_gcode_refuses_while_the_cord_is_pulled(moonraker, capsys):
+    stop.MARK.parent.mkdir(parents=True)
+    stop.MARK.write_text("2026-12-10T10:00:00 shop\n")
+    assert printer.main(["gcode", "BOX_NOZZLE_CLEAN"]) == 2
+    assert moonraker["fetched"] == [] and moonraker["sent"] == []
+    assert "cord is pulled" in capsys.readouterr().out
+
+
+def test_gcode_reports_the_printer_refusing(moonraker, monkeypatch, capsys):
+    def no(path, body=None, timeout=10):
+        raise urllib.error.HTTPError(path, 400, "Bad Request", {}, BytesIO(b'{"error": {"message": "Unknown command"}}'))
+
+    monkeypatch.setattr(printer, "api", no)
+    assert printer.main(["gcode", "BOX_NOZZLE_CLEAN"]) == 1
+    assert "the printer said 400" in capsys.readouterr().out
+
+
+SETTINGS = json.loads((Path(__file__).resolve().parents[1] / ".claude/settings.json").read_text())["permissions"]
+
+
+def test_settings_allow_each_listed_macro_exactly():
+    for name in printer.GCODE_MACROS:
+        assert f"Bash(uv run shop printer gcode {name})" in SETTINGS["allow"]
+    assert not [r for r in SETTINGS["allow"] if "gcode" in r and "*" in r]
+
+
+def test_settings_ssh_probes_are_exact_and_kills_and_restarts_are_denied():
+    ssh_allowed = [r for r in SETTINGS["allow"] if r.startswith("Bash(ssh ")]
+    assert ssh_allowed and not [r for r in ssh_allowed if "*" in r]
+    denied = " ".join(SETTINGS["deny"])
+    for word in ("kill", "killall", "pkill", "reboot", "init.d"):
+        assert word in denied

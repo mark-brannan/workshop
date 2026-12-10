@@ -1,13 +1,17 @@
-"""Read-only status of the Creality K2 Plus over Moonraker (``shop printer``)."""
+"""The Creality K2 Plus over Moonraker (``shop printer``): read-only status and events, and
+``shop printer gcode <MACRO>``, which sends one macro from a named list and nothing else."""
 
 from __future__ import annotations
 
 import json
 import os
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+from . import stop
 
 URL = os.environ.get("K2PLUS_URL", "http://192.168.0.190:4408")
 KEY_FILE = Path.home() / ".config/secrets/k2plus_api_key.env"
@@ -178,8 +182,52 @@ def _seconds(stamp: str) -> float:
     return int(h) * 3600 + int(m) * 60 + int(s)
 
 
+# The only macros `shop printer gcode` sends, each bare (no parameters). One more is one more entry here.
+GCODE_MACROS = ("BOX_NOZZLE_CLEAN",)
+GCODE_TIMEOUT = 300  # seconds; Moonraker answers a gcode script only once the macro has run
+BUSY = ("printing", "paused")
+
+
+class Refused(Exception):
+    """A plain-words reason the macro was not sent."""
+
+
+def send_macro(name: str) -> str:
+    """Send ``name``, bare, when it is on ``GCODE_MACROS``, no job is running or paused and the cord is not pulled.
+
+    Returns the line to print. Raises ``Refused`` before any printer call for a name off the list or a pulled
+    cord, and before the send for a job in progress."""
+    if name not in GCODE_MACROS:
+        raise Refused(f"{name!r} is not on the list; shop printer gcode sends only {', '.join(GCODE_MACROS)}")
+    if mark := stop.pulled():
+        raise Refused(f"the stop cord is pulled ({mark}); `shop stop reset` is the user's")
+    state = fetch(["print_stats"])["print_stats"]["state"]
+    if state in BUSY:
+        raise Refused(f"a job is {state}; not sending {name}")
+    api("/printer/gcode/script", {"script": name}, timeout=GCODE_TIMEOUT)
+    return f"{name}: done"
+
+
+def gcode_main(args: list[str]) -> int:
+    """``shop printer gcode <MACRO>``: exit 0 once the printer ran it, 2 refused, 1 when the printer said no."""
+    if len(args) != 1:
+        print(f"usage: shop printer gcode <MACRO>   one of: {', '.join(GCODE_MACROS)}")
+        return 2
+    try:
+        print(send_macro(args[0]))
+    except Refused as e:
+        print(f"gcode: refused: {e}")
+        return 2
+    except urllib.error.HTTPError as e:
+        print(f"gcode: the printer said {e.code}: {e.read().decode(errors='replace').strip()[:300]}")
+        return 1
+    return 0
+
+
 def main(args: list[str] | None = None) -> int:
     args = args or []
+    if args[:1] == ["gcode"]:
+        return gcode_main(args[1:])
     if args[:1] == ["events"]:
         # With a path: a saved klippy.log, no printer call.
         log = Path(args[1]).read_text(errors="replace") if len(args) > 1 else fetch_log()
