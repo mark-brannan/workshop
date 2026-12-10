@@ -1,6 +1,6 @@
 // Onefinity touch-probe holder for a vertical surface: the probe drops in point first, as a diamond, and
 // parts: probe-holder
-// leans out 30 deg toward the user, its flat face resting on a support wall on the user's side; machined face
+// leans out 20 deg toward the user, its flat face resting on a support wall on the user's side; machined face
 // up, toward the wall, open between the fins. The two lower edges sit in a 90 deg V; the cords leave the two upper edges.
 // Probe frame: u across the face (X), v up the face, w through the thickness (+w = the support wall).
 // The cradle is built in that frame, then mirrored and tilted (placed()). Its V side walls run on to the wall plate as fins;
@@ -22,12 +22,12 @@ pocket_d = 3.8;     // 18.8 - 15
 fit_t = 1.0;        // slot clearance, each face
 fit_v = 0.8;        // V clearance, each edge
 
-/* [Lead-in: the V opens out toward the top so the probe finds it by sliding] */
-flare = 4;          // extra clearance each side at the V's top
-flare_from = 12;    // the flare starts this far up the V
+/* [Lead-in: the V is a true 90 deg up to flare_from, then opens out over its last few mm so the probe finds it by sliding] */
+flare = 3;          // extra clearance each side at the V's top
+flare_from = 36;    // the flare starts this far up the V; below it the V's two faces carry the probe's two edges
 
 /* [Cradle] */
-tilt = 30;          // lean from vertical, top out toward the user
+tilt = 20;          // lean from vertical, top out toward the user; less lean, less depth from the wall
 v_depth = 43;       // V sides: about half the probe (side corners at 45)
 wall = 6;           // V arms and support wall
 front_t = 3;        // the V floor runs this far past the slot toward the wall, where the plate starts
@@ -40,11 +40,11 @@ corner_r = 3;       // rounding on 2D corners
 keel_r = 6;         // the V's bottom rounding (cut away by the open point)
 
 /* [Open point: one horizontal cut, the bed, below which the probe's tip hangs free] */
-open_v = 12;        // the cut meets the support wall's face this far above the probe point; the slot's wall-side face just above the point, so no sliver of floor
+open_v = 12;        // the cut meets the support wall's face this far above the probe point; the slot's wall-side face above the point too (open_v > slot * tan(tilt)), so no sliver of floor
 
 /* [Square seat: the support wall, the pocket's size, so the pocket face can go down over it] */
-sq_gap = 1.5;       // the square's upper edges clear the lip's inner step by this, square to the edge: the V carries the probe, never the step
-sq_r = 4;           // the square's top corner rounding, clear of the pocket's milled inside corner (radius unmeasured)
+sq_gap = 0.5;       // the square's upper edges clear the lip's inner step by this, square to the edge: it hugs the pocket, and the V still seats first
+sq_r = 2;           // the square's top corner rounding, for the hand: the pocket's inside corner is a round relief (photo), so the corner has room
 
 /* [Blend: the fins meet the plate through a concave fillet] */
 blend_r = 6;        // fillet radius where the fins meet the plate
@@ -56,7 +56,7 @@ plate_r = 6;        // plate corner radius
 screw_d = 5;        // #8 / 4 mm wood screw, loose (printed holes run small); teardrop top
 csk_d = 10;         // 90 deg countersink on the front face
 screw_x = 25;
-screw_zs = [45];   // just above the cradle (fins top out at 39.9): the countersink clears them for the drill, and the plate stops 11 mm above
+screw_zs = [45];   // just above the cradle (fins top out at 34.3): the countersink clears them for the drill, and the plate stops 11 mm above
 
 $fn = 48;
 e = 0.01;
