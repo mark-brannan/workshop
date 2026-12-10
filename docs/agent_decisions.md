@@ -72,3 +72,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261210t063345z
 - shop.debris NOTCH=1.5, RISER=0.1, clash face >= STEP wide, strip facets within x2 width; 'fires on every item' read as every family; case 2 (bare-print holder end plate) argued real, same cut as the 1d4f60f holder lumps ([#31](https://github.com/mark-brannan/workshop/pull/31))
+
+### 20261210t134008z
+- Allowed ssh probes to the K2 are an exact list of read-only commands, not a wildcard; kill and restart denied by first word Undo: revert ([#35](https://github.com/mark-brannan/workshop/pull/35))
