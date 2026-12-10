@@ -23,6 +23,20 @@ before a model is drawn. Lines without a name are the agent's reading or proposa
 - If the vents are redesigned, everything on the back is redesigned with them, except the two risers.
 - The chute and the plenum fit each other; today's joint is awkward.
 
+## Gravity vents (open work, not designed)
+
+Wanted: "Vents that open and close without the owner present" (2026-11-29); gravity-closed vents "that would
+open when there was sufficient positive pressure" (owner, 2026-12-09). Nothing is in `model.scad`.
+
+| Question | State |
+|---|---|
+| Where they go | undecided: one flap at the duct outlet (Proposed), or a flap cassette in each chimney (concept 1) |
+| What holds the flap shut against the outside fan | settled 2026-11-30: the outside fan is off while the chamber is held hot |
+| What switches the outside fan | smart plug or relay, not chosen |
+| Flap size, weight, seat angle | not drawn; estimates under Sized, not measured |
+
+Done when a flap is drawn, printed, opens with the rear fans on and drops shut with them off.
+
 ## Proposed, not decided
 
 | Piece | Proposal | Stands on |

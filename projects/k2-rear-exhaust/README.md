@@ -8,6 +8,35 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 ![foot section](out/foot-section.png)
 ![overlay on 1503481](out/overlay-1503481.png)
 
+## Fixed by the owner
+
+- **The cutout does not move.** "The position of the cutout, relative to the holes and the overall pill shape
+  must be invariant" between 1503481 and ours (owner, 2026-12-07): the pill covers the panel's fans and vent holes.
+  Pinned by `test_cutout_stays_where_1503481_has_it`.
+
+  | Feature | Ours | 1503481 mesh (agent, re-read 2026-12-09) |
+  |---|---|---|
+  | Pill width, bottom | 311.2, y -50.6 | the same |
+  | Port centres | (+-105, 0) | the same |
+  | Chute screws | 3.6 at (15, 67.1), (66, 67.1) | the same |
+  | Chute cover's top | y 86.6 | y 86.6 overall |
+  | Chute opening | x 18.12 to 62.88 (44.76, the cover on the printer today), inside top y 84.2 | x 17.5 to 63.5, y 43 to 85 |
+
+  So the chute is 0.62 narrower each side than the mesh's opening and stops 0.8 short of its top.
+  All of it is the mesh's word, not a measurement of the printer.
+- **The two outlet brackets are identical and interchangeable** (owner, 2026-12-09).
+  Pinned by `test_outlet_brackets_are_interchangeable`.
+
+## Open
+
+- **Gravity vents: not designed.** Details and what is undecided:
+  [`../k2-plus-mods/rear-exhaust.md`](../k2-plus-mods/rear-exhaust.md), Gravity vents.
+
+## Fit, as printed
+
+- Test cutout piece (round-boss, 29-deep iteration, printed by 2026-12-09): "good. The fit is a little loose but
+  acceptable" (owner). It speaks for that iteration only.
+
 ## Drawn
 
 - The default build is the thin cutaway shell, 29 deep, friction-lip joint, no port posts (owner, 2026-12-09); below.

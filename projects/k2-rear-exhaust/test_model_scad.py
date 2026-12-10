@@ -231,3 +231,33 @@ def test_default_shell_is_the_thin_cutaway(tmp_path):
     t.write_text(GAUGE_HEAD + 'part = "shell";\n')
     same = trimesh.load(build_scad(t, tmp_path, "t", render=False)["stl"])
     assert s.volume == pytest.approx(same.volume, rel=1e-6)                 # the default is the cutaway the other tests draw
+
+
+def _part(tmp_path, name):
+    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
+    (tmp_path / f"{name}.scad").write_text(GAUGE_HEAD + f'part = "{name}";\n')
+    return trimesh.load(build_scad(tmp_path / f"{name}.scad", tmp_path, name, render=False)["stl"])
+
+
+def test_cutout_stays_where_1503481_has_it(tmp_path):
+    """Owner, 2026-12-07: the cutout's place against the holes and the pill is invariant. Numbers from 1503481's mesh."""
+    s = _part(tmp_path, "shell")                                # as printed: y mirrored by the turn, the panel face up
+    v = s.vertices[s.vertices[:, 2] < 19]                       # clear of the rim's magnet ears, which stand outside the pill
+    assert [v[:, 0].min(), v[:, 0].max()] == pytest.approx([-155.6, 155.6], abs=0.05)
+    assert -v[:, 1].min() == pytest.approx(86.6, abs=0.05)      # the chute cover's top
+    assert -v[np.abs(v[:, 0]) > 100, 1].max() == pytest.approx(-50.6, abs=0.05)  # the pill's bottom, clear of the chute's foot
+    for x in (15.0, 66.0):
+        assert not len(ray_hits(s, (x, -67.1, -100), (0, 0, 1))), f"no chute screw hole at x {x}"
+        assert len(ray_hits(s, (x, -67.1 - 2.5, -100), (0, 0, 1))), f"hole at x {x} is not where it was"
+
+
+def test_outlet_brackets_are_interchangeable(tmp_path):
+    """Owner, 2026-12-09: the two brackets are one part, either side."""
+    left, right = _part(tmp_path, "bracket_left"), _part(tmp_path, "bracket_right")
+    left.apply_translation([105, 0, 0])
+    right.apply_translation([-105, 0, 0])
+    assert left.volume == pytest.approx(right.volume, rel=1e-4)
+    assert np.allclose(left.bounds, right.bounds, atol=0.02)
+    a, b = np.asarray(left.vertices), np.asarray(right.vertices)
+    gap = np.linalg.norm(a[:, None] - b[None], axis=2)
+    assert gap.min(axis=1).max() < 0.05 and gap.min(axis=0).max() < 0.05
