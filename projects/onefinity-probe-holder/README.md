@@ -44,7 +44,7 @@ Hardware: 2 × #8 (4 mm) countersunk wood screws, about 25 mm long, through a 5 
 | Value | Now | Why |
 |---|---|---|
 | `tilt` | 30° from vertical, top out toward the user | owner: 15 to 20, top out, bottom near the wall |
-| `fit_t`, `fit_v` | 1.0, 0.8 a side, plus a 4 mm flare at the V's top | loose drop-in that guides itself. It's a holder, not a fixture, so no gauge print |
+| `fit_t`, `fit_v` | 1.0, 0.8 a side, plus a 4 mm flare at the V's top | loose drop-in that guides itself. No gauge: the full print is the first test of the fits (owner, 2026-12-10: "skip the gauge") |
 | `v_depth` | 43 | owner: cover about half the probe, top open |
 | `open_v` | 12 | owner: about 10 mm of the point open, a flat cut |
 | `sq_gap`, `sq_r` | 1.5, 4 | owner: a square support that fits the pocket, either face down. Gap so the V seats first; R4 for the pocket's inside corner, its radius unmeasured |
