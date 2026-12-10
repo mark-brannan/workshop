@@ -36,7 +36,7 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 - **Fan opening size: unknown** (owner, 2026-12-09: "I don't know yet ... it probably doesn't matter that much").
   The 90 circle is the mesh's guess.
 - **Gravity vents: drawn 2026-12-10, all pencil, nothing printed.** Under Drawn. Open on them:
-  - The open lid stands about 12 above the outlet's mouth (measured off the section picture). Whether the riser has that much straight bore above the outlet is unknown.
+  - The open lid stands about 6 above the outlet's mouth (measured off the section picture). Whether the riser has that much straight bore above the outlet is unknown.
   - Open at its stop the lid leaves about 59% of the outlet's area (computed).
   - The weight screws: M3 x 6 self-tappers at 0.6 g each is a guess; none weighed.
   - What is still undecided about the system (the outside fan's switch, the purge):
@@ -69,14 +69,15 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
   window; two M3 flat or pan head self-tappers down the mouth hold it (about M3 x 12: pencil, agent), acetone weld if wanted. Air in: about 2,750 mm² against the outlet's 2,630.
 - Gravity vent, one in each outlet (pencil; owner, 2026-12-09: the balanced lid with a counterweight, "C"; turned round
   2026-12-10: "flipping them around so the long end sits against the screw pads to rest", "simple and flat for the bracket
-  portion", "a small break away support"). A flat lid, 1 thick, level when shut, its underside 9.4 above the bracket's foot.
+  portion", "a small break away support"). A flat lid, 1 thick, level when shut, its underside 4.4 above the bracket's foot, 0.4 over an M3 pan head on its seat (owner, 2026-12-10: "drop the vent down a little").
   No axle: a knife under the lid, 2 tall, lies in a V saddle on each side wall, 9 in from the front wall (the one away
-  from the panel). The long side, 34.9, runs back to the panel-side wall and rests on the two screw blocks' flat tops;
+  from the panel). The long side, 34.9, runs back to the panel-side wall; its chamfered edge lies on a 45° seat round
+  the panel-side and side walls (put back, owner, 2026-12-10), and it rests on the two screw gussets' flat tops;
   a lip on the front wall covers the tail's end. Under the 8.1 tail a bar, 40 x 6 x 5, with six pilots for M3
   self-tappers: each screw driven in is a weight. Fans on, the long side lifts off the blocks and the tail drops until
   the lid lands on the saddles' low shoulder at 65°, leaning toward the front. It goes in last, lowered down the mouth at
   its open angle; nothing holds it but the walls, and it lifts out the same way to reach the bracket's screws.
-  No seat ring round the walls now: the lid's sides and long end keep 0.4 of air to the walls and leak a little when shut.
+  The seat crosses the screws' bores; the bores are cut through it, open from the mouth.
 
   ![vent in section](out/vent-section.png)
 
@@ -90,16 +91,18 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
 
   | Pair | Fit | Clearance (pencil) | A millimetre out |
   |---|---|---|---|
-  | lid in the outlet, across and at the panel side | slip, loose | 0.4 each side and at the panel-side wall, top edge to wall | tight: sand the lid's edge; slack: it leaks a little more |
-| lid's long end on the screw blocks | rests, flat on flat | none: the blocks' tops are the lid's underside, shut | a block high or low tilts the lid a little and opens a gap at the other block; sand the high one |
+  | lid in the outlet, across and at the panel side | slip, loose | 0.4 each side and at the panel-side wall, top edge to wall | tight: sand the lid's edge; slack: it still lies on the 2 wide seat, and leaks a little |
+| lid's long end on the screw gussets | rests, flat on flat | none: the gussets' tops are the lid's underside, shut | one high tilts the lid off the seat; sand it |
   | lid's tail to the front wall | slip, loose | 0.9, so the tail's top corner clears the wall as it swings (0.36 at the nearest) | tight: the lid binds part way open; sand the tail |
-  | knife in its saddles | loose | the knife's edge on the V's floor when shut, the long end on the blocks: three points, no rocking | the lid tilts and opens a gap at the blocks: a reprint of the lid, 3.7 g |
+  | knife in its saddles | loose | the knife's edge on the V's floor when shut, the long end on the seat and the gussets | the lid tilts and opens a gap at the blocks: a reprint of the lid, 3.7 g |
 
-  The test plate's bracket now carries the screw blocks, saddles and lip, so the test plate and one lid
+  The test plate's bracket now carries the seat, screw gussets, saddles and lip, so the test plate and one lid
   (`out/k2-rear-exhaust_vent-lid.3mf` holds two) are the cheap first print of all three fits.
   As the bracket prints, mouth down, every new face is 45° or upright but each saddle's shelf, 2 x 3.4, and each screw
-  block's flat top, 20 up from the bed: an L of two breakaway fins under the rim the head's bore leaves (rung 3; 0.3 g each).
-- Screw corners: each screw 3.15 from the outlet's side and front wall. On the bracket, a corbel 12.8 along each wall
+  gusset's flat top, 25 up from the bed: two lobes, each 2.5 out from a wall, the bore between, printed bare (rung 1).
+- Screw corners: each screw 3.15 from the outlet's side and panel-side wall. With the vent, the bracket's corner gusset is
+  14.9 along each wall at the face and cut flat 4.4 up, where the lid rests (8.7 legs; owner, 2026-12-10: "like gussets in
+  the corners"). Without it (`vent = false`), as drawn first: on the bracket, a corbel 12.8 along each wall
   at the face on the shell, falling 45° into the corner, no flat floor tab; the head sits on a flat seat, 1.6 of
   solid over a 3.6 clearance hole, in a 6.0 bore from the mouth (owner, 2026-12-10: no countersink; flat or pan head
   self-tappers; the seat's small overhang as it prints does not matter; the corbel's 45° holds it up as it prints and

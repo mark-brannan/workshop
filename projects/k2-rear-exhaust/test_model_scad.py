@@ -154,14 +154,10 @@ def test_gauge_is_the_window_and_two_box_slices_and_each_box_seats_as_designed(t
 def test_cutaway_bracket_prints_mouth_down_with_no_flat_roof(tmp_path):
     """Owner, 2026-12-08: it need not be printed with a horizontal overhang at all."""
     m = _part(tmp_path, "brackets")
-    bodies = sorted(m.split(), key=lambda b: -b.volume)
-    assert len(bodies) == 6 and m.bounds[0][2] == pytest.approx(0, abs=0.01)   # two brackets, an L of two fins under each
-    for f in bodies[2:]:                                     # each screw block's flat top, the vent lid's rest, on a fin
-        assert f.volume < 400 and f.bounds[1][2] == pytest.approx(80 - 60, abs=0.05)
-    m = trimesh.util.concatenate(bodies[:2])
+    assert len(m.split()) == 2 and m.bounds[0][2] == pytest.approx(0, abs=0.01)
     n, c, a = m.face_normals, m.triangles_center, m.area_faces
     flat = (n[:, 2] < -0.99) & (c[:, 2] > 0.3)
-    assert a[flat].sum() < 400, (a[flat].sum(), m.bounds)    # screw seats, tab ends and the blocks' tops, not a 59 x 29 roof
+    assert a[flat].sum() < 250, (a[flat].sum(), m.bounds)    # screw seats, tab ends and the gussets' tops, not a 59 x 29 roof
 
 
 def test_lip_side_gussets_span_the_top_inside_and_the_top_has_a_fillet_into_the_back(tmp_path):
@@ -247,8 +243,10 @@ def test_bracket_screw_head_sits_on_a_flat_seat_in_a_corbel_with_nothing_mid_air
             z = ray_hits(b, (x + dx, -9.0 + dy, 100), (0, 0, -1))[0][2]
             assert z == pytest.approx(50.6 + 1.6, abs=0.05)                   # flat, all the way round the ring
         k = 1 if x > 105 else -1                                             # toward the side wall
-        z = ray_hits(b, (x - k * 3.8, -9.0 - 3.8, 100), (0, 0, -1))[0][2]   # past the bore's rim, inward: the block's top
-        assert z == pytest.approx(60.0, abs=0.05)                            # flat, the lid's rest (owner, 2026-12-10)
+        z = ray_hits(b, (x - k * 2.4, -9.0 - 2.4, 100), (0, 0, -1))[0][2]   # just past the bore's rim: the gusset's 45 degree face
+        assert 50.6 + 1.6 < z < 55.0
+        z = ray_hits(b, (105 + k * (29.65 - 1.2), -(5.85 + 7.4), 100), (0, 0, -1))[0][2]   # the lobe past the bore on the side wall
+        assert z == pytest.approx(55.0, abs=0.05)                            # flat, the lid's rest (owner, 2026-12-10)
 
 
 def test_test_plate_is_cut_from_the_design_it_tests(tmp_path):
@@ -270,7 +268,7 @@ def test_test_plate_is_cut_from_the_design_it_tests(tmp_path):
     assert np.allclose(m["plate_shell"].bounds, m["shell"].bounds, atol=1e-3)
 
 
-VENT_Y, VENT_Z = 58.0, 41.15   # the lid's knife edge: y up, z out from the panel; 9 in from the front wall
+VENT_Y, VENT_Z = 53.0, 41.15   # the lid's knife edge: y up, z out from the panel; 9 in from the front wall
 
 
 def _vent_clash(tmp_path, angle):
