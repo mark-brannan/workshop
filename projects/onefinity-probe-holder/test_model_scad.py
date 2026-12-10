@@ -39,13 +39,13 @@ def test_bounds(holder):
     lo, hi = holder.bounds
     assert np.isclose(lo[2], 0, atol=0.05)
     assert np.isclose(hi[1], Y_PF + P["plate_t"], atol=0.05)  # plate back face is the wall
-    assert -50 < lo[1] < -35  # the support wall leans out toward the user
+    assert -45 < lo[1] < -30  # the support wall leans out toward the user
     assert hi[0] < 60 and lo[0] > -60  # the plate under the fins is the widest part
 
 
 
 def test_volume_window(holder):
-    assert 71_000 < holder.volume < 80_000  # 75.1 cm^3 as built
+    assert 65_000 < holder.volume < 73_000  # 68.6 cm^3 as built
 
 
 def test_two_screw_holes_clear_and_reachable(holder):
@@ -56,12 +56,19 @@ def test_two_screw_holes_clear_and_reachable(holder):
 
 def test_screws_just_above_the_cradle(holder):
     # the countersink's lower edge clears the fins' top by a few mm, no more: the plate stays low
-    # (the square seat stands higher, but over 30 mm out from the plate, clear of the driver: see the reach test)
+    # (the square seat stands higher, but over 30 mm out from the plate: test_driver_passes_the_square)
     v = holder.vertices
     cradle_top = v[(v[:, 1] < Y_PF - 0.2) & (v[:, 1] > Y_PF - 30)][:, 2].max()
     assert all(0 < z - P["csk_d"] / 2 - cradle_top < 8 for _, z in SCREWS)
     # and the screws are still the plate's top: the plate ends one rim above them
-    assert holder.bounds[1][2] < max(SCREW_ZS) + P["csk_d"] / 2 + P["plate_r"] + 0.5
+    assert v[v[:, 1] > Y_PF][:, 2].max() < max(SCREW_ZS) + P["csk_d"] / 2 + P["plate_r"] + 0.5
+
+
+def test_driver_passes_the_square(holder):
+    # a 10 mm bit holder on a screw's axis touches nothing in front of the plate, the square's edge included
+    pts = holder.sample(200_000)
+    front = pts[pts[:, 1] < Y_PF - 0.2]
+    assert np.hypot(np.abs(front[:, 0]) - P["screw_x"], front[:, 2] - max(SCREW_ZS)).min() > 5.5
 
 
 def test_side_walls_reach_the_plate(holder):

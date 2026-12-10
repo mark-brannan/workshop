@@ -40,7 +40,7 @@ The halmet-enclosure-mount model uses 41 x 23 with holes 37.5 x 19 for the TM163
 
 | Part | Where from | Dimensions, mm | Source | Used in |
 |---|---|---|---|---|
-| Onefinity touch probe | Onefinity CNC | 63.5 x 63.5 x 18.8 aluminium block; 54 x 54 pocket square to the block in one corner, open on two edges, leaving 15 thick (lip 9.5 on the two other edges); cords exit roughly centred on the two lipped edges | owner, caliper; photos | [onefinity-probe-holder](projects/onefinity-probe-holder/) |
+| Onefinity touch probe | Onefinity CNC | 63.5 x 63.5 x 18.8 aluminium block; 54 x 54 pocket square to the block in one corner, open on two edges, leaving 15 thick (lip 9.5 on the two other edges); a round relief at the pocket's inside corner, diameter unmeasured (photo, 2026-12-10); cords exit roughly centred on the two lipped edges | owner, caliper; photos | [onefinity-probe-holder](projects/onefinity-probe-holder/) |
 
 ## Enclosures
 
