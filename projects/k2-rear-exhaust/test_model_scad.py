@@ -180,8 +180,10 @@ def test_lip_side_gussets_span_the_top_inside_and_the_top_has_a_fillet_into_the_
             assert up(x, 48.2 - 8.8) == pytest.approx(9 - 1.3 - 1.6, abs=0.05)
             assert all(h[2] > 20 for h in ray_hits(s, (x, 48.2 - 9.5, -100), (0, 0, 1)))   # and nothing under it
         assert up(sx * 105, 17.55 - 1.5) == pytest.approx(26.6, abs=0.01)     # nothing under the window's lip
-    assert up(-12, -50.6 - 3.7) == pytest.approx(3.2, abs=0.02)               # the fifth magnet: an ear outside the bottom rim, left of
-    assert up(-12, -50.6 - 7.4) == pytest.approx(0, abs=0.01)                 # the chute's foot, its pocket open to the panel
+    for x in (40.5 - 45.5, 40.5 + 45.5):                                      # two more inside, on the pill's floor each side of the basin
+        assert up(x, -48.2 + 3.7) == pytest.approx(3.2, abs=0.02)             # a pocket open to the panel,
+        assert up(x, -48.2 + 7.4) == pytest.approx(0, abs=0.01)               # walled on the plenum's side
+    assert s.bounds[0][1] == pytest.approx(-85.2, abs=0.05) and not len(ray_hits(s, (-12, -54.3, -100), (0, 0, 1)))   # no ear outside the rim
 
 
 def test_default_shell_is_the_thin_cutaway(tmp_path):
