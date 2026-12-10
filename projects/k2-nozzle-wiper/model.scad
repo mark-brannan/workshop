@@ -43,7 +43,7 @@ keeper_inset = 0;    // no pocket: the head's end butts the back jaw's flat face
 base_t = 2.0;        // the cradle's floor (owner, 2026-12-01: thin everything for consistency; was 2.5)
 cradle_wall_t = 2.0; // the cradle's long walls, outside the head's slot (owner, 2026-12-01; were 4.5, out to the part's ends)
 brush_dx = 0;           // datum X shift of the brush stand-in alone (part = brush), for the bare-mount view; the cartridge does not follow
-tips_over_tube = 5.0;   // bristle tips above the tube's top: "a little higher than that, say 5mm give or take a few" (owner, 2026-12-07); was 2.0, "at least 2"
+tips_over_tube = 2.0;   // bristle tips above the tube's top: 5.0 rubbed the hotend body (owner, 2026-12-08: "too high for sure"), as on the bare mount; the seat under the spring and the seat under the brush both hang from it, 3.0 lower together (owner, 2026-12-09: "Lower the seat and lower the seat on the opposite side to match"). 2.0 is the owner's floor, "at least 2"; was 5.0 (owner, 2026-12-07)
 /* [Print] */
 // Every part prints as installed, its foot on the bed: the mount on the jaws' feet, the deck a 4.0 bridge over the slot; the
 // brush cartridge on its floor (owner, 2026-12-03: "model it and just try it"). The flat spring (spring_a) on its back.
