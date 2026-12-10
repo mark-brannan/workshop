@@ -26,6 +26,10 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 
 ![port post](out/port-post.png)
 
+Magnet seats (2026-12-09): each rim magnet sits in a short seat at the panel face, 4.4 deep, hung on a 45 degree corbel that grows from the wall, in place of a full-depth column (`mag_seat = "corbel"`). `ear` draws it outside the rim as 1503481 does; `column` is the old post. Shell 151.9 cm³ with 8 mm columns, 145.4 with 6 mm columns, 141.3 with corbels or ears (measured from the model).
+
+![magnet seats](out/magnet-seats.png)
+
 ## Shallower, outlets proud (drawn 2026-12-07, not chosen)
 
 Two depths, each beside 1503481's own stack, with the outlets standing out from the face on hoods as its ducts do; posts left off.
@@ -102,7 +106,7 @@ Every position is from 1503481's mesh, unchecked on the printer; a millimetre of
 | Throat | 42 | the printer's chute opening is 46 x 42 (mesh); a purge piece is "no more than 15mm diameter on the high end (and probably less than 10mm on average)" (owner's estimate, 2026-11-30) | a jam above the door; a reprint to widen |
 | Recess | 76 mouth, 20 deep | agent | too shallow or narrow: pieces rest on the floor; too deep: the foot meets what is below |
 | Door clearance | 0.3 a face and edge | agent | a door to sand, or a loose one that leaks |
-| Magnets | 8 x 3, six: four on the rim, one in each port post | agent | pockets to redraw before the print |
+| Magnets | 6 x 3, four on the rim (6 mm: owner, 2026-12-07; 3 thick: agent) | pencil | a thicker magnet stands proud of the rim and holds the rim off the panel: deepen `mag_h` |
 | Grille centre hole | about 3.2; the pin is 2.7 at its base | 1503481's magnet body uses a ~2.7 pin; the hole's size is unread | too small a hole: the pin is trimmed with a knife; too large: it locates loosely, nothing more |
 | Chute side | right of centre seen from behind | mesh | a reprint: the shell mates one way round |
 | Right port's edge | x 60 if the opening is the mesh's 90 circle | mesh | the right rib stands 2.9 to 5.3 inside it, and the port leaks into the chute: the chute jogs left, as 1503481's cover does |

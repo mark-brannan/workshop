@@ -102,9 +102,12 @@ strap = [3, 4];    // a bar across the gauge box's open top, its outer end: stan
 tab = [10, 6, 1.2]; // the +0.1 box's mark, flat on the bed beside one wall: across, out, thick
 
 /* [Magnets, mm: pencil] */
-mag_d = 8.2;
+mag_d = 6.2;       // 6 mm magnets (owner, 2026-12-07); thickness pencil, 3
 mag_h = 3.2;
-mag_boss = 13;
+mag_seat = "corbel"; // [corbel, ear, column] corbel: a short seat at the panel face inside the wall, a 45 degree corbel under it
+                   // into the wall; ear: the same outside the rim, as 1503481 does; column: the full-depth post, face to panel
+mag_wall = 1.2;    // round the pocket, and under it
+mag_boss = mag_d + 2 * mag_wall;
 
 /* [Port-centre posts, mm: pencil] */
 post_d = 24;       // a solid post at each port centre, face to panel, in the fan hub's shadow
@@ -124,7 +127,11 @@ y_end = y_door - slot_t - stub;
 top = bump[2] - W;
 y_f = y_b + W;                               // the pill floor's top
 rib_y = y_f + open;                          // the solid rib's foot, where the top slat stands
-MAGS = [[-pill_d/2 - port_x + 7, 0], [pill_d/2 + port_x - 7, 0], [-40, pill_d/2 - 7], [-40, -pill_d/2 + 7]];
+// centre and the outward normal; inside, the pocket stands 0.6 clear of the wall's inner face; an ear touches the outer face
+mag_in = mag_seat == "ear" ? -mag_d/2 - 0.6 : W + mag_d/2 + 0.6;
+MAG_N = [[-1, 0], [1, 0], [0, 1], [0, -1]];
+MAG_C = [[-pill_d/2 - port_x, 0], [pill_d/2 + port_x, 0], [-40, pill_d/2], [-40, -pill_d/2]];   // on the outline
+MAGS = [for (i = [0 : 3]) MAG_C[i] - mag_in * MAG_N[i]];
 brk = outlets == "bracket" || outlets == "cutaway";
 cut = outlets == "cutaway";
 SAND = "#d9c08a"; TEAL = "#7fd1c7"; GREY = "#8b95a5"; DARK = "#3a3f47"; INK = "#f2f2f2";
@@ -160,7 +167,7 @@ module walls2d() difference() {
         }
         foot2d();
         for (p = ear) translate(p) circle(d = boss_d);
-        for (p = MAGS) translate(p) circle(d = mag_boss);
+        if (mag_seat == "column") for (p = MAGS) translate(p) circle(d = mag_boss);
     }
     void2d();
 }
@@ -341,6 +348,21 @@ module shell() color(SAND) difference() {
     shell_body();
     if (brk && boss == "corbel") for (s = [-1, 1], x = screw_x(s)) translate([x, pill_d/2 + 1, screw_z]) rotate([90, 0, 0]) cylinder(d = pilot, h = pad[1] + 2);
 }
+// a magnet seat at the panel face, held by a 45 degree corbel that runs into the wall (inside) or up the rim (ear):
+// the seat's disc slid along the normal toward the wall as it drops, clipped to the wall's side it hangs on
+module mag_seats() for (i = [0 : 3]) {
+    n = MAG_N[i] * (mag_seat == "ear" ? -1 : 1);
+    t = mag_h + mag_wall;
+    run = mag_boss + W;
+    intersection() {
+        hull() {
+            translate(MAGS[i]) cylinder(d = mag_boss, h = t);
+            translate(concat(MAGS[i] + run * n, [t + run - e])) cylinder(d = mag_boss, h = e);
+        }
+        if (mag_seat == "ear") linear_extrude(D) difference() { offset(delta = 20) outline2d(); offset(delta = -W / 2) outline2d(); }
+        else linear_extrude(D) offset(delta = -W / 2) outline2d();
+    }
+}
 // the shell less its screw pilots; the corbel bosses go on after the opening is cut, so the cut leaves them whole, and
 // the window trims them as it does the shell
 module shell_body() union() {
@@ -355,6 +377,7 @@ module shell_cut() difference() {
         linear_extrude(D) walls2d();
         translate([0, 0, D - W]) linear_extrude(W) footprint2d();
         if (posts_on) posts();
+        if (mag_seat != "column") mag_seats();
         if (brk) for (s = [-1, 1], x = screw_x(s))
             if (boss != "corbel") translate([x, pill_d/2, screw_z]) rotate([90, 0, 0]) cylinder(d = pad[0], h = pad[1]);   // walls round the pilot, no solid block
         if (cut) for (s = [-1, 1]) if (lap_j) for (x = joint_x(s), y = joint_ys) translate([x, y, D - W - lap_boss]) cylinder(d = boss_d, h = lap_boss + e);
