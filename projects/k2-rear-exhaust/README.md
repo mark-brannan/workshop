@@ -54,9 +54,9 @@ flat brackets, lap and lip joints) are gone from the view and this page; git his
   floor over the window. The box's walls pass through the back's 2.4, line on line, inside a 1.2 x 3 lip round the
   window; two M3 self-tappers down the mouth hold it, acetone weld if wanted. Air in: about 2,750 mm² against the outlet's 2,630.
 - Screw corners: each screw 3.15 from the outlet's side and front wall; the bracket's floor and the shell's top keep a
-  13 triangle there, a 45° gusset under the bracket's, the shell's hanging with its underside at 45°.
-- Where the bracket bears on the shell: an R4 fillet where the raised top meets the back, and a 1.2 gusset each side
-  of the box in line with the lip, 15 up the raised top, falling 45° into the lip.
+  13 triangle there, a 45° gusset under the bracket's.
+- Where the bracket bears on the shell: an R4 fillet where the raised top meets the back. Each screw's pad and the lip's
+  side are one web, 12 deep under the top, from the lip to the outlet's back; its face over the window at 45° (`boss = "web"`).
 - Brackets print mouth on the bed, the box's bottom-front corner ramped at 48° (`ramp`), a 0.6 chamfer round the
   mouth (`mouth_ch`); no flat roof: "it need not be printed with a horizontal overhang at all" (owner, 2026-12-08).
 

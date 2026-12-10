@@ -112,7 +112,7 @@ def test_cutaway_opens_the_back_under_each_outlet_and_the_box_bracket_seats_over
         assert ray_hits(s, (sx * 105, 35, 100), (0, 0, -1)) == []     # the window: straight through the back to the panel
         assert ray_hits(s, (sx * 105, 10, 100), (0, 0, -1))[0][2] == pytest.approx(29, abs=0.01)   # below it, the back
         for dx in (-26.5, 26.5):
-            assert ray_hits(s, (sx * 105 + dx, 47, 100), (0, 0, -1))[0][2] == pytest.approx(29 if joint == "lap" else 5.85 + (29 - 2.4 - 1 - 5.85 + 0.5) * (13 - 3.15) / 13, abs=0.05)   # each pad kept (lap: the back behind it): the corner triangle's long face, 13 along the front wall and on past the window along the side, 3.15 from the screw's side
+            assert ray_hits(s, (sx * 105 + dx, 47, 100), (0, 0, -1))[0][2] == pytest.approx(29 if joint == "lap" else 26.6 - 3 - (5 + 0.2), abs=0.05)   # each pad kept (lap: the back behind it): the web's 45 degree face over the window, 5 in from the wall at the screw
     for n, sx in (("bracket_left", -1), ("bracket_right", 1)):
         b = m[n]                                                       # mounted frame: x across, -y out from the panel, z up
         assert b.is_watertight and len(b.split()) == 1
@@ -159,7 +159,7 @@ def test_cutaway_bracket_prints_mouth_down_with_no_flat_roof(tmp_path):
     assert a[flat].sum() < 250, (a[flat].sum(), m.bounds)    # screw seats and tab ends, not a 59 x 29 roof
 
 
-def test_thin_lip_carries_up_the_raised_top_as_a_gusset_each_side_and_the_top_has_a_fillet_into_the_back(tmp_path):
+def test_each_screw_pad_and_lip_side_are_one_web_under_the_top_and_the_top_has_a_fillet_into_the_back(tmp_path):
     shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
     (tmp_path / "part-s.scad").write_text(GAUGE_HEAD + 'part = "fit";\n')
     s = trimesh.load(build_scad(tmp_path / "part-s.scad", tmp_path, "s", render=False)["stl"])
@@ -167,8 +167,9 @@ def test_thin_lip_carries_up_the_raised_top_as_a_gusset_each_side_and_the_top_ha
     for sx in (-1, 1):
         assert up(sx * 105 - 31.5 - 3, 47.7) == pytest.approx(26.6 - 4 + (4**2 - 3.5**2) ** 0.5, abs=0.1)   # R4 fillet, 0.5 under the top wall
         for x in (sx * 105 - 31.5 - 1, sx * 105 + 31.5 + 1):         # in line with the lip's sides, each side of the box
-            assert up(x, 48.2 - 2) == pytest.approx(26.6 - 15 + 2, abs=0.1)    # 15 up the top wall, falling 45 degrees
-            assert up(x, 48.2 - 14) == pytest.approx(26.6 - 3, abs=0.1)        # into the lip's open end
+            assert up(x, 48.2 - 2) == pytest.approx(4, abs=0.1)              # the web runs from the lip to the outlet's back
+            assert up(x, 48.2 - 11.5) == pytest.approx(4, abs=0.1)           # 12 deep under the top
+            assert up(x, 48.2 - 13) == pytest.approx(26.6 - 3, abs=0.1)        # below it, the lip's open end
         assert up(sx * 105, 17.55 - 1.5) == pytest.approx(26.6, abs=0.01)     # nothing under the window's lip
 
 
