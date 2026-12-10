@@ -76,14 +76,9 @@ def test_line_width_is_a_parameter():
 
 
 @pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
-@pytest.mark.parametrize("skin, wedge", [(0, True), (1.2, False)])
-def test_rear_exhaust_bracket_wedge_as_printed_is_caught_and_the_skinned_one_is_clean(tmp_path, skin, wedge):
+def test_rear_exhaust_test_plate_starts_nothing_in_mid_air(tmp_path):
+    # the bracket prints mouth down on a solid ramp, its inside face 45° from the lip: no layer of the plate starts on air
     stl = tmp_path / "plate.stl"
-    osc = OpenSCAD()
-    r = osc.run(ROOT / "projects/k2-rear-exhaust/part-test-plate.scad", stl, "-D", f"ramp_skin={skin}")
+    r = OpenSCAD().run(ROOT / "projects/k2-rear-exhaust/part-test-plate.scad", stl)
     assert r.returncode == 0, r.stderr
-    hs = hanging(trimesh.load(stl))
-    tip = [h for h in hs if 53.5 < h["z"] < 55 and h["length"] > 50]
-    assert bool(tip) == wedge, hs
-    if not wedge:
-        assert hs == []
+    assert hanging(trimesh.load(stl)) == []

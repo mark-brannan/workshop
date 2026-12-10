@@ -40,7 +40,9 @@ BARE = "print_bare.stl"   # the print pose without the breakaway fins: the parts
 
 def bare(built):
     return built["stl"].with_name(BARE)
-LIFT = 18.7   # the print pose: every part as installed, the jaws' feet (installed Z -18.7) on the bed
+LIFT = 15.7   # the print pose: every part as installed, the jaws' feet (installed Z -15.7) on the bed
+SEAT_TOP = 2.5 - LIFT   # installed Z of the shelves' tops, the rails' feet: -13.2
+HEAD_X = 4.5 - LIFT + 9   # the brush head's floor, the brush rail's top (installed Z -11.2), in wiper_of()'s frame
 
 
 def printed_wiper_of(path):   # the mount as it stands on the plate: of the bodies left of the spring, the one reaching furthest back
@@ -87,7 +89,8 @@ def gauge_built(tmp_path_factory):   # the wall gauge is its own print: part-gau
 # The main plate's spring is the lean one (spring_out_print): its S's far face, installed Y 13.5, on the bed.
 SPRING_PRINT = "translate([45, 25, 13.5]) rotate([-90, 0, 0])"   # spring_a_print(): installed to the plate
 SPRING_SEATED = f"translate([0, 0, {LIFT}]) rotate([90, 0, 0]) translate([-45, -25, -13.5])"   # the plate to the mount's print pose
-TUBE_Y, TUBE_Z = 3.5, 3.05   # the lean tube's axis, installed: the README Spec's crown
+TUBE_Y, TUBE_Z = 5.5, 2.8   # the lean tube's axis, installed: the README Spec's crown, X -9.5 and 1.7 over the main edge (Z 4.8 over the recess floor)
+EAR_R = 3.35   # the ears' discs round the M2 hole on the tube's axis
 
 
 def spring_installed(path):   # the flat spring turned from its print pose to installed: (px - 45, 13.5 - pz, py - 25)
@@ -127,12 +130,12 @@ def test_one_closed_body_standing_on_its_end(built):
     whole = trimesh.load(built["stl"])
     assert whole.is_watertight and len(whole.split()) == 3   # the mount, the brush cartridge, the flat spring; the gauges print on their own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
-    # (axis installed Z 3.05); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [22.9, 31.3, 27.5], atol=0.1)   # 22.9: the jaws' feet (installed Z -18.7) to the mound's crown (4.4); 31.3: the brush rails' shelves (Y -17.6) to the rail seat's chute edge (13.7); 27.5: the screw wall from X -6 to 21.5
+    # (axis installed Z 2.8); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
+    assert np.allclose(m.extents, [LIFT + 4.4, 31.3, 27.5], atol=0.1)   # 20.1: the jaws' feet (installed Z -15.7) to the mound's crown (4.4); 31.3: the brush rails' shelves (Y -17.6) to the rail seat's chute edge (13.7); 27.5: the screw wall from X -6 to 21.5
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
-    assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(6.4, abs=0.05)   # the spring's ear discs, 1.4 over the tube's top
+    assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(TUBE_Z + EAR_R, abs=0.05)   # the spring's ear discs, 6.15: 1.35 over the tube's top
     assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
-    assert 5080 < m.volume < 5280  # mm3: the mount alone (5173 with the notch under the lean tube; 5464: the spring rail and its seat, the foot 2.5 lower, the brush shelf and its rail the screw wall's whole length); the one-piece part was 7382
+    assert 4690 < m.volume < 4890  # mm3: the mount alone (4789: the foot at Z -15.7, the notch under the lean tube at Y 5.5; 5173 with the foot at -18.5 and the tube at Y 3.5); the one-piece part was 7382
     assert 1600 < cartridge_of(bare(built)).volume < 1720   # the flat spring, lean: rail block, S 4.0 thick and four bars, ears leaning in to Y 3.5 (1662)
 
 
@@ -147,7 +150,8 @@ def test_the_upper_tube_ear_prints_bare(built):
     # print x = installed Z + 9, print y = installed Y + 1.3. The ears' discs stand out past the wall behind the tube, one at each
     # end; between them is the tube's bay, and nothing stands in it: no fin, no spine, nothing to break away.
     m = assembled(built["stl"])
-    bay = box(10.6, 2.8, 14.0, 6.2)   # round the lean tube, over the notched jaw
+    cx, cy = TUBE_Z + 9, TUBE_Y + 1.3
+    bay = box(cx - 1.45, cy - 2.0, cx + 1.95, cy + 1.4)   # round the lean tube, over the notched jaw
     assert all(section(m, z).intersection(bay).area > 8 for z in (1.0, 19.0))   # an ear at each end, 2.0 thick
     assert all(section(m, z).intersection(bay).area == pytest.approx(0, abs=0.01) for z in (2.2, 6.0, 10.0, 14.0, 17.8))
 
@@ -188,13 +192,13 @@ def test_the_front_end_hugs_the_chutes_corner_with_a_gusset_under_a_mound(built)
     assert solid_at(m, 12.6, 5.0, 22.0) and solid_at(m, 11.0, 2.0, 10.0)   # (12.6: under the mound's round at the chute face) the mound reaches the front jaw's chute face past the slot; the deck stops at the tube's notch
     assert not solid_at(m, 11.0, 5.0, 10.0)   # the notch under the lean tube
     # past the slot, the gusset: a plain wall 2.0 thick, whole from its face on the forward wall (X -4.0) to its end; its long edge
-    # from the deck's top at the front jaw's chute face (Y 3.9, Z 3.1) to the screw wall's bottom (Y -4.0, Z -18.7)
+    # from the deck's top at the front jaw's chute face (Y 3.9, Z 3.1) to the screw wall's bottom (Y -4.0, Z -15.7)
     assert not solid_at(m, 12.3, -1.0, 25.8)   # flat on top, past the mound's ramp
     for z in (24.2, 25.0, 25.8):
         assert solid_at(m, 11.0, 4.2, z) and not solid_at(m, 11.0, 5.5, z)   # under the deck's top
         assert solid_at(m, 2.3, 0.3, z) and not solid_at(m, 2.3, 2.3, z)       # halfway down, halfway across
         assert solid_at(m, -6.0, -4.5, z) and not solid_at(m, -6.0, -1.2, z)   # near the bottom, the screw wall and little more
-        assert solid_at(m, -9.1, -4.5, z) and not solid_at(m, -10.0, -4.5, z)   # the screw wall its whole height, to the cradle's base
+        assert solid_at(m, 9 - LIFT + 0.4, -4.5, z) and not solid_at(m, 9 - LIFT - 0.5, -4.5, z)   # the screw wall its whole height, to the cradle's base
 
 
 def test_the_tube_ears_are_whole_discs(built):
@@ -208,31 +212,31 @@ def test_the_tube_ears_are_whole_discs(built):
 
 
 # The brush in its cradle. Print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X. The head's slot runs
-# installed X 4.5 to 15.5 (print z 4.5 to 15.5), floor installed Z -14.0 (x -5.0, the brush rail's top) to -6.5 (x 2.5). The cradle is 40.4 long from the
+# installed X 4.5 to 15.5 (print z 4.5 to 15.5), floor installed Z -11.2 (HEAD_X, x -2.2, the brush rail's top) to -3.7 (x 5.3). The cradle is 40.4 long from the
 # back jaw's face (installed Y -7.8, print y -6.5): floor only for the first 20, then a tall wall with a lip on the bed side and a
 # wall with a lip each long side, the same on both: lips as thick as the walls, 2.0, and 1.25 over each shoulder. No fins.
 def test_the_brush_lies_whole_in_a_cradle_open_at_the_far_end(built):
-    m = wiper_of(built["stl"], BRUSH_INSTALLED)
+    m, h = wiper_of(built["stl"], BRUSH_INSTALLED), HEAD_X   # every x below is a height over the head's floor
     assert m.bounds[0][1] == pytest.approx(-48.21 + 1.3, abs=0.05)   # the far end, square: the head's 40 and 0.4 of play from the screw wall's face
     for y in (-32.0, -42.0):
-        assert all(solid_at(m, 0.0, y, z) for z in (3.5, 16.5))           # a wall each long side, the same on both
-        assert not any(solid_at(m, 0.0, y, z) for z in (5.0, 10.0, 15.0))  # the head's slot
-        for x in (3.0, 4.2):   # the lips, 2.0 thick, 1.35 over its shoulders (4.2: under the 0.6 round on their inner top edges)
+        assert all(solid_at(m, h + 5.0, y, z) for z in (3.5, 16.5))           # a wall each long side, the same on both
+        assert not any(solid_at(m, h + 5.0, y, z) for z in (5.0, 10.0, 15.0))  # the head's slot
+        for x in (h + 8.0, h + 9.2):   # the lips, 2.0 thick from 7.5 up, 1.35 over its shoulders (9.2: under the 0.6 round on their inner top edges)
             assert solid_at(m, x, y, 5.2) and solid_at(m, x, y, 14.8)
             assert not any(solid_at(m, x, y, z) for z in (6.2, 10.0, 13.8))   # the bristles' way out between the lips, 6.0 to 14.0
-        assert not solid_at(m, 5.5, y, 5.6)
-        assert solid_at(m, -6.0, y, 10.0) and not solid_at(m, -4.0, y, 10.0)   # the floor under it
+        assert not solid_at(m, h + 10.5, y, 5.6)
+        assert solid_at(m, h - 1.0, y, 10.0) and not solid_at(m, h + 1.0, y, 10.0)   # the floor under it
     # the clear run in front of the mount screws: the walls run up to the back jaw now (to Y + Z = -21.75), so between them only the floor
-    assert solid_at(m, -6.0, -18.0, 10.0)   # the floor, past the shelf and rail cut through the cartridge (10 out from the wall)
-    assert solid_at(m, 0.0, -15.0, 3.5) and solid_at(m, 0.0, -15.0, 16.5)   # a wall each side, up to the jaw
-    assert not any(solid_at(m, x, -15.0, z) for x in (-4.5, 0.0, 3.2, 6.0) for z in (7.0, 10.0, 13.0))
-    assert not solid_at(m, 0.0, -46.6, 10.0)   # the far end open: the head slides in there
-    assert not any(solid_at(m, -3.0, y, 10.0) for y in np.arange(-46.0, -26.5, 0.25))   # no fins across the head's slot
+    assert solid_at(m, h - 1.0, -18.0, 10.0)   # the floor, past the shelf and rail cut through the cartridge (10 out from the wall)
+    assert solid_at(m, h + 5.0, -15.0, 3.5) and solid_at(m, h + 5.0, -15.0, 16.5)   # a wall each side, up to the jaw
+    assert not any(solid_at(m, h + dx, -15.0, z) for dx in (0.5, 5.0, 8.2, 11.0) for z in (7.0, 10.0, 13.0))
+    assert not solid_at(m, h + 5.0, -46.6, 10.0)   # the far end open: the head slides in there
+    assert not any(solid_at(m, h + 2.0, y, 10.0) for y in np.arange(-46.0, -26.5, 0.25))   # no fins across the head's slot
     assert solid_at(wiper_of(built["stl"]), 0.5, -6.0, 10.0)        # its near end butts the back jaw's face, between two grooves of the scale: no pocket
     w = wiper_of(built["stl"])
-    for y in (-6.0, -3.2):   # the back jaw stands down to the base (installed Z -18.7), on the mount; the cradle is a part of its own
-        assert all(solid_at(w, x, y, 19.5) for x in (-5.2, -6.1, -6.8))
-        assert not any(solid_at(m, x, y, 19.5) for x in (-5.2, -6.1, -6.8))
+    for y in (-6.0, -3.2):   # the back jaw stands down to the base (installed Z -15.7), on the mount; the cradle is a part of its own
+        assert all(solid_at(w, h - dx, y, 19.5) for dx in (0.2, 1.1, 1.8))
+        assert not any(solid_at(m, h - dx, y, 19.5) for dx in (0.2, 1.1, 1.8))
 
 
 # A millimetre scale between the pills, on the face the screw heads rest on: grooves at installed Z -9 to -4, the length of the pills' travel.
@@ -367,11 +371,11 @@ def test_the_flat_spring_seats_on_the_mounts_rail_one_way_round(built, tmp_path)
     assert seated_overlap(tmp_path, w, c, "translate([20, 0, 0]) " + SPRING_SEATED, mirror="[1, 0, 0]") == pytest.approx(0, abs=0.01)
     s = assembled(built["stl"])   # print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X
     # both hook arms at least three lines wide where they are narrowest (best-practices.md, Dovetail): the jaw-side arm at the
-    # groove's top (installed Z -11.4), the outer arm at the block's foot (Z -13.1); each point 0.15 inside the solid
+    # groove's top (0.1 under it, installed Z -11.1), the outer arm at the block's foot (0.2 over it, Z -12.8); each point 0.15 inside the solid
     for y in (4.3, 5.75):
-        assert solid_at(s, -11.4 + 9, y + 1.3, 10.0)
+        assert solid_at(s, SEAT_TOP + 2.2 - 0.1 + 9, y + 1.3, 10.0)
     for y in (11.85, 13.3):
-        assert solid_at(s, -13.1 + 9, y + 1.3, 10.0)
+        assert solid_at(s, SEAT_TOP + 0.2 + 0.2 + 9, y + 1.3, 10.0)
     for z in (1.0, 19.0):   # an ear at each end round the M2 axis, the lean tube's
         assert solid_at(s, TUBE_Z + 9, TUBE_Y + 2.6 + 1.3, z) and not solid_at(s, TUBE_Z + 9, TUBE_Y + 1.3, z)
     assert not any(solid_at(s, TUBE_Z + dz + 9, TUBE_Y + 1.3, z) for z in (5.0, 10.0, 15.0) for dz in (2.1, 3.0))   # over the tube's crown: air
@@ -400,7 +404,7 @@ def test_the_brush_cartridge_seats_on_the_end_rails(built, tmp_path):
 
 # The breakaway fins under the two cartridges' hook lips (README, Supports): each is part of its cartridge's body on the plate,
 # joined only through its ribs, and adds little. Between ribs the fin stands clear of the lip.
-@pytest.mark.parametrize("printed, window, x, y_fin", [(printed_brush_of, (45, 75), 10.0, -21.86), (cartridge_of, (100, 140), 57.0, 8.35)])
+@pytest.mark.parametrize("printed, window, x, y_fin", [(printed_brush_of, (45, 75), 10.0, -21.86), (cartridge_of, (100, 140), 57.0, 11.15)])   # 11.15: the middle of the spring's fin, 1.0 thick, 0.35 outside the block's foot face at print y 25 + SEAT_TOP + 0.2
 def test_each_cartridge_lip_has_one_breakaway_fin(built, printed, window, x, y_fin):
     with_fin, without = printed(built["stl"]), printed(bare(built))
     assert with_fin.is_watertight and len(with_fin.split()) == 1
@@ -420,7 +424,7 @@ def part_built(tmp_path, name):
     return dict(zip(re.findall(r'<object [^>]*name="([^"]+)"', model), split_bodies(paths["stl"])))
 
 
-UNTILT = "rotate([0, 45, 0]) translate([0, 0, -12.9229])"   # a tilted piece back as installed: 18.7 / sqrt(2) less the 0.3 sink
+UNTILT = f"rotate([0, 45, 0]) translate([0, 0, {0.3 - LIFT / 2 ** 0.5:.4f}])"   # a tilted piece back as installed: LIFT / sqrt(2) less the 0.3 sink
 
 
 # The 45° rail's gauge (README, The rail gauge): slices of the mount's rail and the cartridge's hook cut from the model itself, the
@@ -441,7 +445,7 @@ def test_the_rail_gauge_is_the_models_own_rail_and_hook(tmp_path):
         assert seated_overlap(tmp_path, mate, hook, on_upright) == pytest.approx(0, abs=0.01)
     seat = f"{UNTILT} translate([-14, 0, 0])"
     assert seated_overlap(tmp_path, upright, hook, f"translate([0, -1, {LIFT}]) {seat}") > 0.5   # pulled 1.0 off the wall's face
-    assert seated_overlap(tmp_path, upright, hook, f"translate([0, 0, 19.0]) {seat}") > 0.5    # lifted under the rail's lean
+    assert seated_overlap(tmp_path, upright, hook, f"translate([0, 0, {LIFT + 0.5}]) {seat}") > 0.5    # lifted under the rail's lean
     assert seated_overlap(tmp_path, upright, hook, f"translate([6, 0, {LIFT}]) {seat}") == pytest.approx(0, abs=0.01)   # slid along
     assert seated_overlap(tmp_path, g["hook-props"], hook, "translate([0, 0, 0])") == pytest.approx(0, abs=0.01)   # ribs touch, never weld
     assert seated_overlap(tmp_path, g["rail-props"], leaning, "translate([0, 0, 0])") == pytest.approx(0, abs=0.01)
@@ -519,10 +523,10 @@ def test_the_turned_springs_seat_clear_with_a_gap_behind(tmp_path, style, tube_y
     assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 1, 0]) {cart}; }}') > 0.5   # pulled off the face
     assert overlap(tmp_path, f'intersection() {{ wiper("rail"); translate([0, 0, 0.5]) {cart}; }}') > 0.5   # lifted under the ridge
     assert overlap(tmp_path, f'intersection() {{ {cart}; translate([3.01, 4.5, 5.05]) cube([13.98, 10, 5]); }}') == pytest.approx(0, abs=0.01)   # the crown's clear
-    assert overlap(tmp_path, f'intersection() {{ {cart}; translate([0, 4.2, -8.3]) cube([20, 5.2, 8.0]); }}') == pytest.approx(0, abs=0.01)   # the gap behind the S
-    for x in (1.0, 19.0):   # an ear at each end, the M2 hole on the tube's axis (Z 3.05)
-        assert overlap(tmp_path, f'intersection() {{ {cart}; translate([{x - 0.1}, {tube_y - 0.5}, 2.55]) cube([0.2, 1, 1]); }}') == pytest.approx(0, abs=1e-3)
-        assert overlap(tmp_path, f'intersection() {{ {cart}; translate([{x - 0.1}, {tube_y - 1.9}, 2.95]) cube([0.2, 0.2, 0.2]); }}') > 0.007
+    assert overlap(tmp_path, f'intersection() {{ {cart}; translate([0, 4.2, -8.3]) cube([20, 5.2, {TUBE_Z - EAR_R + 8.3}]); }}') == pytest.approx(0, abs=0.01)   # the gap behind the S, up to the ears' undersides
+    for x in (1.0, 19.0):   # an ear at each end, the M2 hole on the tube's axis (TUBE_Z)
+        assert overlap(tmp_path, f'intersection() {{ {cart}; translate([{x - 0.1}, {tube_y - 0.5}, {TUBE_Z - 0.5}]) cube([0.2, 1, 1]); }}') == pytest.approx(0, abs=1e-3)
+        assert overlap(tmp_path, f'intersection() {{ {cart}; translate([{x - 0.1}, {tube_y - 1.9}, {TUBE_Z - 0.1}]) cube([0.2, 0.2, 0.2]); }}') > 0.007
 
 
 # README, Spec, in the datum frame: the crown at X -9.5 (machine X149.7), 1.7 over the main edge, the part resting in the
