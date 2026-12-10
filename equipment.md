@@ -13,7 +13,7 @@ project depends on get filled when that project needs them.
 
 ## CNC router
 
-What hangs on the Onefinity. Sizes are listing values until measured.
+What hangs on the Onefinity. Sizes are listing values until measured. The machine's own sizes, from Onefinity's drawings and forum measurements: [onefinity-dimensions.md](onefinity-dimensions.md).
 
 | Part | Model | Notes |
 |---|---|---|
