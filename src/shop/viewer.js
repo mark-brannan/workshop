@@ -47,9 +47,33 @@ function shopView(el, ui, D, THREE, OrbitControls) {
   });
   const ghost = (M, on) => { M.material.transparent = on; M.material.opacity = on ? 0.35 : 1; M.material.depthWrite = !on; M.material.needsUpdate = true; };
   const $ = id => ui.querySelector('#' + id), tabs = $('tabs'), rows = $('bodies'), vd = $('views'), note = $('note');
+  // The panel drags by its title bar, stays over the canvas, and folds to one button (or the h key) naming the tab.
+  const hd = $('hd'), tog = $('tog');
+  let cur = '', at = null;  // at: where it was dragged, kept while folded in the corner
+  const place = (x, y) => {
+    ui.style.left = Math.max(0, Math.min(x, W() - ui.offsetWidth)) + 'px';
+    ui.style.top = Math.max(0, Math.min(y, H() - ui.offsetHeight)) + 'px';
+  };
+  const label = () => { const min = ui.classList.contains('min'); tog.textContent = min ? '☰ ' + cur : '–'; tog.title = min ? 'show the panel (h)' : 'hide the panel (h)'; };
+  const fold = () => {
+    const min = ui.classList.toggle('min');
+    if (min) ui.style.left = ui.style.top = ''; else if (at) place(...at);
+    label();
+  };
+  tog.onclick = fold;
+  addEventListener('keydown', e => { if (e.key === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'text') fold(); });
+  hd.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('button') || ui.classList.contains('min')) return;
+    e.preventDefault(); hd.setPointerCapture(e.pointerId);
+    const ox = e.clientX - ui.offsetLeft, oy = e.clientY - ui.offsetTop;
+    const mv = e => place(e.clientX - ox, e.clientY - oy);
+    const up = () => { hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up); at = [ui.offsetLeft, ui.offsetTop]; };
+    hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+  });
   let scene, meshes = [];
   function show(S, tab) {
     [...tabs.children].forEach(t => t.classList.toggle('on', t === tab));
+    cur = S.name; label();
     scene = new THREE.Scene(); scene.background = new THREE.Color('#1e2228');
     scene.add(new THREE.HemisphereLight('#ffffff', '#30343c', 1.6));
     const dl = new THREE.DirectionalLight('#ffffff', 1.4); dl.position.set(-40, -60, 80); scene.add(dl);
@@ -93,6 +117,6 @@ function shopView(el, ui, D, THREE, OrbitControls) {
     const hit = ray.intersectObjects(meshes.filter(m => m.visible), false)[0];
     if (hit) { cam.position.add(hit.point.clone().sub(ctl.target)); ctl.target.copy(hit.point); ctl.update(); }
   });
-  new ResizeObserver(() => { cam.aspect = W() / H(); cam.updateProjectionMatrix(); r.setSize(W(), H()); }).observe(el);
+  new ResizeObserver(() => { cam.aspect = W() / H(); cam.updateProjectionMatrix(); r.setSize(W(), H()); if (at && !ui.classList.contains('min')) place(...at); }).observe(el);
   (function loop() { requestAnimationFrame(loop); turn(); ctl.update(); r.render(scene, cam); })();
 }
