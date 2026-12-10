@@ -7,17 +7,17 @@ html,body{margin:0;height:100%;background:#1e2228;color:#d8dbe0;font:14px system
 #hd{display:flex;align-items:center;gap:6px;cursor:move;user-select:none;touch-action:none}
 #hd b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #body{overflow:auto;min-height:0}
-#ui.min{padding:4px} #ui.min #body,#ui.min #hd b{display:none} #ui.min #hd{cursor:default}
+#ui.min #body,#ui.min #hd b{display:none} #ui.min #hd{cursor:default}
 table{border-collapse:collapse} td{padding:0 8px 0 0}
 label{cursor:pointer}
 button{background:#3a414c;color:#d8dbe0;border:0;border-radius:5px;padding:4px 9px;margin:2px 4px 0 0;cursor:pointer}
-#hd button{margin:0;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+#hd button{margin:0;min-width:76px;height:36px;font-size:15px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
 #tabs{margin:2px 0 6px;max-height:5.6em;overflow:auto} #tabs button{padding:2px 7px;font-size:12px} #tabs button.on{background:#6b5fa8;color:#fff}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <div id="ui">
-<div id="hd" title="drag to move"><b>__TITLE__</b><button id="tog">–</button></div>
+<div id="hd" title="drag to move"><button id="tog">– hide</button><b>__TITLE__</b></div>
 <div id="body">
 <div id="tabs"></div>
 <span class="c" id="note"></span>

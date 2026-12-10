@@ -5,13 +5,13 @@
 #w3 #hd{display:flex;align-items:center;gap:6px;cursor:move;user-select:none;touch-action:none}
 #w3 #hd .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #w3 #body{overflow:auto;min-height:0}
-#w3 .ui.min{padding:4px} #w3 .ui.min #body,#w3 .ui.min #hd .t{display:none} #w3 .ui.min #hd{cursor:default}
+#w3 .ui.min #body,#w3 .ui.min #hd .t{display:none} #w3 .ui.min #hd{cursor:default}
 #w3 table{border-collapse:collapse} #w3 td{padding:0 8px 0 0}
 #w3 button{background:#3a414c;color:#d8dbe0;border:0;border-radius:5px;padding:3px 8px;margin:2px 4px 0 0;cursor:pointer}
-#w3 #hd button{margin:0;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+#w3 #hd button{margin:0;min-width:76px;height:36px;font-size:15px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
 #w3 #tabs{margin:2px 0 6px;max-height:5.6em;overflow:auto} #w3 #tabs button{padding:2px 7px;font-size:12px} #w3 #tabs button.on{background:#6b5fa8;color:#fff}
 </style>
-<div id="w3"><div class="ui"><div id="hd" title="drag to move"><span class="t"><b>__TITLE__</b> <span class="c">· __SHORT__</span></span><button id="tog">–</button></div><div id="body"><div id="tabs"></div><span class="c" id="note">loading…</span>
+<div id="w3"><div class="ui"><div id="hd" title="drag to move"><button id="tog">– hide</button><span class="t"><b>__TITLE__</b> <span class="c">· __SHORT__</span></span></div><div id="body"><div id="tabs"></div><span class="c" id="note">loading…</span>
 <table id="bodies"><tr class="c"><td></td><td>shown</td><td>see-through</td></tr></table>
 <div id="views"></div><span class="c">drag: rotate · right- or shift-drag, arrow keys: pan · wheel: zoom · double-click: turn about that point · h: hide this panel · axes: red X, green Y, blue Z up</span></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>

@@ -1,7 +1,7 @@
 // The 3D view both pages draw: shop/viewer.html (a file in a browser) and shop/widget.html (inline in the chat).
 // shopView(el, ui, D, THREE, OrbitControls): el holds the canvas and sets its size; ui holds the panel.
 // D: {meshes: [{v, f}], scenes: [{name, note, bodies: [{name, color, ghost, hidden, mesh}], views, start}]}.
-// One tab per scene; each opens on its own "whole" view, so alternatives never share a camera.
+// One tab per scene. The camera is the viewer's: switching tabs swaps the model and keeps angle, distance and pan.
 function shopView(el, ui, D, THREE, OrbitControls) {
   const W = () => el.clientWidth || innerWidth, H = () => el.clientHeight || innerHeight;
   const r = new THREE.WebGLRenderer({antialias: true}); r.setPixelRatio(devicePixelRatio); r.setSize(W(), H());
@@ -47,17 +47,17 @@ function shopView(el, ui, D, THREE, OrbitControls) {
   });
   const ghost = (M, on) => { M.material.transparent = on; M.material.opacity = on ? 0.35 : 1; M.material.depthWrite = !on; M.material.needsUpdate = true; };
   const $ = id => ui.querySelector('#' + id), tabs = $('tabs'), rows = $('bodies'), vd = $('views'), note = $('note');
-  // The panel drags by its title bar, stays over the canvas, and folds to one button (or the h key) naming the tab.
+  // The panel drags by its title bar and folds (button or h key) to its button, which stays put and names the tab.
   const hd = $('hd'), tog = $('tog');
-  let cur = '', at = null;  // at: where it was dragged, kept while folded in the corner
+  let cur = '', at = null;  // at: where it was dragged
   const place = (x, y) => {
     ui.style.left = Math.max(0, Math.min(x, W() - ui.offsetWidth)) + 'px';
     ui.style.top = Math.max(0, Math.min(y, H() - ui.offsetHeight)) + 'px';
   };
-  const label = () => { const min = ui.classList.contains('min'); tog.textContent = min ? '☰ ' + cur : '–'; tog.title = min ? 'show the panel (h)' : 'hide the panel (h)'; };
+  const label = () => { const min = ui.classList.contains('min'); tog.textContent = min ? '☰ ' + cur : '– hide'; tog.title = min ? 'show the panel (h)' : 'hide the panel (h)'; };
   const fold = () => {
-    const min = ui.classList.toggle('min');
-    if (min) ui.style.left = ui.style.top = ''; else if (at) place(...at);
+    ui.classList.toggle('min');
+    if (at) place(...at);
     label();
   };
   tog.onclick = fold;
@@ -70,7 +70,7 @@ function shopView(el, ui, D, THREE, OrbitControls) {
     const up = () => { hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up); at = [ui.offsetLeft, ui.offsetTop]; };
     hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
   });
-  let scene, meshes = [];
+  let scene, mid, meshes = [];
   function show(S, tab) {
     [...tabs.children].forEach(t => t.classList.toggle('on', t === tab));
     cur = S.name; label();
@@ -96,12 +96,14 @@ function shopView(el, ui, D, THREE, OrbitControls) {
     const R = box.getSize(new THREE.Vector3()).length(), c = box.getCenter(new THREE.Vector3());
     scene.add(new THREE.AxesHelper(Math.max(8, R / 8)));
     note.textContent = S.note || '';
+    const move = mid && c.clone().sub(mid); mid = c;  // from the last model's middle to this one's
     vd.replaceChildren();
     for (const [name, [t, p]] of Object.entries({whole: [[c.x, c.y, c.z], [c.x - R, c.y - 1.2 * R, c.z + 0.8 * R]], ...S.views})) {
       const btn = document.createElement('button'); btn.textContent = name; vd.appendChild(btn);
       btn.onclick = () => { spin.x = spin.y = 0; cam.up.copy(Z); ctl.target.set(...t); cam.position.set(...p); ctl.update(); };
     }
-    vd.firstChild.onclick(); if (S.start) [...vd.children].find(b => b.textContent === S.start)?.onclick();
+    if (move) { cam.position.add(move); ctl.target.add(move); ctl.update(); }
+    else { vd.firstChild.onclick(); if (S.start) [...vd.children].find(b => b.textContent === S.start)?.onclick(); }
   }
   D.scenes.forEach((S, i) => {
     const t = document.createElement('button'); t.textContent = S.name; t.onclick = () => show(S, t); tabs.appendChild(t);
@@ -117,6 +119,6 @@ function shopView(el, ui, D, THREE, OrbitControls) {
     const hit = ray.intersectObjects(meshes.filter(m => m.visible), false)[0];
     if (hit) { cam.position.add(hit.point.clone().sub(ctl.target)); ctl.target.copy(hit.point); ctl.update(); }
   });
-  new ResizeObserver(() => { cam.aspect = W() / H(); cam.updateProjectionMatrix(); r.setSize(W(), H()); if (at && !ui.classList.contains('min')) place(...at); }).observe(el);
+  new ResizeObserver(() => { cam.aspect = W() / H(); cam.updateProjectionMatrix(); r.setSize(W(), H()); if (at) place(...at); }).observe(el);
   (function loop() { requestAnimationFrame(loop); turn(); ctl.update(); r.render(scene, cam); })();
 }
