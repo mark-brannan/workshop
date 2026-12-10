@@ -153,6 +153,16 @@ def test_gcode_reports_the_printer_refusing(moonraker, monkeypatch, capsys):
     assert "the printer said 400" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("err", [urllib.error.URLError("No route to host"), TimeoutError("timed out")])
+def test_gcode_reports_no_answer_without_a_traceback(moonraker, monkeypatch, capsys, err):
+    def silent(path, body=None, timeout=10):
+        raise err
+
+    monkeypatch.setattr(printer, "api", silent)
+    assert printer.main(["gcode", "BOX_NOZZLE_CLEAN"]) == 1
+    assert "no answer from the printer" in capsys.readouterr().out
+
+
 SETTINGS = json.loads((Path(__file__).resolve().parents[1] / ".claude/settings.json").read_text())["permissions"]
 
 
