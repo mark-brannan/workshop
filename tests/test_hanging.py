@@ -76,9 +76,15 @@ def test_line_width_is_a_parameter():
 
 
 @pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
-def test_rear_exhaust_test_plate_starts_nothing_in_mid_air(tmp_path):
+def test_rear_exhaust_test_plate_starts_nothing_in_mid_air_but_the_vent_saddles_stops(tmp_path):
     # the bracket prints mouth down on a solid ramp, its inside face 45° from the lip: no layer of the plate starts on air
+    # but the low edge of each vent saddle's stop, the shoulder the open lid lands on. The project's README lists it,
+    # printed bare: "each saddle's shelf, 2 x 3.4 ... printed bare (rung 1)". Mouth down that face looks down 9° off
+    # flat, too steep for the flat overhang check to take, so it shows here: one layer's start, no further from the
+    # outlet's side wall than the saddle is long (vent_saddle, 3.4), one in each side wall, both at one height.
     stl = tmp_path / "plate.stl"
     r = OpenSCAD().run(ROOT / "projects/k2-rear-exhaust/part-test-plate.scad", stl)
     assert r.returncode == 0, r.stderr
-    assert hanging(trimesh.load(stl)) == []
+    found = hanging(trimesh.load(stl))
+    stops = [h for h in found if h["z_to"] == h["z"] and h["length"] <= 3.4 and h["reach"] <= 3.4]
+    assert found == stops and len(stops) <= 2 and len({h["z"] for h in stops}) <= 1, found
