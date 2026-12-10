@@ -70,6 +70,7 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
 ![screw bosses, panel side](out/screw-bosses.png)
 ![bracket screw section, before and now](out/bracket-screw-section.png)
 ![brackets as they print](out/bracket-print-pose.png)
+![test plate as it prints: the shell piece round the left window, and the left bracket mouth down](out/test-plate.png)
 
 ### Gauge: the friction joint, thin lip (`part-gauge.scad`, ASA)
 

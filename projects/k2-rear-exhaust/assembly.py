@@ -2,6 +2,8 @@
 
 out/assembly.png  as mounted, the foot from both sides with the door in and pulled, and the print pose
 out/foot-section.png  the foot cut at mid depth, to scale, with its dimensions
+out/screw-bosses.png  the shell's screw pads round the left window, from the panel side
+out/test-plate.png  the test plate as it prints, from part-test-plate.scad
 """
 
 import tempfile
@@ -27,9 +29,9 @@ SIZE = (1000, 700)
 BG = (29, 31, 33)
 
 
-def shoot(osc, out, defines, camera, extra, size=SIZE):
+def shoot(osc, out, defines, camera, extra, size=SIZE, scad="model.scad"):
     d = [a for x in defines for a in ("-D", x)]
-    osc.run(HERE / "model.scad", out, "--render", f"--imgsize={size[0]},{size[1]}", "--colorscheme=Tomorrow Night",
+    osc.run(HERE / scad, out, "--render", f"--imgsize={size[0]},{size[1]}", "--colorscheme=Tomorrow Night",
             f"--camera={camera}", *extra, *d)
 
 
@@ -56,6 +58,7 @@ def main():
     osc.cleanup()
     html = write_3d()
     write_bracket_pose()
+    write_joint_pictures()
     print(f"   {HERE / 'out' / 'assembly.png'}\n   {HERE / 'out' / 'foot-section.png'}\n   {html}")
 
 
@@ -76,6 +79,15 @@ def write_bracket_pose():
     draw.text((16, SIZE[1] + 50), "outlet's mouth on the bed; the box's bottom-front corner ramped at 48 degrees",
               fill=(200, 200, 200), font=font)
     sheet.save(HERE / "out" / "bracket-print-pose.png", optimize=True)
+    osc.cleanup()
+
+
+def write_joint_pictures():
+    """The README's joint pictures, drawn from the model each build so they never show a retired joint:
+    out/screw-bosses.png (the shell's pads round the left window, panel side) and out/test-plate.png (as it prints)."""
+    osc = OpenSCAD()
+    shoot(osc, HERE / "out" / "screw-bosses.png", ['part="shell_mounted"'], "-55,150,22,-105,-14,46", [], (1200, 800))
+    shoot(osc, HERE / "out" / "test-plate.png", [], "105,-250,240,20,0,20", [], (1200, 800), scad="part-test-plate.scad")
     osc.cleanup()
 
 
