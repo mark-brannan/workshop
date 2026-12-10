@@ -57,3 +57,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261210t063002z
 - shop watch checkpoint frames at least every 5% of the job's estimated time, under the 15 min ceiling (brief's default) Undo: change FRAME_SHARE ([#30](https://github.com/mark-brannan/workshop/pull/30))
+
+### 20261210t063019z
+- a watched job's end goes to its own Watched jobs section of print-status.md, newest 10 kept, not into a project's row: a gcode name maps to no one project and rows hold the user's words Undo: write into project rows instead ([#30](https://github.com/mark-brannan/workshop/pull/30))
