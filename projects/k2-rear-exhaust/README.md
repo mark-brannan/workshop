@@ -29,6 +29,12 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 
 ## Open
 
+- **Coverage against 1503481 (agent, 2026-12-09, both from meshes):** projected on the panel, ours with the brackets
+  covers everything 1503481 covers (the pill, the fans, both chute screws within 0.03), except the chute cover's two
+  top corners: our R6 cuts across the chute opening's top corners by about 0.3 mm. A fix (R3) waits on the K2 Plus
+  drawings and part models the owner is bringing. ![compare](out/compare-1503481.png)
+- **Fan opening size: unknown** (owner, 2026-12-09: "I don't know yet ... it probably doesn't matter that much").
+  The 90 circle is the mesh's guess.
 - **Gravity vents: not designed.** Details and what is undecided:
   [`../k2-plus-mods/rear-exhaust.md`](../k2-plus-mods/rear-exhaust.md), Gravity vents.
 
