@@ -19,8 +19,8 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
   | Pill width, bottom | 311.2, y -50.6 | the same |
   | Port centres | (+-105, 0) | the same |
   | Chute screws | 3.6 at (15, 67.1), (66, 67.1) | the same |
-  | Chute cover's top | y 86.6 | y 86.6 overall |
-  | Chute opening | x 18.12 to 62.88 (44.76, the cover on the printer today), inside top y 84.2 | x 17.5 to 63.5, y 43 to 85 |
+  | Chute cover's top | y 87.8 at its lip on the panel, a wall over the hole's top edge; the roof falls to y 73.4 at the flat face | y 86.6 overall |
+  | Chute opening | x 17.5 to 63.5 (46), inside top y 85.4: on the hole's edges, [dimensions](../k2-plus-mods/dimensions/README.md) (pencil) | x 17.5 to 63.5, y 43 to 85 |
 
   So the chute is 0.62 narrower each side than the mesh's opening and stops 0.8 short of its top.
   All of it is the mesh's word, not a measurement of the printer.
@@ -30,9 +30,9 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 ## Open
 
 - **Coverage against 1503481 (agent, 2026-12-09, both from meshes):** projected on the panel, ours with the brackets
-  covers everything 1503481 covers (the pill, the fans, both chute screws within 0.03), except the chute cover's two
-  top corners: our R6 cuts across the chute opening's top corners by about 0.3 mm. A fix (R3) waits on the K2 Plus
-  drawings and part models the owner is bringing. ![compare](out/compare-1503481.png)
+  covers everything 1503481 covers (the pill, the fans, both chute screws within 0.03), except, then, the chute cover's two
+  top corners (R6, about 0.3 mm short). The cover's lip now stands on the hole's edges, R3 outside (owner, 2026-12-09:
+  "match the shape and size of the actual chute opening"); the picture predates it. ![compare](out/compare-1503481.png)
 - **Fan opening size: unknown** (owner, 2026-12-09: "I don't know yet ... it probably doesn't matter that much").
   The 90 circle is the mesh's guess.
 - **Gravity vents: not designed.** Details and what is undecided:
@@ -50,7 +50,9 @@ printed mouth down (owner, 2026-12-09). Older designs (56 deep with outlets insi
 flat brackets, lap and lip joints) are gone from the model, the view and this page; git history before 2026-12-09 holds them.
 
 - Shell 311.2 x 101.2 (pill) x 29, flat face on the bed, open side up; the printer's back panel closes it.
-- Chute between two full-depth ribs, 44.76 apart: the inside of the chute cover on the printer today.
+- Chute between two full-depth ribs, 46 apart: the hole's width. Above the pill the cover is a 4 mm lip square to the
+  panel, then a roof 30° off vertical and sides 15° in, down to the flat face (owner, 2026-12-09: "30° roof"; the
+  side lean is pencil). Each raised top's outer corner runs straight from 42 outside its port centre to the pill's round end.
 - Below the chute hole each rib is open but for one fin, 1.3 thick, leaning 45 degrees into the chute over the recess.
 - Recess: a 76 mouth in the pill's floor, shoulders sloping about 49 degrees to a 42 throat 20 below, radius 5 at each turn.
 - Door: 2 x 45.4 plate through the flat face, 2 into each side wall; its lip stops it against the face. Below it, 12 of U-section.

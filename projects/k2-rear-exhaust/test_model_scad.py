@@ -32,7 +32,7 @@ def built(tmp_path_factory):
 def test_shell_bounds_volume_closed(built):
     s = built["shell"]
     assert s.is_watertight
-    assert np.allclose(s.bounds, [[-155.6, -86.6, 0], [155.6, -Y_END, D]], atol=0.05)   # on the bed: y turned over
+    assert np.allclose(s.bounds, [[-155.6, -87.8, 0], [155.6, -Y_END, D]], atol=0.05)   # on the bed: y turned over
     assert 125_000 < s.volume < 160_000
     assert len(s.split()) == 1
 
@@ -208,7 +208,8 @@ def test_cutout_stays_where_1503481_has_it(tmp_path):
     s = _part(tmp_path, "shell")                                # as printed: y mirrored by the turn, the panel face up
     v = s.vertices[s.vertices[:, 2] < 19]                       # the panel-side half
     assert [v[:, 0].min(), v[:, 0].max()] == pytest.approx([-155.6, 155.6], abs=0.05)
-    assert -v[:, 1].min() == pytest.approx(86.6, abs=0.05)      # the chute cover's top
+    assert -s.vertices[:, 1].min() == pytest.approx(85.4 + 2.4, abs=0.05)   # the chute cover's lip: a wall over the hole's top edge
+    assert -v[:, 1].min() == pytest.approx(87.8 - 25 * np.tan(np.radians(30)), abs=0.05)   # its roof 30 off vertical, down to the flat face
     assert -v[np.abs(v[:, 0]) > 100, 1].max() == pytest.approx(-50.6, abs=0.05)  # the pill's bottom, clear of the chute's foot
     for x in (15.0, 66.0):
         assert not len(ray_hits(s, (x, -67.1, -100), (0, 0, 1))), f"no chute screw hole at x {x}"

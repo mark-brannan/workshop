@@ -19,8 +19,13 @@ D = 29;            // depth, panel to flat face: 1503481's body
 W = 2.4;           // walls and face
 port_x = 105;      // port centres
 pill_d = 101.2;    // stadium's height
-bump = [15.72, 65.28, 86.6]; // x from, x to, top: the cover over the chute hole, one wall each side (the ribs' outer faces);
-                   // top as 1503481s chute box. The screws sit outside it, on wings at the panel face
+hole = [17.5, 63.5, 85.4]; // the chute hole in the panel, x from, x to, top: k2-plus-mods/dimensions (pencil, three parts agreeing)
+bump = [hole[0] - W, hole[1] + W, hole[2] + W]; // the cover's lip, outside: its inside faces on the hole's edges. The screws sit
+                   // outside it, on wings at the panel face
+bump_r = 3;        // its top corners, outside: nearly square inside, as the hole is drawn
+lip_z = 4;         // the cover's lip: 1503481s outline round the chute hole, square to the panel, this deep
+roof_a = 30;       // above the lip the roof leans down to the flat face: degrees off vertical as the shell prints
+side_a = 15;       // and each side leans in, away from the screws' line (pencil)
 ear = [[15, 67.1], [66, 67.1]];
 screw_d = 3.6;
 head_d = 5.5;      // the chute screws' head: M3 by Creality's wiper guide ("2 M3 screws", H2.0 key, so socket cap, 5.5);
@@ -33,7 +38,7 @@ ear_wing = [3, 2 * (head_d/2 + 0.45 + cheek + 0.6), head_d/2 + 0.45]; // the scr
                    // the bridge, both webs and 0.6 each side; out from the screw's centre to its outer edge (x), just past the head
 
 /* [Chute, mm] */
-chute_w = 44.76;   // between the ribs: the inside of the chute cover that is on the printer today
+chute_w = hole[1] - hole[0]; // between the ribs: the hole's width
 throat = 42;       // at the door: the printer's own chute opening is 46 x 42
 recess = 20;       // the pill's bottom line down to the door
 mouth = 76;        // the recess at the pill's floor: shoulders slope from here down to the throat
@@ -56,6 +61,8 @@ outlet = [63.0, 48.0, 1.85]; // outside across, outside out from the face's back
 outlet_top = 80;   // the outlet's mouth, y: as 1503481's duct
 
 /* [Outlet brackets, mm: pencil] */
+corner = 42;       // the raised top's outer end, out from a port centre: past the screw pad and the top's fillet beside the window;
+                   // from there a straight line to the pill's round end
 shoulder = 50.6;   // the outline raised flat to the pill's top line, out to this far each side of a port centre: flush with the pill's ends
 slot_z = 3;        // the slot in the raised top stops this far from the rim and from the face
 plate_t = 3;       // the bracket's floor, flat on the raised top: the outlet's own footprint, 63 x 48
@@ -138,38 +145,67 @@ y_f = y_b + W;                               // the pill floor's top
 rib_y = y_f + open;                          // the solid rib's foot, where the top slat stands
 SAND = "#d9c08a"; TEAL = "#7fd1c7"; DARK = "#3a3f47"; INK = "#f2f2f2";
 
-module outline2d() offset(r = -2) offset(r = 2) union() {            // stadium plus the bump, inside corner filleted
+module outline2d() offset(r = -2) offset(r = 2) union() {            // stadium plus each raised top, inside corners filleted
     hull() for (s = [-1, 1]) translate([s * port_x, 0]) circle(d = pill_d);
-    translate([bump[0] + 6, 0]) offset(r = 6) square([bump[1] - bump[0] - 12, bump[2] - 6]);
-    for (s = [-1, 1]) translate([sh_x(s)[0], 0]) offset(r = 6) offset(delta = -6) square([sh_x(s)[1] - sh_x(s)[0], pill_d/2]);
+    for (s = [-1, 1]) hull() {
+        translate([s * port_x, 0]) circle(d = pill_d);
+        translate([top_x(s)[0], 0]) offset(r = 6) offset(delta = -6) square([top_x(s)[1] - top_x(s)[0], pill_d/2]);
+    }
 }
 // the raised top over a port, x from and to: the right one starts clear of the chute's rib
+function top_x(s) = s > 0 ? [sh_x(s)[0], port_x + corner] : [-port_x - corner, sh_x(s)[1]];
+module bump2d() translate([bump[0] + bump_r, 0]) offset(r = bump_r) square([bump[1] - bump[0] - 2 * bump_r, bump[2] - bump_r]);
+// The chute cover above its lip: the lip's outline at the panel end, drawn in to the flat face by the roof's and the
+// sides' lean. d: in by a wall
+roof_drop = (D - lip_z) * tan(roof_a);
+side_in = (D - lip_z) * tan(side_a);
+y_cov = pill_d/2 - 20;
+module lip2d() intersection() { bump2d(); translate([bump[0] - 1, y_cov]) square([bump[1] - bump[0] + 2, bump[2]]); }
+module cover_top2d() translate([bump[0] + side_in, y_cov]) offset(r = 3) offset(delta = -3) square([bump[1] - bump[0] - 2 * side_in, bump[2] - roof_drop - y_cov]);
+module cover_hull(d = 0, z0 = 0) hull() {
+    translate([0, 0, z0]) linear_extrude(lip_z - z0) offset(delta = -d) lip2d();
+    translate([0, 0, D - e]) linear_extrude(e) offset(delta = -d) cover_top2d();
+}
+// the way through the pill's top wall, inside the cover
+module cover_way() intersection() { cover_hull(W, -1); translate([bump[0], pill_d/2 - W - e, -1]) cube([bump[1] - bump[0], bump[2], D - W + 1]); }
+// its skin, capped at the flat face; each screw's curl kept as far up as the leaning side still crosses the driver's way
+module cover() difference() {
+    intersection() {
+        translate([bump[0] - 1, pill_d/2 - 1, -1]) cube([bump[1] - bump[0] + 2, bump[2], D + 2]);   // its foot ends inside the pill's top wall
+        union() {
+            difference() { cover_hull(); intersection() { cover_hull(W, -1); translate([-1, 0, -1]) cube([200, 200, D - W + 1]); } }
+            intersection() { linear_extrude(D) flutes2d(); cover_hull(); }
+        }
+    }
+    translate([0, 0, -1]) linear_extrude(D + 2) clear2d();
+}
 function sh_x(s) = s > 0 ? [cx + chute_w/2 + W + 0.7, port_x + shoulder] : [-port_x - shoulder, -port_x + shoulder];
 
-function side(s, air) = concat(                                      // one side of the waste's path, top to bottom
-    [[cx + s * chute_w/2, top]],
+function side(s, air, t = top) = concat(                                      // one side of the waste's path, top to bottom
+    [[cx + s * chute_w/2, t]],
     air ? [[cx + s * chute_w/2, y_f + air], [cx + s * (mouth/2 + air), y_f + air], [cx + s * (mouth/2 + air), y_f]] : [[cx + s * chute_w/2, y_f]],
     [[cx + s * mouth/2, y_f], [cx + s * throat/2, y_door + lead], [cx + s * throat/2, y_end - 20]]);
-function path(air) = concat(side(1, air), [for (i = [len(side(-1, air)) - 1 : -1 : 0]) side(-1, air)[i]]);
+function path(air, t = top) = concat(side(1, air, t), [for (i = [len(side(-1, air, t)) - 1 : -1 : 0]) side(-1, air, t)[i]]);
 // the cut runs out along the floor's top (through air) so the floor rounds over into the slope
-module void2d() offset(r = smooth) offset(r = -2 * smooth) offset(r = smooth) polygon(path(2 * smooth + 2));
+module void2d(t = top) offset(r = smooth) offset(r = -2 * smooth) offset(r = smooth) polygon(path(2 * smooth + 2, t));
 module foot2d() intersection() {
     offset(r = foot_wall) polygon(path(0));
     translate([cx - 60, y_end]) square([120, y_b + W - y_end]);
 }
 module footprint2d() { outline2d(); foot2d(); }
-module walls2d() difference() {
+// the pill's top wall runs on under the chute cover, which cover() stands on it
+module walls2d() let(t = pill_d/2 - W) difference() {
     union() {
         difference() { outline2d(); offset(delta = -W) outline2d(); }
         for (s = [-1, 1]) {                                                                               // chute ribs
             xi = cx + s * chute_w/2; xo = xi + s * slat[0];
             let(y = y_f + slat[1])
                 polygon([[xi, y], [xi, y + slat[2]], [xo, y + slat[2] + slat[0]], [xo, y + slat[0]]]);
-            translate([min(xi, xi + s * W), rib_y]) square([W, top - rib_y + e]);
+            translate([min(xi, xi + s * W), rib_y]) square([W, t - rib_y + e]);
         }
         foot2d();
     }
-    void2d();
+    void2d(t);
 }
 // the chute wall curled round each screw, into the chute: only the chute's side of the ring, so no second wall stands outside
 module flutes2d() for (i = [0, 1]) let(p = ear[i], k = i == 0 ? 1 : -1, xw = cx - k * (chute_w/2 + W)) intersection() {
@@ -191,7 +227,7 @@ module wings() for (i = [0, 1]) let(p = ear[i], k = i == 0 ? 1 : -1, xw = cx - k
     // inner face on the head's clearance circle, 0.6 in from the wing's edge and 0.5 short of its end, clear of its
     // rounded corners; sunk 0.5 into the wall
     for (dy = [-1, 1]) translate([0, p[1] + dy * (flute[0] + cheek/2) - cheek/2, 0]) rotate([90, 0, 0]) mirror([0, 0, 1])
-        linear_extrude(cheek) polygon([[xw + k * 0.5, 0], [xo + k * 0.5, 0], [xo + k * 0.5, ear_wing[0]], [xw + k * 0.5, ear_wing[0] + run]]);
+        linear_extrude(cheek) polygon([[xw + k * 1.5, 0], [xo + k * 0.5, 0], [xo + k * 0.5, ear_wing[0]], [xw + k * 1.5, ear_wing[0] + run + 1]]);   // 1.5 into the wall: it leans away above the lip
 }
 // An outlet bracket: a floor lying on the raised top, two M3 screws down into the shell's pads, and 1503481's outlet
 // (63 x 48 outside, 4 to 52 out from the panel, mouth at y 80) standing straight up from it, so the risers slide over as
@@ -368,8 +404,14 @@ module shell_body() union() {
 }
 module shell_cut() difference() {
     union() {
-        linear_extrude(D) difference() { union() { walls2d(); flutes2d(); } clear2d(); }
-        translate([0, 0, D - W]) linear_extrude(W) difference() { footprint2d(); clear2d(); }
+        difference() {
+            union() {
+                linear_extrude(D) walls2d();
+                translate([0, 0, D - W]) linear_extrude(W) footprint2d();
+            }
+            cover_way();
+        }
+        cover();
         wings();
         mag_feet();
         mag_hung_feet();
@@ -398,7 +440,7 @@ module panel_standin() color(DARK) translate([0, 0, -3]) linear_extrude(3) diffe
     translate([-200, -140]) square([400, 290]);
     for (s = [-1, 1]) translate([s * port_x, 0]) difference() { circle(d = 90); circle(d = 30); }  // grille: a hub to hold
     for (s = [-1, 1]) translate([s * port_x, 0]) circle(d = 3.2);                                 // its centre hole, size a guess
-    translate([17.5, 43]) square([46, 42]);                                                      // as 1503481s chute box meets the panel
+    translate([hole[0], hole[2] - 42]) square([hole[1] - hole[0], 42]);                                                      // as 1503481s chute box meets the panel
 }
 
 // Section through the foot at mid depth, seen from behind, with its dimensions.
