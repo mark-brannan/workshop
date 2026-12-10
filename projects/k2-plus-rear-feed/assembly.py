@@ -128,24 +128,24 @@ def build():
     X, Y, Z = np.eye(3)
     b = []
     shell = box(0, W, 0, D, 0, H)
-    b.append(Body("K2 Plus outline, 495 x 515 x 640 (printer's)", shell, STANDIN, ghost=True))
+    b.append(Body("K2 Plus outline, 495 x 515 x 640 (printer's)", shell, STANDIN, extra={"faint": True}))
     x0, x1, z0, z1 = PANEL
-    b.append(Body("back panel (printer's)", box(x0, x1, -1, 0, z0, z1), "#2b2e31", ghost=False))
+    b.append(Body("back panel (printer's)", box(x0, x1, -1, 0, z0, z1), "#2b2e31"))
     grilles = [cyl((gx, -1, gz), (gx, -2, gz), GRILLE_D, 48) for gx, gz in GRILLES]
-    b.append(Body("rear grilles: fans outside, heater fan middle (printer's)", trimesh.util.concatenate(grilles), "#55595e", ghost=False))
+    b.append(Body("rear grilles: fans outside, heater fan middle (printer's)", trimesh.util.concatenate(grilles), "#55595e"))
     cx0, cx1, cz0, cz1 = CHUTE
-    b.append(Body("purge chute hole (printer's)", box(cx0, cx1, -2, -1, cz0, cz1), "#111111", ghost=False))
+    b.append(Body("purge chute hole (printer's)", box(cx0, cx1, -2, -1, cz0, cz1), "#111111"))
     px, pz, pw, ph = POWER
-    b.append(Body("power socket and switch (printer's)", box(px - pw / 2, px + pw / 2, -8, -1, pz - ph / 2, pz + ph / 2), "#1a1a1a", ghost=False))
+    b.append(Body("power socket and switch (printer's)", box(px - pw / 2, px + pw / 2, -8, -1, pz - ph / 2, pz + ph / 2), "#1a1a1a"))
     sx, sz, sl = SLOT
-    b.append(Body("rubber tube inlet slot (printer's)", box(sx - sl / 2, sx + sl / 2, -16, -1, sz - 4, sz + 4), "#1a1a1a", ghost=False))
+    b.append(Body("rubber tube inlet slot (printer's)", box(sx - sl / 2, sx + sl / 2, -16, -1, sz - 4, sz + 4), "#1a1a1a"))
     ux0, ux1 = UNION_X
     union = trimesh.util.concatenate([cyl((ux0, TUBE_Y, sz), (ux1, TUBE_Y, sz), 9.5), cyl((ux0 + 4, TUBE_Y, sz), (ux0 + 7, TUBE_Y, sz), 11),
                                       cyl((ux1 - 7, TUBE_Y, sz), (ux1 - 4, TUBE_Y, sz), 11)])
-    b.append(Body("push-fit union into the chamber (printer's)", union, "#c9c9c9", ghost=False))
+    b.append(Body("push-fit union into the chamber (printer's)", union, "#c9c9c9"))
     s0 = b[-1]
     stock = box(STOCK_BUF[0], STOCK_BUF[1], -26, -1, STOCK_BUF[2] - 17.5, STOCK_BUF[2] + 17.5)
-    sb = Body("where the buffer ships (moved away)", stock, "#9aa0a6", ghost=True)
+    sb = Body("where the buffer ships (moved away)", stock, "#9aa0a6", extra={"faint": True})
     sb.hidden = True
     b.append(sb)
 
@@ -157,7 +157,7 @@ def build():
     out_mouth = np.array([ux0 - GAP - FIT_L, TUBE_Y, sz])
     t = out_mouth - np.column_stack(cols) @ np.array([31.0, 0, 8.0])
     yb, T = place(ymesh, cols, t)
-    b.append(Body("Y (printed, k2-plus-y)", yb, "#d9c08a", ghost=False))
+    b.append(Body("Y (printed, k2-plus-y)", yb, "#d9c08a"))
     M = T[:3, :3]
     th = math.radians(25)
     lead_end = np.array([-100 * math.sin(th) - 13.5 * math.cos(th), -(100 - 100 * math.cos(th)) - 13.5 * math.sin(th)])
@@ -167,7 +167,7 @@ def build():
     curved_mouth, curved_dir = w(lead_end + 11 * dir_c), M @ np.array([*dir_c, 0])
     straight_mouth, straight_dir = w((lead_end[0] - 11, 0)), -X
     fits = [cyl(p, p + d * FIT_L, FIT_HEX, 6) for p, d in ((out_mouth, X), (curved_mouth, curved_dir), (straight_mouth, straight_dir))]
-    b.append(Body("PC4-M10 fittings (bought)", trimesh.util.concatenate(fits), "#3b6fb6", ghost=False))
+    b.append(Body("PC4-M10 fittings (bought)", trimesh.util.concatenate(fits), "#3b6fb6"))
 
     # The mount on the spool bracket's screws: tab holes (mesh 10, 45 and 10, 75) on the screws, plate on the
     # panel, clips out toward the viewer, turned 180 about the panel's normal so the buffer sits outboard of the
@@ -194,13 +194,13 @@ def build():
         turned.append(mm)
     mb, buf, ports = turned
     top, bot = cen + up * BUF[2] / 2, cen - up * BUF[2] / 2
-    b.append(Body(f"buffer side mount at {TILT:.0f} deg (printed; needs new holes or an adapter)", mb, "#7fd1c7", ghost=False))
-    b.append(Body("CFS filament buffer (Creality's; stand-in box)", buf, "#9aa0a6", ghost=False))
-    b.append(Body("buffer push-fits (stand-in)", ports, "#3b6fb6", ghost=False))
+    b.append(Body(f"buffer side mount at {TILT:.0f} deg (printed; needs new holes or an adapter)", mb, "#7fd1c7"))
+    b.append(Body("CFS filament buffer (Creality's; stand-in box)", buf, "#9aa0a6"))
+    b.append(Body("buffer push-fits (stand-in)", ports, "#3b6fb6"))
     screws = [cyl((HOLES_X, -1, hz), (HOLES_X, -4, hz), 7, 16) for hz in HOLES_Z]
-    b.append(Body("spool bracket screws, where the mount was (printer's)", trimesh.util.concatenate(screws), "#e0b040", ghost=False))
+    b.append(Body("spool bracket screws, where the mount was (printer's)", trimesh.util.concatenate(screws), "#e0b040"))
     cx0, cx1, cy0, cy1, ch = CFS
-    b.append(Body("CFS on top (size and outlet guessed)", box(cx0, cx1, cy0, cy1, H, H + ch), "#9aa0a6", ghost=True))
+    b.append(Body("CFS on top (size and outlet guessed)", box(cx0, cx1, cy0, cy1, H, H + ch), "#9aa0a6", extra={"faint": True}))
 
     ptfe = "#eeeeee"
     c_end = curved_mouth + curved_dir * FIT_L
@@ -213,7 +213,7 @@ def build():
         "PTFE: from the spool on the wall (cut short)": bezier(s_end, -X, s_end + np.array([-90, -40, 40]), np.array([-0.8, -0.3, 0.3]), 40, 30),
     }
     for name, pts in runs.items():
-        b.append(Body(name, tube(pts), ptfe, ghost=False))
+        b.append(Body(name, tube(pts), ptfe))
     return b, dict(top=top, curved=c_end, union=np.array([ux0, TUBE_Y, sz]), mount=np.array([BUF_C[0], 0, BUF_C[1]]))
 
 
@@ -227,7 +227,7 @@ def main():
         "from the side": (feed, feed + np.array([-560, -330, 60])),
     }
     html = write_viewer(HERE / "out" / f"{HERE.name}_3d.html", "K2 Plus rear feed: buffer at 45°, CFS on top, Y 10 mm before the chamber union",
-                        bodies, note="printed parts solid; printer to published size, panel features from Creality's drawing (pencil); spool tube cut short, CFS size guessed",
+                        bodies, note="printer to published size, panel features from Creality's drawing (pencil); spool tube cut short, CFS size guessed",
                         views=views, start="feed, close")
     print(html)
     return bodies, views
@@ -245,7 +245,7 @@ def render_png(bodies, views, out):
             if bd.hidden:
                 continue
             m = pv.wrap(bd.mesh)
-            pl.add_mesh(m, color=bd.color or "#cccccc", opacity=0.12 if bd.ghost else 1.0, smooth_shading=False)
+            pl.add_mesh(m, color=bd.color or "#cccccc", opacity=0.12 if bd.extra.get("faint") else 1.0, smooth_shading=False)
         tgt, cam = views[name]
         pl.camera_position = [tuple(cam), tuple(tgt), (0, 0, 1)]
         pl.add_text(name, font_size=11, color="white")

@@ -113,7 +113,7 @@ def test_cutaway_opens_the_back_under_each_outlet_and_the_box_bracket_seats_over
         assert ray_hits(s, (sx * 105, 35, 100), (0, 0, -1)) == []     # the window: straight through the back to the panel
         assert ray_hits(s, (sx * 105, 10, 100), (0, 0, -1))[0][2] == pytest.approx(29, abs=0.01)   # below it, the back
         for dx in (-26.5, 26.5):
-            assert ray_hits(s, (sx * 105 + dx, 47, 100), (0, 0, -1))[0][2] == pytest.approx(26.6 - 3 - (5 + 0.2), abs=0.05)   # each pad kept: the web's 45 degree face over the window, 5 in from the wall at the screw
+            assert ray_hits(s, (sx * 105 + dx, 47, 100), (0, 0, -1))[0][2] == pytest.approx(5.85 + (29 - 2.4 - 1 - 5.85 + 0.5) * (13 - 3.15) / 13, abs=0.05)   # each pad kept: the corner triangle's long face, 13 along the front wall and on past the window along the side, 3.15 from the screw's side
     for n, sx in (("bracket_left", -1), ("bracket_right", 1)):
         b = m[n]                                                       # mounted frame: x across, -y out from the panel, z up
         assert b.is_watertight and len(b.split()) == 1
@@ -154,7 +154,7 @@ def test_cutaway_bracket_prints_mouth_down_with_no_flat_roof(tmp_path):
     assert a[flat].sum() < 250, (a[flat].sum(), m.bounds)    # screw seats and tab ends, not a 59 x 29 roof
 
 
-def test_each_screw_pad_and_lip_side_are_one_web_under_the_top_and_the_top_has_a_fillet_into_the_back(tmp_path):
+def test_lip_side_gussets_run_along_the_top_to_the_outlets_back_and_the_top_has_a_fillet_into_the_back(tmp_path):
     shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
     (tmp_path / "part-s.scad").write_text(HEAD + 'part = "fit";\n')
     s = trimesh.load(build_scad(tmp_path / "part-s.scad", tmp_path, "s", render=False)["stl"])
@@ -162,9 +162,8 @@ def test_each_screw_pad_and_lip_side_are_one_web_under_the_top_and_the_top_has_a
     for sx in (-1, 1):
         assert up(sx * 105 - 31.5 - 3, 47.7) == pytest.approx(26.6 - 4 + (4**2 - 3.5**2) ** 0.5, abs=0.1)   # R4 fillet, 0.5 under the top wall
         for x in (sx * 105 - 31.5 - 1, sx * 105 + 31.5 + 1):         # in line with the lip's sides, each side of the box
-            assert up(x, 48.2 - 2) == pytest.approx(4, abs=0.1)              # the web runs from the lip to the outlet's back
-            assert up(x, 48.2 - 11.5) == pytest.approx(4, abs=0.1)           # 12 deep under the top
-            assert up(x, 48.2 - 13) == pytest.approx(26.6 - 3, abs=0.1)        # below it, the lip's open end
+            assert up(x, 48.2 - 2) == pytest.approx(4 + 2, abs=0.1)          # along the top to the outlet's back,
+            assert up(x, 48.2 - 15) == pytest.approx(4 + 15, abs=0.1)        # its face 45 degrees down to the back
         assert up(sx * 105, 17.55 - 1.5) == pytest.approx(26.6, abs=0.01)     # nothing under the window's lip
 
 
@@ -206,3 +205,18 @@ def test_outlet_brackets_are_interchangeable(tmp_path):
     a, b = np.asarray(left.vertices), np.asarray(right.vertices)
     gap = np.linalg.norm(a[:, None] - b[None], axis=2)
     assert gap.min(axis=1).max() < 0.05 and gap.min(axis=0).max() < 0.05
+
+
+def test_bracket_screw_sits_in_a_countersink_in_a_corbel_with_no_flat_roof(tmp_path):
+    """Owner, 2026-12-09: the counterbore left a flat ring hanging over air as the bracket prints mouth down; an M3
+    flat-head countersink in a 45 degree corbel from the shell face, no flat floor tab. Found from the mouth side:
+    the cone on the walls' side of each screw, open on the outer side (owner, 2026-12-09: less material, nothing starting
+    mid-air), and nothing at all straight down the hole."""
+    b = _part(tmp_path, "bracket_right")          # rotate([90, 0, 0]): the model's y is up here, its z is -y
+    for x, k in ((105 - 26.5, -1), (105 + 26.5, 1)):                         # k: toward the side wall
+        assert ray_hits(b, (x, -9.0, 100), (0, 0, -1)) == []                  # the clearance hole, straight through
+        for dx, dy in ((k * 2.4, 0), (0, 2.4), (k * 1.7, 1.7)):              # toward the side wall, the front wall, the corner
+            z = ray_hits(b, (x + dx, -9.0 + dy, 100), (0, 0, -1))[0][2]
+            assert z == pytest.approx(50.6 + 1.2 + (2.4 - 1.8), abs=0.05)     # on the 45 degree cone, 1.2 above the shell face
+        hits = ray_hits(b, (x - k * 1.7, -9.0 - 1.7, 100), (0, 0, -1))      # the outer side: open, no cone
+        assert not hits or hits[0][2] < 50.6 + 1.2

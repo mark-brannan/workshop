@@ -52,15 +52,19 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
 - Outlets: the outline raised flat to the pill's top over each port. Under each outlet a window in the back, 30 down
   from its upper edge; the bracket is 1503481's outlet (63 x 48 outside, 1.85 wall, mouth at y 80) on a box with no
   floor over the window. The box's walls pass through the back's 2.4, line on line, inside a 1.2 x 3 lip round the
-  window; two M3 self-tappers down the mouth hold it, acetone weld if wanted. Air in: about 2,750 mm² against the outlet's 2,630.
-- Screw corners: each screw 3.15 from the outlet's side and front wall; the bracket's floor and the shell's top keep a
-  13 triangle there, a 45° gusset under the bracket's.
-- Where the bracket bears on the shell: an R4 fillet where the raised top meets the back. Each screw's pad and the lip's
-  side are one web, 12 deep under the top, from the lip to the outlet's back; its face over the window at 45° (`boss = "web"`).
+  window; two M3 flat-head self-tappers down the mouth hold it (about M3 x 12: pencil, agent), acetone weld if wanted. Air in: about 2,750 mm² against the outlet's 2,630.
+- Screw corners: each screw 3.15 from the outlet's side and front wall. On the bracket, a corbel 10 along each wall
+  at the face on the shell, falling 45° into the corner, no flat floor tab; the head sits in a 90° countersink (6.0,
+  1.2 of solid under it, 3.6 clearance) open on the outer side, bearing on about two thirds of its ring, the walls'
+  side (owner, 2026-12-09: the 6.4 counterbore left a flat ring over air; less material, a small overhang is fine,
+  it must hold the screw). Whether the head seats flat and the bracket does not rock: the test plate, by hand.
+- Where the bracket bears on the shell: an R4 fillet where the raised top meets the back, and a 1.2 gusset each side
+  of the box in line with the lip: a right triangle, 22.6 along the raised top to the outlet's back, 45° down to the back.
 - Brackets print mouth on the bed, the box's bottom-front corner ramped at 48° (`ramp`), a 0.6 chamfer round the
   mouth (`mouth_ch`); no flat roof: "it need not be printed with a horizontal overhang at all" (owner, 2026-12-08).
 
 ![screw bosses, panel side](out/screw-bosses.png)
+![bracket screw section, before and now](out/bracket-screw-section.png)
 ![brackets as they print](out/bracket-print-pose.png)
 
 ### Gauge: the friction joint, thin lip (`part-gauge.scad`, ASA)

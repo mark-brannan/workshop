@@ -98,6 +98,12 @@ def test_any_project_file_counts(tmp_path, proj):
     assert _run(tmp_path, _turn(tmp_path, _edit(proj / "README.md")))[0]["decision"] == "block"
 
 
+def test_the_harness_own_projects_folder_is_not_a_project(tmp_path):
+    memory = tmp_path / ".claude" / "projects" / "-home-user-workshop" / "memory"
+    memory.mkdir(parents=True)
+    assert _run(tmp_path, _turn(tmp_path, _edit(memory / "note.md")))[0] is None
+
+
 def test_a_file_changed_on_disk_this_turn_counts_without_any_tool_call(tmp_path, proj):
     t = _turn(tmp_path, _say("ran a script"))
     lines = t.read_text().splitlines()

@@ -107,7 +107,8 @@ def projects(turn: list[dict], cwd: Path) -> list[Path]:
             parts = f.parts
             for i in range(len(parts) - 2):
                 if parts[i] == "projects":
-                    found.setdefault(Path(*parts[:i + 2]), None)
+                    if not parts[i - 1].startswith("."):   # ~/.claude/projects is the harness's own store, not the shop's
+                        found.setdefault(Path(*parts[:i + 2]), None)
                     break
         elif b.get("name") == "Bash":
             for m in BUILD.finditer(str(inp.get("command") or "")):
