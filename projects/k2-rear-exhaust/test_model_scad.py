@@ -52,8 +52,14 @@ def test_nothing_flat_overhead_on_the_bed(built, part):
     # the shell's known flats, under each raised top (y turned over): the rim strip over its opening, the tabs where the window
     # cuts it, the corbel bosses' undersides; propped at the print stage as the test plate does. Nothing flat anywhere else
     rims = (np.abs(np.abs(c[:, 0]) - 105) < 35) & (c[:, 1] > -51) & (c[:, 1] < -40) if part == "shell" else np.zeros(len(c), bool)
-    assert a[flat & ~rims].sum() < 1.0, c[flat & ~rims][:5]
+    # each chute screw's wing seat: a 6.4 bridge between its two 45 degree webs, the curled wall its third side (owner,
+    # 2026-12-10: "I want you to flatten it"; very short overhangs supported around them are fine); the rest of the wing's
+    # underside lies on the webs or overhangs 0.6 past them
+    seats = (np.min([np.abs(c[:, 0] - x) for x in (15, 66)], axis=0) < 5) & (np.abs(c[:, 1] + 67.1) < 5.1) \
+        if part == "shell" else np.zeros(len(c), bool)
+    assert a[flat & ~rims & ~seats].sum() < 1.0, c[flat & ~rims & ~seats][:5]
     assert a[flat & rims].sum() < 300, a[flat & rims].sum()
+    assert a[flat & seats].sum() < 80, a[flat & seats].sum()
 
 
 def test_door_seats_clear_of_the_shell(built, tmp_path):

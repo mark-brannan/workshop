@@ -115,7 +115,15 @@ Gauge before any full print: the foot alone (ribs, recess, slot, stub) with the 
 
 None on the bed: every wall, rib, groove, notch and pocket stands upright; the door prints waste side down.
 
+**Chute screws.** One wall each side of the chute, no outer wall (owner, 2026-12-10: the double wall "looks like
+overengineering"; the pad accessible from outside "like a simple wing", no deep counterbore). Each wall curls into the
+chute round its screw, leaving a 6.4 round channel (head 5.5 plus 0.45 each side) from the flat face down to a 3 thick
+wing at the panel face, so a short M3 (about M3 x 8, pencil, agent) goes straight in with nothing over the head. The
+curl narrows the chute to about 42.2 for some 10 mm at each screw, the throat's width at the door. The head sits flat
+(owner: "I want you to flatten it", no countersink): as printed the seat is a 6.4 bridge between two 45° webs, the curl
+its third side, about 32 mm² a wing, 0.6 more past each web. Head 5.5 is pencil: Creality's wiper guide gives M3 with
+an H2.0 key, so an ISO 4762 socket cap (parts.md); a bigger head widens the channel about 1 mm per mm.
+
 ## Not drawn yet
 
 - The seal between rim and panel, the lids, the face's edge (square now), and what hangs below the door.
-- The two chute screws: 3.6 holes run the full 29; a long screw or a recessed seat is undecided.
