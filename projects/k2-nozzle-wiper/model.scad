@@ -350,9 +350,9 @@ module edge_rounds() {
     round_x(deck_y1, deck_top, xf - 1, ref_len + 1, -1, -1);
     round_y(ref_len, deck_top, back_y - 1, deck_y1 + 1, -1, -1);     // its top edge at the X 20 end
 }
-module wiper(joint = "rail") union() {   // "rail": a 45° rail along the front jaw's chute face for the flat spring; "dovetail": the W cartridge's end notches and seat
-    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); bt_shelves(); if (joint != "rail") seat(); else { translate([-0.01, 0, box_z0]) cube([ref_len + 0.02, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); tube_notch(); keeper_pocket(); installed() screw_slots(); ticks(); if (joint != "rail") dt_notches(); if (brush_notches) dt_back_notches(); below_seat(); edge_rounds(); }
-    if (with_mound) difference() { mound(); tube_notch(); if (joint != "rail") dt_notches(); if (brush_notches) dt_back_notches(); }     // after the deck's trim: it stands over the deck; the arm's notch through it
+module wiper(joint = spring_joint) union() {   // "rail": a 45° rail along the front jaw's chute face for the flat spring; "dovetail": the W cartridge's end notches and seat
+    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); bt_shelves(); if (joint == "cleat") along_x(0, ref_len) { c_shelf2d(); c_cleat2d(); } else if (joint != "rail") seat(); else { translate([-0.01, 0, box_z0]) cube([ref_len + 0.02, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); tube_notch(); keeper_pocket(); installed() screw_slots(); ticks(); if (joint == "dovetail") dt_notches(); if (brush_notches) dt_back_notches(); below_seat(); edge_rounds(); }
+    if (with_mound) difference() { mound(); tube_notch(); if (joint == "dovetail") dt_notches(); if (brush_notches) dt_back_notches(); }     // after the deck's trim: it stands over the deck; the arm's notch through it
 }
 
 // Stand-ins, as installed: the PTFE tube between its ears, and the brush (parts.md) in its channel, bristles up.
@@ -396,13 +396,13 @@ module spring_gauge() {
     translate([50, -30, 0]) rotate([0, -90, 0]) { cartridge(); ear_fin(); }
 }
 // Print pose: the mount and the brush cartridge as installed, feet on the bed; the flat spring on its back behind them.
-module spring_a_print() if (spring_style == "jaw") translate([45, 25, -blk[0]]) rotate([90, 0, 0]) spring_a(); else translate([45, 25, 0]) { spring_out_print(spring_style); if (with_supports) spring_lip_fin(); }   // a turn: its back (construction Y blk[0]) on the bed
+module spring_a_print() if (spring_joint == "cleat") translate([45, 25, -c_bot]) spring_c(); else if (spring_style == "jaw") translate([45, 25, -blk[0]]) rotate([90, 0, 0]) spring_a(); else translate([45, 25, 0]) { spring_out_print(spring_style); if (with_supports) spring_lip_fin(); }   // a turn: its back (construction Y blk[0]) on the bed
 module spring_out_print(style, ty = lean_tube_y) translate([0, 0, blk[1]]) rotate([-90, 0, 0]) spring_a(style, ty);   // a turn: the S's far face (construction Y blk[1]) on the bed
 // Installed outputs in the datum frame; print poses in their own.
-if (part == "assembly") to_datum() { color("#b9a8e0") wiper(); color("#e0a050") spring_a(); color("#7ec8a0") brush_cartridge(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
+if (part == "assembly") to_datum() { color("#b9a8e0") wiper(); color("#e0a050") spring_piece(); color("#7ec8a0") brush_cartridge(); color("#f2f2f2") tube_standin(); brush_seated(); if (with_chute) chute_standin(); }
 else if (part == "chute") to_datum() chute_standin();
 else if (part == "wiper") to_datum() wiper();
-else if (part == "cartridge") to_datum() spring_a();
+else if (part == "cartridge") to_datum() spring_piece();
 else if (part == "brush_cartridge") to_datum() brush_cartridge();
 else if (part == "dovetail_gauge") dovetail_gauge();
 else if (part == "tube") to_datum() tube_standin();
@@ -500,6 +500,48 @@ module spring_a(style = spring_style, ty = lean_tube_y) let (out = style != "jaw
         along_x(x - 1, x + ear_t + 1) translate(tc) circle(d = 2.05, $fn = 48);
     }
 }
+// C, the spring on a cleat (owner, 2026-12-09: "get rid of the spring we have on main", "a version of the spring that is similar to
+// bare, but uses a shelf/lip and cleat to hold it"). The bare's S (part-bare.scad s_spring) stacked on a back plate under the
+// tube; the plate hangs on a 45° French cleat along the front jaw's chute face, the bare brush holder's joint (cleat_*), and stands
+// on a shelf across the jaw's foot. It slides on along X. The jaw stays notched for the tube and its ear discs (tube_notch), so
+// the ears stay whole: trimmed flat at the plate they would keep 0.4 of ring round the M2. All pencil.
+spring_joint = "cleat";   // [cleat, rail] cleat: C on the shelf and cleat; rail: the flat spring (spring_a) on the 45° rail
+c_slip = 0.2;             // every face of the cleat's pocket, and the plate over the shelf (part-bare.scad cleat_slip)
+c_d = 2.0;                // the cleat's bevel out from the jaw's face (cleat_d)
+c_foot = 0.5;             // its flat on the face at the underside's root (cleat_foot)
+c_s_gap = 1.5;           // the S's bars clear of the jaw's face, so it flexes free (owner, 2026-12-09: "there should ideally be clearance between the spring and the plate"), as the bare's 1.5
+c_sd = 4.0;               // the S across, the bare's s_depth
+c_y0 = face_y + c_slip;   // the plate's back, construction Y: datum X -8.1
+c_sy0 = face_y + c_s_gap; // the S's back: datum X -9.4; the tube's axis (Y 5.5) over its back edge
+c_y1 = c_sy0 + c_sd;      // the S's front, and the plate's: datum X -13.4; the plate 5.3 deep, the pocket and 3.1 in front
+c_shelf_t = 2.0;          // the shelf at its outer edge, its underside 45° back to the jaw
+c_st = 1.8;               // the S's limbs (part-bare.scad s_t)
+c_gap = 2.5;              // between limbs: the tube's travel down (s_gap)
+c_tc = [lean_tube_y, tube_c[1]];    // the tube's axis, construction (Y, Z): the Spec's, datum X -9.5
+c_bar1 = c_tc[1] - ear_r;           // the tube bar's top, the ears' foot
+c_bar2 = c_bar1 - c_st - c_gap;     // the middle bar's top
+c_base = c_bar2 - c_st - c_gap;     // the plate's top: the S's foot
+c_bot = seat_top + c_slip;          // the plate's underside, over the shelf
+c_top = c_base - 1.5;               // the cleat's outer top edge: the plate's neck over it 1.5
+c_root = c_top - 4.05;              // the underside's root on the face, as the bare's strip (4.05 tall)
+c_pts = [[face_y, c_root], [face_y + c_foot, c_root], [face_y + c_d, c_root + c_d - c_foot], [face_y + c_d, c_top], [face_y, c_top - c_d]];
+module c_cleat2d() polygon(c_pts);   // on the jaw's face, none of it inside the jaw
+module c_shelf2d() let (xe = c_y1, zs = seat_top) polygon([[0, box_z0], [max(face_y, xe - (zs - c_shelf_t - box_z0)), box_z0], [xe, zs - c_shelf_t], [xe, zs], [0, zs]]);   // under the jaw too, from the slot's face: one flat foot
+module spring_c() let (y0 = c_sy0, d = c_sd, l = ref_len) difference() {
+    union() {
+        translate([0, c_y0, c_bot]) cube([l, c_y1 - c_y0, c_base - c_bot]);                       // the plate
+        translate([0, y0, c_bar1 - c_st]) cube([l, d, c_st]);                                      // tube bar
+        translate([l - c_st, y0, c_bar2 - c_st]) cube([c_st, d, c_bar1 - c_bar2 + c_st - 0.3]);    // turn, the X 20 end, 0.3 into each bar it joins
+        translate([0, y0, c_bar2 - c_st]) cube([l, d, c_st]);                                      // middle bar
+        translate([0, y0, c_base - 0.3]) cube([c_st, d, c_bar2 - c_base]);                         // turn, the X 0 end
+        for (x = [0, l - ear_t]) difference() {                                                    // each ear a whole disc round the M2, on the tube bar
+            hull() { along_x(x, x + ear_t) translate(c_tc) circle(r = ear_r); translate([x, y0, c_bar1 - 0.01]) cube([ear_t, d, 0.01]); }
+            along_x(x - 1, x + ear_t + 1) translate(c_tc) circle(d = 2.05, $fn = 48);
+        }
+    }
+    along_x(-1, l + 1) offset(delta = c_slip) c_cleat2d();   // the pocket round the cleat, through: it slides on along X
+}
+module spring_piece() if (spring_joint == "cleat") spring_c(); else spring_a();
 // The breakaway fins (print stage, rung 3). Each cartridge hooks under its rail's 45° lean by a lip, and in print each lip starts
 // in mid-air: Orca's "floating regions". One fin under each, a gap clear, touching the lip only at small ribs that fill the gap.
 // The brush cartridge's lip, as installed: the strip between its face on the screw wall and the groove, its underside the band's,

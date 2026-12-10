@@ -75,7 +75,7 @@ def wiper_of(path, name=AS_INSTALLED):
     return m
 
 
-def cartridge_of(path):   # the flat spring on its back, behind the wiper: print x past 43
+def cartridge_of(path):   # the spring as it prints, behind the wiper: print x past 43
     return next(b for b in trimesh.load(path).split() if b.centroid[0] > 43)
 
 
@@ -86,16 +86,16 @@ def gauge_built(tmp_path_factory):   # the wall gauge is its own print: part-gau
     return build_scad(d / "part-gauge-wall.scad", d, "gauge-wall", render=False, threemf=True)
 
 
-# The main plate's spring is the lean one (spring_out_print): its S's far face, installed Y 13.5, on the bed.
-SPRING_PRINT = "translate([45, 25, 13.5]) rotate([-90, 0, 0])"   # spring_a_print(): installed to the plate
-SPRING_SEATED = f"translate([0, 0, {LIFT}]) rotate([90, 0, 0]) translate([-45, -25, -13.5])"   # the plate to the mount's print pose
+# The main plate's spring is C, on the cleat (spring_c): printed as installed, its plate's underside (installed Z SEAT_TOP + 0.2) on the bed.
+C_BOT = 2.5 - 18.7 + 0.2   # SEAT_TOP + c_slip
+SPRING_SEATED = f"translate([-45, -25, {C_BOT + 18.7:.4f}])"   # the plate to the mount's print pose: a shift, no turn
 TUBE_Y, TUBE_Z = 5.5, 2.8   # the lean tube's axis, installed: the README Spec's crown, X -9.5 and 1.7 over the main edge (Z 4.8 over the recess floor)
 EAR_R = 3.35   # the ears' discs round the M2 hole on the tube's axis
 
 
-def spring_installed(path):   # the flat spring turned from its print pose to installed: (px - 45, 13.5 - pz, py - 25)
+def spring_installed(path):   # the spring from its print pose to installed: (px - 45, py - 25, pz + C_BOT), a shift
     c = cartridge_of(path).copy()
-    c.vertices = np.column_stack([c.vertices[:, 0] - 45, 13.5 - c.vertices[:, 2], c.vertices[:, 1] - 25])
+    c.vertices = np.column_stack([c.vertices[:, 0] - 45, c.vertices[:, 1] - 25, c.vertices[:, 2] + C_BOT])
     return c
 
 
@@ -131,12 +131,12 @@ def test_one_closed_body_standing_on_its_end(built):
     assert whole.is_watertight and len(whole.split()) == 3   # the mount, the brush cartridge, the flat spring; the gauges print on their own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 2.8); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [LIFT + 4.4, 31.3, 27.2], atol=0.1)   # 23.1: the jaws' feet (installed Z -18.7) to the mound's crown (4.4); 31.3: the brush rails' shelves (Y -17.6) to the rail seat's chute edge (13.7); 27.2: the screw wall from X -5.7 to 21.5
+    assert np.allclose(m.extents, [LIFT + 4.4, 27.0, 27.2], atol=0.1)   # 23.1: the jaws' feet (installed Z -18.7) to the mound's crown (4.4); 27.0: the brush rails' shelves (Y -17.6) to the spring shelf's chute edge (9.4); 27.2: the screw wall from X -5.7 to 21.5
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(TUBE_Z + EAR_R, abs=0.05)   # the spring's ear discs, 6.15: 1.35 over the tube's top
     assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
-    assert 5260 < m.volume < 5460  # mm3: the mount alone (5361: the foot at Z -18.7, the notch under the lean tube at Y 5.5; 4789 with the foot at -15.7; 5173 with the foot at -18.5 and the tube at Y 3.5); the one-piece part was 7382
-    assert 1600 < cartridge_of(bare(built)).volume < 1720   # the flat spring, lean: rail block, S 4.0 thick and four bars, ears leaning in to Y 5.5 (1642; 1662 with the tube at Y 3.5)
+    assert 4990 < m.volume < 5190  # mm3: the mount alone (5087: the spring's shelf and cleat in place of the rail seat; 5361 with the rail seat: the foot at Z -18.7, the notch under the lean tube at Y 5.5; 4789 with the foot at -15.7; 5173 with the foot at -18.5 and the tube at Y 3.5); the one-piece part was 7382
+    assert 1030 < cartridge_of(bare(built)).volume < 1110   # C: the plate on the cleat, the S 4.0 deep and 1.5 off the jaw, two bars and the tube bar, whole ear discs (1068; the flat spring on the rail was 1642)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
@@ -362,20 +362,17 @@ def test_an_m3_at_each_insert_passes_its_pill_with_the_part_resting_on_the_floor
 # The flat spring on the main mount's 45° rail, printed meshes in the pose used: it seats clear, cannot come off the jaw's face or
 # lift off the rail, and the tube's crown stands clear between its ears. The set is uniform along X, so its mirror seats too; the
 # ears and the tube's bay mirror onto themselves, so nothing that engages differs.
-def test_the_flat_spring_seats_on_the_mounts_rail_one_way_round(built, tmp_path):
+def test_the_spring_hangs_on_the_cleat_and_stands_on_the_shelf(built, tmp_path):
+    # C (owner, 2026-12-09): the plate's pocket round the jaw's 45° cleat, its underside over the shelf, 0.2 slip on every face. It
+    # slides on along X; the joint is the same along X, so the S turned end for end seats too, and the cleat is what engages.
     w, c = printed_wiper_of(built["stl"]), cartridge_of(bare(built))
-    assert c.is_watertight and c.bounds[0][2] == pytest.approx(0, abs=1e-6)   # on its back
+    assert c.is_watertight and c.bounds[0][2] == pytest.approx(0, abs=1e-6)   # as installed, its plate on the bed
     assert seated_overlap(tmp_path, w, c, SPRING_SEATED) == pytest.approx(0, abs=0.01)
-    assert seated_overlap(tmp_path, w, c, "translate([0, 1, 0]) " + SPRING_SEATED) > 0.5   # pulled off the face
-    assert seated_overlap(tmp_path, w, c, "translate([0, 0, 0.5]) " + SPRING_SEATED) > 0.5   # lifted under the ridge
+    assert seated_overlap(tmp_path, w, c, "translate([0, 1, 0]) " + SPRING_SEATED) > 0.5    # pulled off the face: the cleat holds it
+    assert seated_overlap(tmp_path, w, c, "translate([0, 0, 0.5]) " + SPRING_SEATED) > 0.5  # lifted: the cleat's underside holds it
+    assert seated_overlap(tmp_path, w, c, "translate([0, 0, -0.5]) " + SPRING_SEATED) > 0.5  # pushed down: the shelf and the cleat's bevel stop it
     assert seated_overlap(tmp_path, w, c, "translate([20, 0, 0]) " + SPRING_SEATED, mirror="[1, 0, 0]") == pytest.approx(0, abs=0.01)
     s = assembled(built["stl"])   # print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X
-    # both hook arms at least three lines wide where they are narrowest (best-practices.md, Dovetail): the jaw-side arm at the
-    # groove's top (0.1 under it, installed Z -14.1), the outer arm at the block's foot (0.2 over it, Z -15.8); each point 0.15 inside the solid
-    for y in (4.3, 5.75):
-        assert solid_at(s, SEAT_TOP + 2.2 - 0.1 + 9, y + 1.3, 10.0)
-    for y in (11.85, 13.3):
-        assert solid_at(s, SEAT_TOP + 0.2 + 0.2 + 9, y + 1.3, 10.0)
     for z in (1.0, 19.0):   # an ear at each end round the M2 axis, the lean tube's
         assert solid_at(s, TUBE_Z + 9, TUBE_Y + 2.6 + 1.3, z) and not solid_at(s, TUBE_Z + 9, TUBE_Y + 1.3, z)
     assert not any(solid_at(s, TUBE_Z + dz + 9, TUBE_Y + 1.3, z) for z in (5.0, 10.0, 15.0) for dz in (2.1, 3.0))   # over the tube's crown: air
@@ -404,7 +401,7 @@ def test_the_brush_cartridge_seats_on_the_end_rails(built, tmp_path):
 
 # The breakaway fins under the two cartridges' hook lips (README, Supports): each is part of its cartridge's body on the plate,
 # joined only through its ribs, and adds little. Between ribs the fin stands clear of the lip.
-@pytest.mark.parametrize("printed, window, x, y_fin", [(printed_brush_of, (45, 75), 10.0, -21.86), (cartridge_of, (100, 140), 57.0, 8.15)])   # 8.15: the middle of the spring's fin, 1.0 thick, 0.35 outside the block's foot face at print y 25 + SEAT_TOP + 0.2
+@pytest.mark.parametrize("printed, window, x, y_fin", [(printed_brush_of, (45, 75), 10.0, -21.86)])   # the spring on the cleat has no fin yet: its print stage is not opened
 def test_each_cartridge_lip_has_one_breakaway_fin(built, printed, window, x, y_fin):
     with_fin, without = printed(built["stl"]), printed(bare(built))
     assert with_fin.is_watertight and len(with_fin.split()) == 1
