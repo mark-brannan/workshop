@@ -180,43 +180,68 @@ def hidden(body):
 
 def write_vent_hinge_concept():
     """out/k2-rear-exhaust_vent-hinge-concept_3d.html and out/vent-hinge-concept-*.png: a study of two captive hinges for
-    the vent lid, drawn from concept-vent-hinge.scad on a plain stand-in of the outlet. Not the model and not a print."""
+    the vent lid, drawn from concept-vent-hinge.scad on a plain stand-in of the outlet. Not the model and not a print.
+    The cone hinge's tabs come first; each has a still of one hinge and one of its lips."""
     scad = HERE / "concept-vent-hinge.scad"
     sand, teal = "#d9c08a", "#7fd1c7"
     # the study's frame: x across, y from the front wall toward the panel-side wall, z up to the mouth
+    lips_in, side_in = "the lips over the tail, one corner", "one hinge, through the side wall"
+    cone_used = {"one hinge, from below": ((2.5, 13, 10.5), (20, 28, -6)), lips_in: ((7, 7, 14), (30, 34, 42)),
+                 side_in: ((2, 14, 11), (-26, 18, 10)), "the whole lid, from the side": ((0, 20, 20), (-95, 24, 24)),
+                 "down the mouth": ((29.6, 21, 14), (29.6, 30, 135)), "the seat, from below": ((29.6, 30, 13), (44, 12, -34)),
+                 "a stop strip": ((2, 13, 24), (24, 2, 36))}
+    cone_lid = {"one end, its cone": ((3, 32.8, 4), (-13, 21, 15)), "the edges under the lips and on the seat": ((29.6, 22, 3), (62, -22, 52))}
+    cone_piece = {"a hinge, from the bed side": ((2, 30, 26), (19, 20, 10)), "the lips over a tail corner, from the bed side": ((6, 38, 22), (30, 14, -6)),
+                  "up the mouth, from the bed side": ((29.6, 22, 24), (29.6, 18, -75)), "a stop strip, from the bed side": ((2, 31, 13), (22, 18, 2))}
     used = {"hinge, through the side wall": ((2, 13, 10.5), (-26, 17, 8.5)), "hinge, from below": ((2, 12, 10.5), (15, 5, 2)),
             "the stop": ((29.6, 4, 6), (50, 24, -4)), "down the mouth": ((29.6, 22, 13), (29.6, 12, 110))}
     lid_up = {"one end": ((3, 32.8, 3), (-12, 22, 13)), "from above": ((29.6, 22, 2), (60, -20, 50))}
     piece_up = {"a hinge, from the bed side": ((2, 32, 27), (17, 22, 12)), "a hinge, from above": ((2, 32.8, 28), (20, 22, 42)),
                 "the stop's ledge, from the bed side": ((29.6, 41, 35), (44, 22, 22))}
     scenes, shots = [], []
-    for hinge, pre, tilt, lift, how in [
-            ("cone", "", 40, 5, "each cone drops down its way in, then the lid slides 4 toward the front wall, over the detent, to its home under the roof"),
-            ("knife", "knife: ", 40, 3, "each knife end drops onto the land panel-side of its cap, then the lid slides 4 toward the front wall and the edge drops into the V")]:
+    for hinge, pre in [("cone", ""), ("knife", "knife: ")]:
         h = [f'hinge="{hinge}"']
         piece = scad_body("outlet stand-in with the hinge's seats (study)", scad, [*h, 'part="bracket"'], teal)
 
         def lid(pose=0, slide=0, up=0):
             return scad_body("vent lid (study)", scad, [*h, 'part="lid"', f"pose={pose}", f"slide={slide}", f"lift={up}"], sand)
 
-        tabs = [("shut", [piece, lid()], used, "the lid level, on its pivot; the front wall and its lip are at y 0"),
-                ("open at its stop", [piece, lid(45)], used, "45 degrees: the nub under the tail's tip on the front wall's ledge"),
-                ("going in", [piece, lid(tilt, 4, lift)], used, f"tilted {tilt} degrees: {how}"),
-                ("lid as it prints", [scad_body("vent lid, top face down (study)", scad, [*h, 'part="lid_print"'], sand)], lid_up,
-                 "top face on the bed, pivot, bar and nub up"),
-                ("bracket piece as it prints", [scad_body("outlet stand-in, mouth down (study)", scad, [*h, 'part="bracket_print"'], teal)],
-                 piece_up, "mouth on the bed: what lies over the pivot in use prints first")]
+        flat = scad_body("vent lid, top face down (study)", scad, [*h, 'part="lid_print"'], sand)
+        down = scad_body("outlet stand-in, mouth down (study)", scad, [*h, 'part="bracket_print"'], teal)
+        if hinge == "cone":
+            tabs = [("shut", [piece, lid()], cone_used, "the lid level: its long side's chamfered edge on the 45 degree seat round three walls, "
+                     "a lip over the tail on the front wall (y 0) and on both side walls, the bosses under its cut-back edges"),
+                    ("open at its stop", [piece, lid(65)], cone_used, "65 degrees: the lid's top against a strip on each side wall; "
+                     "the counterweight's foot hangs below the cones' axis, so its weight still closes it"),
+                    ("half open", [piece, lid(30)], cone_used, "30 degrees: the tail drops away from its lips, the long side lifts off its seat"),
+                    ("going in", [piece, lid(75, 6.57, 10)], cone_used, "tilted 75 degrees, tail down, sliding down its own slope: the tail passes "
+                     "panel-side of the side lips, each cone drops down its way in, then the lid is laid back to 65 or less and slid 5.5 toward "
+                     "the front wall, over the detent, to its home under the roof"),
+                    ("lid as it prints", [flat], cone_lid, "top face on the bed; the cones, the bar and its six blind pilots up"),
+                    ("bracket piece as it prints", [down], cone_piece, "mouth on the bed: the lips' flat faces up, the seat and the stop strips at 45 degrees or steeper; "
+                     "each boss's top is the one flat face that prints over air")]
+        else:
+            tabs = [("shut", [piece, lid()], used, "the lid level, on its pivot; the front wall and its lip are at y 0"),
+                    ("open at its stop", [piece, lid(45)], used, "45 degrees: the nub under the tail's tip on the front wall's ledge"),
+                    ("going in", [piece, lid(40, 4, 3)], used, "tilted 40 degrees: each knife end drops onto the land panel-side of its cap, "
+                     "then the lid slides 4 toward the front wall and the edge drops into the V"),
+                    ("lid as it prints", [flat], lid_up, "top face on the bed, pivot, bar and nub up"),
+                    ("bracket piece as it prints", [down], piece_up, "mouth on the bed: what lies over the pivot in use prints first")]
         for name, bodies, views, note in tabs:
-            start = next(iter(views))
+            names = list(views)
+            start = side_in if hinge == "cone" and name in ("open at its stop", "half open", "going in") else names[0]   # the bar hides the hinge from below
             scenes.append(Scene(pre + name, bodies, views=views, note=f"{hinge} hinge, a study on a plain stand-in: {note}", start=start))
-            shots.append((scenes[-1], views[start], f"vent-hinge-concept-{pre.replace(': ', '-')}{name.replace(' ', '-')}.png"))
+            png = f"vent-hinge-concept-{pre.replace(': ', '-')}{name.replace(' ', '-')}"
+            shots.append((scenes[-1], views[start], f"{png}.png"))
+            if hinge == "cone":
+                shots.append((scenes[-1], views[lips_in if lips_in in views else names[1]], f"{png}-lips.png"))
     for scene, view, png in shots:
         _scene_png(scene, view, HERE / "out" / png)
     return write_viewer(HERE / "out" / "k2-rear-exhaust_vent-hinge-concept_3d.html", "k2-rear-exhaust, vent hinge study", scenes=scenes)
 
 
 def _scene_png(scene, view, png, size=(1200, 900)):
-    """One still of a viewer tab from one of its camera views, on a dark ground: the stand-in see-through, the lid solid."""
+    """One still of a viewer tab from one of its camera views, on a dark ground: every body see-through, the stand-in more so."""
     import os
 
     os.environ.setdefault("PYVISTA_OFF_SCREEN", "true")
@@ -225,12 +250,11 @@ def _scene_png(scene, view, png, size=(1200, 900)):
 
     p = pv.Plotter(off_screen=True, window_size=list(size))
     p.set_background("#1d1f21")
-    p.enable_depth_peeling(8)
     for b in scene.bodies:
         faces = np.hstack([np.full((len(b.mesh.faces), 1), 3), b.mesh.faces]).ravel()
         mesh = pv.PolyData(np.asarray(b.mesh.vertices, dtype=float), faces)
         through = "stand-in" in b.name and len(scene.bodies) > 1
-        p.add_mesh(mesh, color=b.color, opacity=0.2 if through else 1.0, smooth_shading=False, ambient=0.35, diffuse=0.7, specular=0.05)
+        p.add_mesh(mesh, color=b.color, opacity=0.4 if through else 0.8 if len(scene.bodies) > 1 else 1.0, smooth_shading=False, ambient=0.35, diffuse=0.7, specular=0.05)
         p.add_mesh(mesh.extract_feature_edges(feature_angle=30), color="#101214" if not through else "#bfeee8", line_width=1.5)
     target, eye = view
     p.camera.position, p.camera.focal_point, p.camera.up, p.camera.view_angle = eye, target, (0, 0, 1), 35
