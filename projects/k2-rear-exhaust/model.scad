@@ -117,6 +117,8 @@ mag_h = 3.2;
 // against the raised top and the gusset, so the magnet pulls on the block the screw bites
 mag_wall = 1.2;    // round the pocket
 mag_boss = mag_d + 2 * mag_wall;
+mag_rim = [[-12, -pill_d/2], [0, -1]]; // a fifth, for the door's pull: on the bottom rim left of the chute's foot, and the way out;
+                   // an ear outside the rim at the panel face, a 45 degree corbel under it up the rim, as 1503481 does
 
 /* [Hidden] */
 $fn = 96;
@@ -310,6 +312,14 @@ function pad_box(s, x) = let(k = x > s * port_x ? 1 : -1, g = k > 0 ? ox(s) + ou
 // a magnet foot: the pad carried on from its panel-side face to the panel, the pocket in its middle; all of it stands
 // on that face, which is a top face as the shell prints
 MAGS = [for (s = [-1, 1], x = screw_x(s)) let(b = pad_box(s, x)) [b[0] + b[1]/2, yt - W - b[2]/2]];
+MAG_E = mag_rim[0] + (mag_d/2 + 0.6) * mag_rim[1];   // the ear's centre: its boss 0.6 into the rim
+module mag_ear() let(n = -mag_rim[1], t = mag_h + mag_wall, run = mag_boss + W) intersection() {
+    hull() {   // the seat's disc slid toward the wall as it drops, clipped to the wall's outer side
+        translate(MAG_E) cylinder(d = mag_boss, h = t);
+        translate(concat(MAG_E + run * n, [t + run - e])) cylinder(d = mag_boss, h = e);
+    }
+    linear_extrude(D) difference() { offset(delta = 20) outline2d(); offset(delta = -W / 2) outline2d(); }
+}
 module mag_feet() for (s = [-1, 1], x = screw_x(s)) let(b = pad_box(s, x), y = yt - W) {
     assert(mag_boss <= min(b[1], b[2]), "magnet foot: wider than the screw pad it stands on");
     assert(b[3] >= mag_h + mag_wall, "magnet foot: the pocket reaches the screw pad");
@@ -360,6 +370,7 @@ module shell_cut() difference() {
         translate([0, 0, D - W]) linear_extrude(W) difference() { footprint2d(); clear2d(); }
         wings();
         mag_feet();
+        mag_ear();
         for (s = [-1, 1], x = screw_x(s))
             if (boss == "round") translate([x, pill_d/2, screw_z]) rotate([90, 0, 0]) cylinder(d = pad[0], h = pad[1]);   // walls round the pilot, no solid block
         for (s = [-1, 1]) { lip_ring(s); side_gussets(s); }
@@ -371,7 +382,7 @@ module shell_cut() difference() {
         if (boss == "round") for (x = screw_x(s)) translate([x, pill_d/2 + 1, screw_z]) rotate([90, 0, 0]) cylinder(d = pilot, h = pad[1] - 2 + 1);   // corbel: shell() bores it
     }
     translate([cx - throat/2 - groove, y_door - slot_t, -1]) cube([throat + 2 * groove, slot_t, D + 2]);   // door slot and grooves
-    for (p = MAGS) translate([p[0], p[1], -e]) cylinder(d = mag_d, h = mag_h);
+    for (p = concat(MAGS, [MAG_E])) translate([p[0], p[1], -e]) cylinder(d = mag_d, h = mag_h);
 }
 
 module door() color(TEAL) translate([0, 0, door_pull]) {

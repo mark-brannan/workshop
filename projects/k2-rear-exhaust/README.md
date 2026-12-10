@@ -54,7 +54,7 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
 - Below the chute hole each rib is open but for one fin, 1.3 thick, leaning 45 degrees into the chute over the recess.
 - Recess: a 76 mouth in the pill's floor, shoulders sloping about 49 degrees to a 42 throat 20 below, radius 5 at each turn.
 - Door: 2 x 45.4 plate through the flat face, 2 into each side wall; its lip stops it against the face. Below it, 12 of U-section.
-- Magnets: four 6 mm, one each side of each outlet, inside the shell at the panel face (owner, 2026-12-09). Each bracket screw's pad runs on to the panel as a foot, the pocket in its middle, so a magnet pulls on the block its screw bites.
+- Magnets: four 6 mm, one each side of each outlet, inside the shell at the panel face (owner, 2026-12-09). Each bracket screw's pad runs on to the panel as a foot, the pocket in its middle, so a magnet pulls on the block its screw bites. A fifth, for the door's pull, in an ear outside the bottom rim at x -12, left of the chute's foot, on a 45 degree corbel up the rim (owner, 2026-12-09).
 
   ![magnet feet, panel side](out/magnet-feet.png)
 - Outlets: the outline raised flat to the pill's top over each port. Under each outlet a window in the back, 30 down
@@ -105,7 +105,7 @@ Every position is from 1503481's mesh, unchecked on the printer; a millimetre of
 | Throat | 42 | the printer's chute opening is 46 x 42 (mesh); a purge piece is "no more than 15mm diameter on the high end (and probably less than 10mm on average)" (owner's estimate, 2026-11-30) | a jam above the door; a reprint to widen |
 | Recess | 76 mouth, 20 deep | agent | too shallow or narrow: pieces rest on the floor; too deep: the foot meets what is below |
 | Door clearance | 0.3 a face and edge | agent | a door to sand, or a loose one that leaks |
-| Magnets | 6 x 3, four at the outlets' screw pads (6 mm: owner, 2026-12-07; 3 thick: agent) | pencil | a thicker magnet stands proud of the rim and holds the rim off the panel: deepen `mag_h` |
+| Magnets | 6 x 3, four at the outlets' screw pads and one on the bottom rim (6 mm: owner, 2026-12-07; 3 thick: agent) | pencil | a thicker magnet stands proud of the rim and holds the rim off the panel: deepen `mag_h` |
 | Panel under each magnet | solid steel: each magnet's edge 3.8 outside the port's 90 circle | mesh | a magnet over the grille's perforations holds little: move it out along the pad |
 | Chute side | right of centre seen from behind | mesh | a reprint: the shell mates one way round |
 | Right port's edge | x 60 if the opening is the mesh's 90 circle | mesh | the right rib stands 2.9 to 5.3 inside it, and the port leaks into the chute: the chute jogs left, as 1503481's cover does |
