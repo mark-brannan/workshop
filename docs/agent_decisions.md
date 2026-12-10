@@ -60,3 +60,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261210t063019z
 - a watched job's end goes to its own Watched jobs section of print-status.md, newest 10 kept, not into a project's row: a gcode name maps to no one project and rows hold the user's words Undo: write into project rows instead ([#30](https://github.com/mark-brannan/workshop/pull/30))
+
+### 20261210t063035z
+- shop watch names filament used under 97% of the slicer's plan as never laid down Undo: change DROPPED_SHARE ([#30](https://github.com/mark-brannan/workshop/pull/30))
