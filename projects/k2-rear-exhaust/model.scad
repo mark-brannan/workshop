@@ -19,10 +19,18 @@ D = 29;            // depth, panel to flat face: 1503481's body
 W = 2.4;           // walls and face
 port_x = 105;      // port centres
 pill_d = 101.2;    // stadium's height
-bump = [10.5, 70.5, 86.6]; // x from, x to, top: the cover over the chute hole and its screw ears; top as 1503481s chute box
+bump = [15.72, 65.28, 86.6]; // x from, x to, top: the cover over the chute hole, one wall each side (the ribs' outer faces);
+                   // top as 1503481s chute box. The screws sit outside it, on wings at the panel face
 ear = [[15, 67.1], [66, 67.1]];
 screw_d = 3.6;
-boss_d = 8.6;      // stays inside the bump's wall, which stops 3 short of the riser
+head_d = 5.5;      // the chute screws' head: M3 by Creality's wiper guide ("2 M3 screws", H2.0 key, so socket cap, 5.5);
+                   // length and head unmeasured (pencil, agent, 2026-12-09)
+flute = [head_d/2 + 0.45, 1.2]; // round each screw the chute wall curls into the chute: clearance radius for head and
+                   // driver, straight in from the flat face; and the curl's wall
+cheek = 1.2;       // a web each side of the screw, 45 degrees up the wall's outer face, its inner face on the head's clearance
+                   // circle: the seat under the head prints as one bridge 2 x flute[0] (6.4) between them, the curl its third side
+ear_wing = [3, 2 * (head_d/2 + 0.45 + cheek + 0.6), head_d/2 + 0.45]; // the screw's wing at the panel face: thick; along y,
+                   // the bridge, both webs and 0.6 each side; out from the screw's centre to its outer edge (x), just past the head
 
 /* [Chute, mm] */
 chute_w = 44.76;   // between the ribs: the inside of the chute cover that is on the printer today
@@ -161,9 +169,30 @@ module walls2d() difference() {
             translate([min(xi, xi + s * W), rib_y]) square([W, top - rib_y + e]);
         }
         foot2d();
-        for (p = ear) translate(p) circle(d = boss_d);
     }
     void2d();
+}
+// the chute wall curled round each screw, into the chute: only the chute's side of the ring, so no second wall stands outside
+module flutes2d() for (i = [0, 1]) let(p = ear[i], k = i == 0 ? 1 : -1, xw = cx - k * (chute_w/2 + W)) intersection() {
+    translate(p) difference() { circle(r = flute[0] + flute[1]); circle(r = flute[0]); }
+    translate([k > 0 ? xw : xw - 20, p[1] - 20]) square([20, 40]);
+}
+module clear2d() for (p = ear) translate(p) circle(r = flute[0]);
+// the wing: a plate at the panel face from the wall's outer face out past the screw, under the curl's clearance too
+module wing2d(i) let(p = ear[i], k = i == 0 ? 1 : -1, xw = cx - k * (chute_w/2 + W), xo = p[0] - k * ear_wing[2],
+        x0 = min(xo, xw + k * W), x1 = max(xo, xw + k * W)) difference() {
+    union() {
+        translate([x0, p[1] - ear_wing[1]/2]) offset(r = 0.5) offset(delta = -0.5) square([x1 - x0, ear_wing[1]]);
+        translate(p) circle(r = flute[0] + e);
+    }
+    translate(p) circle(d = screw_d);
+}
+module wings() for (i = [0, 1]) let(p = ear[i], k = i == 0 ? 1 : -1, xw = cx - k * (chute_w/2 + W), xo = p[0] - k * ear_wing[2], run = abs(xw - xo)) {
+    linear_extrude(ear_wing[0]) wing2d(i);
+    // inner face on the head's clearance circle, 0.6 in from the wing's edge and 0.5 short of its end, clear of its
+    // rounded corners; sunk 0.5 into the wall
+    for (dy = [-1, 1]) translate([0, p[1] + dy * (flute[0] + cheek/2) - cheek/2, 0]) rotate([90, 0, 0]) mirror([0, 0, 1])
+        linear_extrude(cheek) polygon([[xw + k * 0.5, 0], [xo + k * 0.5, 0], [xo + k * 0.5, ear_wing[0]], [xw + k * 0.5, ear_wing[0] + run]]);
 }
 // An outlet bracket: a floor lying on the raised top, two M3 screws down into the shell's pads, and 1503481's outlet
 // (63 x 48 outside, 4 to 52 out from the panel, mouth at y 80) standing straight up from it, so the risers slide over as
@@ -331,8 +360,9 @@ module shell_body() union() {
 }
 module shell_cut() difference() {
     union() {
-        linear_extrude(D) walls2d();
-        translate([0, 0, D - W]) linear_extrude(W) footprint2d();
+        linear_extrude(D) difference() { union() { walls2d(); flutes2d(); } clear2d(); }
+        translate([0, 0, D - W]) linear_extrude(W) difference() { footprint2d(); clear2d(); }
+        wings();
         mag_seats();
         for (s = [-1, 1], x = screw_x(s))
             if (boss == "round") translate([x, pill_d/2, screw_z]) rotate([90, 0, 0]) cylinder(d = pad[0], h = pad[1]);   // walls round the pilot, no solid block
@@ -345,7 +375,6 @@ module shell_cut() difference() {
         if (boss == "round") for (x = screw_x(s)) translate([x, pill_d/2 + 1, screw_z]) rotate([90, 0, 0]) cylinder(d = pilot, h = pad[1] - 2 + 1);   // corbel: shell() bores it
     }
     translate([cx - throat/2 - groove, y_door - slot_t, -1]) cube([throat + 2 * groove, slot_t, D + 2]);   // door slot and grooves
-    for (p = ear) translate([p[0], p[1], -1]) cylinder(d = screw_d, h = D + 2);
     for (p = MAGS) translate([p[0], p[1], -e]) cylinder(d = mag_d, h = mag_h);
 }
 

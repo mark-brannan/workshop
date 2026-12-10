@@ -54,6 +54,7 @@ The halmet-enclosure-mount model uses 41 x 23 with holes 37.5 x 19 for the TM163
 
 | Part | Dimensions, mm | Source | Used in |
 |---|---|---|---|
+| K2 Plus chute cover screws (stock, 2) | M3; H2.0 hex key, so a socket cap, head 5.5 (ISO 4762); length unmeasured; centres (15, 67.1) and (66, 67.1) on the panel | Creality K2 Plus wiper guide ("2 M3 screws", H2.0 key); head from the standard, pencil, agent, 2026-12-10; centres from Printables 1503481's mesh | [k2-rear-exhaust](projects/k2-rear-exhaust/) |
 | M3 F/F hex standoff, the owner's stock | 19.7 long, 5.5 across flats (assumed) | owner, caliper (length) | halmet-enclosure-mount |
 | 2.54 mm screw terminal block, 3-pos (commodity, KF2.54-3P class) | pins on 2.54 mm, body 3 x 2.54 wide; typical depth 6.5, pins ~3.3 from the wire-entry face, drill ~1.3 | commodity; any in-stock 3P part | [one-wire-bus-board](projects/one-wire-bus-board/) |
 | SP13 panel socket, rear nut (Weipu SP1312) | cut-out 13 with a flat at 12.1; thread M13 x 1; flange 19.5; overall 19.2; panel up to 3.5; nut size not found | Weipu drawing | small-box-sensors |
