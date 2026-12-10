@@ -1,0 +1,10 @@
+{
+	"autodeskProduct":	"Fusion360",
+	"type":	"script",
+	"author":	"",
+	"description":	{
+		"":	"Export every design in the hub to F3D and STEP, with a manifest, resumable"
+	},
+	"supportedOS":	"windows|mac",
+	"editEnabled":	true
+}
