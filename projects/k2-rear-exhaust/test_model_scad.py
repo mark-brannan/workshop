@@ -113,7 +113,7 @@ def test_cutaway_opens_the_back_under_each_outlet_and_the_box_bracket_seats_over
         assert ray_hits(s, (sx * 105, 35, 100), (0, 0, -1)) == []     # the window: straight through the back to the panel
         assert ray_hits(s, (sx * 105, 10, 100), (0, 0, -1))[0][2] == pytest.approx(29, abs=0.01)   # below it, the back
         for dx in (-26.5, 26.5):
-            assert ray_hits(s, (sx * 105 + dx, 47, 100), (0, 0, -1))[0][2] == pytest.approx(5.85 + (29 - 2.4 - 1 - 5.85 + 0.5) * (13 - 3.15) / 13, abs=0.05)   # each pad kept: the corner triangle's long face, 13 along the front wall and on past the window along the side, 3.15 from the screw's side
+            assert ray_hits(s, (sx * 105 + dx, 47, 100), (0, 0, -1))[0][2] == pytest.approx(16 - 1.2, abs=0.05)   # each pad kept: its V's back face, 45 degrees from z 16 at the top
     for n, sx in (("bracket_left", -1), ("bracket_right", 1)):
         b = m[n]                                                       # mounted frame: x across, -y out from the panel, z up
         assert b.is_watertight and len(b.split()) == 1
@@ -164,8 +164,11 @@ def test_lip_side_gussets_run_along_the_top_to_the_outlets_back_and_the_top_has_
         for x in (sx * 105 - 31.5 - 1, sx * 105 + 31.5 + 1):         # in line with the lip's sides, each side of the box
             assert up(x, 48.2 - 10) == pytest.approx(4 + 10, abs=0.1)        # along the top to the outlet's back,
             assert up(x, 48.2 - 15) == pytest.approx(4 + 15, abs=0.1)        # its face 45 degrees down to the back
-        for x in (sx * 105 - 31.5 + 0.9, sx * 105 + 31.5 - 0.9):     # each screw pad tied to its gusset across the wall line
-            assert up(x, 48.2 - 2) == pytest.approx(5.85, abs=0.05)
+        for x in (sx * 105 - 31.5 + 0.9, sx * 105 + 31.5 - 0.9):     # each screw pad runs across the wall line to its gusset,
+            assert up(x, 48.2 - 2) == pytest.approx(4 + 2, abs=0.05)         # its front face the gusset's diagonal
+        for x in (sx * 105 - 26.5 + 2.5, sx * 105 + 26.5 - 2.5):     # each screw pad a 45/45 V, 6 deep: its edge at z 10,
+            assert up(x, 48.2 - 5.9) == pytest.approx(9.9, abs=0.1)
+            assert all(h[2] > 20 for h in ray_hits(s, (x, 48.2 - 6.5, -100), (0, 0, 1)))   # and nothing under it
         assert up(sx * 105, 17.55 - 1.5) == pytest.approx(26.6, abs=0.01)     # nothing under the window's lip
 
 

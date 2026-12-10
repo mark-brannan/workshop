@@ -58,7 +58,9 @@ pilot = 2.6;       // in the shell's pad, for an M3 self-tapping screw
 boss = "corbel";   // [corbel, round] corbel: the screw's boss a 6-wide block, pilot right through, its back face at 45 degrees down
                    // to the back's plane; any but round: on the bracket a 45 degree corbel from the face on the shell, countersunk, grown from the wall, no fins;
                    // round: the 6 round boss hanging 12, pilot blind, on breakaway fins (printed 2026-12-08)
-pad = [6, 12];     // the screw's boss under the raised top: round, across; down
+pad = [6, 12];     // round: the screw's boss under the raised top, across; down
+pad_v = [16, 3.2]; // corbel: the shell's screw pad, a 45/45 V prism: its back edge at the top (z; its front is the outlet's back),
+                   // and how far it runs past the pilot's centre inward
 gusset = 13;       // each screw's corner: a triangle, this along the side wall and along the front wall, in the bracket's floor and the
                    // shell's top; under it on the bracket a gusset narrowing at 45 degrees into the corner, on the shell a boss 12 down;
                    // corbel: the shell's triangle runs its side leg on to the window, no strip beside it
@@ -264,19 +266,12 @@ module countersink() let(c = (cs_d - screw_hole) / 2) {
     translate([0, 0, cs_seat]) cylinder(d1 = screw_hole, d2 = cs_d, h = c);
     translate([0, 0, cs_seat + c - e]) cylinder(d = cs_d, h = 20);
 }
-// the shell's boss: the corner triangle hanging from the top, its underside as printed (back down) cut at 45 degrees from the
-// top wall down to one line past the pilot, so it grows from the wall; printed, its long face is 45 degrees too
-// each pad tied to the lip's side gusset: the pad's own profile at the outlet's side wall, carried out across the wall
-// line to the gusset's outer face
-module pad_tie(s, x) let(k = x > s * port_x ? 1 : -1, f = k > 0 ? ox(s) + outlet[0] - outlet[2] : ox(s) + outlet[2],
-        d = outlet[2] + side_gusset[1], x0 = k > 0 ? f - 0.5 : f)
-    hull() for (m = [0, d]) translate([k * m, 0, 0]) intersection() { shell_boss(s, x); translate([x0, -500, wing_z]) cube([0.5, 1000, 1000]); }   // front face flush with the pad's
-module shell_boss(s, x) let(k = x > s * port_x ? 1 : -1, o = e, Ls = shell_side_leg(), w = (k > 0 ? ox(s) + outlet[0] - outlet[2] : ox(s) + outlet[2]) + k * o,
-        L = gusset + 2 * o, d = L - (screw_z + pilot/2 + 0.9 - wing_z + o), yi = pill_d/2 - W, z0 = wing_z - o) hull() {
-    corner_tri(s, x, gusset, yi, W/2, Ls);   // the very triangle opening() leaves, half into the top: no face on the top's own
-    translate([0, yi - d, 0]) rotate([-90, 0, 0]) linear_extrude(e)
-        polygon([[w, -z0], [w - k * L, -z0], [w - k * d, -z0 - L + d], [w, -z0 - L + d]]);
-}
+// the shell's screw pad: a plain prism under the raised top, in side view a 45/45 V whose front face is the side gusset's
+// diagonal carried across; it runs from pad_v[1] inside the pilot out to the gusset's outer face
+module screw_pad(s, x) let(k = x > s * port_x ? 1 : -1, g = k > 0 ? ox(s) + outlet[0] + side_gusset[1] : ox(s) - side_gusset[1],
+        x0 = min(x - k * pad_v[1], g), y = yt - W, h = (pad_v[0] - oz) / 2)
+    along(x0, abs(g - (x - k * pad_v[1])))
+        polygon([[y + e, oz - e], [y + e, pad_v[0] + e], [y - h, oz + h]]);
 module along(x0, w) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(w) children();   // a (y, z) profile run along x
 module bracket_body(s, ov) {
     y0 = pill_d/2; g = outlet[2];
@@ -321,13 +316,7 @@ module shell_body() union() {
     if (boss != "round") difference() {   // trimmed by the window, and clear of the bracket where it drops in beside it
         // under the top, flush with the opening's front face and 1 um shy of its side face: flush or overlapping, the
         // shell keeps slivers there that do not close; 1 um is no step a printer can lay
-        union() {   // one first child: pads and ties together, so neither is cut by the other
-            for (s = [-1, 1], x = screw_x(s)) pad_tie(s, x);
-            for (s = [-1, 1], x = screw_x(s)) intersection() {
-                shell_boss(s, x);
-                translate([ox(s) + outlet[2] + 0.001, 0, wing_z]) cube([outlet[0] - 2 * outlet[2] - 0.002, pill_d, D]);
-            }
-        }
+        for (s = [-1, 1], x = screw_x(s)) screw_pad(s, x);
         for (s = [-1, 1]) { window(s); bracket(s); }
     }
 }
