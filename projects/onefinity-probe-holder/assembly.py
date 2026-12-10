@@ -146,8 +146,8 @@ def main():
     viewer.write_viewer(OUT / "onefinity-probe-holder_3d.html", "onefinity probe holder", [
         viewer.Body("holder", holder, HOLDER),
         # measured 63.5 x 63.5 x 18.8; tick one probe at a time
-        viewer.Body("probe, flat face toward you", probes["flat"], PROBE, ghost=True),
-        viewer.Body("probe, machined face toward you", probes["pocket"], "#c7a27a", ghost=True, hidden=True),
+        viewer.Body("probe, flat face toward you", probes["flat"], PROBE),
+        viewer.Body("probe, machined face toward you", probes["pocket"], "#c7a27a", hidden=True),
     ], note="probe: measured block; tick the orientation you want, shown / see-through per body")
     for f in ("assembly.png", "assembly_sections.png"):
         print(OUT / f)

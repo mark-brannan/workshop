@@ -1,6 +1,7 @@
 import base64
 import json
 import re
+from pathlib import Path
 
 import numpy as np
 import trimesh
@@ -23,7 +24,7 @@ def test_meshes_round_trip_through_the_page(tmp_path):
     f = np.frombuffer(base64.b64decode(m["f"]), "<u4").reshape(-1, 3)
     assert np.allclose(v, box.vertices) and (f == box.faces).all()
     assert S["bodies"][1]["ghost"] and S["bodies"][1]["color"] == "#123456"
-    assert S["bodies"][0]["ghost"]          # an assembly preview opens see-through by default
+    assert S["bodies"][0]["ghost"]          # every part opens see-through by default
     solid = _data(write_viewer(tmp_path / "s.html", "t", [Body("box", box, ghost=False)]).read_text())
     assert not solid["scenes"][0]["bodies"][0]["ghost"]
     assert S["views"]["close"] == [[0, 0, 0], [5, 5, 5]]
@@ -51,7 +52,7 @@ def test_plate_view_names_each_body_from_the_parts_line(tmp_path):
     d = _data(plate_viewer(stl, scad, tmp_path / "v.html", "t").read_text())
     bodies = d["scenes"][0]["bodies"]
     assert [b["name"] for b in bodies] == ["front", "back"]
-    assert not any(b["ghost"] for b in bodies)      # the plate view is solid: it is the print
+    assert all(b["ghost"] for b in bodies)          # the plate view opens see-through too
 
 
 def test_browser_url_is_the_windows_form_under_wsl(tmp_path, monkeypatch):
@@ -60,3 +61,13 @@ def test_browser_url_is_the_windows_form_under_wsl(tmp_path, monkeypatch):
     assert browser_url(f) == "file://wsl.localhost/Ubuntu" + str(f.resolve()).replace(" ", "%20")
     monkeypatch.delenv("WSL_DISTRO_NAME")
     assert browser_url(f) == f.resolve().as_uri()
+
+
+def test_no_part_opens_opaque_unless_the_owner_asked_for_it():
+    """Every part in a 3D view opens see-through (AGENTS.md, "Showing a design"). A part opens opaque only on the
+    owner's word for that part, marked on its line: ``ghost=False  # opaque: owner, 2026-12-09``."""
+    root = Path(__file__).resolve().parents[1]
+    opaque, asked = re.compile(r"\bghost\s*=\s*False\b"), re.compile(r"#\s*opaque: owner, \d{4}-\d\d-\d\d")
+    found = [f"{f.relative_to(root)}:{n}" for f in [*sorted(root.glob("projects/*/*.py")), *sorted(root.glob("src/shop/*.py"))]
+             for n, line in enumerate(f.read_text().splitlines(), 1) if opaque.search(line) and not asked.search(line)]
+    assert not found, f"opens opaque without the owner's word: {found}"

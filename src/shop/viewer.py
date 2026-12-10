@@ -1,7 +1,7 @@
 """A rotatable 3D view of a project's parts in one self-contained HTML file (three.js from a CDN).
 
 ``shop build`` writes ``out/<slug>_3d.html`` for every model: its printed bodies as they lie on the
-plate, one row each, shown and see-through toggles, named by the ``// parts:`` line. A project whose
+plate, one row each, shown and see-through toggles (every part opens see-through), named by the ``// parts:`` line. A project whose
 parts mate shows them assembled instead, from its ``assembly.py``, a few lines:
 
     from shop.viewer import Body, scad_body, write_viewer
@@ -44,7 +44,8 @@ class Body:
     name: str
     mesh: object                 # anything with .vertices and .faces (a trimesh.Trimesh)
     color: str = ""
-    ghost: bool = True           # start see-through (ticked); an assembly preview opens transparent
+    ghost: bool = True           # start see-through (ticked): every part, every view. False only where the owner asked
+                                 # for that part opaque, marked on its line `# opaque: owner, <date>` (tests/test_viewer.py)
     hidden: bool = False         # start unticked in "shown"
     extra: dict = field(default_factory=dict)
 
@@ -132,4 +133,4 @@ def plate_viewer(stl: Path, scad: Path | None, out: Path, title: str) -> Path:
 
     parts = split_bodies(stl)
     names, _ = body_names(part_names(scad) if scad else [], len(parts), stl.stem)
-    return write_viewer(out, title, [Body(n, p, ghost=False) for n, p in zip(names, parts)], note="as printed, on the plate")
+    return write_viewer(out, title, [Body(n, p) for n, p in zip(names, parts)], note="as printed, on the plate")

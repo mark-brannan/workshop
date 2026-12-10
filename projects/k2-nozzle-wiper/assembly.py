@@ -82,7 +82,7 @@ if __name__ == "__main__":
     def bare_scene(name, joint):   # one tab per high grip: the cleat, or the dovetails it replaces
         j = f'joint="{joint}"'
         return Scene(name, [
-            scad_body("bare mount", HERE / "part-bare.scad", ['piece="mount"', j], color="#b9a8e0", ghost=False),
+            scad_body("bare mount", HERE / "part-bare.scad", ['piece="mount"', j], color="#b9a8e0"),
             scad_body("S spring", HERE / "part-bare.scad", ['piece="spring"'], "#e0a050"),
             # the head's end against the screw plate's outer face, X 2.0: the M3 heads sit flush in their countersinks
             scad_body("M3 heads", HERE / "part-bare.scad", ["screw_heads=true"], "#c0c4c8"),
