@@ -30,12 +30,27 @@ open when there was sufficient positive pressure" (owner, 2026-12-09). Nothing i
 
 | Question | State |
 |---|---|
-| Where they go | undecided: one flap at the duct outlet (Proposed), or a flap cassette in each chimney (concept 1) |
+| Where they go | inside each outlet bracket: a balanced lid with a counterweight (owner, 2026-12-09, below) |
 | What holds the flap shut against the outside fan | settled 2026-11-30: the outside fan is off while the chamber is held hot |
 | What switches the outside fan | smart plug or relay, not chosen |
 | Flap size, weight, seat angle | not drawn; estimates under Sized, not measured |
 
 Done when a flap is drawn, printed, opens with the rear fans on and drops shut with them off.
+
+- 2026-12-09 (owner): "a flat lid, with a counterweight that rests on a small lip inside the bracket...the flow of
+  exhaust needs to go up and out, ultimately." Of three concept drawings (flat lid on the outlet's mouth, leaning
+  flap, balanced lid with a counterweight inside the outlet): "Yes, C is the basic idea", C being the balanced lid.
+- 2026-12-09 (owner): "in any of the cases, we could probably stop the flap with a small lip"; the worry is "how
+  we're going to build or model the axel that the flap pivots on, how it seals against the 3d part, and how we will
+  assemble it."
+- 2026-12-09 (owner): "I want to aim for a very low Pa to trigger the lid, I think...we might have to bring it back
+  to some real world numbers or measurements, but I think easily tripped is best given the length of our hose run.
+  This is just part of the long view, I don't want it to unduly influence how we build this design at the early
+  stage, just that I want an option to easily adjust the design of the system for a different target pressure".
+- Drawn in chat only, not in the model (agent, 2026-12-09): a 1 mm lid inside each outlet, level, on a knife ridge
+  in two V saddles 8 from the panel-side wall; lips under the long side and over the tail; a stop short of upright;
+  a steel weight under the tail. Computed, not measured: 10.5 Pa with no weight, less about 1.5 Pa per gram at a
+  5.5 arm. The lid is lowered through the mouth tail first; no fasteners.
 
 ## Proposed, not decided
 
