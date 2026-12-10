@@ -266,6 +266,11 @@ module countersink() let(c = (cs_d - screw_hole) / 2) {
 }
 // the shell's boss: the corner triangle hanging from the top, its underside as printed (back down) cut at 45 degrees from the
 // top wall down to one line past the pilot, so it grows from the wall; printed, its long face is 45 degrees too
+// each pad tied to the lip's side gusset: the pad's own profile at the outlet's side wall, carried out across the wall
+// line to the gusset's outer face
+module pad_tie(s, x) let(k = x > s * port_x ? 1 : -1, f = k > 0 ? ox(s) + outlet[0] - outlet[2] : ox(s) + outlet[2],
+        d = outlet[2] + side_gusset[1], x0 = k > 0 ? f - 0.5 : f)
+    hull() for (m = [0, d]) translate([k * m, 0, 0]) intersection() { shell_boss(s, x); translate([x0, -500, -500]) cube([0.5, 1000, 1000]); }
 module shell_boss(s, x) let(k = x > s * port_x ? 1 : -1, o = e, Ls = shell_side_leg(), w = (k > 0 ? ox(s) + outlet[0] - outlet[2] : ox(s) + outlet[2]) + k * o,
         L = gusset + 2 * o, d = L - (screw_z + pilot/2 + 0.9 - wing_z + o), yi = pill_d/2 - W, z0 = wing_z - o) hull() {
     corner_tri(s, x, gusset, yi, W/2, Ls);   // the very triangle opening() leaves, half into the top: no face on the top's own
@@ -316,6 +321,7 @@ module shell_body() union() {
     if (boss != "round") difference() {   // trimmed by the window, and clear of the bracket where it drops in beside it
         // under the top, flush with the opening's front face and 1 um shy of its side face: flush or overlapping, the
         // shell keeps slivers there that do not close; 1 um is no step a printer can lay
+        for (s = [-1, 1], x = screw_x(s)) pad_tie(s, x);
         for (s = [-1, 1], x = screw_x(s)) intersection() {
             shell_boss(s, x);
             translate([ox(s) + outlet[2] + 0.001, 0, wing_z]) cube([outlet[0] - 2 * outlet[2] - 0.002, pill_d, D]);
