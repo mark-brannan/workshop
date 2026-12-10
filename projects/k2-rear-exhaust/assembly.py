@@ -80,15 +80,12 @@ def write_bracket_pose():
 
 
 def write_3d():
-    """The rotatable view of the current design: as mounted, and the brackets as they print. The panel and outlets are the printer's own, see-through,
-    never printed; each tab shows them, so every design is seen in place."""
+    """The rotatable view of the current design: as mounted, and the brackets as they print. The panel is the printer's own, see-through, never printed."""
     model = HERE / "model.scad"
     sand, teal, grey = "#d9c08a", "#7fd1c7", STANDIN
     panel = scad_body("K2 back panel (printer's, not printed)", model, ['part="panel"'], grey, ghost=True)
     panel.hidden = True   # available, unticked: it covered the parts to look at
-    left = scad_body("left outlet (printer's, not printed)", model, ['part="outlet_left"'], grey, ghost=True)
-    right = scad_body("right outlet (printer's, not printed)", model, ['part="outlet_right"'], grey, ghost=True)
-    printers = [panel, left, right]
+    printers = [panel]
     # camera views in the viewer's frame: x across (right seen from behind), -y out from the panel, z up
     around = {"from behind": ((0, -28, 0), (150, -560, 140)), "panel side": ((0, -28, 0), (150, 420, 140))}
     # the default build, first in the page: as mounted, and the two brackets as they print
