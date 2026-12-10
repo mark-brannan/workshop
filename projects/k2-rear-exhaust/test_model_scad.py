@@ -264,3 +264,52 @@ def test_test_plate_is_cut_from_the_design_it_tests(tmp_path):
     # the shell piece against the same cut of the design's shell (test_shell_cut is shell() cut by a box, nothing added)
     assert m["plate_shell"].volume == pytest.approx(m["shell"].volume, rel=1e-6)
     assert np.allclose(m["plate_shell"].bounds, m["shell"].bounds, atol=1e-3)
+
+
+VENT_Y, VENT_Z = 64.0, 14.85   # the lid's knife edge: y up, z out from the panel
+
+
+def _vent_clash(tmp_path, angle):
+    """mm3 the right lid, `angle` open about its knife, shares with its bracket."""
+    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
+    (tmp_path / "part-clash.scad").write_text(
+        HEAD + 'part = "none";\nintersection() { bracket(1); vent_lid(1, %s); }\ntranslate([0, 0, 500]) cube(1);\n' % angle)
+    return trimesh.load(build_scad(tmp_path / "part-clash.scad", tmp_path, f"clash{angle}", render=False)["stl"]).volume - 1
+
+
+@pytest.mark.parametrize("angle", [0, 8, 20, 35, 50, 62])
+def test_vent_lid_swings_from_shut_to_its_stop_clear_of_the_bracket(tmp_path, angle):
+    """Shut it lies on its seat (line on line); on the way up nothing touches: not the tail's corner on the panel-side
+    wall, the bar on the screw corbels, or the knife on its saddles."""
+    assert _vent_clash(tmp_path, angle) < 0.1
+
+
+def test_vent_lid_stops_short_of_upright_on_its_saddles(tmp_path):
+    """Owner, 2026-12-09: "we could probably stop the flap with a small lip". Past 65 the lid is in the saddles."""
+    assert _vent_clash(tmp_path, 75) > 0.3
+
+
+def test_vent_lid_falls_shut_and_opens_at_a_few_pascals(tmp_path):
+    """Computed from the lid's mesh, nothing measured: its weight's moment about the knife against the pressure's moment
+    over its plan. Bare it opens near 8 Pa; each M3 screw in the bar (0.6 g, pencil) takes about 0.8 Pa off, and with all
+    six in it still falls shut (owner, 2026-12-09: "a very low Pa", and "an option to easily adjust")."""
+    lid = _part(tmp_path, "vent_lid_right")                     # rotate([90, 0, 0]): model z is -y here
+    assert lid.is_watertight and len(lid.split()) == 1
+    arm = -lid.center_mass[1] - VENT_Z                          # the lid's centre, out from the knife toward the long side
+    close = 1.07e-6 * lid.volume * 9.81 * arm * 1e-3            # N m, ASA 1.07 g/cm3
+    lo, hi = -lid.bounds[1][1] - VENT_Z, -lid.bounds[0][1] - VENT_Z
+    area = (lid.bounds[1][0] - lid.bounds[0][0]) * (hi**2 - lo**2) / 2 * 1e-9   # m3: Pa times this is N m
+    screw = 0.6e-3 * 9.81 * 4.0e-3
+    bare, full = close / area, (close - 6 * screw) / area
+    assert 6.5 < bare < 9.5, bare
+    assert 1.0 < full < 5.0, full
+    print(f'vent: bare {bare:.1f} Pa, six screws {full:.1f} Pa, lid {lid.volume * 1.07e-3:.1f} g')
+
+
+def test_vent_lids_print_top_face_down_two_to_a_plate(tmp_path):
+    m = _part(tmp_path, "vent_lids")
+    assert len(m.split()) == 2 and m.is_watertight
+    assert m.bounds[0][2] == pytest.approx(0, abs=0.01) and m.bounds[1][2] == pytest.approx(6, abs=0.01)   # plate 1, bar 5
+    n, c, a = m.face_normals, m.triangles_center, m.area_faces
+    assert a[(n[:, 2] < -0.72) & (c[:, 2] > 0.05)].sum() < 1.0   # nothing overhead: the chamfer, knife and bar all narrow upward
+    assert 2 * 3300 < m.volume < 2 * 4300, m.volume

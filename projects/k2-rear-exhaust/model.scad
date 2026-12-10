@@ -8,11 +8,29 @@
 
 // "plate" (the default build) is the two printed parts as they print, one object each; the printer's own panel
 // is a stand-in for the pictures and the 3D view only, never in a 3MF.
-part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, bracket_left, bracket_right, brackets_mounted, brackets, zoom_shell, zoom_bracket, joint_cut, test_plate, test_shell_mounted]
+part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, bracket_left, bracket_right, brackets_mounted, brackets, zoom_shell, zoom_bracket, joint_cut, test_plate, test_shell_mounted, vent_lid_left, vent_lid_right, vent_lids, vent_cut, vent_open]
 door_pull = 0;     // mm the door is drawn out through the flat face
 panel = true;      // the stand-in back panel
 // Each outlet: the outline raised flat over its port, a window cut in the back under it, and a bracket screwed on the
 // raised top carrying the outlet, a box with no floor over the window
+
+/* [Gravity vent in each outlet: pencil, nothing printed or measured] */
+vent = true;       // a balanced lid in each outlet: shut by its own weight, opened by the rear fans (owner, 2026-12-09: "C")
+vent_pose = 0;     // degrees open, for the pictures; 0 is shut
+vent_y = 66;       // the lid's underside, shut: high enough that the tail's corners, swinging down, clear the screw corbels
+vent_t = 1;        // the lid
+vent_gap = 0.4;    // the lid's top edge to the wall, front and each side
+vent_tail_gap = 0.9; // and at the tail: its top corner swings toward the panel-side wall before it drops away
+vent_pivot = 9;    // the knife, out from the panel-side wall's inside: the saddles clear the bracket screws' bores by 0.8
+vent_knife = [2, 12]; // the knife under the lid: tall, half angle
+vent_relief = 0.2; // the saddle's V runs this far below the knife's edge, so the shut lid lies on its seat, not its knife
+vent_open = 65;    // where the lid's underside lands on the saddles' low shoulder: the stop, short of upright
+vent_seat = 2;     // the seat: a 45 degree corbel round the long side, this far out from the wall; the lid's edge is chamfered to lie on it
+vent_saddle = 3.4; // each saddle, out from its side wall: 2 of the knife's end lies in it
+vent_lip = [44, 1.8, 0.2]; // the lip over the tail's end, on the panel-side wall between the screws: across, out, gap over the lid
+vent_bar = [40, 6, 5]; // the counterweight's bar under the tail: across, along the tail, down
+vent_bar_in = 1.0; // the bar's near face, back from the knife
+vent_screws = [6, 6.5, 2.6, 0.6]; // pilots up into the bar for M3 self-tappers, each one a weight: how many, pitch, bore, skin left on top
 
 /* [Shell, mm: 1503481's mesh, unchecked on the printer] */
 D = 29;            // depth, panel to flat face: 1503481's body
@@ -254,6 +272,57 @@ module opening(s, y, h, z1 = D + 1, side = gusset, L = gusset) difference() {
     translate([s * port_x - outlet[0]/2 + g, y, max(slot_z, oz + g)]) cube([outlet[0] - 2 * g, h, z1 - max(slot_z, oz + g)]);
     if (L > 0) for (x = screw_x(s)) corner_tri(s, x, L, y - 1, h + 2, side);
 }
+// The gravity vent (pencil). A flat lid across each outlet, level when shut, on a knife in two V saddles vent_pivot from
+// the panel-side wall. The long side lies on a 45 degree seat round the front and side walls; the short tail carries the
+// counterweight under it, below the knife, so the lid falls shut. Fan pressure lifts the long side; the tail drops until
+// the lid lands on the saddles' low shoulder. No axle and no fastener: the lid is lowered down the mouth at its open angle,
+// after the bracket's screws are in, and the walls keep it on its knife. Every face of the seats, as the bracket prints
+// mouth down, is 45 degrees or upright but each saddle's short shelf.
+vz = wing_z + vent_pivot;                    // the knife's line
+vT = vent_y - vent_knife[0];                 // and its edge, y
+v_in = outlet[0] - 2 * outlet[2];            // the outlet's inside, across
+v_a = vent_knife[0] + vent_relief;           // the V's depth under the lid
+v_sh = min(2.05, vent_knife[0] / sin(vent_open) - 0.15);   // the shoulder, back from the knife
+v_cy = (vent_knife[0] - v_sh * sin(vent_open)) / cos(vent_open);   // and above the knife's edge
+function vx(s) = ox(s) + outlet[2];
+module vent_seats(s) let(ya = vent_y + vent_t + vent_gap - 0.02, c = vent_seat, zfi = zf - outlet[2], x0 = vx(s), m = 0.2) {   // 0.02 of air under the shut lid
+    intersection() {                                                      // the seat: one ring round the front and both sides, saddles to front
+        translate([x0 - m, ya - c, vz + v_a - m]) cube([v_in + 2 * m, c + m, zfi - vz - v_a + 2 * m]);
+        difference() {
+            translate([x0 - m, ya - c, wing_z]) cube([v_in + 2 * m, c + m, zfi - wing_z + m]);
+            hull() {
+                translate([x0 - m, ya + m, wing_z - 1]) cube([v_in + 2 * m, 1, zfi - wing_z + 1 + m]);
+                translate([x0 + c + m, ya - c - m - 1, wing_z - 1]) cube([v_in - 2 * c - 2 * m, 1, zfi - wing_z + 1 - c - m]);
+            }
+        }
+    }
+    for (k = [0, 1]) translate([k ? x0 + v_in : x0, 0, 0]) mirror([k, 0, 0]) intersection() {             // each saddle, a hair under the seat's plane
+        along(-e, vent_saddle + e) polygon([[vT - 1.8, vz - v_sh], [vT + v_cy, vz - v_sh], [vT - vent_relief, vz],
+                                            [vent_y, vz + v_a], [vT - 1.8, vz + v_a]]);
+        translate([0, 0, wing_z]) linear_extrude(100) polygon([[-1, ya + 0.95], [-1, vT - 3], [ya - 0.05 - vT + 3, vT - 3]]);
+    }
+    let(yu = vent_y + vent_t + vent_lip[2], d = vent_lip[1])                                              // over the tail
+        along(s * port_x - vent_lip[0]/2, vent_lip[0]) polygon([[yu, wing_z - e], [yu, wing_z + d], [yu + d + e, wing_z - e]]);
+}
+// the lid as mounted, a degrees open about its knife
+module vent_lid(s, a = vent_pose) color(SAND) translate([0, vT, vz]) rotate([-a, 0, 0]) translate([0, -vT, -vz]) {
+    g = vent_gap; t = vent_t; z0 = wing_z + vent_tail_gap; z1 = zf - outlet[2] - g; x0 = vx(s) + g; w = v_in - 2 * g;
+    kb = vent_knife[0] * tan(vent_knife[1]); n = vent_screws[0]; bz = vz - vent_bar_in - vent_bar[1];
+    difference() {
+        union() {
+            hull() {                                                             // the plate, its lower edge chamfered all round
+                translate([x0, vent_y + t - e, z0]) cube([w, e, z1 - z0]);
+                translate([x0 + t, vent_y, z0 + t]) cube([w - 2 * t, e, z1 - z0 - 2 * t]);
+            }
+            along(x0 + t, w - 2 * t) polygon([[vent_y + e, vz - kb], [vent_y + e, vz + kb], [vT, vz]]);   // the knife
+            translate([s * port_x - vent_bar[0]/2, vent_y - vent_bar[2], bz]) cube([vent_bar[0], vent_bar[2] + e, vent_bar[1]]);
+        }
+        for (i = [0 : n - 1]) translate([s * port_x + (i - (n - 1)/2) * vent_screws[1], vent_y - vent_bar[2] - 1, bz + vent_bar[1]/2])
+            rotate([-90, 0, 0]) cylinder(d = vent_screws[2], h = vent_bar[2] + 1 + vent_t - vent_screws[3], $fn = 24);
+    }
+}
+// as it prints: its top face on the bed, knife and bar up; a turn about x, never a mirror
+module vent_lid_print(s) translate([-s * port_x, 0, vent_y + vent_t]) rotate([-90, 0, 0]) vent_lid(s, 0);
 // The cutaway: under each outlet a window in the back, and the bracket a box over it, open to the window and up into
 // the outlet, no floor past the back. The window is the box's outside, and its walls pass through to the thin lip round it.
 yt = pill_d/2;                               // the back's upper edge
@@ -301,6 +370,7 @@ module bracket(s, ov = over) color(TEAL) {
             }
         }
     }
+    if (vent) vent_seats(s);
     if (boss != "round") difference() {
         for (x = screw_x(s)) wing_gusset(s, x);
         for (x = screw_x(s)) translate([x, pill_d/2, screw_z]) rotate([-90, 0, 0]) head_seat();
@@ -558,6 +628,12 @@ if (part == "bracket_left") rotate([90, 0, 0]) bracket(-1);
 if (part == "test_shell_mounted") rotate([90, 0, 0]) test_shell_cut(-1);   // the test plate's shell piece, as mounted
 if (part == "bracket_right") rotate([90, 0, 0]) bracket(1);
 if (part == "brackets_mounted") rotate([90, 0, 0]) { shell(); door(); bracket(-1); bracket(1); }
+if (part == "vent_lid_left") rotate([90, 0, 0]) vent_lid(-1);
+if (part == "vent_lid_right") rotate([90, 0, 0]) vent_lid(1);
+vent_cut_x = port_x;   // the section picture: everything this side of x cut away
+if (part == "vent_cut") rotate([90, 0, 0]) intersection() { union() { bracket(1); vent_lid(1); } translate([vent_cut_x, 0, -10]) cube(200); }
+if (part == "vent_open") rotate([90, 0, 0]) for (s = [-1, 1]) { bracket(s); vent_lid(s, vent_open); }
+if (part == "vent_lids") for (s = [-1, 1]) translate([0, s * 26 - (wing_z + zf) / 2, 0]) vent_lid_print(s);
 if (part == "brackets") for (s = [-1, 1]) translate([s * 40, 0, 0]) bracket_print(s);
 if (part == "fit") { shell(); door(); }
 if (part == "shell") translate([0, 0, D]) rotate([180, 0, 0]) shell();                // flat face on the bed, a turn about x

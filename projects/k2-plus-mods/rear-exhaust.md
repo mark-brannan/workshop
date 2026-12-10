@@ -23,17 +23,18 @@ before a model is drawn. Lines without a name are the agent's reading or proposa
 - If the vents are redesigned, everything on the back is redesigned with them, except the two risers.
 - The chute and the plenum fit each other; today's joint is awkward.
 
-## Gravity vents (open work, not designed)
+## Gravity vents (drawn 2026-12-10 in pencil, not printed)
 
 Wanted: "Vents that open and close without the owner present" (2026-11-29); gravity-closed vents "that would
-open when there was sufficient positive pressure" (owner, 2026-12-09). Nothing is in `model.scad`.
+open when there was sufficient positive pressure" (owner, 2026-12-09). Drawn in `../k2-rear-exhaust/model.scad`
+(2026-12-10); its dimensions, fits and computed opening pressure are in that project's README, under Drawn.
 
 | Question | State |
 |---|---|
 | Where they go | inside each outlet bracket: a balanced lid with a counterweight (owner, 2026-12-09, below) |
 | What holds the flap shut against the outside fan | settled 2026-11-30: the outside fan is off while the chamber is held hot |
 | What switches the outside fan | smart plug or relay, not chosen |
-| Flap size, weight, seat angle | not drawn; estimates under Sized, not measured |
+| Flap size, weight, seat angle | drawn, pencil: level lid, 65° stop, 8.8 Pa bare down to 4.6 Pa with six M3 screws (computed) |
 
 Done when a flap is drawn, printed, opens with the rear fans on and drops shut with them off.
 
@@ -51,6 +52,12 @@ Done when a flap is drawn, printed, opens with the rear fans on and drops shut w
   in two V saddles 8 from the panel-side wall; lips under the long side and over the tail; a stop short of upright;
   a steel weight under the tail. Computed, not measured: 10.5 Pa with no weight, less about 1.5 Pa per gram at a
   5.5 arm. The lid is lowered through the mouth tail first; no fasteners.
+
+- Drawn in the model (agent, 2026-12-10), changed from the chat drawing: the knife 9 from the panel-side wall, not 8
+  (the saddles sat in the bracket screws' bores); the seat a 45° corbel with the lid's edge chamfered to it, not a flat
+  lip (the bracket prints mouth down with no flat roof); the weight M3 screws driven up into a bar under the tail; the
+  lid 15.4 above the bracket's foot, so its tail swings clear of the screw corbels, which leaves the open lid 16.5
+  above the mouth.
 
 ## Proposed, not decided
 
