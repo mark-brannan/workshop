@@ -207,16 +207,17 @@ def test_outlet_brackets_are_interchangeable(tmp_path):
     assert gap.min(axis=1).max() < 0.05 and gap.min(axis=0).max() < 0.05
 
 
-def test_bracket_screw_sits_in_a_countersink_in_a_corbel_with_no_flat_roof(tmp_path):
-    """Owner, 2026-12-09: the counterbore left a flat ring hanging over air as the bracket prints mouth down; an M3
-    flat-head countersink in a 45 degree corbel from the shell face, no flat floor tab. Found from the mouth side:
-    the cone on the walls' side of each screw, open on the outer side (owner, 2026-12-09: less material, nothing starting
-    mid-air), and nothing at all straight down the hole."""
+def test_bracket_screw_head_sits_on_a_flat_seat_in_a_corbel_with_nothing_mid_air(tmp_path):
+    """Owner, 2026-12-10: no countersink; M3 flat or pan head self-tappers on a flat seat, its small overhang as it
+    prints is fine; the 45 degree corbel holds the bracket up as it prints and adds strength. Found from the mouth side:
+    the seat 1.6 above the shell face all round the hole, the whole ring on solid, and outside the bore the corbel's
+    45 degree face no higher than the seat, so nothing starts mid-air."""
     b = _part(tmp_path, "bracket_right")          # rotate([90, 0, 0]): the model's y is up here, its z is -y
-    for x, k in ((105 - 26.5, -1), (105 + 26.5, 1)):                         # k: toward the side wall
+    for x in (105 - 26.5, 105 + 26.5):
         assert ray_hits(b, (x, -9.0, 100), (0, 0, -1)) == []                  # the clearance hole, straight through
-        for dx, dy in ((k * 2.4, 0), (0, 2.4), (k * 1.7, 1.7)):              # toward the side wall, the front wall, the corner
+        for dx, dy in ((2.4, 0), (-2.4, 0), (0, 2.4), (0, -2.4), (1.7, 1.7), (-1.7, -1.7), (1.7, -1.7), (-1.7, 1.7)):
             z = ray_hits(b, (x + dx, -9.0 + dy, 100), (0, 0, -1))[0][2]
-            assert z == pytest.approx(50.6 + 1.2 + (2.4 - 1.8), abs=0.05)     # on the 45 degree cone, 1.2 above the shell face
-        hits = ray_hits(b, (x - k * 1.7, -9.0 - 1.7, 100), (0, 0, -1))      # the outer side: open, no cone
-        assert not hits or hits[0][2] < 50.6 + 1.2
+            assert z == pytest.approx(50.6 + 1.6, abs=0.05)                   # flat, all the way round the ring
+        k = 1 if x > 105 else -1                                             # toward the side wall
+        z = ray_hits(b, (x - k * 2.4, -9.0 - 2.4, 100), (0, 0, -1))[0][2]   # just past the bore's rim, the outer side
+        assert 50.6 < z <= 50.6 + 1.6 + 0.05
