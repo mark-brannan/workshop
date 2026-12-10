@@ -63,6 +63,8 @@ boss = "corbel";   // [corbel, round] corbel: the screw's boss a 6-wide block, p
 pad = [6, 12];     // the screw's boss under the raised top: round, across; down
 gusset = 13;       // each screw's corner: a triangle, this along the side wall and along the front wall, in the bracket's floor and the
                    // shell's top; under it on the bracket a gusset narrowing at 45 degrees into the corner, on the shell a boss 12 down
+long_tri = false;  // cutaway corbel only: the shell's corner triangle runs its side leg on to the window, no strip beside it.
+                   // WIP (2026-12-09): the full shell's mesh does not yet close with it on; off builds the shell as before
 
 /* [Cutaway outlets, mm: pencil] */
 joint = "friction_lip";   // [lap, lip, friction, friction_lip] friction: the box's walls fitted into the window, line on line, through the back only, held by the two top screws, welded if wanted; friction_lip: the same and a thin lip round the window inside, a stop; lap: a flange round the box lies on the back, screwed through it into bosses inside;
@@ -292,7 +294,7 @@ function ramp_y(yb) = yb + (zf - D) * tan(ramp_out);   // where the ramp's outsi
 // the shell's corner triangle: cutaway, its side leg runs on to the window and 0.5 past it, so no strip is left beside it
 // and its tip ends inside what the window cuts away, never on that face (a tip on the face leaves slivers the mesh cannot
 // close); with no window, legs gusset each way
-function shell_side_leg() = cut ? D - W - 1 - wing_z + 0.5 : gusset;
+function shell_side_leg() = cut && long_tri ? D - W - 1 - wing_z + 0.5 : gusset;
 // the corner nearest screw x, inside the outlet's side and front walls: a right triangle, legs L (Ls along the side), from y0 up h
 module corner_tri(s, x, L, y0, h, Ls) let(Ls = is_undef(Ls) ? L : Ls, k = x > s * port_x ? 1 : -1, w = (k > 0 ? ox(s) + outlet[0] - outlet[2] : ox(s) + outlet[2]) + k * e, z = wing_z - e)
     translate([0, y0, 0]) rotate([-90, 0, 0]) linear_extrude(h) polygon([[w, -z], [w - k * (L + e), -z], [w, -z - Ls - e]]);
@@ -305,9 +307,9 @@ module wing_gusset(s, x) let(y = pill_d/2 + plate_t) hull() {
 }
 // the shell's boss: the corner triangle hanging from the top, its underside as printed (back down) cut at 45 degrees from the
 // top wall down to one line past the pilot, so it grows from the wall; printed, its long face is 45 degrees too
-module shell_boss(s, x) let(k = x > s * port_x ? 1 : -1, o = cut ? e : 0, Ls = shell_side_leg(), w = (k > 0 ? ox(s) + outlet[0] - outlet[2] : ox(s) + outlet[2]) + k * o,
+module shell_boss(s, x) let(lt = cut && long_tri, k = x > s * port_x ? 1 : -1, o = lt ? e : 0, Ls = shell_side_leg(), w = (k > 0 ? ox(s) + outlet[0] - outlet[2] : ox(s) + outlet[2]) + k * o,
         L = gusset + 2 * o, d = L - (screw_z + pilot/2 + 0.9 - wing_z + o), yi = pill_d/2 - W, z0 = wing_z - o) hull() {
-    if (cut) corner_tri(s, x, gusset, yi, W/2, Ls);   // the very triangle opening() leaves, half into the top: no face on the top's own
+    if (lt) corner_tri(s, x, gusset, yi, W/2, Ls);   // the very triangle opening() leaves, half into the top: no face on the top's own
     else translate([0, yi, 0]) rotate([-90, 0, 0]) linear_extrude(W) polygon([[w, -z0], [w - k * L, -z0], [w, -z0 - Ls]]);
     translate([0, yi - d, 0]) rotate([-90, 0, 0]) linear_extrude(e)
         polygon([[w, -z0], [w - k * L, -z0], [w - k * d, -z0 - L + d], [w, -z0 - L + d]]);
@@ -345,7 +347,7 @@ module shell_body() union() {
     shell_cut();
     if (brk && boss == "corbel") difference() {   // trimmed by the window, and clear of the bracket where it drops in beside it
         for (s = [-1, 1], x = screw_x(s)) shell_boss(s, x);
-        if (cut) for (s = [-1, 1]) { window(s); bracket(s); }
+        if (cut && long_tri) for (s = [-1, 1]) { window(s); bracket(s); }
     }
 }
 module shell_cut() difference() {
