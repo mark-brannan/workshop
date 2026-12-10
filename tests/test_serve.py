@@ -4,6 +4,7 @@ import http.client
 import os
 import signal
 import socket
+import subprocess
 import threading
 
 import pytest
@@ -152,6 +153,75 @@ def test_index_shows_print_state_and_files_deferred_and_nested_projects(tree):
     assert "printed, fit check" in page and 'title="sags · reprint"' in page
     assert "<h2>Done</h2>" in page and "<h2>Deferred</h2>" in page
     assert page.index("wiper") < page.index("<h2>Done</h2>") < page.index(">pod<")
+
+
+def _checkout_with_worktrees(root, n, projects=("a", "b", "c"), monkeypatch=None):
+    """A checkout under ``root`` with ``n`` worktrees, every time in it set to 1000; git is canned and counted."""
+    made = []
+    for folder in (root / "projects", root / "src/shop"):
+        folder.mkdir(parents=True, exist_ok=True)
+    porcelain = f"worktree {root}\nHEAD 0\nbranch refs/heads/main\n\n"
+    for i in range(n):
+        path, admin = root / ".claude/worktrees" / f"w{i}", root / ".git/worktrees" / f"w{i}"
+        for folder in (path / "src/shop", admin / "logs", *(path / "projects" / p / "out" for p in projects)):
+            folder.mkdir(parents=True)
+        for file in (admin / "HEAD", admin / "logs/HEAD", admin / "commondir", path / "projects/README.md"):
+            file.write_text("")
+        for p in (*admin.rglob("*"), *path.rglob("*"), path):
+            os.utime(p, (1000, 1000))
+        porcelain += f"worktree {path}\nHEAD 0\nbranch refs/heads/b{i}\n\n"
+        made.append(path)
+    git = []
+    monkeypatch.setattr(serve, "_git", lambda root, *args: git.append(args) or (
+        porcelain if args[0] == "worktree" else "  b0\n* main\n"))
+    return made, git
+
+
+@pytest.mark.parametrize("newest", ["", "src/shop", "projects/b", "projects/c/out", "projects/README.md",
+                                    "admin:HEAD", "admin:logs/HEAD"])
+def test_a_worktree_is_last_touched_when_its_folders_or_its_head_last_moved(tmp_path, monkeypatch, newest):
+    (path, other), _ = _checkout_with_worktrees(tmp_path, 2, monkeypatch=monkeypatch)
+    moved = tmp_path / ".git/worktrees/w0" / newest[6:] if newest.startswith("admin:") else path / newest
+    os.utime(moved, (5000, 5000))
+    os.utime(other, (2000, 2000))
+    first, second = serve.worktrees(tmp_path)
+    assert (first["path"], first["touched"], first["created"], first["merged"]) == (path, 5000, 1000, True)
+    assert (second["path"], second["touched"], second["branch"], second["merged"]) == (other, 2000, "b1", False)
+
+
+def test_the_worktree_list_costs_two_git_calls_and_a_fixed_few_helpers_however_many_worktrees(tmp_path, monkeypatch):
+    """The front page lists every worktree on every load: about 100 of them took it past 5 s on a box short of memory.
+
+    Neither its git calls nor its helper processes may grow with the worktrees, and a box where the helpers
+    cannot start shows the same list.
+    """
+    started = []
+    popen = subprocess.Popen
+    monkeypatch.setattr(subprocess, "Popen", lambda *a, **kw: started.append(a) or popen(*a, **kw))
+    for n in (3, 30):
+        root = tmp_path / f"n{n}"
+        _, git = _checkout_with_worktrees(root, n, monkeypatch=monkeypatch)
+        os.utime(root / ".claude/worktrees/w1/projects/b/out", (3000, 3000))
+        del started[:]
+        trees = serve.worktrees(root)
+        assert len(git) == 2
+        assert len(started) == min(n, serve.WALKERS)
+        assert len(trees) == n and trees[0]["path"].name == "w1" and trees[0]["touched"] == 3000
+
+        def no_helpers(*a, **kw):
+            raise OSError("no more processes")
+        with monkeypatch.context() as m:
+            m.setattr(subprocess, "Popen", no_helpers)
+            assert serve.worktrees(root) == trees
+
+
+def test_a_worktree_costs_one_folder_read_however_many_projects(tmp_path, monkeypatch):
+    (few, many), _ = _checkout_with_worktrees(tmp_path, 2, projects="abcdefghijkl", monkeypatch=monkeypatch)
+    reads = []
+    scandir = os.scandir
+    monkeypatch.setattr(os, "scandir", lambda path=".": reads.append(path) or scandir(path))
+    assert serve._touched(str(many)) == 1000
+    assert reads == [f"{many}/projects"]
 
 
 def test_ago_reads_in_the_largest_whole_unit():

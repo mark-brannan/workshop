@@ -57,7 +57,7 @@ class Scene:
     bodies: list[Body]
     views: dict | None = None    # button name -> (target xyz, camera xyz); a "whole" view is always added
     note: str = ""
-    start: str = ""              # the view it opens on (default "whole")
+    start: str = ""              # the view the page opens on when this is the first tab (default "whole")
 
 
 def scad_body(name: str, scad: Path, defines: list[str] = (), color: str = "", ghost: bool = True) -> Body:
