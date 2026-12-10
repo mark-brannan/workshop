@@ -162,8 +162,10 @@ def test_lip_side_gussets_run_along_the_top_to_the_outlets_back_and_the_top_has_
     for sx in (-1, 1):
         assert up(sx * 105 - 31.5 - 3, 47.7) == pytest.approx(26.6 - 4 + (4**2 - 3.5**2) ** 0.5, abs=0.1)   # R4 fillet, 0.5 under the top wall
         for x in (sx * 105 - 31.5 - 1, sx * 105 + 31.5 + 1):         # in line with the lip's sides, each side of the box
-            assert up(x, 48.2 - 2) == pytest.approx(4 + 2, abs=0.1)          # along the top to the outlet's back,
+            assert up(x, 48.2 - 10) == pytest.approx(4 + 10, abs=0.1)        # along the top to the outlet's back,
             assert up(x, 48.2 - 15) == pytest.approx(4 + 15, abs=0.1)        # its face 45 degrees down to the back
+        for x in (sx * 105 - 31.5 + 0.9, sx * 105 + 31.5 - 0.9):     # each screw pad tied to its gusset across the wall line
+            assert up(x, 48.2 - 2) == pytest.approx(5.85, abs=0.05)
         assert up(sx * 105, 17.55 - 1.5) == pytest.approx(26.6, abs=0.01)     # nothing under the window's lip
 
 

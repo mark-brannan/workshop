@@ -60,6 +60,8 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
   it must hold the screw). Whether the head seats flat and the bracket does not rock: the test plate, by hand.
 - Where the bracket bears on the shell: an R4 fillet where the raised top meets the back, and a 1.2 gusset each side
   of the box in line with the lip: a right triangle, 22.6 along the raised top to the outlet's back, 45° down to the back.
+  Each shell screw pad is tied to its gusset: the pad's own side profile carried out across the outlet's 1.85 wall
+  line to the gusset's outer face, so pad, tie and gusset are one piece under the top (owner, 2026-12-09).
 - Brackets print mouth on the bed, the box's bottom-front corner ramped at 48° (`ramp`), a 0.6 chamfer round the
   mouth (`mouth_ch`); no flat roof: "it need not be printed with a horizontal overhang at all" (owner, 2026-12-08).
 
