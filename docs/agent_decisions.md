@@ -54,3 +54,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261210t062940z
 - shop watch keeps watching for a fault 10 min after a job ends (brief's default; observed gap 5.5 min) Undo: change AFTER_MIN ([#30](https://github.com/mark-brannan/workshop/pull/30))
+
+### 20261210t063002z
+- shop watch checkpoint frames at least every 5% of the job's estimated time, under the 15 min ceiling (brief's default) Undo: change FRAME_SHARE ([#30](https://github.com/mark-brannan/workshop/pull/30))
