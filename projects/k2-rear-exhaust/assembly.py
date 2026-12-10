@@ -61,11 +61,11 @@ def main():
 
 
 def write_bracket_pose():
-    """out/bracket-print-pose.png: both cutaway brackets as they print, outlet front face on the bed."""
+    """out/bracket-print-pose.png: both cutaway brackets as they print, mouth on the bed."""
     osc, font = OpenSCAD(), ImageFont.load_default(26)
     cut = ["D=29", "posts_on=false", 'outlets="cutaway"', 'joint="friction_lip"', 'part="brackets"']
-    shots = [("From above the bed: the outlet's back wall is the roof", "60,-200,260,0,48,24"),
-             ("From the panel side: the box open to the panel, walls upright", "60,300,-120,0,48,24")]
+    shots = [("From above the bed: mouth down, walls upright", "60,-200,260,0,48,24"),
+             ("From the panel side: the ramped corner, no flat roof", "60,300,-120,0,48,24")]
     sheet = Image.new("RGB", (2 * SIZE[0], SIZE[1] + 88), BG)
     draw = ImageDraw.Draw(sheet)
     with tempfile.TemporaryDirectory() as tmp:
@@ -74,7 +74,7 @@ def write_bracket_pose():
             shoot(osc, png, cut, cam, ["--viewall"])
             sheet.paste(Image.open(png).convert("RGB"), (SIZE[0] * k, 44))
             draw.text((SIZE[0] * k + 16, 8), say, fill=(240, 240, 240), font=font)
-    draw.text((16, SIZE[1] + 50), "outlet's front face on the bed, 48 tall; roof 59.3 x 29.4 at 46.2, to weigh at the print stage",
+    draw.text((16, SIZE[1] + 50), "outlet's mouth on the bed; the box's bottom-front corner ramped at 48 degrees",
               fill=(200, 200, 200), font=font)
     sheet.save(HERE / "out" / "bracket-print-pose.png", optimize=True)
     osc.cleanup()

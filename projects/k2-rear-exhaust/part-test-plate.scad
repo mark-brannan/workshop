@@ -6,6 +6,4 @@ D = 29;
 outlets = "cutaway";
 posts_on = false;
 joint = "friction_lip";
-ramp = true;
-mouth_ch = 0.6;
 part = "test_plate";

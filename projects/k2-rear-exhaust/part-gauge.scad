@@ -7,4 +7,6 @@ outlets = "cutaway";
 posts_on = false;
 joint = "friction_lip";
 boss = "round";   // as printed 2026-12-08: the corbel boss would stand loose in the window slice
+ramp = false;     // as printed: the gauge tries the walls in the window, where the ramped box is the same
+mouth_ch = 0;
 part = "gauge";

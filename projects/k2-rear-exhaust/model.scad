@@ -82,11 +82,11 @@ joint_y = [5, 7];  // the joint's screws, each side: up from the box's inside bo
 over = 0;          // the box's outside past the window, each side and the bottom: 0 is line on line; +0.1 is the bracket
                    // printed a hair over and sanded down to a close friction fit (owner, 2026-12-08)
 
-ramp = false;      // cutaway: the box's bottom-front corner at 45 degrees, for printing mouth down (bracket())
+ramp = true;       // cutaway: the box's bottom-front corner at 45 degrees, for printing mouth down (bracket())
 ramp_a = 48;       // ramp: the box floor an even wall at this angle off the back's plane, from the lip's open end to the front
                    // wall; outside, a step flush with the shell's back. Steeper lands the floor above the outlet's floor (asserted)
 ramp_r = 3;        // ramp: the fillet in the corner between the step and the floor's outside face
-mouth_ch = 0;      // a chamfer round the outlet mouth's outer edge: against elephant foot, and a lead-in for the risers
+mouth_ch = 0.6;    // a chamfer round the outlet mouth's outer edge: against elephant foot, and a lead-in for the risers
 
 /* [Test plate and breakaway fins, mm: pencil, RUNBOOK Breakaway fins] */
 plate_m = 10;      // the shell kept past the window's lip
@@ -257,9 +257,9 @@ module bracket(s, ov = over) color(TEAL) {
     difference() {
         union() {
             bracket_body(s, ov);
-            if (cut && ramp) ramp_fill(s, ov);
+            if (cut && ramp && friction) ramp_fill(s, ov);
         }
-        if (cut && ramp) {
+        if (cut && ramp && friction) {
             along(ox(s) - ov - 1, outlet[0] + 2 * ov + 2) ramp_cut2d(yb);
             along(ox(s) - ov - 1, outlet[0] + 2 * ov + 2) let(y = yt - W - gap, t = D - W + 0.02)
                 polygon([[y, t], [y + 1, t], [y + 1, z_in - 1], [y - (t - z_in + 1), z_in - 1]]);
@@ -483,7 +483,7 @@ module gauge() {
 }
 // A cutaway bracket as it prints: the outlet's front face on the bed, every wall upright; the outlet's back wall is the
 // one roof, to weigh at the print stage.
-module bracket_print(s) rotate([0, 180, 0]) translate([-s * port_x, 0, -zf]) bracket(s);
+module bracket_print(s) translate([0, 0, outlet_top]) rotate([-90, 0, 0]) translate([-s * port_x, 0, 0]) bracket(s);   // mouth down
 
 // The test plate: the left outlet's full bracket and the shell cut out round its window, each as it prints, with the
 // breakaway fins under what is still flat overhead. Mates and fits as the full parts do; the right outlet is the same, moved.
@@ -510,7 +510,7 @@ module test_shell_fins(s = -1) let(zr = D - max(slot_z, oz + outlet[2]), zb = D 
         fin([x, -(yt - 0.3)], W + 0.55, 90, zt - fin_gap) test_shell(s);
     }
 }
-module test_bracket(s = -1) translate([0, 0, outlet_top]) rotate([-90, 0, 0]) translate([-s * port_x, 0, 0]) bracket(s);
+module test_bracket(s = -1) bracket_print(s);
 module test_bracket_fins(s = -1) if (boss == "round") for (k = [-1, 1]) let(x = k * (screw_dx - pad[0]/2 + 0.6 + fin_t/2))   // under each screw's floor tab
     fin([x, wing_z + 0.6], D - wing_z - 1.2, 90, outlet_top - pill_d/2 - plate_t - fin_gap) test_bracket(s);
 module test_plate() {

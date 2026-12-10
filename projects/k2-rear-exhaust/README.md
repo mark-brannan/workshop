@@ -117,9 +117,11 @@ Test (`test_gauge_...`): the at-size box seats line on line, 0.5 off it rubs; th
 
 What it answers: the at-size box slides in, is snug, or binds; whether the +0.1 box sands down to a close fit; whether the lip stops the walls square.
 
-### Bracket print pose (drawn, not printed)
+### Bracket print pose (printed once, on the test plate)
 
-The outlet's front face on the bed, every wall upright. One roof: the outlet's back wall, 59.3 x 29.4 at 46.2, about 1,740 mm² each, to weigh at the print stage. Besides it, the two 3.6 screw holes run sideways, and each floor tab's end is a 6 x 3 ledge.
+Mouth on the bed, so the risers' faces stand upright, with the box's bottom-front corner ramped (`ramp`, friction
+joints only) and a 0.6 chamfer round the mouth (`mouth_ch`). No flat roof: "it need not be printed with a horizontal
+overhang at all" (owner, 2026-12-08). The full brackets and the test plate print the same way.
 
 ![brackets as they print](out/bracket-print-pose.png)
 

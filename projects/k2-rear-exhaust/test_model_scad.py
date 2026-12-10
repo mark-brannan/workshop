@@ -169,7 +169,11 @@ def test_cutaway_opens_the_back_under_each_outlet_and_the_box_bracket_seats_over
         assert b.bounds[1][2] == pytest.approx(80, abs=0.05) and b.bounds[0][1] == pytest.approx(-52, abs=0.05)
         assert seated_overlap(tmp_path, m["shell_mounted"], b, "translate([0, 0, 0])") == pytest.approx(0, abs=1e-6)   # friction: line on line
         down = [h[2] for h in ray_hits(b, (sx * 105, -40, 100), (0, 0, -1))]   # down the outlet past the back: no floor
-        assert len(down) == 2 and down[0] == pytest.approx(50.6 - 30, abs=0.01), down   # only the box's own bottom
+        assert len(down) == 2, down                                    # only the box's own bottom
+        if joint.startswith("friction"):                               # ramped: the floor climbs from the lip to the front
+            assert 50.6 - 30 < down[0] < 45, down
+        else:
+            assert down[0] == pytest.approx(50.6 - 30, abs=0.01), down
 
 
 GAUGE_HEAD = 'include <model.scad>\nD = 29;\noutlets = "cutaway";\nposts_on = false;\njoint = "friction_lip";\n'
@@ -195,16 +199,13 @@ def test_gauge_is_the_window_and_two_box_slices_and_each_box_seats_as_designed(t
     assert 30 < ov < 120, ov                                                  # +0.1 a side: interference by design, to sand
 
 
-def test_cutaway_bracket_prints_front_face_down_with_one_roof(tmp_path):
-    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
-    (tmp_path / "part-b.scad").write_text(GAUGE_HEAD + 'part = "brackets";\n')
-    m = trimesh.load(build_scad(tmp_path / "part-b.scad", tmp_path, "b", render=False)["stl"])
-    assert len(m.split()) == 2 and m.bounds[0][2] == pytest.approx(0, abs=0.01) and m.bounds[1][2] == pytest.approx(48, abs=0.01)
+def test_cutaway_bracket_prints_mouth_down_with_no_flat_roof(tmp_path):
+    """Owner, 2026-12-08: it need not be printed with a horizontal overhang at all."""
+    m = _part(tmp_path, "brackets")
+    assert len(m.split()) == 2 and m.bounds[0][2] == pytest.approx(0, abs=0.01)
     n, c, a = m.face_normals, m.triangles_center, m.area_faces
-    roof = (n[:, 2] < -0.708) & (c[:, 2] > 0.01)
-    back = roof & (np.abs(c[:, 2] - (48 - 1.85)) < 0.01)                      # the outlet's back wall: the one roof
-    assert 2 * 1500 < a[back].sum() < 2 * 2000, a[back].sum()
-    assert a[roof & ~back].sum() < 250                                       # the rest: screw holes, the floor tabs' ends, and the four counterbores' seats (~22 each)
+    flat = (n[:, 2] < -0.99) & (c[:, 2] > 0.3)
+    assert a[flat].sum() < 250, (a[flat].sum(), m.bounds)    # screw seats and tab ends, not a 59 x 29 roof
 
 
 def test_thin_lip_carries_up_the_raised_top_as_a_gusset_each_side_and_the_top_has_a_fillet_into_the_back(tmp_path):
