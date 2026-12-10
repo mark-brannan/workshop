@@ -59,8 +59,7 @@ boss = "corbel";   // [corbel, round] corbel: the screw's boss a 6-wide block, p
                    // to the back's plane; any but round: on the bracket a 45 degree corbel from the face on the shell, a flat head seat, grown from the wall, no fins;
                    // round: the 6 round boss hanging 12, pilot blind, on breakaway fins (printed 2026-12-08)
 pad = [6, 12];     // round: the screw's boss under the raised top, across; down
-pad_v = [16, 3.2]; // corbel: the shell's screw pad, a 45/45 V prism: its back edge at the top (z; its front is the outlet's back),
-                   // and how far it runs past the pilot's centre inward
+pad_in = 3.2;      // corbel: how far the shell's screw pad, a 45/45 V prism with its ridge on the pilot, runs past the pilot inward
 gusset = 13;       // each screw's corner: a triangle, this along the side wall and along the front wall, in the bracket's floor and the
                    // shell's top; under it on the bracket a gusset narrowing at 45 degrees into the corner, on the shell a boss 12 down;
                    // corbel: the shell's triangle runs its side leg on to the window, no strip beside it
@@ -271,11 +270,12 @@ module head_seat() {
     translate([0, 0, seat]) cylinder(d = head_bore, h = 20);
 }
 // the shell's screw pad: a plain prism under the raised top, in side view a 45/45 V whose front face is the side gusset's
-// diagonal carried across; it runs from pad_v[1] inside the pilot out to the gusset's outer face
+// diagonal carried across and whose ridge is on the pilot's axis, so the hole leaves it evenly; it runs from pad_in
+// inside the pilot out to the gusset's outer face
 module screw_pad(s, x) let(k = x > s * port_x ? 1 : -1, g = k > 0 ? ox(s) + outlet[0] + side_gusset[1] : ox(s) - side_gusset[1],
-        x0 = min(x - k * pad_v[1], g), y = yt - W, h = (pad_v[0] - oz) / 2)
-    along(x0, abs(g - (x - k * pad_v[1])))
-        polygon([[y + e, oz - e], [y + e, pad_v[0] + e], [y - h, oz + h]]);
+        x0 = min(x - k * pad_in, g), y = yt - W, h = screw_z - oz)
+    along(x0, abs(g - (x - k * pad_in)))
+        polygon([[y + e, oz - e], [y + e, oz + 2 * h + e], [y - h, oz + h]]);
 module along(x0, w) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(w) children();   // a (y, z) profile run along x
 module bracket_body(s, ov) {
     y0 = pill_d/2; g = outlet[2];
