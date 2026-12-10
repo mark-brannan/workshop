@@ -5,6 +5,7 @@ out/foot-section.png  the foot cut at mid depth, to scale, with its dimensions
 out/screw-bosses.png  the shell's screw pads round the left window, from the panel side
 out/test-plate.png  the test plate as it prints, from part-test-plate.scad
 out/k2-rear-exhaust_outlets_3d.html  the test print's own 3D view, from part-test-plate.scad
+out/k2-rear-exhaust_vent-hinge-concept_3d.html, out/vent-hinge-concept-*.png  a study of the vent lid's hinge, from concept-vent-hinge.scad
 """
 
 import tempfile
@@ -62,7 +63,8 @@ def main():
     write_bracket_pose()
     write_joint_pictures()
     write_vent_section()
-    print(f"   {HERE / 'out' / 'assembly.png'}\n   {HERE / 'out' / 'foot-section.png'}\n   {html}\n   {outlets}")
+    concept = write_vent_hinge_concept()
+    print(f"   {HERE / 'out' / 'assembly.png'}\n   {HERE / 'out' / 'foot-section.png'}\n   {html}\n   {outlets}\n   {concept}")
 
 
 def write_bracket_pose():
@@ -174,6 +176,68 @@ def write_3d():
 def hidden(body):
     body.hidden = True
     return body
+
+
+def write_vent_hinge_concept():
+    """out/k2-rear-exhaust_vent-hinge-concept_3d.html and out/vent-hinge-concept-*.png: a study of two captive hinges for
+    the vent lid, drawn from concept-vent-hinge.scad on a plain stand-in of the outlet. Not the model and not a print."""
+    scad = HERE / "concept-vent-hinge.scad"
+    sand, teal = "#d9c08a", "#7fd1c7"
+    # the study's frame: x across, y from the front wall toward the panel-side wall, z up to the mouth
+    used = {"hinge, through the side wall": ((2, 13, 10.5), (-26, 17, 8.5)), "hinge, from below": ((2, 12, 10.5), (15, 5, 2)),
+            "the stop": ((29.6, 4, 6), (50, 24, -4)), "down the mouth": ((29.6, 22, 13), (29.6, 12, 110))}
+    lid_up = {"one end": ((3, 32.8, 3), (-12, 22, 13)), "from above": ((29.6, 22, 2), (60, -20, 50))}
+    piece_up = {"a hinge, from the bed side": ((2, 32, 27), (17, 22, 12)), "a hinge, from above": ((2, 32.8, 28), (20, 22, 42)),
+                "the stop's ledge, from the bed side": ((29.6, 41, 35), (44, 22, 22))}
+    scenes, shots = [], []
+    for hinge, pre, tilt, lift, how in [
+            ("cone", "", 40, 5, "each cone drops down its way in, then the lid slides 4 toward the front wall, over the detent, to its home under the roof"),
+            ("knife", "knife: ", 40, 3, "each knife end drops onto the land panel-side of its cap, then the lid slides 4 toward the front wall and the edge drops into the V")]:
+        h = [f'hinge="{hinge}"']
+        piece = scad_body("outlet stand-in with the hinge's seats (study)", scad, [*h, 'part="bracket"'], teal)
+
+        def lid(pose=0, slide=0, up=0):
+            return scad_body("vent lid (study)", scad, [*h, 'part="lid"', f"pose={pose}", f"slide={slide}", f"lift={up}"], sand)
+
+        tabs = [("shut", [piece, lid()], used, "the lid level, on its pivot; the front wall and its lip are at y 0"),
+                ("open at its stop", [piece, lid(45)], used, "45 degrees: the nub under the tail's tip on the front wall's ledge"),
+                ("going in", [piece, lid(tilt, 4, lift)], used, f"tilted {tilt} degrees: {how}"),
+                ("lid as it prints", [scad_body("vent lid, top face down (study)", scad, [*h, 'part="lid_print"'], sand)], lid_up,
+                 "top face on the bed, pivot, bar and nub up"),
+                ("bracket piece as it prints", [scad_body("outlet stand-in, mouth down (study)", scad, [*h, 'part="bracket_print"'], teal)],
+                 piece_up, "mouth on the bed: what lies over the pivot in use prints first")]
+        for name, bodies, views, note in tabs:
+            start = next(iter(views))
+            scenes.append(Scene(pre + name, bodies, views=views, note=f"{hinge} hinge, a study on a plain stand-in: {note}", start=start))
+            shots.append((scenes[-1], views[start], f"vent-hinge-concept-{pre.replace(': ', '-')}{name.replace(' ', '-')}.png"))
+    for scene, view, png in shots:
+        _scene_png(scene, view, HERE / "out" / png)
+    return write_viewer(HERE / "out" / "k2-rear-exhaust_vent-hinge-concept_3d.html", "k2-rear-exhaust, vent hinge study", scenes=scenes)
+
+
+def _scene_png(scene, view, png, size=(1200, 900)):
+    """One still of a viewer tab from one of its camera views, on a dark ground: the stand-in see-through, the lid solid."""
+    import os
+
+    os.environ.setdefault("PYVISTA_OFF_SCREEN", "true")
+    import numpy as np
+    import pyvista as pv
+
+    p = pv.Plotter(off_screen=True, window_size=list(size))
+    p.set_background("#1d1f21")
+    p.enable_depth_peeling(8)
+    for b in scene.bodies:
+        faces = np.hstack([np.full((len(b.mesh.faces), 1), 3), b.mesh.faces]).ravel()
+        mesh = pv.PolyData(np.asarray(b.mesh.vertices, dtype=float), faces)
+        through = "stand-in" in b.name and len(scene.bodies) > 1
+        p.add_mesh(mesh, color=b.color, opacity=0.2 if through else 1.0, smooth_shading=False, ambient=0.35, diffuse=0.7, specular=0.05)
+        p.add_mesh(mesh.extract_feature_edges(feature_angle=30), color="#101214" if not through else "#bfeee8", line_width=1.5)
+    target, eye = view
+    p.camera.position, p.camera.focal_point, p.camera.up, p.camera.view_angle = eye, target, (0, 0, 1), 35
+    p.camera.reset_clipping_range()
+    p.add_text(scene.name, font_size=12, color="#f0f0f0")
+    p.screenshot(str(png))
+    p.close()
 
 if __name__ == "__main__":
     main()

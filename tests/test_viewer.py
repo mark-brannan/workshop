@@ -71,3 +71,32 @@ def test_no_part_opens_opaque_unless_the_owner_asked_for_it():
     found = [f"{f.relative_to(root)}:{n}" for f in [*sorted(root.glob("projects/*/*.py")), *sorted(root.glob("src/shop/*.py"))]
              for n, line in enumerate(f.read_text().splitlines(), 1) if opaque.search(line) and not asked.search(line)]
     assert not found, f"opens opaque without the owner's word: {found}"
+
+
+def test_hiding_the_panel_hides_the_tabs_too(tmp_path):
+    """The fold hides the panel's #body; on both pages the tabs, bodies and views live inside it, and the fold button
+    and drag handle live outside it, so a page with many tabs folds down to one button."""
+    from html.parser import HTMLParser
+
+    class Ids(HTMLParser):
+        def __init__(self):
+            super().__init__(); self.stack, self.under = [], {}
+        def handle_starttag(self, tag, attrs):
+            i = dict(attrs).get("id")
+            if i: self.under[i] = [*(s for s in self.stack if s)]
+            if tag not in ("input", "br", "meta"): self.stack.append(i)
+        def handle_endtag(self, tag):
+            if tag not in ("input", "br", "meta") and self.stack: self.stack.pop()
+
+    widget = (Path(__file__).resolve().parents[1] / "src/shop/widget.html").read_text()
+    page = write_viewer(tmp_path / "v.html", "t", scenes=[Scene(f"s{i}", [Body("box", trimesh.creation.box())])
+                                                          for i in range(10)]).read_text()
+    for html in (page, widget):
+        p = Ids(); p.feed(html)
+        for inside in ("tabs", "bodies", "views", "note"):
+            assert "body" in p.under[inside], inside
+        for outside in ("hd", "tog"):
+            assert "body" not in p.under[outside], outside
+        assert "hd" in p.under["tog"]
+    js = (Path(__file__).resolve().parents[1] / "src/shop/viewer.js").read_text()
+    assert re.search(r"tog\.onclick\s*=\s*fold", js) and re.search(r"e\.key === 'h'.*fold\(\)", js)

@@ -2,22 +2,29 @@
 <html><head><meta charset="utf-8"><title>__TITLE__</title>
 <style>
 html,body{margin:0;height:100%;background:#1e2228;color:#d8dbe0;font:14px system-ui,sans-serif;overflow:hidden}
-#ui{position:absolute;top:10px;left:10px;background:#2b3038e0;padding:10px 12px;border-radius:8px;line-height:1.7;max-width:360px}
+#ui{position:absolute;top:10px;left:10px;z-index:1;box-sizing:border-box;display:flex;flex-direction:column;max-width:min(340px,calc(100% - 20px));max-height:60%;background:#2b3038e0;padding:6px 10px 8px;border-radius:8px;line-height:1.6}
 #ui b{color:#e6e8eb} .c{color:#9aa3ad} .sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#hd{display:flex;align-items:center;gap:6px;cursor:move;user-select:none;touch-action:none}
+#hd b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#body{overflow:auto;min-height:0}
+#ui.min{padding:4px} #ui.min #body,#ui.min #hd b{display:none} #ui.min #hd{cursor:default}
 table{border-collapse:collapse} td{padding:0 8px 0 0}
 label{cursor:pointer}
 button{background:#3a414c;color:#d8dbe0;border:0;border-radius:5px;padding:4px 9px;margin:2px 4px 0 0;cursor:pointer}
-#tabs{margin:4px 0 6px} #tabs button.on{background:#6b5fa8;color:#fff}
+#hd button{margin:0;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+#tabs{margin:2px 0 6px;max-height:5.6em;overflow:auto} #tabs button{padding:2px 7px;font-size:12px} #tabs button.on{background:#6b5fa8;color:#fff}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <div id="ui">
-<b>__TITLE__</b>
+<div id="hd" title="drag to move"><b>__TITLE__</b><button id="tog">–</button></div>
+<div id="body">
 <div id="tabs"></div>
 <span class="c" id="note"></span>
 <table id="bodies"><tr class="c"><td></td><td>shown</td><td>see-through</td></tr></table>
 <div id="views"></div>
-<span class="c">drag: rotate · right- or shift-drag, arrow keys: pan · wheel: zoom · double-click: turn about that point<br>axes: red X · green Y · blue Z up</span>
+<span class="c">drag: rotate · right- or shift-drag, arrow keys: pan · wheel: zoom · double-click: turn about that point · h: hide this panel<br>axes: red X · green Y · blue Z up</span>
+</div>
 </div>
 <script type="module">
 import * as THREE from 'three';

@@ -13,13 +13,15 @@ project depends on get filled when that project needs them.
 
 ## CNC router
 
-What hangs on the Onefinity. Sizes are listing values until measured.
+What hangs on the Onefinity. Sizes are listing values until measured. The machine's own sizes, from Onefinity's drawings and forum measurements: [onefinity-dimensions.md](onefinity-dimensions.md).
 
 | Part | Model | Notes |
 |---|---|---|
 | Spindle | Huanyang, water cooled, 2.2 kW, 220 V, 400 Hz, 24,000 RPM | Ø80 mm body (listing). ER20 collets, ER20-M (M24) clamping nut |
 | VFD | Huanyang HY series, 4 kW (5 HP), 220 V single phase in | Serial control from the BB. A Huanyang FC series 4 kW is also on hand, not in use |
 | Braking resistor | 200 W, 200 Ω, aluminium housed | On the VFD |
+| DC supply | Arcity HY-PJ073: +24 V, +12 V, +5 V (5 V 10 A, 12 V 12 A by the listing) | Wall-mounted beside the VFD (owner's photo, 2026-12-10). Feeds the LED ring, the laser cross hairs and the touchscreen's USB |
+| LED ring | Qasim 90 mm halo ring, 12/24 V | The larger of two pairs bought; it fits outside the Ø80 spindle (owner, 2026-12-10, "fairly certain") |
 | Spindle cable | 16 AWG 4-conductor shielded (UL2464) | VFD to spindle |
 | Control cable | 22 AWG 2-conductor shielded (UL2464) | Probably the VFD's serial line (pencil) |
 | Camera | Logitech C270, 720p | On the BB |
