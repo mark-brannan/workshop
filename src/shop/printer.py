@@ -107,7 +107,8 @@ def format_status(s: dict) -> str:
     return "\n".join(lines)
 
 
-BED_DROP_MM = 50  # a Z rise this big between two logged readings is the bed driving down
+BED_DROP_MM = 50  # a Z rise this big between two logged readings is the bed driving down,
+BED_DROP_S = 10  # when the readings are this close in time (the 2026-12-03 drop took 3 s)
 _STAMP = r"(?P<t>(?:\d{4}-\d{2}-\d{2}[ T])?\d{2}:\d{2}:\d{2})"
 _Z = re.compile(r"(?:act_z|Current Z)[ =:]+(?P<z>-?\d+(?:\.\d+)?)")
 _KEY = re.compile(r"key\d+")
@@ -124,32 +125,49 @@ def events(log: str) -> list[tuple[str, str, str]]:
     """Notable lines of a klippy.log as (stamp, kind, detail): bed drops, shutdowns, restarts, job starts.
 
     A line is read when it starts with a ``[YYYY-MM-DD ]HH:MM:SS`` stamp. Z comes from ``act_z`` and
-    ``Current Z`` readings; a rise of ``BED_DROP_MM`` or more between two of them is a bed drop.
+    ``Current Z`` readings; a rise of ``BED_DROP_MM`` or more within ``BED_DROP_S`` seconds is a bed
+    drop. A restart or job start forgets the last reading.
     """
     out: list[tuple[str, str, str]] = []
-    last_z: float | None = None
+    last: tuple[float, float] | None = None  # (z, seconds of day)
     for line in log.splitlines():
         m = re.match(rf"\s*{_STAMP}\s+(?P<msg>.*)", line)
         if not m:
             continue
         t, msg = m["t"], m["msg"]
         if z := _Z.search(msg):
-            z_now = float(z["z"])
-            if last_z is not None and z_now - last_z >= BED_DROP_MM:
-                out.append((t, "bed drop", f"Z {last_z:g} to {z_now:g}"))
-            last_z = z_now
+            z_now, s_now = float(z["z"]), _seconds(t)
+            if last and z_now - last[0] >= BED_DROP_MM and 0 <= s_now - last[1] <= BED_DROP_S:
+                out.append((t, "bed drop", f"Z {last[0]:g} to {z_now:g}"))
+            last = (z_now, s_now)
         if "shutdown" in msg.lower():
             k = _KEY.search(msg)
             out.append((t, "shutdown", f"{k[0]}: {msg.strip()}" if k else msg.strip()))
         elif re.search(r"firmware restart|klippy ready|Start printer at", msg, re.I):
             out.append((t, "restart", msg.strip()))
+            last = None
         elif re.search(r"job started", msg, re.I):
             out.append((t, "job start", msg.strip()))
+            last = None
     return out
 
 
-def format_events(evs: list[tuple[str, str, str]]) -> str:
-    return "\n".join(f"{t}  {kind:9s} {detail}" for t, kind, detail in evs) or "no events"
+def stamped_lines(log: str) -> int:
+    """How many lines of ``log`` carry a stamp ``events`` can read."""
+    return sum(bool(re.match(rf"\s*{_STAMP}\s", line)) for line in log.splitlines())
+
+
+def format_events(evs: list[tuple[str, str, str]], stamped: int | None = None) -> str:
+    if evs:
+        return "\n".join(f"{t}  {kind:9s} {detail}" for t, kind, detail in evs)
+    if stamped == 0:
+        return "no events (no line carried a readable HH:MM:SS stamp, so the log format may differ)"
+    return "no events"
+
+
+def _seconds(stamp: str) -> float:
+    h, m, s = stamp[-8:].split(":")
+    return int(h) * 3600 + int(m) * 60 + int(s)
 
 
 def main(args: list[str] | None = None) -> int:
@@ -157,7 +175,7 @@ def main(args: list[str] | None = None) -> int:
     if args[:1] == ["events"]:
         # With a path: a saved klippy.log, no printer call.
         log = Path(args[1]).read_text(errors="replace") if len(args) > 1 else fetch_log()
-        print(format_events(events(log)))
+        print(format_events(events(log), stamped_lines(log)))
         return 0
     print(format_status(fetch()))
     return 0

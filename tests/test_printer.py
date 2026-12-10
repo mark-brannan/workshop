@@ -1,4 +1,4 @@
-from shop.printer import events, format_events, format_status
+from shop.printer import events, format_events, format_status, stamped_lines
 
 # Built from the readings card 179634681556665489 holds for 2026-12-03 (printer-local times):
 # Z 22.48 at END_PRINT_Z_SAFE, 172.72 three seconds later, key559 shutdown 5.5 min on.
@@ -26,8 +26,24 @@ def test_small_z_moves_are_not_bed_drops():
     assert not [e for e in events("04:57:21 act_z 22.48\n04:57:24 act_z 24.48\n") if e[1] == "bed drop"]
 
 
+def test_slow_z_rise_across_a_job_is_not_a_bed_drop():
+    log = "04:00:00 act_z 0.3\n05:30:00 act_z 60.3\n"
+    assert not events(log)
+
+
+def test_restart_forgets_the_last_z():
+    log = "04:57:21 act_z 22.48\n04:57:22 Start printer at x\n04:57:23 act_z 172.7\n"
+    assert [k for _, k, _ in events(log)] == ["restart"]
+
+
 def test_format_events_empty():
-    assert format_events([]) == "no events"
+    assert format_events([], 5) == "no events"
+
+
+def test_unreadable_stamps_are_said_aloud():
+    log = "Start printer at Thu Dec  3\nStats 123.4: gcodein=0\n"
+    assert stamped_lines(log) == 0
+    assert "no line carried" in format_events(events(log), stamped_lines(log))
 
 STATUS = {
     "webhooks": {"state": "ready"},

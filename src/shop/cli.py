@@ -10,7 +10,7 @@
     shop doctor                        which shop tools this box has
     shop printer                       K2 Plus status (read-only)
     shop printer events [klippy.log]   bed drops, shutdowns, restarts and job starts from klippy.log (read-only)
-    shop printer stop [name]          stop every printer, or one by name (k2): emergency stop, then confirms shutdown
+    shop printer stop [name]           stop every printer, or one by name (k2): emergency stop, then confirms shutdown
     shop stop                          stop everything in the shop: every printer, then every shop watch on this box
     shop ledger [pull] [--last N]      K2 Plus filament and cost per job, kept in a file outside the repo (read-only)
     shop watch preflight|upload|soak|start|next <file>   K2 Plus job preflight, upload, heat soak, start, watch
