@@ -126,12 +126,30 @@ def _scad_edited(proj: Path) -> bool:
 
 
 def main(argv: list[str]) -> int:
-    projs = [Path(a).resolve() for a in argv[1:]] or sorted(p for p in (ROOT / "projects").iterdir() if p.is_dir())
+    named = [_project_dir(a) for a in argv[1:]]
+    for a, p in zip(argv[1:], named):
+        if p is None:
+            print(f"shop build: no model.scad or model.py at {a} (nor at projects/{a})", file=sys.stderr)
+    if None in named:
+        return 2
+    projs = named or sorted(p for p in (ROOT / "projects").iterdir() if p.is_dir())
     rc = 0
     for p in projs:
-        if (p / "model.py").exists() or (p / "model.scad").exists():
+        if _has_model(p):
             rc |= build_project(p)
     return rc
+
+
+def _has_model(p: Path) -> bool:
+    return (p / "model.py").exists() or (p / "model.scad").exists()
+
+
+def _project_dir(arg: str) -> Path | None:
+    """A named project: the path as given, else a bare slug under projects/; None when neither holds a model."""
+    for p in (Path(arg).resolve(), ROOT / "projects" / arg):
+        if _has_model(p):
+            return p
+    return None
 
 
 if __name__ == "__main__":

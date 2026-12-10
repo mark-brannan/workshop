@@ -174,3 +174,11 @@ def test_cards_without_the_tool_say_so_instead_of_failing(server, tmp_path, monk
     serve._cards_cache.clear()
     status, body = _get(server, "/cards")
     assert status == 200 and b"did not answer" in body
+
+
+def test_a_rebuilt_view_is_revalidated_not_served_from_the_browser_cache(tree, server):
+    page = tree / "projects/wiper/out/wiper_3d.html"
+    c = http.client.HTTPConnection("127.0.0.1", server, timeout=5)
+    c.request("GET", str(page), headers={"Host": f"localhost:{server}"})
+    r = c.getresponse()
+    assert r.status == 200 and r.getheader("Cache-Control") == "no-cache"
