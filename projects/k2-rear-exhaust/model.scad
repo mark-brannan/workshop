@@ -273,13 +273,13 @@ module head_seat() {
     translate([0, 0, -1]) cylinder(d = screw_hole, h = seat + 1 + e);
     translate([0, 0, seat]) cylinder(d = head_bore, h = 20);
 }
-// the shell's screw pad: a plain prism under the raised top, in side view a 45/45 V whose front face lies on the side
-// gusset's long edge, carried across, and whose ridge is on the pilot's axis, so the hole leaves it evenly; it runs from
-// pad_in inside the pilot out to the gusset's outer face
+// the shell's screw pad: a plain prism under the raised top, in side view as deep as the pilot is from the gusset's foot
+// at the panel, square from the panel to the pilot's axis, then 45 degrees back up to the top: as printed, panel side up,
+// the only overhang is that 45; it runs from pad_in inside the pilot out to the gusset's outer face
 module screw_pad(s, x) let(k = x > s * port_x ? 1 : -1, g = k > 0 ? ox(s) + outlet[0] + side_gusset[1] : ox(s) - side_gusset[1],
         x0 = min(x - k * pad_in, g), y = yt - W, z0 = D - W - side_gusset[0], h = screw_z - z0)
     along(x0, abs(g - (x - k * pad_in)))
-        polygon([[y + e, z0 - e], [y + e, z0 + 2 * h + e], [y - h, z0 + h]]);
+        polygon([[y + e, z0], [y + e, z0 + 2 * h + e], [y - h, z0 + h], [y - h, z0]]);
 module along(x0, w) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(w) children();   // a (y, z) profile run along x
 module bracket_body(s, ov) {
     y0 = pill_d/2; g = outlet[2];
