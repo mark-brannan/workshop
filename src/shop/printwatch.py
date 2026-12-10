@@ -509,6 +509,7 @@ def frame(a: argparse.Namespace) -> int:
 
 CHECKPOINTS = (2, 10)  # first-layer adhesion; after these, frames come by print time
 EVERY_MIN = 15  # print minutes at most between checkpoint frames
+EVERY_LAYERS = 5  # least layer gap between checkpoint frames once layers 2 and 10 are framed (count // 10 above 50 layers): a short job ends inside EVERY_MIN
 FRAME_SHARE = 0.05  # and at most this share of the job's estimated time: 3 frames in a 22 min job left a 15 min gap in which the part failed (2026-12-03)
 AFTER_MIN = 10  # minutes the watch goes on looking for a fault after the job ends: on 2026-12-03 a key559 shutdown came 5.5 min after watch DONE and sat ten hours unseen
 DROPPED_SHARE = 0.97  # filament used under this share of the slicer's plan is named as part of the job not printed
@@ -525,14 +526,18 @@ def frame_every(est_s: float) -> float:
     return min(EVERY_MIN * 60.0, FRAME_SHARE * est_s) if est_s > 0 else EVERY_MIN * 60.0
 
 
-def checkpoint_due(layer: int, done: set[int], elapsed: float = 0.0, *, every: float = EVERY_MIN * 60) -> int | None:
+def checkpoint_due(layer: int, done: set[int], elapsed: float = 0.0, count: int = 0, *, every: float = EVERY_MIN * 60) -> int | None:
     """The checkpoint to frame at ``layer`` (frames trail by one), if newer than any done.
 
     Layers 2 and 10 always; after that the newest layer once ``elapsed`` print seconds since the
-    last checkpoint frame reach ``every`` (``frame_every``), however many layers that spans."""
+    last checkpoint frame reach ``every`` (``frame_every``), however many layers that spans, or once it
+    is ``max(EVERY_LAYERS, count // 10)`` layers past the last, when the job's layer ``count`` is known (a 35-layer, 25 minute job got frames
+    at 2 and 10 and then none: the print ended before the 15 minutes)."""
     newest, last = layer - 1, max(done, default=0)
     due = [c for c in CHECKPOINTS if last < c <= newest]
     if newest >= CHECKPOINTS[0] and elapsed >= every:
+        due.append(newest)
+    if count and last >= CHECKPOINTS[-1] and newest - last >= max(EVERY_LAYERS, count // 10):
         due.append(newest)
     latest = max(due, default=None)
     return latest if latest is not None and latest > last else None
@@ -801,7 +806,7 @@ def next_(a: argparse.Namespace) -> int:
                 sent = pct
                 print(f"  taper  Z {st['gcode_move']['gcode_position'][2]:.1f} of {height:.1f}: speed {pct}%", flush=True)
         dur = float(ps.get("print_duration") or 0)
-        c = checkpoint_due(layer, done, dur - at, every=frame_every(job.est_s))
+        c = checkpoint_due(layer, done, dur - at, int(st["virtual_sdcard"].get("layer_count") or 0), every=frame_every(job.est_s))
         if c is not None:
             out = frames / f"layer-{c:04d}.jpg"
             if frame(argparse.Namespace(layer=c, out=str(out))) == 0:
