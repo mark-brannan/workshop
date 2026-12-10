@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import html
 import http.server
+import inspect
 import io
 import os
 import re
@@ -137,25 +138,84 @@ def worktrees(root: Path) -> list[dict]:
     time moves then); a ``git status`` does not count, and neither does an edit in place to an old file.
     """
     merged = {b.strip("*+ ") for b in _git(root, "branch", "--merged", "main").splitlines()}
-    trees, cur = [], {}
+    found, cur = [], {}
     for line in _git(root, "worktree", "list", "--porcelain").splitlines() + [""]:
         if line.startswith("worktree "):
             cur = {"path": Path(line[9:])}
         elif line.startswith("branch refs/heads/"):
             cur["branch"] = line[18:]
         elif not line and cur:
-            path = cur["path"]
-            if path.parent == root / ".claude/worktrees" and is_checkout(path):
-                admin = root / ".git/worktrees" / path.name
-                stamps = [f.stat().st_mtime for f in (admin / "HEAD", admin / "logs/HEAD") if f.exists()]
-                stamps += [d.stat().st_mtime for d in (path, path / "src/shop", *path.glob("projects/*"),
-                                                       *path.glob("projects/*/out"))]
-                created = admin / "commondir"
-                trees.append({**cur, "created": created.stat().st_mtime if created.exists() else 0,
-                              "touched": max(stamps, default=0),
-                              "merged": cur.get("branch") in merged})
+            if cur["path"].parent == root / ".claude/worktrees":
+                found.append(cur)
             cur = {}
+
+    trees = []
+    for tree, touched in zip(found, _touched_all([str(t["path"]) for t in found])):
+        path, admin = tree["path"], root / ".git/worktrees" / tree["path"].name
+        if is_checkout(path):
+            trees.append({**tree, "created": _mtime(admin / "commondir"),
+                          "touched": max(_mtime(admin / "HEAD"), _mtime(admin / "logs/HEAD"), touched),
+                          "merged": tree.get("branch") in merged})
     return sorted(trees, key=lambda t: -t["touched"])
+
+
+def _mtime(path) -> float:
+    try:
+        return os.stat(path).st_mtime
+    except OSError:
+        return 0
+
+
+def _touched(path: str) -> float:
+    """The latest time on a checkout's own folder, its ``src/shop``, each ``projects/*`` and each ``projects/*/out``.
+
+    One folder read and one stat per entry, about 90 stats a worktree. It runs for every worktree on every
+    front page, so it reads no project's folder; a glob read each one, 45 folder reads a worktree.
+    """
+    stamps = [_mtime(path), _mtime(os.path.join(path, "src/shop"))]
+    try:
+        with os.scandir(os.path.join(path, "projects")) as entries:
+            for entry in entries:
+                stamps.append(_mtime(entry.path))
+                if entry.is_dir():
+                    stamps.append(_mtime(os.path.join(entry.path, "out")))
+    except OSError:
+        pass
+    return max(stamps)
+
+
+WALKERS = 8
+_WALKER = ("import os, sys\n" + inspect.getsource(_mtime) + inspect.getsource(_touched)
+           + "for path in sys.argv[1:]:\n    print(_touched(path))\n")
+
+
+def _touched_all(paths: list[str]) -> list[float]:
+    """``_touched`` of each path, dealt out to a few helper processes that read the disk at the same time.
+
+    Where memory is short the kernel drops the cached folders of a hundred checkouts within a minute or two,
+    and reading them back one after another is what took the front page past 5 s at 100 worktrees. Processes,
+    not threads: threads queue for the interpreter at every stat, 0.57 s for 105 worktrees that take 0.04 s in
+    turn. A helper that fails has its paths read here.
+    """
+    hands = [paths[i::WALKERS] for i in range(min(WALKERS, len(paths)))]
+    helpers = []
+    for hand in hands:
+        try:
+            helpers.append(subprocess.Popen([sys.executable, "-S", "-E", "-c", _WALKER, *hand],
+                                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True))
+        except OSError:
+            helpers.append(None)
+    out: list[float] = [0.0] * len(paths)
+    for i, (hand, helper) in enumerate(zip(hands, helpers)):
+        stamps = []
+        if helper:
+            try:
+                stamps = [float(line) for line in helper.communicate(timeout=10)[0].split()]
+            except (ValueError, subprocess.SubprocessError):
+                helper.kill()
+                helper.wait()
+        out[i::WALKERS] = stamps if len(stamps) == len(hand) else [_touched(p) for p in hand]
+    return out
 
 
 def ago(t: float, now: float | None = None) -> str:
