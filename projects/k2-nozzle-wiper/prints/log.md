@@ -1,5 +1,11 @@
 # Print log: k2-nozzle-wiper
 
+## 2026-12-09, k2-wiper-bare (French-cleat brush holder, diagonal), ASA, 28 min, finished
+![final frame](2026-12-09_k2-wiper-bare.jpg)
+- Plate `plates/out/k2-wiper-bare.gcode` (d936aa0): the mount, and the brush holder turned 45° on three fins over one sheet; no S. 6.88 g sliced. Ledger: started 01:15, completed.
+- Print-watch kept only the layer 2 frame; the frame above was grabbed after the job, 2026-12-10.
+- Frame (agent's reading, pencil): both pieces standing on their brims, still on the plate; loose strands at the brush holder's low left corner and a few on the mount. Not yet looked at by the user.
+
 ## 2026-12-08, k2-nozzle-wiper_bare-print (brush 3 mm lower), ASA, ~29 min, finished
 ![final frame](2026-12-08_k2-nozzle-wiper_bare-print-brush-lowered.jpg)
 - Plate `plates/out/k2-wiper-bare.gcode` (4ab90fe): the mount with its brush rail 3.0 lower (tips 2.0 over the crown) and an unchanged S as a spare. Epoxy plate, spool, vents closed; soak PASS at 53 min, chamber 49.2 C; 4.39 g sliced. Start wipe: `box.cfg` circles moved onto the tube (X140-150, Y377) for this print, backup `box.cfg.bak-20261208-wiper`.
