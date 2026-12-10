@@ -46,6 +46,11 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 
 - Test cutout piece (round-boss, 29-deep iteration, printed by 2026-12-09): "good. The fit is a little loose but
   acceptable" (owner). It speaks for that iteration only.
+- Vent lid on its saddles (printed 2026-12-10, tried on the bench; owner, 2026-12-10): "it's very easy to drop into
+  place but I think just a little too easy to fly up and out of place." "I can easily 'blow' up through the bottom
+  and knock the lid out of place through breath from a short distance. Even a very gentle but focused blow through
+  pursed lips can flip it up, back and then slipping down into the space between the saddle and the back wall so it
+  is 'locked' upright." Otherwise: "seems like it will be functional". The hinge is being redrawn.
 
 ## Drawn
 

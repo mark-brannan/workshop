@@ -7,6 +7,7 @@
 - Started 2026-12-10 07:22 PST, finished the same day: about 11:03 by the duration; the exact end time was not observed.
 - Not watched: only a [layer 4 frame](2026-12-10_probe-holder-exhaust-test-asa_layer4.jpg) and the frame above, taken after the end, exist.
 - Frame, taken after the end (agent's reading, pencil): all five printed parts standing on the bed, nothing visibly detached or strung. Nothing has been taken off the plate, no fit has been tried. Not yet looked at by the user.
+- Tried on the bench by the owner, 2026-12-10, a vent lid on the bracket's saddles: "very easy to drop into place but I think just a little too easy to fly up and out of place"; "Even a very gentle but focused blow through pursed lips can flip it up, back and then slipping down into the space between the saddle and the back wall so it is 'locked' upright." The other fits on this print: nothing said yet.
 
 ## 2026-12-08, rear-exhaust-test-asa (bracket and shell test piece), ASA, 1 h 18, finished
 ![last saved frame](2026-12-08_rear-exhaust-test-asa.jpg)
