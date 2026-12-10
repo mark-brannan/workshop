@@ -63,8 +63,9 @@ pad = [6, 12];     // the screw's boss under the raised top: round, across; down
 gusset = 13;       // each screw's corner: a triangle, this along the side wall and along the front wall, in the bracket's floor and the
                    // shell's top; under it on the bracket a gusset narrowing at 45 degrees into the corner, on the shell a boss 12 down;
                    // corbel: the shell's triangle runs its side leg on to the window, no strip beside it
-wing = 14;         // corbel: the bracket's corner corbel, this along each wall at the face on the shell, falling 45 degrees from
-                   // that face into the corner: no flat floor tab. 14 is the least that keeps a full countersink ring
+wing = 10;         // corbel: the bracket's corner corbel, this along each wall at the face on the shell, falling 45 degrees from
+                   // that face into the corner: no flat floor tab. The countersink breaks out of its outer side: the head bears on
+                   // about two thirds of its ring, the walls' side; 14 closes the ring but leaves a piece outside it starting mid-air
 cs_d = 6.0;        // corbel: 90 degree countersink for an M3 flat-head self-tapper (head 5.5), cut into the corbel's underside
 cs_seat = 1.2;     // corbel: solid between the countersink's narrow end and the face on the shell
 

@@ -211,10 +211,13 @@ def test_outlet_brackets_are_interchangeable(tmp_path):
 def test_bracket_screw_sits_in_a_countersink_in_a_corbel_with_no_flat_roof(tmp_path):
     """Owner, 2026-12-09: the counterbore left a flat ring hanging over air as the bracket prints mouth down; an M3
     flat-head countersink in a 45 degree corbel from the shell face, no flat floor tab. Found from the mouth side:
-    the full cone round each screw, and nothing at all straight down the hole."""
+    the cone on the walls' side of each screw, open on the outer side (owner, 2026-12-09: less material, nothing starting
+    mid-air), and nothing at all straight down the hole."""
     b = _part(tmp_path, "bracket_right")          # rotate([90, 0, 0]): the model's y is up here, its z is -y
-    for x in (105 - 26.5, 105 + 26.5):
+    for x, k in ((105 - 26.5, -1), (105 + 26.5, 1)):                         # k: toward the side wall
         assert ray_hits(b, (x, -9.0, 100), (0, 0, -1)) == []                  # the clearance hole, straight through
-        for dx, dy in ((2.4, 0), (-2.4, 0), (0, 2.4), (0, -2.4)):            # all round: a full seat, not half of one
+        for dx, dy in ((k * 2.4, 0), (0, 2.4), (k * 1.7, 1.7)):              # toward the side wall, the front wall, the corner
             z = ray_hits(b, (x + dx, -9.0 + dy, 100), (0, 0, -1))[0][2]
             assert z == pytest.approx(50.6 + 1.2 + (2.4 - 1.8), abs=0.05)     # on the 45 degree cone, 1.2 above the shell face
+        hits = ray_hits(b, (x - k * 1.7, -9.0 - 1.7, 100), (0, 0, -1))      # the outer side: open, no cone
+        assert not hits or hits[0][2] < 50.6 + 1.2

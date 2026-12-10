@@ -53,10 +53,11 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
   from its upper edge; the bracket is 1503481's outlet (63 x 48 outside, 1.85 wall, mouth at y 80) on a box with no
   floor over the window. The box's walls pass through the back's 2.4, line on line, inside a 1.2 x 3 lip round the
   window; two M3 flat-head self-tappers down the mouth hold it (about M3 x 12: pencil, agent), acetone weld if wanted. Air in: about 2,750 mm² against the outlet's 2,630.
-- Screw corners: each screw 3.15 from the outlet's side and front wall. On the bracket, a corbel 14 along each wall
+- Screw corners: each screw 3.15 from the outlet's side and front wall. On the bracket, a corbel 10 along each wall
   at the face on the shell, falling 45° into the corner, no flat floor tab; the head sits in a 90° countersink (6.0,
-  1.2 of solid under it, 3.6 clearance), so nothing flat hangs as it prints mouth down (owner, 2026-12-09: the 6.4
-  counterbore left a flat ring over air; less material). 126 mm³ less a corner than the counterbored corbel.
+  1.2 of solid under it, 3.6 clearance) open on the outer side, bearing on about two thirds of its ring, the walls'
+  side (owner, 2026-12-09: the 6.4 counterbore left a flat ring over air; less material, a small overhang is fine,
+  it must hold the screw). Whether the head seats flat and the bracket does not rock: the test plate, by hand.
 - Where the bracket bears on the shell: an R4 fillet where the raised top meets the back. Each screw's pad and the lip's
   side are one web, 12 deep under the top, from the lip to the outlet's back, the 2.6 pilot through it; its face over the window at 45° (`boss = "web"`).
 - Brackets print mouth on the bed, the box's bottom-front corner ramped at 48° (`ramp`), a 0.6 chamfer round the
