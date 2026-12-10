@@ -1,5 +1,13 @@
 # Print log: k2-rear-exhaust
 
+## 2026-12-10, probe-holder-exhaust-test-asa (test print and two vent lids, on a plate with the Onefinity probe holder), ASA, 3 h 41, finished
+![final frame](2026-12-10_probe-holder-exhaust-test-asa.jpg)
+- Plate `plates/probe-holder-exhaust-test-asa.plate`, sliced `plates/out/probe-holder-exhaust-test-asa.gcode` (800212d). On it, from this project: `bracket`, `shell-piece` and `shell-fin`, the test print (left bracket with 45° corner gussets, and the cut-away shell piece with its breakaway fin); `vent-lid-1` and `vent-lid-2`, the gravity vent lids (blind counterweight pilots for M3 x 4, 1.5 mm solid above each). Also on it: `probe-holder` (onefinity-probe-holder).
+- K2 Plus, epoxy plate, rear vents closed, spool feed, outer brim 5, 0.2 mm layers. Slicer estimate 96.58 g, 3h54; the printer reports the job complete in 3h41, 306 layers.
+- Started 2026-12-10 07:22 PST, finished the same day: about 11:03 by the duration; the exact end time was not observed.
+- Not watched: only a [layer 4 frame](2026-12-10_probe-holder-exhaust-test-asa_layer4.jpg) and the frame above, taken after the end, exist.
+- Frame, taken after the end (agent's reading, pencil): all five printed parts standing on the bed, nothing visibly detached or strung. Nothing has been taken off the plate, no fit has been tried. Not yet looked at by the user.
+
 ## 2026-12-08, rear-exhaust-test-asa (bracket and shell test piece), ASA, 1 h 18, finished
 ![last saved frame](2026-12-08_rear-exhaust-test-asa.jpg)
 - Plate `plates/rear-exhaust-test-asa.plate`; 31.9 g (ledger).
