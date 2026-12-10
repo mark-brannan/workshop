@@ -4,16 +4,18 @@ A warning for the build log, never a failure. Each body is a closed solid, so ``
 debris is in its form. Four kinds, each with its spot (x, y, z) and the body it is on:
 
 - **stub**: a piece of a run cut down to a scrap, under ``STUB`` mm or under a third of the run it was cut from,
-  where the cut is open to the air (a hole through a plate leaves its plate whole and is not one).
+  where the cut is open to the air (a hole through a plate leaves its plate whole and is not one) and no wider than
+  ``NOTCH`` times the piece (a wider gap is a slot or clearance drawn on purpose, its pieces whole).
 - **mixed edge break**: on one body's top edges, or its outer verticals, square, 45° and rounded breaks mixed;
   a round that stops in a square edge is the spot given when there is one.
 - **clashing curve**: a curved cut (bore, countersink, a round mask) meeting a flat or 45° face it is not square
   to, at a sharp edge: a round bite out of a corner. A bore's own mouth on the face it goes through is not one.
 - **micro-step**: a flat face under ``STEP`` mm wide between a convex and a concave sharp edge: a ledge left where
-  two boxes overlap, a box overruns another, or a cut plane trims a body.
+  two boxes overlap, a box overruns another, or a cut plane trims a body. An upright one counts under ``RISER``.
 
 The mesh is read as planar patches (triangles joined where flat to each other); a patch whose edges are mostly
-smooth (under ``SMOOTH`` degrees) is a facet of a curve, and facets joined by smooth edges are one curved patch.
+smooth (under ``SMOOTH`` degrees), or a strip joined smoothly to two strips as wide, is a facet of a curve, and
+facets joined by smooth edges are one curved patch.
 Stubs come from the body filled into a grid and read along each axis. Thresholds are guesses tuned on
 k2-nozzle-wiper's bare mount at 1d4f60f and the repo's built parts; a fix is a redraw, see the simplify-part skill.
 """
@@ -30,6 +32,8 @@ SMOOTH = np.radians(25.0)   # under this, an edge is a facet edge of a curve ($f
 WALL = 2.5                  # a piece this short along the run is a wall or plate across it, not a stub
 STUB = 5.0                  # a piece of a run shorter than this, or a third of the run, is a stub
 STEP = 0.4                  # a flat face under a line wide (0.45) between a convex and a concave edge is a micro-step
+RISER = 0.1                 # an upright one is a jog the wall's perimeter rides over, until it is a sliver this thin
+NOTCH = 1.5                 # a cut's gap wider than this many times the piece it leaves is a void drawn on purpose
 CUT_R = 6.0                 # a curve wider than this is a body's own corner, not a cut
 ROUND_R = 3.0               # a convex curve of this radius or less turning 60 to 120 degrees is an edge round
 MIX = 0.2                   # the lesser class is at least this share of the greatest, or it is a detail, not a mix
@@ -66,9 +70,9 @@ class _Patches:
         tot = np.bincount(pa[self.border], self.elen[self.border], npl) + np.bincount(pb[self.border], self.elen[self.border], npl)
         self.perimeter = tot
         sm = np.bincount(pa[smooth], self.elen[smooth], npl) + np.bincount(pb[smooth], self.elen[smooth], npl)
-        self.facet = sm >= 0.5 * np.maximum(tot, 1e-9)        # per planar patch
         area = mesh.area_faces
         self.parea = np.bincount(self.plane, area, npl)
+        self.facet = (sm >= 0.5 * np.maximum(tot, 1e-9)) | self._strips(pa, pb, smooth, sm, npl)   # per planar patch
         nrm = np.zeros((npl, 3))
         np.add.at(nrm, self.plane, mesh.face_normals * area[:, None])
         self.pnormal = nrm / np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-12)
@@ -78,6 +82,16 @@ class _Patches:
         self.curve = _components(npl, pa[join], pb[join])
         self.curve[~self.facet] = -1
         self.pa, self.pb = pa, pb
+
+    def _strips(self, pa, pb, smooth, sm, npl) -> np.ndarray:
+        """Facets whose smooth edges are their short sides: a short cylinder's band, a thread's flank, a facet a cut ate into.
+        Each is joined smoothly to two neighbours or more as wide across as itself; a flat face beside a round is far wider."""
+        across = self.parea / np.maximum(sm / 2, 1e-9)        # a strip's width between its smooth edges
+        a, b = pa[smooth], pb[smooth]
+        ratio = across[a] / np.maximum(across[b], 1e-12)
+        alike = (ratio > 0.5) & (ratio < 2.0)
+        pairs = np.unique(np.c_[np.r_[a[alike], b[alike]], np.r_[b[alike], a[alike]]], axis=0)
+        return np.bincount(pairs[:, 0], minlength=npl) >= 2 if len(pairs) else np.zeros(npl, bool)
 
     def curves(self) -> list[dict]:
         """Each curved patch: faces, convex or not, axis, turn (deg), radius, its points."""
@@ -212,7 +226,7 @@ def clashes(P: _Patches, curves: list[dict]) -> list[dict]:
         inc = np.isin(P.pa, c["planes"]) | np.isin(P.pb, c["planes"])
         e = np.flatnonzero(inc & sharp)
         other = np.where(np.isin(P.pa[e], c["planes"]), P.pb[e], P.pa[e])
-        flat = ~P.facet[other]
+        flat = ~P.facet[other] & (2 * P.parea[other] / np.maximum(P.perimeter[other], 1e-9) >= STEP)   # a sliver at a thread's start is no face
         e, other = e[flat], other[flat]
         cos = np.abs(P.pnormal[other] @ c["axis"])
         bad = cos < 0.95
@@ -247,13 +261,13 @@ def micro_steps(P: _Patches, step: float = STEP) -> list[dict]:
         faces = np.flatnonzero(P.plane == p)
         n = P.pnormal[p]
         w = 2 * P.parea[p] / max(P.perimeter[p], 1e-9)       # a strip's width; more than it for any other shape
-        if w >= step:
+        face = "ledge" if abs(n[2]) > 0.9 else "riser" if abs(n[2]) < 0.1 else "sloped step"
+        if w >= (RISER if face == "riser" else step):
             continue
         length = P.perimeter[p] / 2 - w
         mid = m.triangles_center[faces].mean(0)
         if mid[2] - m.bounds[0][2] < 0.5:      # a brim's or a fin foot's edge on the bed: drawn one layer thin on purpose
             continue
-        face = "ledge" if abs(n[2]) > 0.9 else "riser" if abs(n[2]) < 0.1 else "sloped step"
         out.append({"spot": mid, "size": float(length),
                     "text": f"a {w:.2f} mm {face} {length:.1f} mm long at {_xyz(mid)}"})
     return out
@@ -336,6 +350,19 @@ def _same_profile(o: np.ndarray, sl, cells: np.ndarray) -> float:
     return float((a & b).sum() / max((a | b).sum(), 1))
 
 
+def _void_beside(o: np.ndarray, sl, cells: np.ndarray) -> bool:
+    """Whether every gap beside the stub, on its middle line, is wider than NOTCH times the stub: a slot or a clearance
+    drawn on purpose, with whole pieces either side, not a cut that left a scrap."""
+    c = np.argwhere(cells).mean(0).round().astype(int) + [sl[0].start, sl[1].start, sl[2].start]
+    s, e = _runs(o[c[0], c[1], :])
+    i = np.flatnonzero((s <= c[2]) & (e > c[2]))
+    if not len(i):
+        return False
+    i = int(i[0])
+    gaps = ([s[i] - e[i - 1]] if i > 0 else []) + ([s[i + 1] - e[i]] if i + 1 < len(s) else [])
+    return bool(gaps) and min(gaps) > NOTCH * (e[i] - s[i])
+
+
 def stubs(mesh, pitch: float | None = None) -> list[dict]:
     from scipy import ndimage
 
@@ -366,6 +393,8 @@ def stubs(mesh, pitch: float | None = None) -> list[dict]:
             if parent < RUN * max(cross):       # a wall seen through its thickness, not a run cut short
                 continue
             if _same_profile(o, sl, cells) < SAME:   # pieces of different features on one line, not one run cut up
+                continue
+            if _void_beside(o, sl, cells):
                 continue
             found.append({"spot": spot, "size": float(vol), "axis": "xyz"[ax], "length": float(length), "parent": float(parent),
                           "box": (sl, ax)})
