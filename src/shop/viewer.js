@@ -8,6 +8,35 @@ function shopView(el, ui, D, THREE, OrbitControls) {
   el.prepend(r.domElement);
   const cam = new THREE.PerspectiveCamera(35, W() / H(), 0.1, 5000); cam.up.set(0, 0, 1);
   const ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.listenToKeyEvents?.(window);
+  // Rotation is ours: OrbitControls stops at straight above and below. Here the tilt carries on over, upside down.
+  // The camera's up turns with it; OrbitControls keeps zoom and pan.
+  ctl.enableRotate = false;
+  const Z = new THREE.Vector3(0, 0, 1), spin = {x: 0, y: 0}, down = new Map();
+  let way = 1;
+  r.domElement.addEventListener('pointerdown', e => {
+    const turns = e.button === 0 && !(e.shiftKey || e.ctrlKey || e.metaKey);
+    down.set(e.pointerId, {x: e.clientX, y: e.clientY, turns});
+    way = cam.matrix.elements[6] < -1e-3 ? -1 : 1;  // upside down: the spin reverses, so the part still follows the drag
+  });
+  addEventListener('pointermove', e => {
+    const p = down.get(e.pointerId); if (!p) return;
+    const k = 2 * Math.PI / H();
+    if (p.turns && down.size === 1) { spin.x -= way * k * (e.clientX - p.x); spin.y -= k * (e.clientY - p.y); }
+    p.x = e.clientX; p.y = e.clientY;
+  });
+  const lift = e => down.delete(e.pointerId);
+  addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
+  function turn() {
+    const dx = spin.x * ctl.dampingFactor, dy = spin.y * ctl.dampingFactor;
+    spin.x -= dx; spin.y -= dy;
+    if (Math.abs(dx) + Math.abs(dy) < 1e-6) return;
+    cam.updateMatrix();
+    const right = new THREE.Vector3().setFromMatrixColumn(cam.matrix, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrix, 1);
+    const q = new THREE.Quaternion().setFromAxisAngle(Z, dx).multiply(new THREE.Quaternion().setFromAxisAngle(right, dy));
+    cam.position.sub(ctl.target).applyQuaternion(q).add(ctl.target);
+    cam.up.copy(up.applyQuaternion(q));
+    cam.lookAt(ctl.target);
+  }
   const raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
   const geoms = D.meshes.map(m => {
     const g = new THREE.BufferGeometry();
@@ -46,7 +75,7 @@ function shopView(el, ui, D, THREE, OrbitControls) {
     vd.replaceChildren();
     for (const [name, [t, p]] of Object.entries({whole: [[c.x, c.y, c.z], [c.x - R, c.y - 1.2 * R, c.z + 0.8 * R]], ...S.views})) {
       const btn = document.createElement('button'); btn.textContent = name; vd.appendChild(btn);
-      btn.onclick = () => { ctl.target.set(...t); cam.position.set(...p); ctl.update(); };
+      btn.onclick = () => { spin.x = spin.y = 0; cam.up.copy(Z); ctl.target.set(...t); cam.position.set(...p); ctl.update(); };
     }
     vd.firstChild.onclick(); if (S.start) [...vd.children].find(b => b.textContent === S.start)?.onclick();
   }
@@ -65,5 +94,5 @@ function shopView(el, ui, D, THREE, OrbitControls) {
     if (hit) { cam.position.add(hit.point.clone().sub(ctl.target)); ctl.target.copy(hit.point); ctl.update(); }
   });
   new ResizeObserver(() => { cam.aspect = W() / H(); cam.updateProjectionMatrix(); r.setSize(W(), H()); }).observe(el);
-  (function loop() { requestAnimationFrame(loop); ctl.update(); r.render(scene, cam); })();
+  (function loop() { requestAnimationFrame(loop); turn(); ctl.update(); r.render(scene, cam); })();
 }
