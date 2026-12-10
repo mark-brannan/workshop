@@ -61,8 +61,8 @@ outlet = [63.0, 48.0, 1.85]; // outside across, outside out from the face's back
 outlet_top = 80;   // the outlet's mouth, y: as 1503481's duct
 
 /* [Outlet brackets, mm: pencil] */
-corner = 42;       // the raised top's outer end, out from a port centre: past the screw pad and the top's fillet beside the window;
-                   // from there a straight line to the pill's round end
+top_r = 1.2;       // the raised top's outer corner, outside: half a wall, so a flat strip is left beside the window at the top
+notch_r = 6;       // where the raised top's outer side meets the pill's round end, outside: a fillet
 shoulder = 50.6;   // the outline raised flat to the pill's top line, out to this far each side of a port centre: flush with the pill's ends
 slot_z = 3;        // the slot in the raised top stops this far from the rim and from the face
 plate_t = 3;       // the bracket's floor, flat on the raised top: the outlet's own footprint, 63 x 48
@@ -145,13 +145,23 @@ y_f = y_b + W;                               // the pill floor's top
 rib_y = y_f + open;                          // the solid rib's foot, where the top slat stands
 SAND = "#d9c08a"; TEAL = "#7fd1c7"; DARK = "#3a3f47"; INK = "#f2f2f2";
 
-module outline2d() offset(r = -2) offset(r = 2) union() {            // stadium plus each raised top, inside corners filleted
-    hull() for (s = [-1, 1]) translate([s * port_x, 0]) circle(d = pill_d);
-    for (s = [-1, 1]) hull() {
-        translate([s * port_x, 0]) circle(d = pill_d);
-        translate([top_x(s)[0], 0]) offset(r = 6) offset(delta = -6) square([top_x(s)[1] - top_x(s)[0], pill_d/2]);
+// Each raised top ends square over its outlet's side: the pill's round end, 1503481's outline, runs up until it meets the
+// wall over the window's outer edge; from there the wall goes straight up, one wall with the lip's side and the gusset
+module outline2d() union() {
+    outline_raw();
+    for (s = [-1, 1]) intersection() {   // the notch where that wall meets the round end, filleted
+        offset(r = -notch_r) offset(r = notch_r) outline_raw();
+        translate([s > 0 ? port_x : -port_x - pill_d, 0]) square([pill_d, pill_d/2]);
     }
 }
+module outline_raw() offset(r = -2) offset(r = 2) union() {            // stadium plus each raised top, inside corners filleted
+    hull() for (s = [-1, 1]) translate([s * port_x, 0]) circle(d = pill_d);
+    for (s = [-1, 1]) {
+        translate([s * port_x, 0]) circle(d = pill_d);
+        translate([top_x(s)[0], 0]) offset(r = top_r) offset(delta = -top_r) square([top_x(s)[1] - top_x(s)[0], pill_d/2]);
+    }
+}
+corner = outlet[0]/2 + W;   // the raised top's outer end, out from a port centre: its wall's inside on the window's edge, so the wall is the lip's side and the gusset where it runs straight
 // the raised top over a port, x from and to: the right one starts clear of the chute's rib
 function top_x(s) = s > 0 ? [sh_x(s)[0], port_x + corner] : [-port_x - corner, sh_x(s)[1]];
 module bump2d() translate([bump[0] + bump_r, 0]) offset(r = bump_r) square([bump[1] - bump[0] - 2 * bump_r, bump[2] - bump_r]);

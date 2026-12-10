@@ -52,7 +52,7 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
 - Shell 311.2 x 101.2 (pill) x 29, flat face on the bed, open side up; the printer's back panel closes it.
 - Chute between two full-depth ribs, 46 apart: the hole's width. Above the pill the cover is a 4 mm lip square to the
   panel, then a roof 30° off vertical and sides 15° in, down to the flat face (owner, 2026-12-09: "30° roof"; the
-  side lean is pencil). Each raised top's outer corner runs straight from 42 outside its port centre to the pill's round end.
+  side lean is pencil). Each raised top's outer end follows 1503481's round end up to the window, then goes straight up: the wall's inside on the window's outer edge (34.4 out from the port centre, 2.4 past the bracket), one wall with the lip's side and the gusset down to where the round end turns out (y about 37, an R6 fillet there); its top corner R1.2, leaving a flat beside the window.
 - Below the chute hole each rib is open but for one fin, 1.3 thick, leaning 45 degrees into the chute over the recess.
 - Recess: a 76 mouth in the pill's floor, shoulders sloping about 49 degrees to a 42 throat 20 below, radius 5 at each turn.
 - Door: 2 x 45.4 plate through the flat face, 2 into each side wall; its lip stops it against the face. Below it, 12 of U-section.

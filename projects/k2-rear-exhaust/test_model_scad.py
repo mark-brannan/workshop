@@ -166,9 +166,12 @@ def test_lip_side_gussets_span_the_top_inside_and_the_top_has_a_fillet_into_the_
     s = trimesh.load(build_scad(tmp_path / "part-s.scad", tmp_path, "s", render=False)["stl"])
     up = lambda x, y: ray_hits(s, (x, y, -100), (0, 0, 1))[0][2]   # from the panel side, the first face met
     for sx in (-1, 1):
-        assert up(sx * 105 - 31.5 - 3, 47.7) == pytest.approx(26.6 - 4 + (4**2 - 3.5**2) ** 0.5, abs=0.1)   # R4 fillet, 0.5 under the top wall
+        # R4 fillet, 0.5 under the top wall, on each window's inner side: past its outer side the wall runs into the gusset
+        assert up(sx * (105 - 31.5 - 3), 47.7) == pytest.approx(26.6 - 4 + (4**2 - 3.5**2) ** 0.5, abs=0.1)
         for x in (sx * 105 - 31.5 - 1, sx * 105 + 31.5 + 1):         # in line with the lip's sides, each side of the box
-            assert up(x, 48.2 - 10) == pytest.approx(10, abs=0.1)            # along the top's whole inside, from the panel,
+            outer = x * sx > 105
+            # along the top's whole inside, from the panel; on the outer side the wall takes it in down to the round end
+            assert up(x, 48.2 - 10) == pytest.approx(0 if outer else 10, abs=0.1)
             assert up(x, 48.2 - 15) == pytest.approx(15, abs=0.1)            # its face 45 degrees down to the back
         for x in (sx * 105 - 31.5 + 0.9, sx * 105 + 31.5 - 0.9):     # each screw pad runs across the wall line to its gusset,
             assert up(x, 48.2 - 2) == pytest.approx(0, abs=0.01)             # and carries a magnet foot on to the panel face
