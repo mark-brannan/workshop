@@ -14,3 +14,11 @@ so from WSL point it at the `\\wsl.localhost\<distro>\home\...` path;
   normal-match), and exports STEP+STL. Edit the `CONFIG` block at the top
   per job; it refuses to touch the design until the paths in it exist.
   Never yet run against a live Fusion: the first run is the validation.
+- `export_all/` walks every project, folder and design in the active
+  hub and writes each design's latest version as `.f3d` and `.step`
+  under `C:\Users\<you>\fusion-export\<hub>\<project>\<folders>\`, with
+  `manifest.csv` (one row per design: version, date, result) and
+  `export.log`. Re-runs skip what is already there, so it resumes after
+  a cancel and later fetches only new versions. `PROJECTS`, `FORMATS`
+  and `ALL_VERSIONS` at the top narrow or widen it. Agents read the
+  result from WSL at `/mnt/c/Users/<you>/fusion-export`.
