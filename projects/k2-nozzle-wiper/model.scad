@@ -198,7 +198,7 @@ module above_deck() translate([-front_wall_gap - gusset_run - 1, -50, deck_top])
 // over the slot, its ceiling flush with the wall's top, joins it to the deck and the front jaw inside the chute.
 // Its face lies whole against the forward wall, as the screw wall's lies against the lip: no cut-back, only the slot's slip.
 front_wall_t = 3.5;   // the chute's forward wall. Pencil (owner, 2026-11-30): "~3 to 3.5mm (hard to measure)"
-front_wall_gap = front_wall_t + 0.5;   // the slot: slip, as the slot over the lip
+front_wall_gap = front_wall_t + 0.2;   // the slot: a close fit (owner, 2026-12-09: "I want a close fit (for plastic and 3d prints)"); was 0.5, as the slot over the lip. Pencil
 wrap_drop = -box_z0;  // the screw wall past the front end, below the cut-out's floor: its whole height, to the cradle's base. Pencil (was 6.0)
 with_mound = true;    // false: no ridge; nothing then joins the gusset to the front jaw
 mound_t = 1.3;        // the ridge's crown over the datum: its ceiling over the slot is the forward wall's top, Z deck_top, no slip (owner, 2026-12-02)

@@ -131,7 +131,7 @@ def test_one_closed_body_standing_on_its_end(built):
     assert whole.is_watertight and len(whole.split()) == 3   # the mount, the brush cartridge, the flat spring; the gauges print on their own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 2.8); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [LIFT + 4.4, 31.3, 27.5], atol=0.1)   # 23.1: the jaws' feet (installed Z -18.7) to the mound's crown (4.4); 31.3: the brush rails' shelves (Y -17.6) to the rail seat's chute edge (13.7); 27.5: the screw wall from X -6 to 21.5
+    assert np.allclose(m.extents, [LIFT + 4.4, 31.3, 27.2], atol=0.1)   # 23.1: the jaws' feet (installed Z -18.7) to the mound's crown (4.4); 31.3: the brush rails' shelves (Y -17.6) to the rail seat's chute edge (13.7); 27.2: the screw wall from X -5.7 to 21.5
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(TUBE_Z + EAR_R, abs=0.05)   # the spring's ear discs, 6.15: 1.35 over the tube's top
     assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
@@ -180,8 +180,8 @@ def test_one_flat_deck_closes_the_slot_its_whole_length_and_nothing_stands_on_it
 
 def test_the_front_end_hugs_the_chutes_corner_with_a_gusset_under_a_mound(built):
     # print x = installed Z + 9, print y = installed Y + 1.3, print z = 20 - installed X. The deck's top is installed Z 3.1, its
-    # edges Y -7.8 and 3.9, the front jaw's chute face; the forward wall's slot X -4.0 to 0; the mound's crown Z 4.4, 0.3 over the
-    # wall's top. Past the slot the screw wall (lip face Y -4.0) runs on its whole height, to X -6.0, and a gusset stands against
+    # edges Y -7.8 and 3.9, the front jaw's chute face; the forward wall's slot X -3.7 to 0; the mound's crown Z 4.4, its ceiling on the
+    # wall's top. Past the slot the screw wall (lip face Y -4.0) runs on its whole height, to X -5.7, and a gusset stands against
     # it, upright across the lip's line, its face whole against the forward wall's outside face
     m = wiper_of(built["stl"])
     for z in (20.5, 22.0, 23.5):   # the slot: the screw wall outside the lip's line, the mound over it, nothing between
@@ -191,10 +191,10 @@ def test_the_front_end_hugs_the_chutes_corner_with_a_gusset_under_a_mound(built)
     assert solid_at(m, 12.6, -3.0, 22.0) and not solid_at(m, 13.6, -3.0, 22.0)   # over the screw wall the mound eases down, smooth, behind the lip's line
     assert solid_at(m, 12.6, 5.0, 22.0) and solid_at(m, 11.0, 2.0, 10.0)   # (12.6: under the mound's round at the chute face) the mound reaches the front jaw's chute face past the slot; the deck stops at the tube's notch
     assert not solid_at(m, 11.0, 5.0, 10.0)   # the notch under the lean tube
-    # past the slot, the gusset: a plain wall 2.0 thick, whole from its face on the forward wall (X -4.0) to its end; its long edge
+    # past the slot, the gusset: a plain wall 2.0 thick, whole from its face on the forward wall (X -3.7) to its end; its long edge
     # from the deck's top at the front jaw's chute face (Y 3.9, Z 3.1) to the screw wall's bottom (Y -4.0, Z -18.7)
-    assert not solid_at(m, 12.3, -1.0, 25.8)   # flat on top, past the mound's ramp
-    for z in (24.2, 25.0, 25.8):
+    assert not solid_at(m, 12.3, -1.0, 25.5)   # flat on top, past the mound's ramp
+    for z in (23.9, 24.7, 25.5):
         assert solid_at(m, 11.0, 4.2, z) and not solid_at(m, 11.0, 5.5, z)   # under the deck's top
         assert solid_at(m, 2.3, 0.3, z) and not solid_at(m, 2.3, 2.3, z)       # halfway down, halfway across
         assert solid_at(m, -6.0, -4.5, z) and not solid_at(m, -6.0, -1.2, z)   # near the bottom, the screw wall and little more
