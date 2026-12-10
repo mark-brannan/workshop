@@ -131,12 +131,12 @@ def test_one_closed_body_standing_on_its_end(built):
     assert whole.is_watertight and len(whole.split()) == 3   # the mount, the brush cartridge, the flat spring; the gauges print on their own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 2.8); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [LIFT + 4.4, 23.8, 27.2], atol=0.1)   # 23.1: the jaws' feet (installed Z -18.7) to the mound's crown (4.4); 23.8: the brush rails' shelves (Y -17.6) to the spring shelf's chute edge (6.2); 27.2: the screw wall from X -5.7 to 21.5
+    assert np.allclose(m.extents, [LIFT + 4.4, 25.1, 27.2], atol=0.1)   # 23.1: the jaws' feet (installed Z -18.7) to the mound's crown (4.4); 25.1: the brush rails' shelves (Y -17.6) to the spring shelf's chute edge (7.5, flush with the S's front; 6.2 before); 27.2: the screw wall from X -5.7 to 21.5
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(TUBE_Z + EAR_R, abs=0.05)   # the spring's ear discs, 6.15: 1.35 over the tube's top
     assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
-    assert 4210 < m.volume < 4410  # mm3: the mount alone (4307: the front jaw 2.0; 5087 at 3.9 with the cleat; the spring's shelf and cleat in place of the rail seat; 5361 with the rail seat: the foot at Z -18.7, the notch under the lean tube at Y 5.5; 4789 with the foot at -15.7; 5173 with the foot at -18.5 and the tube at Y 3.5); the one-piece part was 7382
-    assert 840 < cartridge_of(bare(built)).volume < 920   # C: the foot 4.0 on the cleat, the S 4.0 deep, centred under the tube 1.5 off the jaw, two bars and the tube bar, whole ear discs (883; the flat spring on the rail was 1642)
+    assert 4270 < m.volume < 4470  # mm3: the mount alone (4372: the spring's shelf out to the S's front face, 7.5; 4307 with it at 6.2, the front jaw 2.0; 5087 at 3.9 with the cleat; the spring's shelf and cleat in place of the rail seat; 5361 with the rail seat: the foot at Z -18.7, the notch under the lean tube at Y 5.5; 4789 with the foot at -15.7; 5173 with the foot at -18.5 and the tube at Y 3.5); the one-piece part was 7382
+    assert 1020 < cartridge_of(bare(built)).volume < 1100   # C: the foot 5.3 on the cleat, flush with the S's front face (1060; 883 with the foot 4.0), the S 4.0 deep, centred under the tube 1.5 off the jaw, two bars and the tube bar, whole ear discs (883; the flat spring on the rail was 1642)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
