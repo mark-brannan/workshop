@@ -5,7 +5,8 @@ The desktop app's chat makes ``http://`` links clickable but not ``file://`` one
 ``http://localhost:<port>/<absolute path>`` by one long-lived server per box, started on first need
 (``ensure``) and left running, detached, for every later session and worktree to reuse.
 
-``/`` is an index of the main checkout's projects, and so is any checkout's own folder. It serves
+``/`` is an index of the main checkout's projects, and so is any checkout's own folder; ``/cards`` is the user's
+board cards, live. It serves
 what sits inside a checkout (a folder holding ``projects/`` and ``src/shop/``), dot files apart, or
 inside any ``projects/<slug>/out/`` folder, and answers only requests addressed to ``localhost`` or
 ``127.0.0.1``, so a page on another site cannot reach it through a rebound DNS name.
@@ -29,12 +30,16 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 PORT = int(os.environ.get("SHOP_VIEW_PORT", "8740"))
 HEALTH = "/__shop_view__"
 SIGNATURE = b"shop view server\n"
 STATE = Path(os.environ.get("SHOP_VIEW_STATE", Path.home() / ".local/state/shop-view"))
+CARDS = "/cards"
+REPO = "mark-brannan/workshop"
+CARDS_TTL = 60  # seconds a board read is reused; one read costs about 6 s
+_cards_cache: dict[tuple, tuple[float, bytes]] = {}
 
 
 def servable(path: Path) -> bool:
@@ -229,7 +234,11 @@ def index(root: Path) -> bytes:
 
     head = "<tr><th>project<th>state<th>last print<th>last 3MF<th>"
     table = lambda rows: f"<table>{head}{''.join(r for _, r in sorted(rows))}</table>"
-    parts = [f"<h1>{html.escape(root.name)}</h1>", table(active)]
+    parts = [f"<h1>{html.escape(root.name)}</h1>",
+             f'<details open><summary class="dim">Your cards here <a href="{CARDS}">all your cards</a></summary>'
+             f'<iframe src="{CARDS}?repo={quote(REPO)}&amp;embed=1" title="your cards" '
+             'style="width:100%;height:16rem;border:0;color-scheme:dark"></iframe></details>',
+             table(active)]
     if untracked:
         parts += ['<h2>Not on the print list</h2>', table(untracked)]
     if done:
@@ -250,6 +259,31 @@ def index(root: Path) -> bytes:
                   f"{rows}</table>"]
     return (f"<!doctype html><meta charset=utf-8><title>{html.escape(root.name)}</title>"
             f"<style>{STYLE}</style>" + "".join(parts)).encode()
+
+
+def cards_page(repo: str = "", embed: bool = False) -> bytes:
+    """The user's board cards, live from the Claude layer's ``cards-page`` (it reads ``work-item list``).
+
+    ``repo`` keeps one repo's cards; ``embed`` gives the bare block for the index's frame. A box
+    without ``cards-page`` gets a line saying so, never an error page.
+    """
+    key = (repo, embed)
+    hit = _cards_cache.get(key)
+    if hit and time.time() - hit[0] < CARDS_TTL:
+        return hit[1]
+    tool = os.environ.get("SHOP_CARDS_PAGE") or str(Path.home() / ".claude/bin/cards-page")
+    args = [sys.executable, tool] + (["--repo", repo] if repo else []) + (["--fragment"] if embed else ["--refresh", "300"])
+    try:
+        out = subprocess.run(args, capture_output=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        out = b""
+    if not out:
+        out = f'<p class="dim small">No cards: {html.escape(tool)} did not answer on this box.</p>'.encode()
+    if embed:
+        out = (f'<!doctype html><meta charset=utf-8><base target="_top"><meta http-equiv="refresh" content="300">'
+               f'<style>{STYLE}body{{margin:0}}</style>').encode() + out
+    _cards_cache[key] = (time.time(), out)
+    return out
 
 
 def url(path: Path, port: int = PORT) -> str:
@@ -276,6 +310,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._page(SIGNATURE, "text/plain")
         if path == "/":
             return self._page(index(main_checkout()))
+        if path == CARDS:
+            q = parse_qs(urlsplit(self.path).query)
+            repo = q.get("repo", [""])[0]
+            if repo and not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
+                self.send_error(400, "repo is owner/name")
+                return None
+            return self._page(cards_page(repo, "embed" in q))
         target = Path(self.translate_path(self.path))  # the file that would be sent, links followed
         if not (browsable(target) or servable(target)):
             self.send_error(404, "not in a workshop checkout; the index is at /")

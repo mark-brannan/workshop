@@ -67,14 +67,25 @@ def build_project(proj: Path) -> int:
     _default_viewer(proj, name, started)
     for stl in sorted((proj / "out").glob("*.stl")):
         if stl.stat().st_mtime >= started - 1:
-            checks = (solid, footing, overhang, hanging, thinwall, debris, slivers)   # each a list of lines, never a failure
-            for w in [w for c in checks for w in c.warnings(stl)]:
+            for w in _mesh_warnings(stl):
                 print(f"   WARNING {stl.name}: {w}")
     for tmf in sorted((proj / "out").glob("*.3mf")):   # the slicer's own verdict, where the 3MF carries its settings
         if tmf.stat().st_mtime >= started - 1:
             for w in orcacheck.warnings(tmf):
                 print(f"   WARNING {tmf.name}: {w}")
     return rc
+
+
+def _mesh_warnings(stl: Path) -> list[str]:
+    """Every mesh check's lines for one STL, each a list of lines, never a failure: a check that raises on an odd mesh
+    (not a closed solid, a degenerate face) costs one "<check> check skipped" line, as slivers does for itself."""
+    out: list[str] = []
+    for c in (solid, footing, overhang, hanging, thinwall, debris, slivers):
+        try:
+            out += c.warnings(stl)
+        except Exception as e:  # noqa: BLE001 -- a check never fails the build
+            out.append(f"{c.__name__.rpartition('.')[2]} check skipped: {type(e).__name__}: {e}")
+    return out
 
 
 def _default_viewer(proj: Path, name: str, started: float) -> None:

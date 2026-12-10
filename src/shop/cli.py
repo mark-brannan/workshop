@@ -9,10 +9,12 @@
     shop view projects/<slug> [name]   a link to click: the project's 3D view (or any out/ file), served on localhost
     shop doctor                        which shop tools this box has
     shop printer                       K2 Plus status (read-only)
+    shop printer events [klippy.log]   bed drops, shutdowns, restarts and job starts from klippy.log (read-only)
     shop printer stop [name]           stop every printer, or one by name (k2): emergency stop, then confirms shutdown
     shop stop                          stop everything in the shop: every printer, then every shop watch on this box
     shop ledger [pull] [--last N]      K2 Plus filament and cost per job, kept in a file outside the repo (read-only)
-    shop watch preflight|upload|soak|start|next <file>   K2 Plus job preflight, upload, heat soak, start, watch
+    shop watch preflight|upload|soak|start|next <file>   K2 Plus job preflight, upload, heat soak, start, watch;
+                                       a watched job's end, and a fault soon after it, go into print-status.md
     shop watch frame <layer> <out.jpg>   the camera frame after a layer
     shop vent [on|off|purge [--min N]|plan <material>]   the workshop's outside exhaust fan, through Home Assistant
     shop bed-clear [frame.jpg]         is the bed clear? grabs a frame now when none given; exit 0 only on CLEAR
@@ -83,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
             return stop.printer_main(rest[1:])
         from . import printer
 
-        return printer.main()
+        return printer.main(rest)
     if cmd == "ledger":
         from . import ledger
 

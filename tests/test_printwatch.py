@@ -323,7 +323,7 @@ def test_recovery_only_known_faults_before_layer_1_and_at_most_twice():
 def watch_args(**kw):
     import argparse
 
-    base = dict(file=None, plate=None, vents=None, cfs=False, frames=None, taper=False, taper_from=60, taper_to=70, poll=0, stall_min=20)
+    base = dict(file=None, plate=None, vents=None, cfs=False, frames=None, taper=False, taper_from=60, taper_to=70, poll=0, stall_min=20, after_min=0)
     return argparse.Namespace(**{**base, **kw})
 
 
@@ -336,6 +336,7 @@ def fake_printer(monkeypatch, tmp_path, state, filename):
     monkeypatch.setattr(pw, "api", lambda path, body=None, timeout=5: {"gcode_store": []})
     monkeypatch.setattr(pw, "read_job", lambda name: Job(name, "ASA", 90, 50, []))
     monkeypatch.setattr(pw.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(pw, "STATUS", tmp_path / "print-status.md")  # never the repo's own list
     return pw
 
 
@@ -588,3 +589,263 @@ def test_a_shortened_flag_is_not_the_confirmation():
 
     with pytest.raises(SystemExit):
         pw.main(["start", "box.gcode", "--bed"])
+
+
+# The end of a job: 2026-12-03, k2-nozzle-wiper_gauge-spring.gcode. History said "completed", 22 min, 1858 of
+# 2055 mm; the bed sat at Z 172.81 and a key559 shutdown came 5.5 min after watch DONE (card 179634681556665489).
+# The payloads below are shaped like Moonraker's answers; none was read from the printer.
+
+SPRING = "k2-nozzle-wiper_gauge-spring.gcode"
+STATUS_MD = """\
+# Print status
+
+| Project | State | Last print | Problems with the last print | Next, notes |
+|---|---|---|---|---|
+| [k2-nozzle-wiper](projects/k2-nozzle-wiper/) · [out](projects/k2-nozzle-wiper/out/) | printing | 2026-12-03 | | |
+
+## Indefinitely deferred
+
+Listed by name only.
+
+- imu-tray
+"""
+
+
+def end_state(job, layer, web="ready", msg="", z=172.81, homed="xyz"):
+    return {"webhooks": {"state": web, "state_message": msg},
+            "print_stats": {"state": job, "filename": SPRING, "info": {"current_layer": layer}, "print_duration": 1300.0,
+                            "filament_used": 1858.0, "message": ""},
+            "virtual_sdcard": {"file_position": 5, "layer": layer, "layer_count": 120}, "gcode_move": {},
+            "toolhead": {"position": [205.0, 355.5, z, 0.0], "homed_axes": homed},
+            "exclude_object": {"excluded_objects": ["spring_b"]}}
+
+
+def watch_a_job_end(monkeypatch, tmp_path, fault_at=None, after_min=10, judged=None, new_job_at=None, late=False):
+    """``next`` over the last layer of the spring job, the printer's clock run by the watcher's own sleeps.
+    ``fault_at``: seconds after watch DONE when Klipper shuts down on key559. ``new_job_at``: when another job
+    starts and trips key22 at its home. ``late``: the last layer's frame is not yet encoded at DONE.
+    Returns (exit, final frames grabbed, print-status.md)."""
+    pw = fake_printer(monkeypatch, tmp_path, "printing", SPRING)
+    (tmp_path / "print-status.md").write_text(STATUS_MD)
+    clock, calls, done_at = [0.0], [0], 30.0
+    monkeypatch.setattr(pw.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(pw.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    down = lambda: fault_at is not None and clock[0] >= done_at + fault_at
+    other = lambda: new_job_at is not None and clock[0] >= done_at + new_job_at
+
+    def fetch(objs):
+        calls[0] += 1
+        if calls[0] <= 2:  # running_file, then the last layer printing
+            return end_state("printing", 120)
+        if other():
+            st = end_state("printing", 1, z=0.3)
+            st["print_stats"].update(filename="other.gcode", filament_used=40.0)
+            st["exclude_object"]["excluded_objects"] = ["other_part"]
+            return st
+        if down():
+            return end_state("complete", 0, "shutdown", "key559 chamber_heater not heating at expected rate")
+        return end_state("complete", 0)
+
+    def api(path, body=None, timeout=5):
+        store = [{"message": "echo: END_PRINT", "time": 100.0}]
+        if down():
+            store.append({"message": '!! {"code":"key559","msg":"chamber_heater not heating at expected rate"}', "time": 500.0})
+        if other():
+            store.append({"message": '!! {"code":"key22","msg":"No trigger on y"}', "time": 400.0})
+        return {"gcode_store": store, "jobs": [{"job_id": "0042"}]}
+
+    monkeypatch.setattr(pw, "fetch", fetch)
+    monkeypatch.setattr(pw, "api", api)
+    monkeypatch.setattr(pw, "read_job", lambda name: Job(name, "ASA", 90, 10, [], 0, 22 * 60, 2055))
+    frames = tmp_path / ".local/state/print-watch" / Path(SPRING).stem
+    frames.mkdir(parents=True)
+    for name in ("layer-0002.jpg", "layer-0010.jpg", "layer-0119.jpg"):
+        (frames / name).write_bytes(b"")
+    (frames / "last-duration").write_text("1300.0")
+    (frames / "job").write_text("0042")
+    grabbed = []
+
+    def frame(a):
+        grabbed.append(a.layer)
+        return 1 if late and grabbed == [120] else 0
+
+    monkeypatch.setattr(pw, "frame", frame)
+    a = watch_args(poll=30, after_min=after_min)
+    if judged is not None:
+        a.judge_final = True
+        monkeypatch.setattr(pw, "judge", lambda path, layer, count: (judged, 0.002))
+    rc = pw.next_(a)
+    return rc, grabbed, (tmp_path / "print-status.md").read_text()
+
+
+def watched_entries(text):
+    lines = text.splitlines()
+    i = lines.index("## Watched jobs")
+    j = next(k for k in range(i + 1, len(lines)) if lines[k].startswith("## "))
+    return [ln for ln in lines[i:j] if ln.startswith("- ")]
+
+
+def test_a_fault_after_a_complete_job_goes_to_print_status_in_plain_words(monkeypatch, tmp_path, capsys):
+    rc, grabbed, text = watch_a_job_end(monkeypatch, tmp_path, fault_at=330)
+    assert rc == 1  # a fault for the user, though the job said complete
+    assert grabbed == [120]  # the final frame, after the last layer
+    (entry,) = watched_entries(text)
+    for words in (f"{SPRING}: the printer said the job was complete at layer 120.",
+                  "5.5 min after the end, a fault: Klipper shutdown (key559): key559 chamber_heater not heating at expected rate.",
+                  "The printer is in a fault now.",
+                  "Dropped from the job: spring_b.",
+                  "It used 1858 of the 2055 mm of filament the slicer planned: 10% of the planned filament was never laid down.",
+                  "Bed at Z 172.8 mm.",
+                  "final.jpg, not yet looked at."):
+        assert words in entry
+    out = capsys.readouterr().out
+    assert "watch DONE" in out and "watch END: " + entry.split(", ", 1)[1] in out
+
+
+def test_the_watched_jobs_section_leaves_the_table_and_the_deferred_list_as_they_were(monkeypatch, tmp_path):
+    import importlib.util
+
+    from shop import serve
+
+    watch_a_job_end(monkeypatch, tmp_path, fault_at=330)
+    text = (tmp_path / "print-status.md").read_text()
+    assert text.index("## Watched jobs") < text.index("## Indefinitely deferred")
+    spec = importlib.util.spec_from_file_location("report", Path(__file__).parents[1] / ".claude/skills/print-status/report.py")
+    report = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(report)
+    assert report.parse(text) == report.parse(STATUS_MD)
+    rows, deferred = serve.print_status(tmp_path)
+    assert list(rows) == ["k2-nozzle-wiper"] and deferred == ["imu-tray"]
+
+
+def test_a_quiet_end_is_written_after_the_whole_watch(monkeypatch, tmp_path, capsys):
+    rc, _, text = watch_a_job_end(monkeypatch, tmp_path, fault_at=11 * 60)  # after the window: not this watch's to see
+    assert rc == 3
+    (entry,) = watched_entries(text)
+    assert "No fault in the 10 min watched after the end." in entry and "fault:" not in entry
+
+
+def test_a_new_job_inside_the_window_ends_the_watch_and_lends_nothing_to_the_old_one(monkeypatch, tmp_path):
+    rc, _, text = watch_a_job_end(monkeypatch, tmp_path, new_job_at=180)
+    assert rc == 3  # the new job's key22 at its home is not the ended job's fault
+    (entry,) = watched_entries(text)
+    assert "Another job started 3.0 min after the end; the watch stopped there." in entry
+    assert "key22" not in entry and "other_part" not in entry and "Dropped from the job: spring_b." in entry
+    assert "1858 of the 2055 mm" in entry and "Bed at Z 172.8 mm." in entry
+
+
+def test_a_last_frame_not_yet_encoded_at_the_end_is_grabbed_again_after_the_watch(monkeypatch, tmp_path):
+    _, grabbed, text = watch_a_job_end(monkeypatch, tmp_path, late=True)
+    assert grabbed == [120, 119, 120]
+    assert "Final frame after layer 120: " in text
+
+
+def test_a_new_jobs_timelapse_is_not_taken_for_the_last_frame(monkeypatch, tmp_path):
+    _, grabbed, text = watch_a_job_end(monkeypatch, tmp_path, late=True, new_job_at=180)
+    assert grabbed == [120, 119]
+    assert "Final frame after layer 119 of 120: " in text
+
+
+def test_after_min_0_reads_once_and_ends(monkeypatch, tmp_path):
+    rc, _, text = watch_a_job_end(monkeypatch, tmp_path, after_min=0)
+    assert rc == 3 and "not watched after it (--after-min 0)" in text
+
+
+def test_run_has_the_model_read_the_final_frame(monkeypatch, tmp_path):
+    rc, _, text = watch_a_job_end(monkeypatch, tmp_path, after_min=0, judged="HIDDEN: the toolhead is over the plate")
+    assert "the model reads it as: part hidden: the toolhead is over the plate." in text
+
+
+def test_the_watched_jobs_keep_the_newest_ten(tmp_path):
+    from shop.printwatch import WATCHED_KEEP, record_end
+
+    status = tmp_path / "print-status.md"
+    status.write_text(STATUS_MD)
+    for n in range(12):
+        assert record_end(status, f"job {n}")
+    entries = watched_entries(status.read_text())
+    assert entries == [f"- job {n}" for n in range(11, 11 - WATCHED_KEEP, -1)]
+    assert status.read_text().count("## Watched jobs") == 1
+
+
+def test_record_end_appends_where_there_is_no_deferred_list_and_skips_a_missing_file(tmp_path):
+    from shop.printwatch import record_end
+
+    status = tmp_path / "print-status.md"
+    assert not record_end(status, "job")
+    status.write_text("# Print status\n\n| a |\n")
+    assert record_end(status, "job")
+    assert status.read_text().endswith("\n\n- job\n") and "| a |\n\n## Watched jobs" in status.read_text()
+
+
+def test_bed_words_say_unknown_when_z_is_not_homed():
+    from shop.printer import bed_words
+
+    assert bed_words({"position": [0, 0, 172.81, 0], "homed_axes": "xyz"}) == "bed at Z 172.8 mm"
+    assert bed_words({"position": [0, 0, 172.81, 0], "homed_axes": "xy"}) == "bed position unknown: Z is not homed"
+
+
+def test_end_words_without_a_frame_or_a_reading():
+    from shop.printwatch import end_words
+
+    words = end_words(Job("a.gcode", "PETG", 70, 5), "standby", 0, None, "No fault.", "")
+    assert words == "a.gcode: the printer went to standby with no job loaded at layer 0. No fault. Bed position not read. No final frame: the camera gave none."
+
+
+def test_frame_cadence_scales_with_job_length():
+    from shop.printwatch import EVERY_MIN, frame_every
+
+    assert frame_every(22 * 60) == pytest.approx(66)  # 5% of a 22 min job
+    assert frame_every(10 * 3600) == EVERY_MIN * 60  # a long job keeps the 15 minute ceiling
+    assert frame_every(0) == EVERY_MIN * 60  # no estimate in the file
+
+
+def frames_of(layers: int, minutes: float, est_min: float) -> list[float]:
+    """Print minutes of each checkpoint over a job of even layers, with the cadence its estimate sets."""
+    from shop.printwatch import frame_every
+
+    per, seen, at, got = minutes * 60 / layers, set(), 0.0, []
+    for layer in range(1, layers + 1):
+        dur = layer * per
+        c = checkpoint_due(layer, seen, dur - at, every=frame_every(est_min * 60))
+        if c is not None:
+            seen.add(c)
+            at = dur
+            got.append(dur / 60)
+    return got
+
+
+def test_a_22_minute_job_has_no_gap_over_a_twentieth_of_it():
+    # 2026-12-03: 3 frames in a 22 min job, and a 15 min gap in which the part failed
+    got = frames_of(60, 22, 22)
+    gaps = [b - a for a, b in zip(got, got[1:])]
+    assert len(got) >= 15
+    assert max(gaps[1:]) <= 22 * 0.05 + 22 / 60 + 1e-9  # after layer 10's frame: a twentieth, one layer late at most
+    long = frames_of(500, 600, 600)
+    assert max(b - a for a, b in zip(long[1:], long[2:])) <= 15 + 600 / 500 + 1e-9  # unchanged for a 10 h job
+
+
+def test_next_frames_a_short_job_by_its_estimate(monkeypatch, tmp_path, capsys):
+    pw = fake_printer(monkeypatch, tmp_path, "printing", "lid.gcode")
+    st = pw.fetch(["x"])
+    st["print_stats"]["info"]["current_layer"] = 21
+    st["print_stats"]["print_duration"] = 380.0
+    monkeypatch.setattr(pw, "api", lambda path, body=None, timeout=5: {"gcode_store": [], "jobs": [{"job_id": "7"}]})
+    monkeypatch.setattr(pw, "read_job", lambda name: Job(name, "PETG", 70, 5, [], 0, 22 * 60))
+    monkeypatch.setattr(pw, "frame", lambda a: 0)
+    frames = tmp_path / ".local/state/print-watch/lid"
+    frames.mkdir(parents=True)
+    for name in ("layer-0002.jpg", "layer-0010.jpg"):
+        (frames / name).write_bytes(b"")
+    (frames / "last-duration").write_text("300.0")  # 80 s ago: past 66 s, far short of 15 min
+    (frames / "job").write_text("7")
+    assert pw.next_(watch_args()) == 0
+    assert "CHECKPOINT layer 20 " in capsys.readouterr().out
+
+
+def test_the_judge_may_say_the_part_is_hidden():
+    from shop.printwatch import JUDGE, caption
+
+    assert "HIDDEN" in JUDGE
+    assert caption("HIDDEN: nozzle over the part") == "part hidden: nozzle over the part"
+    assert caption("OK") == "OK"

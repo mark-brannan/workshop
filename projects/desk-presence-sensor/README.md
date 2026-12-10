@@ -105,6 +105,22 @@ The back plate's four tabs click 0.5 mm bumps into V grooves in the side walls; 
 | OLED VCC, GND, SCL, SDA | 3V3, G, D1 (GPIO5), D2 (GPIO4) |
 | TM1637 VCC, GND, CLK, DIO | 3V3, G, D5 (GPIO14), D6 (GPIO12) |
 
+Colours and cut lengths (owner's colours, 2026-12-10). Yellow is a clock and blue is data on both
+displays. Power is daisy-chained (owner, 2026-11-29). Lengths are the model's shortest path plus 20 mm
+to solder outside the box: pencil, from guessed pin positions on the D1 mini and radar.
+
+| Wire | Colour | Cut, mm |
+|---|---|---|
+| OLED SCL → D1 | yellow | 95 |
+| OLED SDA → D2 | blue | 95 |
+| TM1637 CLK → D5 | yellow | 45 |
+| TM1637 DIO → D6 | blue | 45 |
+| Radar TX → D7 | green | 50 |
+| Radar RX → D8 | white | 50 |
+| 5V → radar VCC | red, flagged | 55 |
+| 3V3 → TM1637 VCC → OLED VCC | red | 40, 85 |
+| G → radar GND → TM1637 GND → OLED GND | black | 50, 60, 85 |
+
 The radar takes the hardware UART at 256000 baud, so the logger moves to D4 (GPIO2), as in
 [d1-mini-sensor-node](../d1-mini-sensor-node/esphome/node.yaml). Radar OUT is not wired; D5 now
 drives the TM1637. Firmware: [`esphome/desk.yaml`](esphome/desk.yaml).
