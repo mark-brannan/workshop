@@ -221,6 +221,9 @@ def gcode_main(args: list[str]) -> int:
     except urllib.error.HTTPError as e:
         print(f"gcode: the printer said {e.code}: {e.read().decode(errors='replace').strip()[:300]}")
         return 1
+    except (urllib.error.URLError, TimeoutError) as e:
+        print(f"gcode: no answer from the printer: {getattr(e, 'reason', e)}")
+        return 1
     return 0
 
 
