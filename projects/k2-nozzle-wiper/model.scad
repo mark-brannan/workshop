@@ -100,11 +100,11 @@ module spring() {
 // The W slides up the front jaw's chute face by `rise`: its root still grows from that face, as published, and its section is
 // unchanged. The jaw's half of the spring shell (published Z under 4.2, the chute face) stays where it was.
 module core() {   // in the published frame, the slot widened by moving the back jaw; the raised spring is the cartridge's
-    intersection() { spring(); translate([-1, -50, -50]) cube([ref_len + 2, 100, 50 + ref_front + jaw_front + 0.001]); }   // 0.001 past the chute face: a cut on the face itself leaves loose faces
+    intersection() { spring(); translate([-1, -50, -50]) cube([ref_len + 2, 100, 50 + ref_front + $jf + 0.001]); }   // 0.001 past the chute face: a cut on the face itself leaves loose faces
     intersection() { ref_mount(); big(cut, 50); }
     translate([0, 0, cut]) scale([1, 1, (grow + 0.02) / 0.5]) translate([0, 0, -cut]) intersection() { ref_mount(); big(cut - 0.5, cut); }   // the end walls, drawn out across the wider slot
     translate([0, 0, -grow]) intersection() { ref_mount(); big(ref_back, cut); }
-    for (p = screw_at) translate([p[0], p[1], ref_front + jaw_front - tap_wall - 0.1]) cylinder(d = screw_tap_w + 0.2, h = tap_wall + 0.1, $fn = 40);   // the published tap holes closed at the chute face
+    for (p = screw_at) translate([p[0], p[1], ref_front + $jf - tap_wall - 0.1]) cylinder(d = screw_tap_w + 0.2, h = tap_wall + 0.1, $fn = 40);   // the published tap holes closed at the chute face
 }
 // The published tube ears exist only at each end, so on its end the upper one starts in mid-air. Under it, one small
 // breakaway stub standing on the lower ear (`ear_fin`, below). It snaps out before the tube goes in.
@@ -123,7 +123,7 @@ cs_face = ref_back - grow;              // the back jaw's outer face, moved with
 module pill(w) hull() for (t = [pill_up, pill_up - screw_travel]) translate([0, t]) circle(d = w);
 module screw_slots() for (p = screw_at) translate([p[0], p[1], 0]) {
     translate([0, 0, cs_face - 0.1]) linear_extrude(cut - cs_face + 0.1) pill(screw_slot_w);   // through the back jaw
-    translate([0, 0, cut - 0.01]) linear_extrude(ref_front + jaw_front - tap_wall - cut + 0.01) pill(screw_tap_w);   // into the front jaw, blind: the spring's root stands on its chute face
+    translate([0, 0, cut - 0.01]) linear_extrude(ref_front + $jf - tap_wall - cut + 0.01) pill(screw_tap_w);   // into the front jaw, blind: the spring's root stands on its chute face
     hull() for (t = [pill_up, pill_up - screw_travel]) translate([0, t, cs_face - 0.1]) cylinder(d1 = screw_cs_d + 0.2, d2 = 0, h = (screw_cs_d + 0.2) / 2, $fn = 40);
 }   // 40 facets: at 96 the cone lies almost on the published countersink's facets and the union does not close
 jaw_t = -ref_back - ref_slot + ref_front;   // the back jaw, 3.8
@@ -185,7 +185,7 @@ module ticks() for (z = [-9 : 1 : -4]) let (wd = (z == -5) ? 3 : 2) translate([r
 // it: on its end every layer of the mount stands on the one below, and the nozzle crosses one flat face.
 deck_top = recess_depth;   // the deck's top: the chute's main edge, the forward wall's height (owner, 2026-12-01: "raise to the height of the wall"); was 2.0. 1.9 under the tube's top
 trim_to = 4.25;      // construction Y: the tall end wall reaches 4.0; the spring and ears lie past 4.3
-module deck() translate([0, back_y, -0.01]) cube([ref_len, deck_y1 - back_y, deck_top + 0.01]);   // into the front jaw's flat top, past its rounded edge
+module deck() translate([0, back_y, -0.01]) cube([ref_len, $deck_y1 - back_y, deck_top + 0.01]);   // into the front jaw's flat top, past its rounded edge
 // The head's slot carried into the back jaw's face; its roof is the keeper, between the mount screws' countersinks.
 module keeper_pocket() translate([slot_x, back_y - 0.1, head_z]) cube([head_slot[0], keeper_inset + 0.1, head_slot[1]]);
 module above_deck() translate([-front_wall_gap - gusset_run - 1, -50, deck_top]) cube([ref_len + front_wall_gap + gusset_run + 2, 50 + trim_to, 10]);
@@ -206,6 +206,9 @@ mound_run = 2.5;      // the ridge's smooth shoulder onto the deck, past the slo
 mound_back = 2.5;     // its smooth fall onto the screw wall's top, back from the lip's line
 mound_round = 0.6;    // the round on its top edge at the chute face
 deck_y1 = jaw_front + 0.01;  // the deck's chute-side edge: the front jaw's chute face, 0.01 past it so no face is shared (was 2.0, short of the jaw's rounded edge)
+$jf = jaw_front;          // the front jaw's chute face as drawn, published Z less ref_front: wiper() sets it per joint
+$deck_y1 = $jf + 0.01;
+c_face = 2.0;             // C: the front jaw thinned to the bare's plate (owner, 2026-12-09: "match the bare"); the tap pills keep tap_wall, ~1.1 of thread
 wrap_reach = deck_y1 - (back_y + jaw_t);   // across, from the screw wall's lip face to the front jaw's chute face
 gusset_h = deck_top + wrap_drop;           // the deck's top to the screw wall's bottom
 gusset_run = 2.0;                          // the gusset's thickness, and the screw wall past the slot (owner, 2026-12-01: thin everything for consistency; was 3.8). Pencil
@@ -214,7 +217,7 @@ module yz(x, pts) translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(0.01) 
 function rect(y0, y1, z0, z1) = [[y0, z0], [y1, z0], [y1, z1], [y0, z1]];
 module front_end() let (x1 = -front_wall_gap, x2 = x1 - gusset_run, yi = back_y + jaw_t, zb = -wrap_drop, zt = deck_top + 1) {   // like all here, 1 over the deck's top, trimmed with it
     translate([x2, back_y, zb]) cube([-x2 + 0.01, jaw_t, zt - zb]);    // the screw wall
-    translate([x2, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x2) polygon([[yi - 0.01, zb - 0.1], [deck_y1, deck_top], [deck_y1, zt], [yi - 0.01, zt]]);   // the gusset, in (Y, Z); its foot 0.1 under the base, so below_seat trims it and no edge lies on that plane
+    translate([x2, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x2) polygon([[yi - 0.01, zb - 0.1], [$deck_y1, deck_top], [$deck_y1, zt], [yi - 0.01, zt]]);   // the gusset, in (Y, Z); its foot 0.1 under the base, so below_seat trims it and no edge lies on that plane
 }
 // The mound joins the three walls for strength (owner, 2026-12-02): the front jaw and deck inside the chute, the screw wall, the
 // gusset. It sits straight on them, its ceiling over the slot flush with the datum (the forward wall's top, the lip's top edge), and
@@ -222,7 +225,7 @@ module front_end() let (x1 = -front_wall_gap, x2 = x1 - gusset_run, yi = back_y 
 // the screw wall behind the lip's line; its edge at the chute face rounded. Drawn as a height field, the same mesh every run.
 mound_top = deck_top + mound_t;
 function ease(t) = let (u = min(1, max(0, t))) 0.5 - 0.5 * cos(180 * u);   // 0 to 1, flat at both ends
-module mound() let (x1 = -front_wall_gap, x2 = x1 - gusset_run + 0.01, xe = mound_run, yi = back_y + jaw_t, yb = yi - mound_back, ye = deck_y1 - 0.02,
+module mound() let (x1 = -front_wall_gap, x2 = x1 - gusset_run + 0.01, xe = mound_run, yi = back_y + jaw_t, yb = yi - mound_back, ye = $deck_y1 - 0.02,
         zb = deck_top - 0.5, nx = 48, ny = 32, r = mound_round,
         xs = [for (i = [0 : nx]) x2 + (xe - x2) * i / nx], ys = [for (j = [0 : ny]) yb + (ye - yb) * j / ny],
         fx = function (x) x < x1 ? ease((x - x2) / (x1 - x2)) : x <= 0 ? 1 : ease((xe - x) / xe),
@@ -238,7 +241,7 @@ module mound() let (x1 = -front_wall_gap, x2 = x1 - gusset_run + 0.01, xe = moun
                    [for (j = [0 : ny - 1]) [T(nx, j), T(nx, j + 1), B(nx, j + 1), B(nx, j)]],
                    [for (i = [0 : nx - 1]) [T(i, 0), T(i + 1, 0), B(i + 1, 0), B(i, 0)]],
                    [for (i = [0 : nx - 1]) [T(i, ny), B(i, ny), B(i + 1, ny), T(i + 1, ny)]]));
-        translate([x1, yi, zb - 1]) cube([-x1, deck_y1 + 1 - yi, deck_top - zb + 1]);   // the slot under it, up to the datum
+        translate([x1, yi, zb - 1]) cube([-x1, $deck_y1 + 1 - yi, deck_top - zb + 1]);   // the slot under it, up to the datum
     }
 // The spring cartridge (owner, 2026-12-01: the spring and tube holder a separate part, printed in its own orientation). The
 // spring, its ears and the tube where they were on the one-piece part (tag k2-nozzle-wiper-one-piece), on a plate against the
@@ -347,11 +350,11 @@ module round_z(x, y, z0, z1, sx, sy, r = edge_r) translate([x, y, z0]) linear_ex
 module round_x(y, z, x0, x1, sy, sz, r = edge_r) translate([x0, y, z]) rotate([90, 0, 90]) linear_extrude(x1 - x0) mask2(r, sy, sz);
 module edge_rounds() {
     round_x(back_y, deck_top, xf - 1, ref_len + 1, 1, -1);           // the deck's long top edges, the nozzle's way across
-    round_x(deck_y1, deck_top, xf - 1, ref_len + 1, -1, -1);
-    round_y(ref_len, deck_top, back_y - 1, deck_y1 + 1, -1, -1);     // its top edge at the X 20 end
+    round_x($deck_y1, deck_top, xf - 1, ref_len + 1, -1, -1);
+    round_y(ref_len, deck_top, back_y - 1, $deck_y1 + 1, -1, -1);     // its top edge at the X 20 end
 }
-module wiper(joint = spring_joint) union() {   // "rail": a 45° rail along the front jaw's chute face for the flat spring; "dovetail": the W cartridge's end notches and seat
-    difference() { union() { installed() core(); back_jaw(); deck(); front_end(); bt_shelves(); if (joint == "cleat") along_x(0, ref_len) { c_shelf2d(); c_cleat2d(); } else if (joint != "rail") seat(); else { translate([-0.01, 0, box_z0]) cube([ref_len + 0.02, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); tube_notch(); keeper_pocket(); installed() screw_slots(); ticks(); if (joint == "dovetail") dt_notches(); if (brush_notches) dt_back_notches(); below_seat(); edge_rounds(); }
+module wiper(joint = spring_joint) let ($jf = joint == "cleat" ? c_face : jaw_front, $deck_y1 = $jf + 0.01) union() {   // "rail": a 45° rail along the front jaw's chute face for the flat spring; "dovetail": the W cartridge's end notches and seat
+    difference() { union() { intersection() { installed() core(); translate([-1, -50, -50]) cube([ref_len + 2, 50 + $jf, 100]); } back_jaw(); deck(); front_end(); bt_shelves(); if (joint == "cleat") along_x(0, ref_len) { c_shelf2d(); c_cleat2d(); } else if (joint != "rail") seat(); else { translate([-0.01, 0, box_z0]) cube([ref_len + 0.02, rail_seat_y, seat_h]); along_x(0, ref_len) rail2d(); } } above_deck(); ear_cap(); tube_notch(); keeper_pocket(); installed() screw_slots(); ticks(); if (joint == "dovetail") dt_notches(); if (brush_notches) dt_back_notches(); below_seat(); edge_rounds(); }
     if (with_mound) difference() { mound(); tube_notch(); if (joint == "dovetail") dt_notches(); if (brush_notches) dt_back_notches(); }     // after the deck's trim: it stands over the deck; the arm's notch through it
 }
 
@@ -511,9 +514,9 @@ c_d = 2.0;                // the cleat's bevel out from the jaw's face (cleat_d)
 c_foot = 0.5;             // its flat on the face at the underside's root (cleat_foot)
 c_s_gap = 1.5;           // the S's bars clear of the jaw's face, so it flexes free (owner, 2026-12-09: "there should ideally be clearance between the spring and the plate"), as the bare's 1.5
 c_sd = 4.0;               // the S across, the bare's s_depth
-c_y0 = face_y + c_slip;   // the plate's back, construction Y: datum X -8.1
-c_sy0 = face_y + c_s_gap; // the S's back: datum X -9.4; the tube's axis (Y 5.5) over its back edge
-c_y1 = c_sy0 + c_sd;      // the S's front, and the plate's: datum X -13.4; the plate 5.3 deep, the pocket and 3.1 in front
+c_y0 = c_face + c_slip;   // the foot's back, construction Y: datum X -6.2
+c_sy0 = c_face + c_s_gap; // the S's back: datum X -7.5; the S centred under the tube (Y 5.5), as the bare's
+c_y1 = c_y0 + c_sd;       // the foot's front: datum X -10.2; the foot the S's own 4.0 across, the pocket and 1.8 in front; the S stands 1.3 past it
 c_shelf_t = 2.0;          // the shelf at its outer edge, its underside 45° back to the jaw
 c_st = 1.8;               // the S's limbs (part-bare.scad s_t)
 c_gap = 2.5;              // between limbs: the tube's travel down (s_gap)
@@ -524,9 +527,9 @@ c_base = c_bar2 - c_st - c_gap;     // the plate's top: the S's foot
 c_bot = seat_top + c_slip;          // the plate's underside, over the shelf
 c_top = c_base - 1.5;               // the cleat's outer top edge: the plate's neck over it 1.5
 c_root = c_top - 4.05;              // the underside's root on the face, as the bare's strip (4.05 tall)
-c_pts = [[face_y, c_root], [face_y + c_foot, c_root], [face_y + c_d, c_root + c_d - c_foot], [face_y + c_d, c_top], [face_y, c_top - c_d]];
+c_pts = [[c_face, c_root], [c_face + c_foot, c_root], [c_face + c_d, c_root + c_d - c_foot], [c_face + c_d, c_top], [c_face, c_top - c_d]];
 module c_cleat2d() polygon(c_pts);   // on the jaw's face, none of it inside the jaw
-module c_shelf2d() let (xe = c_y1, zs = seat_top) polygon([[0, box_z0], [max(face_y, xe - (zs - c_shelf_t - box_z0)), box_z0], [xe, zs - c_shelf_t], [xe, zs], [0, zs]]);   // under the jaw too, from the slot's face: one flat foot
+module c_shelf2d() let (xe = c_y1, zs = seat_top) polygon([[0, box_z0], [max(c_face, xe - (zs - c_shelf_t - box_z0)), box_z0], [xe, zs - c_shelf_t], [xe, zs], [0, zs]]);   // under the jaw too, from the slot's face: one flat foot
 module spring_c() let (y0 = c_sy0, d = c_sd, l = ref_len) difference() {
     union() {
         translate([0, c_y0, c_bot]) cube([l, c_y1 - c_y0, c_base - c_bot]);                       // the plate

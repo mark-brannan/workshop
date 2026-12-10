@@ -131,19 +131,19 @@ def test_one_closed_body_standing_on_its_end(built):
     assert whole.is_watertight and len(whole.split()) == 3   # the mount, the brush cartridge, the flat spring; the gauges print on their own
     # 20 up, as published; 23.81 from the front jaw's foot (installed Z -17.41) to the ears' tops, full 6.7 discs round the M2 hole
     # (axis installed Z 2.8); 63.55 from the cradle's open end to the spring (drawn 0.02 into the jaw's face), the slot 4.0
-    assert np.allclose(m.extents, [LIFT + 4.4, 27.0, 27.2], atol=0.1)   # 23.1: the jaws' feet (installed Z -18.7) to the mound's crown (4.4); 27.0: the brush rails' shelves (Y -17.6) to the spring shelf's chute edge (9.4); 27.2: the screw wall from X -5.7 to 21.5
+    assert np.allclose(m.extents, [LIFT + 4.4, 23.8, 27.2], atol=0.1)   # 23.1: the jaws' feet (installed Z -18.7) to the mound's crown (4.4); 23.8: the brush rails' shelves (Y -17.6) to the spring shelf's chute edge (6.2); 27.2: the screw wall from X -5.7 to 21.5
     assert m.bounds[1][0] - 9 == pytest.approx(4.4, abs=0.05)   # the mound's crown stands highest of the wiper
     assert assembled(built["stl"]).bounds[1][0] - 9 == pytest.approx(TUBE_Z + EAR_R, abs=0.05)   # the spring's ear discs, 6.15: 1.35 over the tube's top
     assert m.bounds[0][2] == pytest.approx(-1.5, abs=1e-6)   # the screw wall carried 1.5 past X 20
-    assert 4990 < m.volume < 5190  # mm3: the mount alone (5087: the spring's shelf and cleat in place of the rail seat; 5361 with the rail seat: the foot at Z -18.7, the notch under the lean tube at Y 5.5; 4789 with the foot at -15.7; 5173 with the foot at -18.5 and the tube at Y 3.5); the one-piece part was 7382
-    assert 1030 < cartridge_of(bare(built)).volume < 1110   # C: the plate on the cleat, the S 4.0 deep and 1.5 off the jaw, two bars and the tube bar, whole ear discs (1068; the flat spring on the rail was 1642)
+    assert 4210 < m.volume < 4410  # mm3: the mount alone (4307: the front jaw 2.0; 5087 at 3.9 with the cleat; the spring's shelf and cleat in place of the rail seat; 5361 with the rail seat: the foot at Z -18.7, the notch under the lean tube at Y 5.5; 4789 with the foot at -15.7; 5173 with the foot at -18.5 and the tube at Y 3.5); the one-piece part was 7382
+    assert 840 < cartridge_of(bare(built)).volume < 920   # C: the foot 4.0 on the cleat, the S 4.0 deep, centred under the tube 1.5 off the jaw, two bars and the tube bar, whole ear discs (883; the flat spring on the rail was 1642)
 
 
 def test_the_slot_over_the_lip_is_open_4_wide(built):
     ys = crossings(wiper_of(built["stl"]), 10.0, 6.0)   # installed Z -3, under the tube's notch: above the head's pocket, between the screws' pills
     assert ys[1] - ys[0] == pytest.approx(3.8, abs=0.05)  # back jaw, as published
     assert ys[2] - ys[1] == pytest.approx(4.0, abs=0.05)  # slot, widened from 3.0: the wall gauge's slip fit (owner, 2026-12-01)
-    assert ys[3] - ys[2] == pytest.approx(3.9, abs=0.05)  # front jaw, as published
+    assert ys[3] - ys[2] == pytest.approx(2.0, abs=0.05)  # front jaw, the bare's plate (owner, 2026-12-09: "match the bare"); 3.9 as published
 
 
 def test_the_upper_tube_ear_prints_bare(built):
@@ -189,13 +189,13 @@ def test_the_front_end_hugs_the_chutes_corner_with_a_gusset_under_a_mound(built)
         assert not any(solid_at(m, x, y, z) for x in (5.0, 9.5, 12.0) for y in (-2.4, 1.0, 3.0))
         assert solid_at(m, 12.25, -1.0, z) and solid_at(m, 13.0, -1.0, z) and not solid_at(m, 13.6, -1.0, z)   # the mound's ceiling is the datum, flush: solid from the deck's top up to its crown
     assert solid_at(m, 12.6, -3.0, 22.0) and not solid_at(m, 13.6, -3.0, 22.0)   # over the screw wall the mound eases down, smooth, behind the lip's line
-    assert solid_at(m, 12.6, 5.0, 22.0) and solid_at(m, 11.0, 2.0, 10.0)   # (12.6: under the mound's round at the chute face) the mound reaches the front jaw's chute face past the slot; the deck stops at the tube's notch
+    assert solid_at(m, 12.6, 2.8, 22.0) and solid_at(m, 11.0, 2.0, 10.0)   # (12.6: under the mound's round at the chute face) the mound reaches the front jaw's chute face past the slot; the deck stops at the tube's notch
     assert not solid_at(m, 11.0, 5.0, 10.0)   # the notch under the lean tube
     # past the slot, the gusset: a plain wall 2.0 thick, whole from its face on the forward wall (X -3.7) to its end; its long edge
-    # from the deck's top at the front jaw's chute face (Y 3.9, Z 3.1) to the screw wall's bottom (Y -4.0, Z -18.7)
+    # from the deck's top at the front jaw's chute face (Y 2.0, Z 3.1) to the screw wall's bottom (Y -4.0, Z -18.7)
     assert not solid_at(m, 12.3, -1.0, 25.5)   # flat on top, past the mound's ramp
     for z in (23.9, 24.7, 25.5):
-        assert solid_at(m, 11.0, 4.2, z) and not solid_at(m, 11.0, 5.5, z)   # under the deck's top
+        assert solid_at(m, 11.0, 2.6, z) and not solid_at(m, 11.0, 3.6, z)   # under the deck's top
         assert solid_at(m, 2.3, 0.3, z) and not solid_at(m, 2.3, 2.3, z)       # halfway down, halfway across
         assert solid_at(m, -6.0, -4.5, z) and not solid_at(m, -6.0, -1.2, z)   # near the bottom, the screw wall and little more
         assert solid_at(m, 9 - LIFT + 0.4, -4.5, z) and not solid_at(m, 9 - LIFT - 0.5, -4.5, z)   # the screw wall its whole height, to the cradle's base
@@ -276,7 +276,7 @@ def test_gauge_3mf_is_one_named_object(gauge_built):
 SCREW_X = 5.0
 TRAVEL = 5.0
 MID = SCREW_X - TRAVEL / 2   # the pill's middle
-JAWS = {"back jaw": (-4.6, 3.8), "front jaw": (3.0, 2.8)}   # print y mid jaw, pill width
+JAWS = {"back jaw": (-4.6, 3.8), "front jaw": (2.0, 2.8)}   # the front jaw 2.0: its pill ends 1.1 in, construction Y 0.7 inside it   # print y mid jaw, pill width
 
 
 @pytest.mark.parametrize("jaw", JAWS)
@@ -301,7 +301,7 @@ def test_the_countersink_runs_the_pills_length(built, z):
 def test_the_tap_pills_stop_short_of_the_front_jaws_chute_face(built):
     b = wiper_of(built["stl"])
     for z in (5.0, 15.0):
-        assert solid_at(b, MID, 3.45 + 1.3, z) and not solid_at(b, MID, 2.6 + 1.3, z)
+        assert solid_at(b, MID, 1.55 + 1.3, z) and not solid_at(b, MID, 0.8 + 1.3, z)   # tap_wall 0.9 left at the 2.0 jaw's chute face
 
 
 # the stood-on-end pose back to installed: the turn a hand makes, undone
