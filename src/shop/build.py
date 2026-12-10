@@ -13,7 +13,8 @@ model's bodies as one. Each ``part-<name>.scad`` beside it is a further printed 
 ``out/<slug>_<name>.*``. Without
 OpenSCAD the .scad models are skipped, not failed (CI has none). An ``assembly.py`` beside them runs
 last, so its views are redrawn from the meshes just built; then `out/<slug>_3d.html`, a rotatable view
-(``shop.viewer``), unless `assembly.py` wrote its own. Each fresh STL is read by the mesh checks (open mesh,
+(``shop.viewer``), unless `assembly.py` wrote its own; a named view (`out/<slug>_<name>_3d.html`) that the build did
+not redraw is deleted. Each fresh STL is read by the mesh checks (open mesh,
 footing, flat overhangs, hanging features, thin walls, revision debris, slivers where cuts nearly meet) and their
 warnings printed. Each fresh 3MF that carries saved Orca
 settings is then sliced headless and Orca's warnings printed (``shop.orcacheck``); never a failure.
@@ -65,6 +66,7 @@ def build_project(proj: Path) -> int:
         print(f"== {asm}")
         rc |= subprocess.run([sys.executable, str(asm)], cwd=proj).returncode
     _default_viewer(proj, name, started)
+    _drop_orphan_views(proj, name, started)
     for stl in sorted((proj / "out").glob("*.stl")):
         if stl.stat().st_mtime >= started - 1:
             for w in _mesh_warnings(stl):
@@ -102,6 +104,19 @@ def _default_viewer(proj: Path, name: str, started: float) -> None:
     fresh = [s for s in fresh if s.stat().st_mtime >= started - 1]
     if fresh:
         print(f"   open in a browser: {viewer.browser_url(viewer.plate_viewer(fresh[0], scad if scad.exists() else None, html, name))}")
+
+
+def _drop_orphan_views(proj: Path, name: str, started: float) -> None:
+    """Delete a named view, out/<slug>_<name>_3d.html, that this build did not write, when it did write the main one:
+    a page nothing draws any more shows an old design for ever, and the index lists it beside the fresh one.
+    The pages are generated and never committed, so nothing is lost."""
+    main = proj / "out" / f"{name}_3d.html"
+    if not main.exists() or main.stat().st_mtime < started - 1:
+        return
+    for page in sorted((proj / "out").glob(f"{name}_*_3d.html")):
+        if page.stat().st_mtime < started - 1:
+            page.unlink()
+            print(f"   removed {page.name}: no build draws it any more")
 
 
 def _scad_edited(proj: Path) -> bool:

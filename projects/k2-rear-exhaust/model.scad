@@ -8,7 +8,7 @@
 
 // "plate" (the default build) is the two printed parts as they print, one object each; the printer's own panel
 // is a stand-in for the pictures and the 3D view only, never in a 3MF.
-part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, bracket_left, bracket_right, brackets_mounted, brackets, zoom_shell, zoom_bracket, joint_cut, test_plate, test_shell_mounted, vent_lid_left, vent_lid_right, vent_lids, vent_cut, vent_open]
+part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, bracket_left, bracket_right, brackets_mounted, brackets, zoom_shell, zoom_bracket, zoom_vent_lid, joint_cut, test_plate, test_shell_mounted, vent_lid_left, vent_lid_right, vent_lids, vent_cut, vent_open]
 door_pull = 0;     // mm the door is drawn out through the flat face
 panel = true;      // the stand-in back panel
 // Each outlet: the outline raised flat over its port, a window cut in the back under it, and a bracket screwed on the
@@ -639,10 +639,11 @@ if (part == "fit") { shell(); door(); }
 if (part == "shell") translate([0, 0, D]) rotate([180, 0, 0]) shell();                // flat face on the bed, a turn about x
 if (part == "door") translate([-cx, D/2, y_door - door_gap]) rotate([-90, 0, 0]) door();  // waste side on the bed, lip up
 if (part == "section") section();
-// the 3D comparison only: the right outlet's corner of the shell, and its bracket lifted straight up by `explode`
+// the outlets view only: the right outlet's corner of the shell, and its bracket and vent lid lifted straight up by `explode`
 explode = 0;
 module zoom_box() translate([port_x - 60, pill_d/2 - 50, -1]) cube([120, 50 + outlet_top + 1, 80]);
 if (part == "zoom_shell") rotate([90, 0, 0]) translate([-port_x, -pill_d/2, 0]) intersection() { shell(); zoom_box(); }
 // the joint cut through the right outlet's middle, flat: x out from the panel, y up
 if (part == "joint_cut") for (m = [0, 1]) color(m ? TEAL : SAND) linear_extrude(m ? 1.1 : 1) projection(cut = true) rotate([0, 90, 0]) translate([-port_x, 0, 0]) if (m) bracket(1); else shell();
 if (part == "zoom_bracket") rotate([90, 0, 0]) translate([-port_x, -pill_d/2 + explode, 0]) bracket(1);
+if (part == "zoom_vent_lid") rotate([90, 0, 0]) translate([-port_x, -pill_d/2 + explode, 0]) vent_lid(1);

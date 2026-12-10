@@ -57,10 +57,11 @@ def main():
         Image.open(sect).convert("RGB").save(HERE / "out" / "foot-section.png", optimize=True)
     osc.cleanup()
     html = write_3d()
+    outlets = write_outlets_3d()
     write_bracket_pose()
     write_joint_pictures()
     write_vent_section()
-    print(f"   {HERE / 'out' / 'assembly.png'}\n   {HERE / 'out' / 'foot-section.png'}\n   {html}")
+    print(f"   {HERE / 'out' / 'assembly.png'}\n   {HERE / 'out' / 'foot-section.png'}\n   {html}\n   {outlets}")
 
 
 def write_bracket_pose():
@@ -109,6 +110,26 @@ def write_joint_pictures():
     shoot(osc, HERE / "out" / "screw-bosses.png", ['part="shell_mounted"'], "-55,150,22,-105,-14,46", [], (1200, 800))
     shoot(osc, HERE / "out" / "test-plate.png", [], "105,-250,240,20,0,20", [], (1200, 800), scad="part-test-plate.scad")
     osc.cleanup()
+
+
+def write_outlets_3d():
+    """out/k2-rear-exhaust_outlets_3d.html: the printer's right outlet close up, drawn from the same model and the same
+    defaults as the full view, so the two never differ: fitted, the bracket and lid lifted off, and the lid open."""
+    model = HERE / "model.scad"
+    sand, teal = "#d9c08a", "#7fd1c7"
+
+    def bodies(explode=0, pose=0):
+        ex = [f"explode={explode}"]
+        return [scad_body("shell, the right outlet's corner (printed)", model, ['part="zoom_shell"'], sand),
+                scad_body("right bracket (printed)", model, ['part="zoom_bracket"', *ex], teal),
+                scad_body("right vent lid (printed)", model, ['part="zoom_vent_lid"', *ex, f"vent_pose={pose}"], sand)]
+
+    views = {"behind": ((0, -28, 0), (90, -260, 60)), "panel side": ((0, -28, 0), (70, 230, 40)),
+             "down the mouth": ((0, -28, 30), (0, -60, 220))}
+    scenes = [Scene("fitted", bodies(), views=views, note="the printer's right outlet, as mounted, the lid shut"),
+              Scene("lifted off", bodies(explode=70), views=views, note="the bracket and its lid lifted 70 straight up off the shell"),
+              Scene("vent open", bodies(pose=65), views=views, note="the lid at its stop, 65 degrees: fans on")]
+    return write_viewer(HERE / "out" / "k2-rear-exhaust_outlets_3d.html", "k2-rear-exhaust, the right outlet", scenes=scenes)
 
 
 def write_3d():
