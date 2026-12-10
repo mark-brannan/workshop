@@ -13,11 +13,10 @@ from shop.testing import ray_hits, seated_overlap
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
-D, CX, Y_B, Y_DOOR, Y_END = 56.0, 40.5, -50.6, -70.6, -85.2
+D, CX, Y_B, Y_DOOR, Y_END = 29.0, 40.5, -50.6, -70.6, -85.2
+MID = D / 2   # a depth through the plenum, clear of the flat face's wall
 EARS = [(15.0, 67.1), (66.0, 67.1)]
-# The tests on `built` are of the first design, 56 deep with the outlets inside and the port posts; the default is the
-# thin cutaway shell (test_default_shell_is_the_thin_cutaway).
-FIRST = 'include <model.scad>\nD = 56;\noutlets = "inside";\nposts_on = true;\njoint = "friction";\n'
+HEAD = "include <model.scad>\n"
 
 
 @pytest.fixture(scope="module")
@@ -26,15 +25,15 @@ def built(tmp_path_factory):
     shutil.copy(HERE / "model.scad", d / "model.scad")
     for n, tail in (("shell", ""), ("door", ""), ("fit", ""), ("pulled", "door_pull = 60;\n")):
         part = "fit" if n == "pulled" else n
-        (d / f"part-{n}.scad").write_text(FIRST + f'part = "{part}";\n' + tail)
+        (d / f"part-{n}.scad").write_text(HEAD + f'part = "{part}";\n' + tail)
     return {n: trimesh.load(build_scad(d / f"part-{n}.scad", d, n, render=False)["stl"]) for n in ("shell", "door", "fit", "pulled")}
 
 
 def test_shell_bounds_volume_closed(built):
     s = built["shell"]
     assert s.is_watertight
-    assert np.allclose(s.bounds, [[-163.6, -86.6, 0], [163.6, -Y_END, D + 3]], atol=0.05)   # on the bed: y turned over; pins on top; magnet ears 8 past each end
-    assert 240_000 < s.volume < 280_000
+    assert np.allclose(s.bounds, [[-163.6, -86.6, 0], [163.6, -Y_END, D]], atol=0.05)   # on the bed: y turned over; magnet ears 8 past each end
+    assert 125_000 < s.volume < 160_000
     assert len(s.split()) == 1
 
 
@@ -42,7 +41,7 @@ def test_door_bounds_volume_closed(built):
     d = built["door"]
     assert d.is_watertight
     assert np.allclose(d.bounds, [[-22.7, D / 2 + 0.5, 0], [22.7, D / 2 + D + 3.3, 8]], atol=0.05)
-    assert 5000 < d.volume < 6500
+    assert 2800 < d.volume < 3800
 
 
 @pytest.mark.parametrize("part", ["shell", "door"])
@@ -50,7 +49,11 @@ def test_nothing_flat_overhead_on_the_bed(built, part):
     m = built[part]
     n, c, a = m.face_normals, m.triangles_center, m.area_faces
     flat = (n[:, 2] < -np.cos(np.radians(45)) - 1e-3) & (c[:, 2] > 0.01)
-    assert a[flat].sum() < 1.0, c[flat][:5]
+    # the shell's known flats, under each raised top (y turned over): the rim strip over its opening, the tabs where the window
+    # cuts it, the corbel bosses' undersides; propped at the print stage as the test plate does. Nothing flat anywhere else
+    rims = (np.abs(np.abs(c[:, 0]) - 105) < 35) & (c[:, 1] > -51) & (c[:, 1] < -40) if part == "shell" else np.zeros(len(c), bool)
+    assert a[flat & ~rims].sum() < 1.0, c[flat & ~rims][:5]
+    assert a[flat & rims].sum() < 300, a[flat & rims].sum()
 
 
 def test_door_seats_clear_of_the_shell(built, tmp_path):
@@ -63,7 +66,7 @@ def test_door_seats_clear_of_the_shell(built, tmp_path):
 
 def test_door_shuts_the_throat_and_clears_it(built):
     for x in (CX - 19, CX, CX + 19):
-        for z in (3, 28, 50):
+        for z in (3, MID, D - 4):
             shut = [h[1] for h in ray_hits(built["fit"], (x, 0, z), (0, -1, 0))]
             assert shut and shut[0] == pytest.approx(Y_DOOR - 0.3, abs=0.01), (x, z)   # the door, 20 below the pill's line
             assert ray_hits(built["pulled"], (x, 0, z), (0, -1, 0)) == [], (x, z)
@@ -81,30 +84,28 @@ def test_chute_is_on_the_ears_side_not_its_mirror(built):
 def test_recess_shoulders_slope_from_a_wide_mouth_to_the_throat(built):
     s, floor = built["pulled"], Y_B + 2.4
     for sx in (-1, 1):
-        drop = lambda off: ray_hits(s, (CX + sx * off, floor + 15, 28), (0, -1, 0))[0][1]   # from under the fin
+        drop = lambda off: ray_hits(s, (CX + sx * off, floor + 15, MID), (0, -1, 0))[0][1]   # from under the fin
         assert drop(44) == pytest.approx(floor, abs=0.01)             # outside the mouth: the pill's floor
         a, b, c = drop(34), drop(29), drop(24)                        # inside it: a slope, falling toward the throat
         assert floor - 2 > a > b > c > Y_DOOR, (sx, a, b, c)
         assert 0.8 < (a - b) / 5 < 1.5 and 0.8 < (b - c) / 5 < 1.5    # about 45 degrees or steeper, and straight
-        assert abs(ray_hits(s, (CX, Y_DOOR + 1, 28), (sx, 0, 0))[0][0] - CX) == pytest.approx(21, abs=0.01)   # the 42 throat
+        assert abs(ray_hits(s, (CX, Y_DOOR + 1, MID), (sx, 0, 0))[0][0] - CX) == pytest.approx(21, abs=0.01)   # the 42 throat
 
 
 def test_each_rib_is_open_but_for_one_thin_fin(built):
     s, xi, y, tv, run = built["fit"], CX - 22.38, Y_B + 2.4 + 22, 1.3, 14.0
     for dx in (4, 13):                                                # two lines thick, leaning down into the chute
-        ys = [h[1] for h in ray_hits(s, (xi - dx, y + dx + 5, 28), (0, -1, 0))]
+        ys = [h[1] for h in ray_hits(s, (xi - dx, y + dx + 5, MID), (0, -1, 0))]
         assert ys[0] - ys[1] == pytest.approx(tv, abs=0.01), dx
     for yy in (y - 6, y + run + 8):                                   # below and above it, straight across: open to the plenum
-        assert all(h[0] < xi - 40 for h in ray_hits(s, (CX, yy, 28), (-1, 0, 0))), yy
+        assert all(h[0] < xi - 40 for h in ray_hits(s, (CX, yy, MID), (-1, 0, 0))), yy
 
 
-@pytest.mark.parametrize("joint", ["friction_lip"])
-def test_cutaway_opens_the_back_under_each_outlet_and_the_box_bracket_seats_over_it(tmp_path, joint):
+def test_cutaway_opens_the_back_under_each_outlet_and_the_box_bracket_seats_over_it(tmp_path):
     shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
-    head = f'include <model.scad>\nD = 29;\noutlets = "cutaway";\nposts_on = false;\njoint = "{joint}";\n'
     m = {}
     for n in ("shell_mounted", "fit", "bracket_left", "bracket_right"):
-        (tmp_path / f"part-{n}.scad").write_text(head + f'part = "{n}";\n')
+        (tmp_path / f"part-{n}.scad").write_text(HEAD + f'part = "{n}";\n')
         m[n] = trimesh.load(build_scad(tmp_path / f"part-{n}.scad", tmp_path, n, render=False)["stl"])
     s = m["fit"]                                                       # model frame: x across, y up, z out from the panel
     assert m["shell_mounted"].is_watertight and len(m["shell_mounted"].split()) == 1   # the screw pads stay attached
@@ -112,22 +113,16 @@ def test_cutaway_opens_the_back_under_each_outlet_and_the_box_bracket_seats_over
         assert ray_hits(s, (sx * 105, 35, 100), (0, 0, -1)) == []     # the window: straight through the back to the panel
         assert ray_hits(s, (sx * 105, 10, 100), (0, 0, -1))[0][2] == pytest.approx(29, abs=0.01)   # below it, the back
         for dx in (-26.5, 26.5):
-            assert ray_hits(s, (sx * 105 + dx, 47, 100), (0, 0, -1))[0][2] == pytest.approx(29 if joint == "lap" else 26.6 - 3 - (5 + 0.2), abs=0.05)   # each pad kept (lap: the back behind it): the web's 45 degree face over the window, 5 in from the wall at the screw
+            assert ray_hits(s, (sx * 105 + dx, 47, 100), (0, 0, -1))[0][2] == pytest.approx(26.6 - 3 - (5 + 0.2), abs=0.05)   # each pad kept: the web's 45 degree face over the window, 5 in from the wall at the screw
     for n, sx in (("bracket_left", -1), ("bracket_right", 1)):
         b = m[n]                                                       # mounted frame: x across, -y out from the panel, z up
         assert b.is_watertight and len(b.split()) == 1
-        assert b.bounds[0][2] == pytest.approx(50.6 - 30 - 1.85 - (9 if joint == "lap" else 0), abs=0.05)   # the box, down the back
+        assert b.bounds[0][2] == pytest.approx(50.6 - 30 - 1.85, abs=0.05)   # the box, down the back
         assert b.bounds[1][2] == pytest.approx(80, abs=0.05) and b.bounds[0][1] == pytest.approx(-52, abs=0.05)
         assert seated_overlap(tmp_path, m["shell_mounted"], b, "translate([0, 0, 0])") == pytest.approx(0, abs=1e-6)   # friction: line on line
         down = [h[2] for h in ray_hits(b, (sx * 105, -40, 100), (0, 0, -1))]   # down the outlet past the back: no floor
         assert len(down) == 2, down                                    # only the box's own bottom
-        if joint.startswith("friction"):                               # ramped: the floor climbs from the lip to the front
-            assert 50.6 - 30 < down[0] < 45, down
-        else:
-            assert down[0] == pytest.approx(50.6 - 30, abs=0.01), down
-
-
-GAUGE_HEAD = 'include <model.scad>\nD = 29;\noutlets = "cutaway";\nposts_on = false;\njoint = "friction_lip";\n'
+        assert 50.6 - 30 < down[0] < 45, down                          # ramped: the floor climbs from the lip to the front
 
 
 def test_gauge_is_the_window_and_two_box_slices_and_each_box_seats_as_designed(tmp_path):
@@ -161,7 +156,7 @@ def test_cutaway_bracket_prints_mouth_down_with_no_flat_roof(tmp_path):
 
 def test_each_screw_pad_and_lip_side_are_one_web_under_the_top_and_the_top_has_a_fillet_into_the_back(tmp_path):
     shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
-    (tmp_path / "part-s.scad").write_text(GAUGE_HEAD + 'part = "fit";\n')
+    (tmp_path / "part-s.scad").write_text(HEAD + 'part = "fit";\n')
     s = trimesh.load(build_scad(tmp_path / "part-s.scad", tmp_path, "s", render=False)["stl"])
     up = lambda x, y: ray_hits(s, (x, y, -100), (0, 0, 1))[0][2]   # from the panel side, the first face met
     for sx in (-1, 1):
@@ -174,21 +169,18 @@ def test_each_screw_pad_and_lip_side_are_one_web_under_the_top_and_the_top_has_a
 
 
 def test_default_shell_is_the_thin_cutaway(tmp_path):
-    # part-shell.scad, as `shop build` makes the shell's 3MF: 29 deep, no port posts, a window under each outlet
+    # part-shell.scad, as `shop build` makes the shell's 3MF: 29 deep, a window under each outlet
     shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
     shutil.copy(HERE / "part-shell.scad", tmp_path / "part-shell.scad")
     s = trimesh.load(build_scad(tmp_path / "part-shell.scad", tmp_path, "shell", render=False)["stl"])
     assert s.is_watertight and len(s.split()) == 1
-    assert s.bounds[1][2] < 29 + 3 + 0.05                                    # the flat face at 29, nothing standing 56
-    t = tmp_path / "part-t.scad"
-    t.write_text(GAUGE_HEAD + 'part = "shell";\n')
-    same = trimesh.load(build_scad(t, tmp_path, "t", render=False)["stl"])
-    assert s.volume == pytest.approx(same.volume, rel=1e-6)                 # the default is the cutaway the other tests draw
+    assert s.bounds[1][2] == pytest.approx(29, abs=0.05)                     # the flat face at 29
+    assert ray_hits(s, (-105, -35, -100), (0, 0, 1)) == []                   # the window under the left outlet (y turned over)
 
 
 def _part(tmp_path, name):
     shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
-    (tmp_path / f"{name}.scad").write_text(GAUGE_HEAD + f'part = "{name}";\n')
+    (tmp_path / f"{name}.scad").write_text(HEAD + f'part = "{name}";\n')
     return trimesh.load(build_scad(tmp_path / f"{name}.scad", tmp_path, name, render=False)["stl"])
 
 

@@ -41,14 +41,14 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
 
 The one design: the thin cutaway shell, 29 deep, friction joint with a thin lip, angled (ramped) outlet brackets
 printed mouth down (owner, 2026-12-09). Older designs (56 deep with outlets inside and port posts, proud hoods,
-flat brackets, lap and lip joints) are gone from the view and this page; git history before 2026-12-09 holds them.
+flat brackets, lap and lip joints) are gone from the model, the view and this page; git history before 2026-12-09 holds them.
 
 - Shell 311.2 x 101.2 (pill) x 29, flat face on the bed, open side up; the printer's back panel closes it.
 - Chute between two full-depth ribs, 44.76 apart: the inside of the chute cover on the printer today.
 - Below the chute hole each rib is open but for one fin, 1.3 thick, leaning 45 degrees into the chute over the recess.
 - Recess: a 76 mouth in the pill's floor, shoulders sloping about 49 degrees to a 42 throat 20 below, radius 5 at each turn.
 - Door: 2 x 45.4 plate through the flat face, 2 into each side wall; its lip stops it against the face. Below it, 12 of U-section.
-- Magnets: four 6 mm, each in a short seat at the panel face outside the rim, hung on a 45 degree corbel from the wall's outer face (`mag_seat = "ear"`).
+- Magnets: four 6 mm, each in a short seat at the panel face outside the rim, hung on a 45 degree corbel from the wall's outer face.
 - Outlets: the outline raised flat to the pill's top over each port. Under each outlet a window in the back, 30 down
   from its upper edge; the bracket is 1503481's outlet (63 x 48 outside, 1.85 wall, mouth at y 80) on a box with no
   floor over the window. The box's walls pass through the back's 2.4, line on line, inside a 1.2 x 3 lip round the

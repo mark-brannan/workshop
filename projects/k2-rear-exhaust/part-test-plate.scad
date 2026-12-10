@@ -2,8 +2,4 @@
 // breakaway fins. For the risers slipping over the outlet and the bracket mating the shell.
 // parts: bracket, fin-rim, shell-piece
 include <model.scad>
-D = 29;
-outlets = "cutaway";
-posts_on = false;
-joint = "friction_lip";
 part = "test_plate";
