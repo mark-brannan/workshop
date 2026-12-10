@@ -503,7 +503,7 @@ def frame(a: argparse.Namespace) -> int:
 
 CHECKPOINTS = (2, 10)  # first-layer adhesion; after these, frames come by print time
 EVERY_MIN = 15  # print minutes at most between checkpoint frames
-EVERY_LAYERS = 5  # layers at most between checkpoint frames once layers 2 and 10 are framed: a short job ends inside EVERY_MIN
+EVERY_LAYERS = 5  # least layer gap between checkpoint frames once layers 2 and 10 are framed (count // 10 above 50 layers): a short job ends inside EVERY_MIN
 RECOVERABLE = ("key22", "key798", "key559", "key852")  # printer notes, Stalls and Heating
 MAX_RECOVERIES = 2
 WATCH_OBJECTS = ["webhooks", "print_stats", "virtual_sdcard", "gcode_move"]
