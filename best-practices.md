@@ -288,6 +288,18 @@ Seen here:
 
 - 2026-11-17: watertight PETG "failed miserably, even with fairly low water pressures".
 
+## Gravity flaps and their pivots
+
+A light lid that its own weight holds shut and a small pressure lifts: a dryer vent, a backdraft damper, a car body's air vent.
+
+| Practice | Source |
+|---|---|
+| A flat lid holds about 10 Pa per mm of ASA; on a leaning seat, that times the sine of the lean | borrowed (statics) |
+| A counterweight past the pivot lowers the pressure, and is the adjustment after printing | borrowed |
+| A knife edge in a V saddle, as on a balance, turns freer than a pin in a hole | borrowed |
+| The lid lands flat on a lip with a few mm of overlap and never rubs the walls | borrowed |
+| A stop ends the swing short of upright, so the lid always falls back | borrowed |
+
 ## Brims
 
 A skirt of one or two layers round a part's first layer, so the part has more bed to hold it down.

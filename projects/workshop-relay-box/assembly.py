@@ -11,6 +11,6 @@ M = HERE / "model.scad"
 
 write_viewer(HERE / "out" / "workshop-relay-box_3d.html", "workshop relay box: logic bay left, mains bay right, front toward you", [
     scad_body("box", M, ['part="box"'], "#b9a8e0"),
-    scad_body("lid", M, ['part="lid_placed"'], "#7fb7a4", ghost=True),
+    scad_body("lid", M, ['part="lid_placed"'], "#7fb7a4"),
     scad_body("stand-ins: ESP32 board, relay board, receptacle", M, ['part="standins"'], STANDIN),
 ])

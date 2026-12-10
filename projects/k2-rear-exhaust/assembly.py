@@ -80,24 +80,24 @@ def write_bracket_pose():
 
 
 def write_3d():
-    """The rotatable view of the current design: as mounted, and the brackets as they print. The panel is the printer's own, see-through, never printed."""
+    """The rotatable view of the current design: as mounted, and the brackets as they print. Every part opens see-through. The panel is the printer's own, never printed."""
     model = HERE / "model.scad"
     sand, teal, grey = "#d9c08a", "#7fd1c7", STANDIN
-    panel = scad_body("K2 back panel (printer's, not printed)", model, ['part="panel"'], grey, ghost=True)
+    panel = scad_body("K2 back panel (printer's, not printed)", model, ['part="panel"'], grey)
     panel.hidden = True   # available, unticked: it covered the parts to look at
     printers = [panel]
     # camera views in the viewer's frame: x across (right seen from behind), -y out from the panel, z up
     around = {"from behind": ((0, -28, 0), (150, -560, 140)), "panel side": ((0, -28, 0), (150, 420, 140))}
     # the default build, first in the page: as mounted, and the two brackets as they print
     current = Scene("current: 29 deep, ramped brackets", [
-        scad_body("shell (printed)", model, ['part="shell_mounted"'], sand, ghost=False),
-        scad_body("slide door (printed)", model, ['part="door_mounted"'], teal, ghost=False),
-        scad_body("left bracket (printed)", model, ['part="bracket_left"'], teal, ghost=False),
-        scad_body("right bracket (printed)", model, ['part="bracket_right"'], teal, ghost=False), *printers],
+        scad_body("shell (printed)", model, ['part="shell_mounted"'], sand),
+        scad_body("slide door (printed)", model, ['part="door_mounted"'], teal),
+        scad_body("left bracket (printed)", model, ['part="bracket_left"'], teal),
+        scad_body("right bracket (printed)", model, ['part="bracket_right"'], teal), *printers],
         views={**around, "outlet, behind": ((105, -30, 35), (185, -260, -40)), "outlet, panel side": ((105, -20, 35), (160, 200, 20))},
         note="the default build, as mounted")
     printing = Scene("current brackets as they print", [
-        scad_body("both brackets, mouth down", model, ['part="brackets"'], teal, ghost=False)],
+        scad_body("both brackets, mouth down", model, ['part="brackets"'], teal)],
         views={"from above": ((0, 0, 25), (120, -260, 220)), "the ramp": ((0, 0, 25), (60, 300, 120))},
         note="mouth on the bed, ramped corner, no flat roof")
     return write_viewer(HERE / "out" / "k2-rear-exhaust_3d.html", "k2-rear-exhaust, as mounted",

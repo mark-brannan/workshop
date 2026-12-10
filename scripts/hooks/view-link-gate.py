@@ -107,7 +107,8 @@ def projects(turn: list[dict], cwd: Path) -> list[Path]:
             parts = f.parts
             for i in range(len(parts) - 2):
                 if parts[i] == "projects":
-                    found.setdefault(Path(*parts[:i + 2]), None)
+                    if not parts[i - 1].startswith("."):   # ~/.claude/projects is the harness's own store, not the shop's
+                        found.setdefault(Path(*parts[:i + 2]), None)
                     break
         elif b.get("name") == "Bash":
             for m in BUILD.finditer(str(inp.get("command") or "")):
@@ -121,6 +122,11 @@ def projects(turn: list[dict], cwd: Path) -> list[Path]:
 def views(proj: Path) -> list[Path]:
     """The project's 3D views: ``out/<slug>_3d.html`` and any named ``out/<slug>_<name>_3d.html``."""
     return sorted((proj / "out").glob(f"{proj.name}*_3d.html"))
+
+
+def drawn(proj: Path) -> bool:
+    """True where the project has something a view is drawn from; notes, configs and plotting scripts alone have none."""
+    return any(proj.glob("*.scad")) or any((proj / n).is_file() for n in ("model.py", "assembly.py"))
 
 
 def stale(proj: Path, pages: list[Path]) -> bool:
@@ -142,6 +148,7 @@ def main() -> int:
         found = list(dict.fromkeys(projects(turn, cwd) + changed_on_disk(cwd.resolve(), since)))
     except (OSError, KeyError, ValueError, TypeError):
         return 0
+    found = [p for p in found if drawn(p) or views(p)]
     if not found:
         return 0
     text = said(turn)

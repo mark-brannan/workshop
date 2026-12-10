@@ -2,4 +2,4 @@
 // parts: nozzle-wiper
 use <model.scad>
 $fn = 96;   // as model.scad: `use` does not carry its top-level settings
-translate([0, 0, 18.7]) wiper();   // model.scad box_z0
+translate([0, 0, 15.7]) wiper();   // model.scad box_z0
