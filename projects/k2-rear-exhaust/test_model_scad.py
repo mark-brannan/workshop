@@ -297,7 +297,7 @@ def test_vent_lid_stops_short_of_upright_on_its_saddles(tmp_path):
 
 def test_vent_lid_falls_shut_and_opens_at_a_few_pascals(tmp_path):
     """Computed from the lid's mesh, nothing measured: its weight's moment about the knife against the pressure's moment
-    over its plan. Bare it opens near 8 Pa; each M3 screw in the bar (0.6 g, pencil) takes about 0.8 Pa off, and with all
+    over its plan. Bare it opens near 8 Pa; each M3 x 4 screw in the bar (0.5 g, pencil) takes about 0.6 Pa off, and with all
     six in it still falls shut (owner, 2026-12-09: "a very low Pa", and "an option to easily adjust")."""
     lid = _part(tmp_path, "vent_lid_right")                     # rotate([90, 0, 0]): model z is -y here
     assert lid.is_watertight and len(lid.split()) == 1
@@ -305,11 +305,20 @@ def test_vent_lid_falls_shut_and_opens_at_a_few_pascals(tmp_path):
     close = 1.07e-6 * lid.volume * 9.81 * arm * 1e-3            # N m, ASA 1.07 g/cm3
     lo, hi = VENT_Z + lid.bounds[0][1], VENT_Z + lid.bounds[1][1]
     area = (lid.bounds[1][0] - lid.bounds[0][0]) * (hi**2 - lo**2) / 2 * 1e-9   # m3: Pa times this is N m
-    screw = 0.6e-3 * 9.81 * 4.0e-3
+    screw = 0.5e-3 * 9.81 * 4.0e-3
     bare, full = close / area, (close - 6 * screw) / area
     assert 6.5 < bare < 9.5, bare
-    assert 1.0 < full < 5.0, full
+    assert 1.0 < full < 6.0, full
     print(f'vent: bare {bare:.1f} Pa, six screws {full:.1f} Pa, lid {lid.volume * 1.07e-3:.1f} g')
+
+
+def test_vent_lid_weight_pilots_are_blind(tmp_path):
+    """Owner, 2026-12-10: the holes "can stay only if they do not allow gas/air to pass through them". As printed, top
+    face on the bed: through the lid and its first 1.5 nothing but solid; above that the six pilots per lid, open to the bar."""
+    m = _part(tmp_path, "vent_lids")
+    loops = lambda z: len(m.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1]).discrete)
+    assert loops(0.5) == 2                                              # the two lids' plates, whole
+    assert loops(2.5) - loops(1.4) == 12                                # the pilots start between, 1.5 up: six per lid
 
 
 def test_vent_lids_print_top_face_down_two_to_a_plate(tmp_path):

@@ -31,7 +31,9 @@ wing_top = 8.7;    // with the vent: the screw gusset's flat top at vent_y, its 
 vent_seat = 2;     // the seat: a 45 degree corbel round the long side, this far out from the wall; the lid's edge is chamfered to lie on it
 vent_bar = [40, 6, 5]; // the counterweight's bar under the tail: across, along the tail, down
 vent_bar_in = 1.0; // the bar's near face, back from the knife
-vent_screws = [6, 6.5, 2.6, 0.6]; // pilots up into the bar for M3 self-tappers, each one a weight: how many, pitch, bore, skin left on top
+vent_screws = [6, 6.5, 2.6, 4, 1.5]; // blind pilots up into the bar for M3 x 4 self-tappers, each one a weight: how many, pitch,
+                   // bore, the screw's length (the bore 0.5 deeper), and the least solid left between the bore's end and the lid's top,
+                   // so no screw and no bore lets air through the lid
 
 /* [Shell, mm: 1503481's mesh, unchecked on the printer] */
 D = 29;            // depth, panel to flat face: 1503481's body
@@ -312,6 +314,7 @@ module vent_seats(s) vent_turn(s) let(ya = vent_y + vent_t + vent_gap - 0.02, c 
 module vent_lid(s, a = vent_pose) color(SAND) vent_turn(s) translate([0, vT, vz]) rotate([-a, 0, 0]) translate([0, -vT, -vz]) {
     g = vent_gap; t = vent_t; z0 = wing_z + vent_tail_gap; z1 = zf - outlet[2] - g; x0 = vx(s) + g; w = v_in - 2 * g;
     kb = vent_knife[0] * tan(vent_knife[1]); n = vent_screws[0]; bz = vz - vent_bar_in - vent_bar[1];
+    assert(vent_bar[2] + vent_t - vent_screws[3] - 0.5 >= vent_screws[4], "vent: the weight screws' pilots come too near the lid's top; shorter screws or a deeper bar");
     difference() {
         union() {
             hull() {                                                             // the plate, its lower edge chamfered all round
@@ -322,7 +325,7 @@ module vent_lid(s, a = vent_pose) color(SAND) vent_turn(s) translate([0, vT, vz]
             translate([s * port_x - vent_bar[0]/2, vent_y - vent_bar[2], bz]) cube([vent_bar[0], vent_bar[2] + e, vent_bar[1]]);
         }
         for (i = [0 : n - 1]) translate([s * port_x + (i - (n - 1)/2) * vent_screws[1], vent_y - vent_bar[2] - 1, bz + vent_bar[1]/2])
-            rotate([-90, 0, 0]) cylinder(d = vent_screws[2], h = vent_bar[2] + 1 + vent_t - vent_screws[3], $fn = 24);
+            rotate([-90, 0, 0]) cylinder(d = vent_screws[2], h = 1 + vent_screws[3] + 0.5, $fn = 24);
     }
 }
 // as it prints: its top face on the bed, knife and bar up; a turn about x, never a mirror

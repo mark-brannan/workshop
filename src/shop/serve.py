@@ -325,6 +325,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._page(index(target.resolve()))
         return super().send_head()
 
+    def end_headers(self):
+        # A rebuilt view keeps its URL; without this a clicked link can show the browser's cached old design.
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def _page(self, body: bytes, kind: str = "text/html; charset=utf-8"):
         self.send_response(200)
         self.send_header("Content-Type", kind)
