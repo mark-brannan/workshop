@@ -22,12 +22,13 @@ pocket_d = 3.8;     // 18.8 - 15
 fit_t = 1.0;        // slot clearance, each face
 fit_v = 0.8;        // V clearance, each edge
 
-/* [Lead-in: the V is a true 90 deg up to flare_from, then opens out over its last few mm so the probe finds it by sliding] */
-flare = 3;          // extra clearance each side at the V's top
-flare_from = 36;    // the flare starts this far up the V; below it the V's two faces carry the probe's two edges
+/* [Lead-in: the V is a true 90 deg up to flare_from, then opens out to a wide mouth, so a probe tossed in finds its seat by sliding] */
+flare = 5;          // extra clearance each side at the V's top
+flare_from = 28;    // the flare starts this far up the V; below it the V's two faces carry the probe's two edges
 
 /* [Cradle] */
-tilt = 20;          // lean from vertical, top out toward the user; less lean, less depth from the wall
+// lean from vertical, top out toward the user; less lean, less depth from the wall (15: 54 mm, 20: 60, 30: 71)
+tilt = 20;          // [10:1:30]
 v_depth = 43;       // V sides: about half the probe (side corners at 45)
 wall = 6;           // V arms and support wall
 front_t = 3;        // the V floor runs this far past the slot toward the wall, where the plate starts

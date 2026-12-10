@@ -45,7 +45,7 @@ def test_bounds(holder):
 
 
 def test_volume_window(holder):
-    assert 65_000 < holder.volume < 73_000  # 68.6 cm^3 as built
+    assert 65_000 < holder.volume < 73_000  # 68.2 cm^3 as built
 
 
 def test_two_screw_holes_clear_and_reachable(holder):
@@ -141,3 +141,42 @@ def test_lip_face_uncovered(holder, side):
     u, v = _pe(P["pocket_s"] + 2, 1.5)
     a, h = _ray_w(holder, side * u, v, W_LIP, -1)
     assert not len(h) or np.linalg.norm(np.array(h[0]) - a) > 5
+
+
+LEANS = (10, 15, 30)  # the Customizer range's two ends, and the lean published beside the model's own
+
+
+@pytest.fixture(scope="module", params=LEANS)
+def leaned(request, tmp_path_factory):
+    d = tmp_path_factory.mktemp(f"lean{request.param}")
+    lean = ["-D", f"tilt={request.param}"]
+    OpenSCAD().run(HERE / "model.scad", d / "holder.stl", *lean)
+    for face in ("flat", "pocket"):
+        OpenSCAD().run(HERE / "model.scad", d / f"{face}.stl", *lean, "-D", 'part="probe"', "-D", f'probe_face="{face}"')
+    return d, trimesh.load(d / "holder.stl")
+
+
+def test_every_lean_is_a_whole_part_that_prints_and_mounts(leaned):
+    d, m = leaned
+    assert m.is_watertight and len(m.split(only_watertight=False)) == 1
+    n, c = m.face_normals, m.triangles_center
+    assert m.area_faces[(n[:, 2] < -math.cos(math.radians(39.5))) & (c[:, 2] > 1.6)].sum() < 1  # no flat overhang
+    pts = m.sample(200_000)
+    front = pts[pts[:, 1] < m.bounds[1][1] - P["plate_t"] - 0.2]
+    assert np.hypot(np.abs(front[:, 0]) - P["screw_x"], front[:, 2] - max(SCREW_ZS)).min() > 5  # the driver passes
+
+
+@pytest.mark.parametrize("face", ["flat", "pocket"])
+def test_every_lean_seats_the_probe_either_face_down(leaned, tmp_path, face):
+    d, m = leaned
+    assert seated_overlap(tmp_path, m, trimesh.load(d / f"{face}.stl"), "") < 1.0
+
+
+def test_published_lean_is_the_model_with_one_number_changed(tmp_path):
+    part = HERE / "part-lean-15.scad"
+    code = [ln.strip() for ln in part.read_text().splitlines() if ln.strip() and not ln.startswith("//")]
+    assert code == ["include <model.scad>", "tilt = 15;"]
+    OpenSCAD().run(part, tmp_path / "part.stl")
+    OpenSCAD().run(HERE / "model.scad", tmp_path / "model.stl", "-D", "tilt=15")
+    a, b = trimesh.load(tmp_path / "part.stl"), trimesh.load(tmp_path / "model.stl")
+    assert np.isclose(a.volume, b.volume, rtol=1e-6) and np.allclose(a.bounds, b.bounds, atol=1e-4)

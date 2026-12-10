@@ -146,16 +146,16 @@ def main():
     note = "probe: measured block; tick the orientation you want, shown / see-through per body"
     model = HERE / "model.scad"
 
-    def rival(tilt):   # the same model at another lean, for comparison; the printed part is the first tab
+    def rival(tilt):   # the same model at the other published lean (part-lean-15.scad); the model's own is the first tab
         d = [f"tilt={tilt}"]
-        return viewer.Scene(f"lean {tilt}° (rival)", [
+        return viewer.Scene(f"lean {tilt}°", [
             viewer.scad_body("holder", model, d, HOLDER),
             viewer.scad_body("probe, flat face toward you", model, d + ['part="probe"'], PROBE),
             viewer.Body(**{**vars(viewer.scad_body("probe, machined face toward you", model, d + ['part="probe"', 'probe_face="pocket"'], "#c7a27a")), "hidden": True}),
         ], note=note)
 
     viewer.write_viewer(OUT / "onefinity-probe-holder_3d.html", "onefinity probe holder", scenes=[
-        viewer.Scene(f"lean {P['tilt']:g}° (the model)", [
+        viewer.Scene(f"lean {P['tilt']:g}°", [
             viewer.Body("holder", holder, HOLDER),
             # measured 63.5 x 63.5 x 18.8; tick one probe at a time
             viewer.Body("probe, flat face toward you", probes["flat"], PROBE),
