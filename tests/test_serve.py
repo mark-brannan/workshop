@@ -1,4 +1,4 @@
-"""The local view server: serves projects/<slug>/out/ to localhost, nothing else; one server, reused."""
+"""The local view server: an index and the checkout's files, to localhost only; one server, reused."""
 
 import http.client
 import os
@@ -58,6 +58,24 @@ def test_serves_out_files_and_nothing_else(tree, server):
     assert _get(server, str(tree / "projects/wiper/out/escape"))[0] == 404
     assert _get(server, str(tree / "projects/wiper/out/../../../secret.txt"))[0] == 404
     assert _get(server, "/etc/passwd")[0] == 404
+
+
+def test_a_checkout_is_browsable_but_not_its_dot_files(tree, server):
+    (tree / "src/shop").mkdir(parents=True)
+    (tree / "projects/wiper/model.scad").write_text("cube();")
+    (tree / ".env").write_text("key")
+    status, body = _get(server, f"{tree}/")
+    assert status == 200
+    assert f'href="{tree}/projects/wiper/out/wiper_3d.html"'.encode() in body
+    assert _get(server, f"{tree}/projects/")[0] == 200
+    assert _get(server, f"{tree}/projects/wiper/model.scad") == (200, b"cube();")
+    assert _get(server, f"{tree}/.env")[0] == 404
+    assert _get(server, "/etc/passwd")[0] == 404
+
+
+def test_root_is_the_index(server):
+    status, body = _get(server, "/")
+    assert status == 200 and b"<table>" in body
 
 
 def test_answers_localhost_only(tree, server):

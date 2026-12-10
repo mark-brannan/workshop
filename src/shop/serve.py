@@ -5,9 +5,10 @@ The desktop app's chat makes ``http://`` links clickable but not ``file://`` one
 ``http://localhost:<port>/<absolute path>`` by one long-lived server per box, started on first need
 (``ensure``) and left running, detached, for every later session and worktree to reuse.
 
-It serves only what sits inside some ``projects/<slug>/out/`` folder, files and folder listings,
-and answers only requests addressed to ``localhost`` or ``127.0.0.1``. Nothing else on the disk is
-reachable through it, and a page on another site cannot reach it through a rebound DNS name.
+``/`` is an index of the main checkout's projects, and so is any checkout's own folder. It serves
+what sits inside a checkout (a folder holding ``projects/`` and ``src/shop/``), dot files apart, or
+inside any ``projects/<slug>/out/`` folder, and answers only requests addressed to ``localhost`` or
+``127.0.0.1``, so a page on another site cannot reach it through a rebound DNS name.
 
     python3 src/shop/serve.py [port]    run the server in the foreground (``ensure`` starts it detached)
 
@@ -16,7 +17,9 @@ Standard library only, so the Stop hook can load it without the project's venv.
 
 from __future__ import annotations
 
+import html
 import http.server
+import io
 import os
 import socket
 import subprocess
@@ -36,6 +39,54 @@ def servable(path: Path) -> bool:
     """True for a path inside a ``projects/<slug>/out/`` folder (or that folder itself)."""
     parts = Path(path).resolve().parts
     return any(parts[i] == "projects" and parts[i + 2] == "out" for i in range(len(parts) - 2))
+
+
+def is_checkout(path: Path) -> bool:
+    return (path / "projects").is_dir() and (path / "src/shop").is_dir()
+
+
+def browsable(path: Path) -> bool:
+    """True inside a checkout, with nothing hidden on the way down but ``.claude/worktrees``."""
+    path = Path(path).resolve()
+    for root in (path, *path.parents):
+        if is_checkout(root):
+            below = path.relative_to(root).parts
+            if below[:2] == (".claude", "worktrees"):
+                below = below[2:]
+            return not any(p.startswith(".") for p in below)
+    return False
+
+
+def main_checkout() -> Path:
+    here = Path(__file__).resolve().parents[2]
+    if here.parent.name == "worktrees" and here.parent.parent.name == ".claude":
+        return here.parents[2]
+    return here
+
+
+def index(root: Path) -> bytes:
+    """A checkout's front page: each project with its 3D views, the latest built first."""
+    def link(path: Path, text: str) -> str:
+        slash = "/" if path.is_dir() else ""
+        return f'<a href="{quote(path.as_posix())}{slash}">{html.escape(text)}</a>'
+
+    rows = []
+    for project in (root / "projects").iterdir():
+        if not project.is_dir():
+            continue
+        views = sorted((project / "out").glob("*_3d.html"))
+        built = max((v.stat().st_mtime for v in views), default=0)
+        links = " ".join(link(v, "3D view" if v.name == f"{project.name}_3d.html"
+                              else v.name.removesuffix("_3d.html")) for v in views)
+        files = link(project / "out", "files") if (project / "out").is_dir() else ""
+        rows.append((-built, project.name, f"<tr><td>{link(project, project.name)}<td>{links}<td>{files}"))
+    trees = sorted(t for t in (root / ".claude/worktrees").glob("*") if is_checkout(t))
+    others = "".join(f"<li>{link(t, t.name)}" for t in trees)
+    return (f"<!doctype html><meta charset=utf-8><title>{html.escape(root.name)}</title>"
+            "<style>body{background:#14161a;color:#ddd;font:15px/1.7 system-ui;margin:2rem}"
+            "a{color:#7cb7ff;text-decoration:none;margin-right:.8rem}td{padding-right:1.5rem}</style>"
+            f"<h1>{html.escape(root.name)}</h1><table>{''.join(r for *_, r in sorted(rows))}</table>"
+            + (f"<h2>Worktrees</h2><ul>{others}</ul>" if others else "")).encode()
 
 
 def url(path: Path, port: int = PORT) -> str:
@@ -59,27 +110,23 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return None
         path = urlsplit(self.path).path
         if path == HEALTH:
-            self.send_response(200)
-            self.send_header("Content-Type", "text/plain")
-            self.send_header("Content-Length", str(len(SIGNATURE)))
-            self.end_headers()
-            return _Bytes(SIGNATURE)
-        if not servable(Path(self.translate_path(self.path))):  # the file that would be sent, links followed
-            self.send_error(404, "only projects/<slug>/out/ is served")
+            return self._page(SIGNATURE, "text/plain")
+        if path == "/":
+            return self._page(index(main_checkout()))
+        target = Path(self.translate_path(self.path))  # the file that would be sent, links followed
+        if not (browsable(target) or servable(target)):
+            self.send_error(404, "not in a workshop checkout; the index is at /")
             return None
+        if path.endswith("/") and is_checkout(target):
+            return self._page(index(target.resolve()))
         return super().send_head()
 
-
-class _Bytes:
-    def __init__(self, b: bytes):
-        self.b = b
-
-    def read(self, *_):
-        b, self.b = self.b, b""
-        return b
-
-    def close(self):
-        pass
+    def _page(self, body: bytes, kind: str = "text/html; charset=utf-8"):
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        return io.BytesIO(body)
 
 
 def make_server(port: int = PORT) -> http.server.ThreadingHTTPServer:
