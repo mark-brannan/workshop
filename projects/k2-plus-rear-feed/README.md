@@ -3,7 +3,7 @@
 Purpose: see the whole back of the K2 Plus as it will be fitted: the CFS buffer upright in
 [the side mount](../k2-clip-in-filament-buffer-side-mount/README.md) with its holes behind the buffer, the
 [exhaust shell](../k2-rear-exhaust/README.md) with its two outlet brackets and the risers going up from them, a spool
-on an arm off the printer's side feeding [the Y](../k2-plus-y/README.md), and a CFS on top with its tube and its
+on the old holder screwed to a beam beside the printer, turned 90° (owner, 2026-12-11), feeding [the Y](../k2-plus-y/README.md), and a CFS on top with its tube and its
 RS-485 cable. Nothing here prints; `assembly.py` draws it.
 
 Redrawn 2026-12-11 (agent). The 45° buffer of 2026-12-08 is gone from the drawing; git history holds it.
@@ -11,8 +11,8 @@ Redrawn 2026-12-11 (agent). The 45° buffer of 2026-12-08 is gone from the drawi
 - The buffer stands upright left of the exhaust shell: the mount's left column of holes, rows 2 and 3, on the bracket's two screws.
 - The left riser runs straight through the Y and the push-fit union, as drawn. Riser and slot positions are both pencil.
 - The CFS tube comes over the back edge at x 230, between the risers, drops 40 off the panel past the shell, and loops up into the buffer.
-- The RS-485 cable drops at x 82, between the buffer and the left riser, 11 clear of the riser.
-- Tightest bends (computed): buffer to the Y 27; CFS over the edge 86, in the loop 67; spool to the Y 129.
+- Two 485 cables (manual p. 11): the long one from the CFS to the printer's port, dropping at x 82; the short one from the CFS to the buffer's socket. The socket's place on the buffer is guessed.
+- Tightest bends (computed): buffer to the Y 27, too tight; CFS over the edge 86, in the loop 67; spool to the Y 42. The buffer one row lower gives 35. Feeding the buffer into the Y's straight leg instead gives 19.
 
 ![rear feed](out/rear-feed.png)
 
@@ -38,6 +38,6 @@ Seen from behind: x from the printer's outer side on the left (its right side se
 - The Y lies along the panel's top edge, flat face to the panel, outlet toward the union, curved leg down to the
   buffer; its inlet fittings end about 33 from the printer's side.
 - The CFS on top: 380 × 290 × 250, centred, its outlet 60 up its back face at x 230; its 485 cable leaves its back at x 122.
-- The spool: 200 across, 70 wide, on an arm 120 out from the side at mid-depth, z 430.
+- The beam: 40 × 90, 240 to 280 out from the printer's side. The spool: 200 across, 70 wide, its spindle pointing back, centre 150 out from the side, z 430.
 - The risers: 67 × 52 sleeves, 30 down over each outlet, straight up to z 700, then a 100 mm Y and the 4 in duct. Their real path is the owner's and unmeasured here.
 - PC4-M10 fittings drawn as 12 hex × 8.

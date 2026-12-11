@@ -37,8 +37,10 @@ GAP = 10.0                                # Y outlet fitting to the union: short
 PTFE_D = 4.0
 FIT_HEX, FIT_L = 12.0, 8.0                # PC4-M10 fitting outside its thread
 RISER_LAP, RISER_TOP = 30.0, 700.0        # risers: slid down over the outlet, top end (guessed)
-SPOOL_C, SPOOL_D, SPOOL_W = (-120.0, 200.0, 430.0), 200.0, 70.0   # spool off the side: centre, across, wide (guessed)
+SPOOL_C, SPOOL_D, SPOOL_W = (-150.0, -60.0, 430.0), 200.0, 70.0   # spool on the beam beside the printer: centre, across, wide (guessed)
+BEAM = (-280.0, -240.0, 0.0, 90.0)        # the structural beam/stud: x0, x1, y0, y1 (guessed)
 PORT485 = (92.5, 96.0)                    # RS-485 port, x and z (dimensions: photo, ±5)
+BUF_ROW = int(__import__('os').environ.get('BUF_ROW', 2))   # mount hole row (1-3 from the buffer's low end) on the lower screw
 CABLE_X = 82.0                            # the 485 cable's drop, between the buffer and the left riser
 CFS_Y, LOOP_TOP = -40.0, 470.0            # CFS tube runs down 40 off the panel, clear of the shell, then loops
 CFS = (57.5, 437.5, 60.0, 350.0, 250.0)   # CFS on top: x0, x1, y0, y1, height (guessed, README)
@@ -159,8 +161,8 @@ def build():
     # The mount with its holes behind the buffer (part-under.scad), upright, left of the exhaust shell: the left column
     # of holes, rows 2 and 3, on the bracket's two screws. Mesh: plate on XY, length along y, clips up +z.
     mount = scad_mesh(ROOT / "projects/k2-clip-in-filament-buffer-side-mount/model.scad", 'part="use"', 'mount_holes="under"')
-    mb, _ = place(mount, (X, Z, -Y), np.array([HOLES_X - 25.43, 0, HOLES_Z[0] - 47.5]))
-    bx0, bz0 = HOLES_X - 25.43 + 22.93, HOLES_Z[0] - 47.5 + 60 - BUF[2] / 2
+    mb, _ = place(mount, (X, Z, -Y), np.array([HOLES_X - 25.43, 0, HOLES_Z[0] - (17.5 + 30 * (BUF_ROW - 1))]))
+    bx0, bz0 = HOLES_X - 25.43 + 22.93, HOLES_Z[0] - (17.5 + 30 * (BUF_ROW - 1)) + 60 - BUF[2] / 2
     buf = box(bx0, bx0 + BUF[0], -4 - BUF[1], -4, bz0, bz0 + BUF[2])
     top = np.array([bx0 + BUF[0] / 2, -4 - BUF[1] / 2, bz0 + BUF[2]])
     bot = top - BUF[2] * Z
@@ -199,18 +201,23 @@ def build():
     duct += [cyl(yc, yc + np.array([0, 0, 220]), 102, 32)]
     b.append(Body("100 mm Y and 4 in duct out of the shop (owner's; drawn where guessed)", trimesh.util.concatenate(duct), "#b9c3cc", extra={"faint": True}))
 
-    # Spool holder off to the side of the machine (place guessed): a spool on an arm out from the side.
+    # The old spool holder screwed to a beam beside the printer, turned 90 degrees so its spindle points back, out of
+    # the shop's frame of the printer (owner, 2026-12-11: "technically it is upside down now"). Place guessed.
     sp = np.array(SPOOL_C)
-    spool = trimesh.util.concatenate([cyl(sp - np.array([SPOOL_W / 2, 0, 0]), sp + np.array([SPOOL_W / 2, 0, 0]), SPOOL_D, 64)])
-    arm = trimesh.util.concatenate([cyl((0, sp[1], sp[2]), (sp[0] - SPOOL_W / 2 - 10, sp[1], sp[2]), 30),
-                                    box(-6, 0, sp[1] - 40, sp[1] + 40, sp[2] - 40, sp[2] + 40)])
+    spool = cyl(sp + np.array([0, SPOOL_W / 2, 0]), sp - np.array([0, SPOOL_W / 2, 0]), SPOOL_D, 64)
+    bx0_, bx1_, by0_, by1_ = BEAM
+    beam = box(bx0_, bx1_, by0_, by1_, 0, H + 300)
+    arm = trimesh.util.concatenate([box(bx1_, bx1_ + 6, by0_, by0_ + 60, sp[2] - 50, sp[2] + 50),
+                                    box(bx1_, sp[0] + 15, by0_ - 6, by0_, sp[2] - 30, sp[2] + 30),
+                                    cyl((sp[0], 0, sp[2]), (sp[0], sp[1] - SPOOL_W / 2 - 10, sp[2]), 30)])
+    b.append(Body("beam beside the printer (the shop's; place guessed)", beam, "#8a6d4b"))
     b.append(Body("spool, 1 kg (stand-in)", spool, "#c44d3a"))
-    b.append(Body("spool holder arm off the side (stand-in, place guessed)", arm, "#55595e"))
+    b.append(Body("old spool holder on the beam, turned 90 deg (stand-in)", arm, "#55595e"))
 
     ptfe = "#eeeeee"
     c_end = curved_mouth + curved_dir * FIT_L
     s_end = straight_mouth + straight_dir * FIT_L
-    spool_out = sp + np.array([0, -SPOOL_D / 2 * 0.0, SPOOL_D / 2])
+    spool_out = sp + np.array([SPOOL_D / 2 * 0.7, 0, SPOOL_D / 2 * 0.7])
     cfs_out = np.array([DROP_X, cy0, H + 60])
     runs = {
         "PTFE: Y to the union, 10 mm": [out_mouth + X * FIT_L, np.array([ux0, TUBE_Y, sz])],
@@ -220,14 +227,21 @@ def build():
         "PTFE: down past the exhaust and round up into the buffer": np.vstack([
             [np.array([DROP_X, CFS_Y, H - 80])],
             smooth(np.array([DROP_X, CFS_Y, LOOP_TOP]), -Z, bot - 9 * up, up, "CFS loop into the buffer")]),
-        "PTFE: from the spool on the side into the Y": smooth(spool_out, -Y, s_end, X, "spool to the Y"),
+        "PTFE: from the spool on the beam into the Y": smooth(spool_out, X, s_end, X, "spool to the Y"),
     }
     for name, pts in runs.items():
         b.append(Body(name, tube(pts), ptfe))
+    # Two 485 cables (manual p. 11): the long one CFS to the printer's port, the short one CFS to the buffer.
     port = np.array([PORT485[0], -2, PORT485[1]])
-    cable = smooth(np.array([CABLE_X + 40, cy0, H + 30]), -Y, np.array([CABLE_X, -10, H - 60]), -Z, "485 cable over the edge")
+    cable = smooth(np.array([CABLE_X, cy0, H + 30]), -Y, np.array([CABLE_X, -10, H - 60]), -Z, "485 cable over the edge")
     cable = np.vstack([cable, smooth(np.array([CABLE_X, -10, H - 60]), -Z, port + np.array([0, -20, 0]), Y, "485 cable into its port"), [port]])
-    b.append(Body("CFS cable into the RS-485 port (Creality's)", tube(cable, 5), "#1a1a1a"))
+    b.append(Body("485 cable, long: CFS to the printer's port (Creality's)", tube(cable, 5), "#1a1a1a"))
+    sock = np.array([bx0 + BUF[0] / 2, -4 - BUF[1], bz0 + 20])      # buffer's socket: its outer face, near the CFS end (guessed)
+    b.append(Body("buffer's 485 socket (guessed)", box(sock[0] - 6, sock[0] + 6, sock[1] - 8, sock[1], sock[2] - 6, sock[2] + 6), "#1a1a1a"))
+    short = smooth(np.array([CABLE_X + 12, cy0, H + 30]), -Y, np.array([CABLE_X + 12, -45, H - 80]), -Z, "short 485 over the edge")
+    short = np.vstack([short, smooth(np.array([CABLE_X + 12, -45, H - 80]), -Z, sock - np.array([0, 8, 0]), Y, "short 485 into the buffer")])
+    b.append(Body("485 cable, short: CFS to the buffer (Creality's)", tube(short, 5), "#2a2a2a"))
+    cable = np.vstack([cable, short])
 
     # What touches what, by bounding box (pencil numbers, so a report, not a test).
     def gap(pts, m, r=0.0):
@@ -235,7 +249,7 @@ def build():
         d = np.maximum(np.maximum(lo - pts, pts - hi), 0)
         return np.min(np.linalg.norm(d, axis=1)) - r
     named = {"left riser": risers[0], "right riser": risers[1], **{f"exhaust part {i}": m for i, m in enumerate(exhaust)}}
-    for rn, pts in list(runs.items())[2:] + [("     485 cable", cable)]:
+    for rn, pts in list(runs.items())[2:] + [("      485 cables", cable)]:
         for nn, m in named.items():
             g = gap(np.asarray(pts), m, PTFE_D / 2)
             if g < 15:
