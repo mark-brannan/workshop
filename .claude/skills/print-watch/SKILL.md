@@ -21,7 +21,7 @@ check exists: `projects/k2-plus-mods/printer-notes.md`.
 | `shop watch preflight <file> [--plate … --vents …] [--fix]` | Checks the job against the printer. `--fix` sends the fixes and strips tool changes from a spool job, on the printer over SSH | `ok`/`FAIL` lines, then PASS or FAIL |
 | `shop watch soak <file> --plate …` | One `HEAT_HOLD` for ASA/ABS; ends by the macro's own timer | PASS, or FAIL with the reason |
 | `shop watch start <file> [--plate … --vents …] [--bed-confirmed]` | a fresh look at the bed (Look before you ask), preflight `--fix`, CFS switch, start, confirms it is printing | `start … printing` or FAIL |
-| `shop watch next` | Blocks until the next checkpoint layer, then grabs the frame | `CHECKPOINT` + frame path, `DONE`, or `FAULT` |
+| `shop watch next` | Blocks until the next checkpoint layer, then grabs the frame. At the end it prints `DONE`, then watches 10 min more for a fault (`--after-min`, 0 skips it) | `CHECKPOINT` + frame path, `DONE` then `END` (exit 3, or 1 on a late fault), or `FAULT` |
 | `shop watch frame <layer> <out.jpg>` | One camera frame now | the file |
 | `shop stop` | Stops everything in the shop: ends every `shop watch` on this box, then emergency-stops every printer by whichever path reaches it. No arguments, no questions. Leaves a mark that start, soak and a fault restart refuse on; only the user clears it (`shop stop reset`) | one line per printer; exit 0 only when each says shutdown, 2 sent but not confirmed, 1 not reached |
 | `shop printer stop [k2]` | The same for the printers only, all or one by name | the same lines |
@@ -88,7 +88,9 @@ look needs a fresh yes.
 4. `start`: it looks at the bed itself. Only on NOT CLEAR, ask (Look before you ask).
 5. `next` in the background. On `CHECKPOINT`, Read the frame, send it with one
    line on what it shows (brim down or lifting, part on the bed or moved,
-   spaghetti). Run `next` again. `DONE` ends it.
+   spaghetti). Run `next` again. `DONE` ends the job, not the watch: wait for
+   the `watch END:` line and the exit. Exit 1 there is a late fault: send that
+   line to the user verbatim, like any `FAULT`.
 
 ## When the frame shows a failure
 
@@ -128,4 +130,4 @@ curl -s -m 5 -o /dev/null -w '%{http_code} %{time_total}s\n' http://192.168.0.19
   extend a soak, send a second `HEAT_HOLD`, or pass `--over-rating` without
   the user's word.
 - **Jog Z by hand.** A jog drove the bed into the nozzle on 2026-11-22; use
-  `BED_VIEW` to see the bed.
+  `BED_VIEW` to see the bed, but only when Z is homed: unhomed, `BED_VIEW` fails, so look with `shop bed-clear` or the camera frame instead, and never home Z to get a view.
