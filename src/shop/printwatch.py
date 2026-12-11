@@ -550,6 +550,15 @@ def taper_pct(z: float, height: float, start: float = 60, end: int = 70) -> int:
     return round(100 - (100 - end) * min(1.0, (z - start) / (height - start)))
 
 
+def taper_due(z: float, height: float, speed_factor: float, layer: int, sent: int | None,
+              start: float = 60, end: int = 70) -> int | None:
+    """The M220 percentage to send now, or None. Nothing before layer 1: the start macro holds the g-code queue."""
+    if layer < 1:
+        return None
+    pct = taper_pct(z, height, start, end)
+    return None if pct == round(speed_factor * 100) or pct == sent else pct
+
+
 def fault_keys(st: dict, store: list[dict], since: float) -> list[str]:
     """Creality fault codes in the state messages and the console since ``since`` (epoch)."""
     text = [st["webhooks"].get("state_message", ""), st["print_stats"].get("message", "")]
@@ -800,11 +809,16 @@ def next_(a: argparse.Namespace) -> int:
             # a watch begun after the last layer never saw one: the job's own count stands in
             return end_of_job(a, job, frames, ps["state"], last or int(st["virtual_sdcard"].get("layer_count") or 0), since)
         if a.taper and ps["state"] == "printing":
-            pct = taper_pct(st["gcode_move"]["gcode_position"][2], height, a.taper_from, a.taper_to)
-            if pct != round(st["gcode_move"]["speed_factor"] * 100) and pct != sent:
-                gcode(f"M220 S{pct}")
-                sent = pct
-                print(f"  taper  Z {st['gcode_move']['gcode_position'][2]:.1f} of {height:.1f}: speed {pct}%", flush=True)
+            pct = taper_due(st["gcode_move"]["gcode_position"][2], height, st["gcode_move"]["speed_factor"], layer, sent,
+                            a.taper_from, a.taper_to)
+            if pct is not None:
+                try:
+                    gcode(f"M220 S{pct}")
+                except OSError as e:  # a busy g-code queue times the front end out (504); the next poll tries again
+                    print(f"  taper  M220 S{pct} not sent ({e}); retrying", flush=True)
+                else:
+                    sent = pct
+                    print(f"  taper  Z {st['gcode_move']['gcode_position'][2]:.1f} of {height:.1f}: speed {pct}%", flush=True)
         dur = float(ps.get("print_duration") or 0)
         c = checkpoint_due(layer, done, dur - at, int(st["virtual_sdcard"].get("layer_count") or 0), every=frame_every(job.est_s))
         if c is not None:

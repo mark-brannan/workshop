@@ -205,7 +205,7 @@ def test_soak_heats_nothing_for_a_petg_job(monkeypatch):
     assert pw.soak(a) == 0 and sent == []
 
 
-from shop.printwatch import checkpoint_due, fault_keys, recoverable, taper_pct  # noqa: E402
+from shop.printwatch import checkpoint_due, fault_keys, recoverable, taper_due, taper_pct  # noqa: E402
 
 
 def test_first_checkpoint_waits_for_layer_2s_frame():
@@ -300,6 +300,13 @@ def test_taper_is_flat_below_60_and_70_percent_at_the_top():
     assert taper_pct(60, 102.4) == 100
     assert taper_pct(102.4, 102.4) == 70
     assert taper_pct(81.2, 102.4) == 85
+
+
+def test_taper_sends_nothing_during_the_start_macro():
+    assert taper_due(-10, 83.4, 0.5, 0, None) is None  # probing at Z -10, layer 0: the queue is the macro's
+    assert taper_due(0.2, 83.4, 0.5, 1, None) == 100
+    assert taper_due(0.2, 83.4, 1.0, 1, None) is None
+    assert taper_due(83.4, 83.4, 1.0, 400, 70) is None
 
 
 def test_no_taper_on_a_short_part():
