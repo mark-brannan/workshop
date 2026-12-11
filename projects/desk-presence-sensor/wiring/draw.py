@@ -13,7 +13,8 @@ from pathlib import Path
 HERE = Path(__file__).parent
 
 # Pad positions, in the drawing's coordinates.
-OLED = {"GND": (424, 186), "VCC": (437, 186), "SCL": (449, 186), "SDA": (462, 186)}
+# OLED, right to left from this side: GND, VCC, SCL, SDA.
+OLED = {"SDA": (424, 186), "SCL": (437, 186), "VCC": (449, 186), "GND": (462, 186)}
 # TM1637 header is on its left edge from this side.
 TM = {"CLK": (346, 369), "DIO": (346, 381), "VCC": (346, 394), "GND": (346, 407)}
 # LD2410C, right to left from this side: 5V, GND, OUT, RX, TX.
@@ -67,8 +68,8 @@ def base(title, subtitle, used):
          # OLED
          '<rect class="brd" x="374" y="177" width="138" height="138" rx="3"/>',
          '<text x="443" y="255" text-anchor="middle" class="t" font-weight="600">OLED</text>']
-    s += pads(OLED, u("OLED"), {"GND": (0, 14, "middle"), "VCC": (0, 24, "middle"),
-                                "SCL": (0, 14, "middle"), "SDA": (0, 24, "middle")})
+    s += pads(OLED, u("OLED"), {"SDA": (0, 14, "middle"), "SCL": (0, 24, "middle"),
+                                "VCC": (0, 14, "middle"), "GND": (0, 24, "middle")})
     s += ['<rect class="brd" x="339" y="329" width="208" height="118" rx="3"/>',
           '<text x="450" y="392" text-anchor="middle" class="t" font-weight="600">TM1637</text>']
     s += pads(TM, u("TM"), {n: (8, 3, "start") for n in TM})
@@ -132,11 +133,11 @@ def power():
               "black", pg, RADAR["GND"], "black · 50", (250, 586))
     s += lead(f"M{RADAR['GND'][0]},{RADAR['GND'][1]} C452,455 352,455 {TM['GND'][0]},{TM['GND'][1]}",
               "black", RADAR["GND"], TM["GND"], "black · 60", (472, 461), "start")
-    s += lead(f"M{TM['GND'][0]},{TM['GND'][1]} C300,400 290,170 {OLED['GND'][0]},{OLED['GND'][1]}",
+    s += lead(f"M{TM['GND'][0]},{TM['GND'][1]} C290,400 300,110 {OLED['GND'][0]},{OLED['GND'][1]}",
               "black", TM["GND"], OLED["GND"], "black · 85", (300, 250), "end")
     s += lead(f"M{p3[0]},{p3[1]} C250,379 280,394 {TM['VCC'][0]},{TM['VCC'][1]}",
               "red", p3, TM["VCC"], "red · 40", (262, 375))
-    s += lead(f"M{TM['VCC'][0]},{TM['VCC'][1]} C318,330 318,150 {OLED['VCC'][0]},{OLED['VCC'][1]}",
+    s += lead(f"M{TM['VCC'][0]},{TM['VCC'][1]} C318,330 330,165 {OLED['VCC'][0]},{OLED['VCC'][1]}",
               "red", TM["VCC"], OLED["VCC"], "red · 85", (300, 290), "end")
     s += [f'<circle fill="none" stroke="#ffe27a" stroke-width="2" cx="{x}" cy="{y}" r="7"/>' for x, y in (RADAR["GND"], TM["VCC"], TM["GND"])]
     return svg(s, ["○ mid-chain joint: twist the in and out wires, tin as one, solder to the pad.",
@@ -147,9 +148,9 @@ def signals():
     used = {"OLED.SCL", "OLED.SDA", "TM.CLK", "TM.DIO", "RADAR.TX", "RADAR.RX",
             "D1.D1", "D1.D2", "D1.D5", "D1.D6", "D1.D7", "D1.D8"}
     s = base("Signals", "Yellow = clock, blue = data, on both displays · radar TX → D7, RX → D8 (they cross)", used)
-    s += lead(f"M{OLED['SCL'][0]},{OLED['SCL'][1]} C449,100 30,110 32,330 C33,420 45,444 {D1['D1'][0]},{D1['D1'][1]}",
+    s += lead(f"M{OLED['SCL'][0]},{OLED['SCL'][1]} C437,85 15,95 18,330 C19,420 45,444 {D1['D1'][0]},{D1['D1'][1]}",
               "yellow", OLED["SCL"], D1["D1"], "yellow · 95 · SCL → D1", (240, 258))
-    s += lead(f"M{OLED['SDA'][0]},{OLED['SDA'][1]} C462,85 15,95 18,330 C19,415 45,431 {D1['D2'][0]},{D1['D2'][1]}",
+    s += lead(f"M{OLED['SDA'][0]},{OLED['SDA'][1]} C424,100 30,110 32,330 C33,415 45,431 {D1['D2'][0]},{D1['D2'][1]}",
               "blue", OLED["SDA"], D1["D2"], "blue · 95 · SDA → D2", (240, 240))
     s += lead(f"M{TM['CLK'][0]},{TM['CLK'][1]} C280,369 250,431 {D1['D5'][0]},{D1['D5'][1]}",
               "yellow", TM["CLK"], D1["D5"], "yellow · 45 · CLK → D5", (262, 350))

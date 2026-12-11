@@ -20,14 +20,14 @@
 <text x="462" y="152" class="dim" font-size="10">cable slot</text>
 <rect class="brd" x="374" y="177" width="138" height="138" rx="3"/>
 <text x="443" y="255" text-anchor="middle" class="t" font-weight="600">OLED</text>
-<circle class="pin" cx="424" cy="186" r="3.5"/>
-<text x="424" y="200" text-anchor="middle" class="pl">GND</text>
-<circle class="pin" cx="437" cy="186" r="3.5"/>
-<text x="437" y="210" text-anchor="middle" class="pl">VCC</text>
-<circle class="off" cx="449" cy="186" r="3.5"/>
-<text x="449" y="200" text-anchor="middle" class="pd">SCL</text>
-<circle class="off" cx="462" cy="186" r="3.5"/>
-<text x="462" y="210" text-anchor="middle" class="pd">SDA</text>
+<circle class="off" cx="424" cy="186" r="3.5"/>
+<text x="424" y="200" text-anchor="middle" class="pd">SDA</text>
+<circle class="off" cx="437" cy="186" r="3.5"/>
+<text x="437" y="210" text-anchor="middle" class="pd">SCL</text>
+<circle class="pin" cx="449" cy="186" r="3.5"/>
+<text x="449" y="200" text-anchor="middle" class="pl">VCC</text>
+<circle class="pin" cx="462" cy="186" r="3.5"/>
+<text x="462" y="210" text-anchor="middle" class="pl">GND</text>
 <rect class="brd" x="339" y="329" width="208" height="118" rx="3"/>
 <text x="450" y="392" text-anchor="middle" class="t" font-weight="600">TM1637</text>
 <circle class="off" cx="346" cy="369" r="3.5"/>
@@ -106,18 +106,18 @@
 <circle class="joint" cx="455.7" cy="478" r="2.5"/>
 <circle class="joint" cx="346" cy="407" r="2.5"/>
 <text x="472" y="461" text-anchor="start" fill="#e6e9ee" font-size="11">black · 60</text>
-<path fill="none" stroke="#aeb4bb" stroke-width="7" stroke-linecap="round" d="M346,407 C300,400 290,170 424,186"/>
-<path fill="none" stroke="#050505" stroke-width="4" stroke-linecap="round" d="M346,407 C300,400 290,170 424,186"/>
+<path fill="none" stroke="#aeb4bb" stroke-width="7" stroke-linecap="round" d="M346,407 C290,400 300,110 462,186"/>
+<path fill="none" stroke="#050505" stroke-width="4" stroke-linecap="round" d="M346,407 C290,400 300,110 462,186"/>
 <circle class="joint" cx="346" cy="407" r="2.5"/>
-<circle class="joint" cx="424" cy="186" r="2.5"/>
+<circle class="joint" cx="462" cy="186" r="2.5"/>
 <text x="300" y="250" text-anchor="end" fill="#e6e9ee" font-size="11">black · 85</text>
 <path fill="none" stroke="#ff5a5a" stroke-width="4" stroke-linecap="round" d="M181,379 C250,379 280,394 346,394"/>
 <circle class="joint" cx="181" cy="379" r="2.5"/>
 <circle class="joint" cx="346" cy="394" r="2.5"/>
 <text x="262" y="375" text-anchor="middle" fill="#ff5a5a" font-size="11">red · 40</text>
-<path fill="none" stroke="#ff5a5a" stroke-width="4" stroke-linecap="round" d="M346,394 C318,330 318,150 437,186"/>
+<path fill="none" stroke="#ff5a5a" stroke-width="4" stroke-linecap="round" d="M346,394 C318,330 330,165 449,186"/>
 <circle class="joint" cx="346" cy="394" r="2.5"/>
-<circle class="joint" cx="437" cy="186" r="2.5"/>
+<circle class="joint" cx="449" cy="186" r="2.5"/>
 <text x="300" y="290" text-anchor="end" fill="#ff5a5a" font-size="11">red · 85</text>
 <circle fill="none" stroke="#ffe27a" stroke-width="2" cx="455.7" cy="478" r="7"/>
 <circle fill="none" stroke="#ffe27a" stroke-width="2" cx="346" cy="394" r="7"/>
