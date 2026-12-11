@@ -13,6 +13,11 @@ from shop import serve
 
 HOOK = Path(__file__).resolve().parents[1] / "scripts" / "hooks" / "view-link-gate.py"
 
+try:
+    LAYER = serve.layer()
+except RuntimeError as e:  # the links come from the Claude layer's view server; a box without it has none
+    pytestmark = pytest.mark.skip(str(e))
+
 
 @pytest.fixture
 def proj(tmp_path):
@@ -58,7 +63,7 @@ def _run(tmp_path, transcript, active=False):
 @pytest.fixture
 def server():
     """The view server answering on the test port, in this process: the hook only reads, it never starts one."""
-    srv = serve.make_server(_port())
+    srv = LAYER.make_server(_port(), Path(os.devnull))
     t = threading.Thread(target=srv.serve_forever, daemon=True)
     t.start()
     yield

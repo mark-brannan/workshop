@@ -1,11 +1,15 @@
-"""The local view server: an index and the checkout's files, to localhost only; one server, reused."""
+"""Workshop's plugin on the Claude layer's view server: an index and the checkout's files, to localhost only.
+
+The server itself (host check, health, supervisor, detached start) is tested in the layer
+(``lib/view_server.test.py``); a box without the layer skips the tests that serve.
+"""
 
 import http.client
 import os
-import signal
 import socket
 import subprocess
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -29,8 +33,17 @@ def tree(tmp_path):
 
 
 @pytest.fixture
-def server():
-    srv = serve.make_server(_free_port())
+def layer():
+    try:
+        return serve.layer()
+    except RuntimeError as e:
+        pytest.skip(str(e))
+
+
+@pytest.fixture
+def server(layer, tmp_path):
+    layer.register(serve.PLUGIN, Path(serve.__file__), tmp_path / "plugins")
+    srv = layer.make_server(_free_port(), tmp_path / "plugins")
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     yield srv.server_address[1]
     srv.shutdown()
@@ -74,9 +87,11 @@ def test_a_checkout_is_browsable_but_not_its_dot_files(tree, server):
     assert _get(server, "/etc/passwd")[0] == 404
 
 
-def test_root_is_the_index(server):
-    status, body = _get(server, "/")
-    assert status == 200 and b"<table>" in body
+def test_root_is_the_main_checkouts_index(tree, layer, monkeypatch):
+    (tree / "src/shop").mkdir(parents=True)
+    monkeypatch.setattr(serve, "main_checkout", lambda: tree)   # not the real one: 100 worktrees is slow
+    body = layer.front([serve])
+    assert b"<table>" in body and f'href="{tree}/projects/wiper/out/wiper_3d.html"'.encode() in body
 
 
 def test_answers_localhost_only(tree, server):
@@ -85,40 +100,37 @@ def test_answers_localhost_only(tree, server):
     assert _get(server, page, host="evil.example")[0] == 403      # a rebound DNS name gets nothing
 
 
-def test_url_is_a_clickable_http_link(tree):
+def test_url_is_a_clickable_http_link(tree, layer):
     assert serve.url(tree / "projects/wiper/out/a b.html", 8740) == \
         f"http://localhost:8740{tree}/projects/wiper/out/a%20b.html"
 
 
-def test_ensure_starts_one_detached_server_and_reuses_it(tree, tmp_path, monkeypatch):
-    monkeypatch.setattr(serve, "STATE", tmp_path / "state")
-    port = _free_port()
-    assert serve.running(port) is False
-    serve.ensure(port)
-    pid = int((tmp_path / "state/server.pid").read_text())
-    try:
-        assert serve.running(port) is True
-        serve.ensure(port)                                          # reused, not a second one
-        assert int((tmp_path / "state/server.pid").read_text()) == pid
-        assert _get(port, str(tree / "projects/wiper/out/wiper_3d.html"))[0] == 200
-    finally:
-        os.kill(pid, signal.SIGTERM)
+def test_ensure_registers_the_main_checkouts_plugin_then_asks_the_layer(monkeypatch):
+    calls = []
+    fake = type("Layer", (), {"PORT": 8740,
+                              "register": staticmethod(lambda name, f: calls.append(("register", name, f))),
+                              "ensure": staticmethod(lambda port: calls.append(("ensure", port)))})
+    monkeypatch.setattr(serve, "_layer", fake)
+    serve.ensure()
+    assert calls == [("register", "workshop", serve.plugin_file()), ("ensure", 8740)]
+    assert "def allows(" in serve.plugin_file().read_text()
 
 
-def test_ensure_refuses_a_port_someone_else_holds(server, monkeypatch):
-    monkeypatch.setattr(serve, "running", lambda port: None)
-    with pytest.raises(RuntimeError, match="something other"):
-        serve.ensure(server)
+def test_without_the_layer_ensure_says_where_it_looked(monkeypatch, tmp_path):
+    monkeypatch.setattr(serve, "_layer", None)
+    monkeypatch.setattr(serve, "LAYER", tmp_path / "none.py")
+    with pytest.raises(RuntimeError, match="none.py"):
+        serve.ensure()
 
 
-def test_browser_url_gives_the_served_link_for_out_files(tree, monkeypatch):
-    monkeypatch.setattr(serve, "ensure", lambda port=serve.PORT: None)
+def test_browser_url_gives_the_served_link_for_out_files(tree, layer, monkeypatch):
+    monkeypatch.setattr(serve, "ensure", lambda port=None: None)
     page = tree / "projects/wiper/out/wiper_3d.html"
     assert viewer.browser_url(page) == serve.url(page)
 
 
 def test_browser_url_falls_back_to_the_file_form_when_the_server_fails(tree, monkeypatch, capsys):
-    def boom(port=serve.PORT):
+    def boom(port=None):
         raise RuntimeError("port held")
     monkeypatch.setattr(serve, "ensure", boom)
     monkeypatch.delenv("WSL_DISTRO_NAME", raising=False)
@@ -127,8 +139,8 @@ def test_browser_url_falls_back_to_the_file_form_when_the_server_fails(tree, mon
     assert "no clickable link: port held" in capsys.readouterr().err
 
 
-def test_shop_view_prints_the_project_link(tree, monkeypatch, capsys):
-    monkeypatch.setattr(serve, "ensure", lambda port=serve.PORT: None)
+def test_shop_view_prints_the_project_link(tree, layer, monkeypatch, capsys):
+    monkeypatch.setattr(serve, "ensure", lambda port=None: None)
     assert view.main([str(tree / "projects/wiper")]) == 0
     assert capsys.readouterr().out.strip() == serve.url(tree / "projects/wiper/out/wiper_3d.html")
     assert view.main([str(tree / "projects/wiper"), "assembly"]) == 1   # not built
@@ -227,23 +239,6 @@ def test_a_worktree_costs_one_folder_read_however_many_projects(tmp_path, monkey
 def test_ago_reads_in_the_largest_whole_unit():
     assert [serve.ago(100 - s, 100) for s in (0, 90)] == ["now", "1 m"]
     assert serve.ago(0) == "" and serve.ago(1, 1 + 3 * 86400 + 5) == "3 d"
-
-
-def test_cards_pass_the_repo_to_cards_page_and_refuse_a_bad_one(server, tmp_path, monkeypatch):
-    tool = tmp_path / "cards-page"
-    tool.write_text("import sys\nprint('<p>cards ' + ' '.join(sys.argv[1:]) + '</p>')\n")
-    monkeypatch.setenv("SHOP_CARDS_PAGE", str(tool))
-    serve._cards_cache.clear()
-    status, body = _get(server, "/cards?repo=mark-brannan/workshop&embed=1")
-    assert status == 200 and b"--repo mark-brannan/workshop --fragment" in body
-    assert _get(server, "/cards?repo=x;rm%20-rf")[0] == 400
-
-
-def test_cards_without_the_tool_say_so_instead_of_failing(server, tmp_path, monkeypatch):
-    monkeypatch.setenv("SHOP_CARDS_PAGE", str(tmp_path / "absent"))
-    serve._cards_cache.clear()
-    status, body = _get(server, "/cards")
-    assert status == 200 and b"did not answer" in body
 
 
 def test_a_rebuilt_view_is_revalidated_not_served_from_the_browser_cache(tree, server):

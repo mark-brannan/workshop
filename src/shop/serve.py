@@ -1,46 +1,37 @@
-"""One local web server that makes every project's ``out/`` folder a link the user can click.
+"""Workshop's pages on the Claude layer's local view server: which files it may send, and the front page.
 
-The desktop app's chat makes ``http://`` links clickable but not ``file://`` ones, and WSL2 hands
-``localhost`` through to the Windows browser. So a build's outputs are served at
-``http://localhost:<port>/<absolute path>`` by one long-lived server per box, started on first need
-(``ensure``) and left running, detached, for every later session and worktree to reuse.
+The server itself (localhost only, the health path, ``/cards``, the supervisor that restarts it) is the
+Claude layer's ``view-server`` (``~/.claude/lib/view_server.py``). This file is its plugin: ``ensure``
+registers it, and the server reloads it whenever it changes. It defines
 
-``/`` is an index of the main checkout's projects, and so is any checkout's own folder; ``/cards`` is the user's
-board cards, live. It serves
-what sits inside a checkout (a folder holding ``projects/`` and ``src/shop/``), dot files apart, or
-inside any ``projects/<slug>/out/`` folder, and answers only requests addressed to ``localhost`` or
-``127.0.0.1``, so a page on another site cannot reach it through a rebound DNS name.
+    allows(path)   a path inside a checkout (a folder holding ``projects/`` and ``src/shop/``), dot files
+                   apart, or inside any ``projects/<slug>/out/`` folder
+    page(path)     a checkout's front page: each project's print state, last 3MF and 3D views; its worktrees
+    home()         the main checkout, which ``/`` opens on
 
-    python3 src/shop/serve.py [port]    run the server in the foreground (``ensure`` starts it detached)
-
-Standard library only, so the Stop hook can load it without the project's venv.
+``url``, ``running`` and ``ensure`` pass through to the layer, found at ``$CLAUDE_VIEW_SERVER`` or
+``~/.claude/lib/view_server.py``; a box without it gets a RuntimeError naming the path.
+Standard library only, so the Stop hook and the server can load it without the project's venv.
 """
 
 from __future__ import annotations
 
 import html
-import http.server
+import importlib.util
 import inspect
-import io
 import os
 import re
-import socket
 import subprocess
 import sys
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
-from urllib.parse import parse_qs, quote, urlsplit
+from urllib.parse import quote
 
-PORT = int(os.environ.get("SHOP_VIEW_PORT", "8740"))
-HEALTH = "/__shop_view__"
-SIGNATURE = b"shop view server\n"
-STATE = Path(os.environ.get("SHOP_VIEW_STATE", Path.home() / ".local/state/shop-view"))
-CARDS = "/cards"
+LAYER = Path(os.environ.get("CLAUDE_VIEW_SERVER") or Path.home() / ".claude/lib/view_server.py")
+PLUGIN = "workshop"
+CARDS = "/cards"  # the layer's live board page
 REPO = "mark-brannan/workshop"
-CARDS_TTL = 60  # seconds a board read is reused; one read costs about 6 s
-_cards_cache: dict[tuple, tuple[float, bytes]] = {}
+_layer = None
 
 
 def servable(path: Path) -> bool:
@@ -321,131 +312,52 @@ def index(root: Path) -> bytes:
             f"<style>{STYLE}</style>" + "".join(parts)).encode()
 
 
-def cards_page(repo: str = "", embed: bool = False) -> bytes:
-    """The user's board cards, live from the Claude layer's ``cards-page`` (it reads ``work-item list``).
+def allows(path: Path) -> bool:
+    return browsable(path) or servable(path)
 
-    ``repo`` keeps one repo's cards; ``embed`` gives the bare block for the index's frame. A box
-    without ``cards-page`` gets a line saying so, never an error page.
-    """
-    key = (repo, embed)
-    hit = _cards_cache.get(key)
-    if hit and time.time() - hit[0] < CARDS_TTL:
-        return hit[1]
-    tool = os.environ.get("SHOP_CARDS_PAGE") or str(Path.home() / ".claude/bin/cards-page")
-    args = [sys.executable, tool] + (["--repo", repo] if repo else []) + (["--fragment"] if embed else ["--refresh", "300"])
+
+def page(path: Path) -> bytes | None:
+    return index(Path(path).resolve()) if is_checkout(Path(path)) else None
+
+
+def home() -> Path:
+    return main_checkout()
+
+
+def layer():
+    """The Claude layer's ``view_server`` module. Raises RuntimeError on a box without it."""
+    global _layer
+    if _layer is None:
+        if not LAYER.is_file():
+            raise RuntimeError(f"no Claude-layer view server at {LAYER} (set CLAUDE_VIEW_SERVER)")
+        spec = importlib.util.spec_from_file_location("view_server", LAYER)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _layer = mod
+    return _layer
+
+
+def url(path: Path, port: int | None = None) -> str:
+    return layer().url(path, port or layer().PORT)
+
+
+def running(port: int | None = None) -> bool | None:
+    return layer().running(port or layer().PORT)
+
+
+def plugin_file() -> Path:
+    """The main checkout's copy of this file, which outlives any worktree; this copy while main's lacks ``allows``."""
+    main = main_checkout() / "src/shop/serve.py"
     try:
-        out = subprocess.run(args, capture_output=True, timeout=60).stdout
-    except (OSError, subprocess.SubprocessError):
-        out = b""
-    if not out:
-        out = f'<p class="dim small">No cards: {html.escape(tool)} did not answer on this box.</p>'.encode()
-    if embed:
-        out = (f'<!doctype html><meta charset=utf-8><base target="_top"><meta http-equiv="refresh" content="300">'
-               f'<style>{STYLE}body{{margin:0}}</style>').encode() + out
-    _cards_cache[key] = (time.time(), out)
-    return out
-
-
-def url(path: Path, port: int = PORT) -> str:
-    return f"http://localhost:{port}{quote(Path(path).resolve().as_posix())}"
-
-
-class Handler(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *a, **kw):
-        super().__init__(*a, directory="/", **kw)
-
-    def log_message(self, fmt, *args):  # a quiet server: the log holds only what went wrong
-        pass
-
-    def _host_ok(self) -> bool:
-        host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
-        return host in ("localhost", "127.0.0.1")
-
-    def send_head(self):
-        if not self._host_ok():
-            self.send_error(403, "localhost only")
-            return None
-        path = urlsplit(self.path).path
-        if path == HEALTH:
-            return self._page(SIGNATURE, "text/plain")
-        if path == "/":
-            return self._page(index(main_checkout()))
-        if path == CARDS:
-            q = parse_qs(urlsplit(self.path).query)
-            repo = q.get("repo", [""])[0]
-            if repo and not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
-                self.send_error(400, "repo is owner/name")
-                return None
-            return self._page(cards_page(repo, "embed" in q))
-        target = Path(self.translate_path(self.path))  # the file that would be sent, links followed
-        if not (browsable(target) or servable(target)):
-            self.send_error(404, "not in a workshop checkout; the index is at /")
-            return None
-        if path.endswith("/") and is_checkout(target):
-            return self._page(index(target.resolve()))
-        return super().send_head()
-
-    def end_headers(self):
-        # A rebuilt view keeps its URL; without this a clicked link can show the browser's cached old design.
-        self.send_header("Cache-Control", "no-cache")
-        super().end_headers()
-
-    def _page(self, body: bytes, kind: str = "text/html; charset=utf-8"):
-        self.send_response(200)
-        self.send_header("Content-Type", kind)
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        return io.BytesIO(body)
-
-
-def make_server(port: int = PORT) -> http.server.ThreadingHTTPServer:
-    return http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
-
-
-def running(port: int = PORT) -> bool | None:
-    """True: ours is answering. False: nothing is listening. None: something else holds the port."""
-    try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}{HEALTH}", timeout=2) as r:
-            return r.read() == SIGNATURE or None
-    except urllib.error.HTTPError:
-        return None
+        if "\ndef allows(" in main.read_text():
+            return main
     except OSError:
-        with socket.socket() as s:
-            s.settimeout(1)
-            return None if s.connect_ex(("127.0.0.1", port)) == 0 else False
+        pass
+    return Path(__file__).resolve()
 
 
-def ensure(port: int = PORT) -> None:
-    """Make sure our server is answering on port, starting it detached if not. Raises RuntimeError."""
-    state = running(port)
-    if state:
-        return
-    if state is None:
-        raise RuntimeError(f"port {port} is held by something other than the shop view server (set SHOP_VIEW_PORT)")
-    STATE.mkdir(parents=True, exist_ok=True)
-    with open(STATE / "server.log", "ab") as log:  # run as a plain script: stdlib only, so any python3 will do
-        p = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), str(port)], cwd="/",
-                             stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
-    (STATE / "server.pid").write_text(f"{p.pid}\n")
-    for _ in range(50):  # up to 5 s
-        if running(port):
-            return
-        if p.poll() is not None:
-            break
-        try:
-            p.wait(timeout=0.1)
-        except subprocess.TimeoutExpired:
-            pass
-    if not running(port):  # a racing session may have won the port with its own copy; that is ours too
-        raise RuntimeError(f"the shop view server did not start on port {port}; see {STATE / 'server.log'}")
-
-
-def main(argv: list[str]) -> int:
-    port = int(argv[0]) if argv else PORT
-    with make_server(port) as srv:
-        srv.serve_forever()
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+def ensure(port: int | None = None) -> None:
+    """Workshop registered as a plugin (``plugin_file``), and the server answering."""
+    vs = layer()
+    vs.register(PLUGIN, plugin_file())
+    vs.ensure(port or vs.PORT)

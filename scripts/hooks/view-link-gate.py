@@ -8,7 +8,7 @@ not). For each touched project, in any worktree:
 
   1. its views (``out/<slug>_3d.html``, ``out/<slug>_<name>_3d.html``) all older than its newest model
      source, or none built: block, and say to run ``shop build projects/<slug>``;
-  2. otherwise the turn's own words must carry one view's ``http://localhost`` link (``shop.serve``),
+  2. otherwise the turn's own words must carry one view's ``http://localhost`` link (``shop.serve``, through the Claude layer's ``view-server``),
      and that server must be answering: block, naming the exact links to give, or ``shop view --ensure``.
      The hook only reads; it never starts the server.
 
@@ -153,7 +153,11 @@ def main() -> int:
         return 0
     text = said(turn)
     problems, links = [], []
-    serve = _serve()
+    try:
+        serve = _serve()
+        serve.layer()
+    except (RuntimeError, OSError):  # no Claude-layer view server on this box: nothing to link to
+        return 0
     up = None
     for proj in found:
         pages = views(proj)
