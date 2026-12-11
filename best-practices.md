@@ -299,6 +299,9 @@ A light lid that its own weight holds shut and a small pressure lifts: a dryer v
 | A knife edge in a V saddle, as on a balance, turns freer than a pin in a hole | borrowed |
 | The lid lands flat on a lip with a few mm of overlap and never rubs the walls | borrowed |
 | A stop ends the swing short of upright, so the lid always falls back | borrowed |
+| A knife in an open V with nothing above the lid is blown out by a breath | here, owner 2026-12-10 |
+| A counterweight hung below the pivot closes the lid from every angle | here 2026-12-10, pencil |
+| A counterweight above the pivot carries the open lid over centre | here 2026-12-10, pencil |
 
 ## Brims
 

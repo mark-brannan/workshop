@@ -5393,7 +5393,7 @@ solid OpenSCAD_Model
     outer loop
       vertex -10.349999999999994 36.85 0
       vertex -10.349999999999994 36.85 5
-      vertex -10.349999999999994 37.84 4
+      vertex -10.349999999999994 37.84 8.399999999999999
     endloop
   endfacet
   facet normal -1 0 0
@@ -5401,6 +5401,13 @@ solid OpenSCAD_Model
       vertex -10.349999999999994 36.85 0
       vertex -10.349999999999994 37.84 4
       vertex -10.349999999999994 37.85 0
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex -10.349999999999994 36.85 0
+      vertex -10.349999999999994 37.84 8.399999999999999
+      vertex -10.349999999999994 37.84 4
     endloop
   endfacet
   facet normal 0 0 -1
@@ -5422,13 +5429,6 @@ solid OpenSCAD_Model
       vertex -10.349999999999994 36.85 5
       vertex -10.349999999999994 36.85 6
       vertex -10.349999999999994 37.84 8.399999999999999
-    endloop
-  endfacet
-  facet normal -1 0 0
-    outer loop
-      vertex -10.349999999999994 36.85 5
-      vertex -10.349999999999994 37.84 8.399999999999999
-      vertex -10.349999999999994 37.84 4
     endloop
   endfacet
   facet normal 0 1 0
@@ -6653,7 +6653,7 @@ solid OpenSCAD_Model
     outer loop
       vertex 69.65 36.95 0
       vertex 69.65 36.95 5
-      vertex 69.65 37.940000000000005 4
+      vertex 69.65 37.940000000000005 8.399999999999999
     endloop
   endfacet
   facet normal -1 0 0
@@ -6661,6 +6661,13 @@ solid OpenSCAD_Model
       vertex 69.65 36.95 0
       vertex 69.65 37.940000000000005 4
       vertex 69.65 37.95 4
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 69.65 36.95 0
+      vertex 69.65 37.940000000000005 8.399999999999999
+      vertex 69.65 37.940000000000005 4
     endloop
   endfacet
   facet normal 0 0 -1
@@ -6682,13 +6689,6 @@ solid OpenSCAD_Model
       vertex 69.65 36.95 5
       vertex 69.65 36.95 6
       vertex 69.65 37.940000000000005 8.399999999999999
-    endloop
-  endfacet
-  facet normal -1 0 0
-    outer loop
-      vertex 69.65 36.95 5
-      vertex 69.65 37.940000000000005 8.399999999999999
-      vertex 69.65 37.940000000000005 4
     endloop
   endfacet
   facet normal 0 1 0

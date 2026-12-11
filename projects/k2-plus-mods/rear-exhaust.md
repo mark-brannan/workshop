@@ -34,7 +34,7 @@ open when there was sufficient positive pressure" (owner, 2026-12-09). Drawn in 
 | Where they go | inside each outlet bracket: a balanced lid with a counterweight (owner, 2026-12-09, below) |
 | What holds the flap shut against the outside fan | settled 2026-11-30: the outside fan is off while the chamber is held hot |
 | What switches the outside fan | smart plug or relay, not chosen |
-| Flap size, weight, seat angle | drawn, pencil: level lid, 65° stop, 8.8 Pa bare down to 4.6 Pa with six M3 screws (computed) |
+| Flap size, weight, seat angle | drawn, pencil: level lid on a cone hinge, 65° stop, opens at 7.3 Pa bare down to 4.6 Pa with six M3 screws (computed) |
 
 Done when a flap is drawn, printed, opens with the rear fans on and drops shut with them off.
 
@@ -58,6 +58,8 @@ Done when a flap is drawn, printed, opens with the rear fans on and drops shut w
   lip (the bracket prints mouth down with no flat roof); the weight M3 screws driven up into a bar under the tail; the
   lid 15.4 above the bracket's foot, so its tail swings clear of the screw corbels, which leaves the open lid 16.5
   above the mouth.
+- 2026-12-10: the knife and its saddles replaced in the model by a cone hinge with a roof over each cone, after a breath
+  blew the printed lid out of its saddles (owner: "Yes, model it"). Pencil, not printed.
 
 ## Proposed, not decided
 

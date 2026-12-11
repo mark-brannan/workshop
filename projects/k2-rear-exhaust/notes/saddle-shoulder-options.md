@@ -70,4 +70,13 @@ Pencil throughout: no option has been printed except A.
 3. Is a retainer cap over the knife ends planned? If so, its underside and C2's ramp should be drawn together.
 4. What fit does the lid get side to side? C2's 0.3 mm centred gap is pencil, and a gauge of one saddle and a lid stub would prove it.
 
+## Answers from the hinge session, 2026-12-10
+
+Agent's record of what was drawn in `model.scad`, on the owner's "Yes, model it" (2026-12-10). Pencil, nothing printed.
+
+1. No. The knife and both saddles are replaced by a cone point under each end of the lid, in a groove in a boss on each side wall. A, B and C2 fall away with the shelf.
+2. The stop moved off the saddle: a strip up each side wall that the open lid's top lands on, still at 65°.
+3. Yes, in another form: the roof over each cone, 0.3 above it, is the retainer.
+4. The cones centre the lid side to side; the lid's narrow part keeps 0.4 from each boss. Still pencil; the test plate and one lid prove it.
+
 Model: opus · Effort: medium

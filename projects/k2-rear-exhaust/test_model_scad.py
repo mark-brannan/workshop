@@ -245,7 +245,7 @@ def test_bracket_screw_head_sits_on_a_flat_seat_in_a_corbel_with_nothing_mid_air
         k = 1 if x > 105 else -1                                             # toward the side wall
         z = ray_hits(b, (x - k * 2.4, -9.0 - 2.4, 100), (0, 0, -1))[0][2]   # just past the bore's rim: the gusset's 45 degree face
         assert 50.6 + 1.6 < z < 55.0
-        z = ray_hits(b, (105 + k * (29.65 - 1.2), -(5.85 + 7.4), 100), (0, 0, -1))[0][2]   # the lobe past the bore on the side wall
+        z = ray_hits(b, (105 + k * (29.65 - 1.8), -(5.85 + 6.6), 100), (0, 0, -1))[0][2]   # the lobe past the bore on the side wall
         assert z == pytest.approx(55.0, abs=0.05)                            # flat, the lid's rest (owner, 2026-12-10)
 
 
@@ -272,59 +272,171 @@ def test_test_print_is_the_main_model(tmp_path):
         assert view.volume == pytest.approx(main.volume, rel=1e-6) and np.allclose(view.bounds, main.bounds, atol=1e-3)
 
 
-VENT_Y, VENT_Z = 53.0, 41.15   # the lid's knife edge: y up, z out from the panel; 9 in from the front wall
+# The gravity vent's cone hinge (pencil, unprinted). The tests seat the printed lid in the printed bracket: each mesh in
+# its print pose, the lid carried to where it is used by a turn and a slide, never a mirror. The lid is its own mirror
+# image left to right, so a mirrored lid would seat as well; what engages is checked instead: roofs, stops, lips, detent.
+PX, X0, VENT_Y, ZFI = 105.0, 105 - 29.65, 55.0, 50.15   # port centre; one side wall's inside; the lid's underside; the front wall's inside
+PY, PZ = 15.0, -3.5      # the cones' axis in the vent's frame: in from the front wall, and below the lid's underside
+RUN, OPEN = 5.0, 65      # the cones' way in, panel-side of home; the stop
+LID_Y = 26 - (5.85 + 52) / 2   # where the plate of two lids lays the right-hand one
+HEADS = [((i - 2.5) * 6.5, ZFI - 13 + LID_Y) for i in range(6)]   # the six weight screws, on that lid as it prints
+HEAD_D, HEAD_H, SCREW_G = 5.6, 2.4, 0.5   # an M3 x 4 pan-head self-tapper: head across and tall, grams (all pencil)
 
 
-def _vent_clash(tmp_path, angle):
-    """mm3 the right lid, `angle` open about its knife, shares with its bracket."""
-    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
-    (tmp_path / "part-clash.scad").write_text(
-        HEAD + 'part = "none";\nintersection() { bracket(1); vent_lid(1, %s); }\ntranslate([0, 0, 500]) cube(1);\n' % angle)
-    return trimesh.load(build_scad(tmp_path / "part-clash.scad", tmp_path, f"clash{angle}", render=False)["stl"]).volume - 1
+@pytest.fixture(scope="module")
+def vent(tmp_path_factory):
+    """The printed meshes, each as it prints: the right-hand bracket, mouth down; one lid, top face down; and stand-ins
+    for the six weight screws' heads on that lid's bar."""
+    d = tmp_path_factory.mktemp("vent")
+    brackets, lids = _part(d, "brackets"), _part(d, "vent_lids")
+    bracket = next(b for b in brackets.split() if b.centroid[0] > 0)
+    lid = next(b for b in lids.split() if b.centroid[1] > 0)
+    top = lid.bounds[1][2]                                       # the bar's foot, up
+    heads = trimesh.util.concatenate([trimesh.creation.cylinder(radius=HEAD_D / 2, height=HEAD_H, sections=48,
+                                                                transform=trimesh.transformations.translation_matrix((x, y, top + HEAD_H / 2)))
+                                      for x, y in HEADS])
+    return {"bracket": bracket, "lid": lid, "lids": lids, "heads": heads}
 
 
-@pytest.mark.parametrize("angle", [0, 8, 20, 35, 50, 62])
-def test_vent_lid_swings_from_shut_to_its_stop_clear_of_the_bracket(tmp_path, angle):
-    """Shut it lies on its seat (line on line); on the way up nothing touches: not the tail's corner on the panel-side
-    wall, the bar on the screw corbels, or the knife on its saddles."""
-    assert _vent_clash(tmp_path, angle) < 0.1
+def _in_use(a=0.0, slide=0.0, lift=0.0, mate="bracket"):
+    """The hand's move from the lid's print pose to the outlet: stood up into the vent's frame, turned `a` degrees open
+    about its cones, slid toward the panel and lifted, then carried into the mate's own print pose."""
+    use = (f"translate([{X0}, {VENT_Y}, {ZFI}]) rotate([-90, 0, 0]) "
+           f"translate([0, {PY + slide}, {PZ + lift}]) rotate([{a}, 0, 0]) translate([0, {-PY}, {-PZ}]) "
+           f"rotate([90, 0, 0]) translate([{-X0}, {-VENT_Y}, {-ZFI}]) "
+           f"rotate([90, 0, 0]) translate([{PX}, 0, {-(VENT_Y + 1)}]) translate([0, {-LID_Y}, 0])")
+    into = {"bracket": f"translate([40, 0, 80]) rotate([-90, 0, 0]) translate([{-PX}, 0, 0])",     # mouth down, as `brackets` lays it
+            "shell": f"translate([0, 0, {D}]) rotate([180, 0, 0])"}[mate]                           # flat face down
+    return f"{into} {use}"
 
 
-def test_vent_lid_stops_short_of_upright_on_its_saddles(tmp_path):
-    """Owner, 2026-12-09: "we could probably stop the flap with a small lip". Past 65 the lid is in the saddles."""
-    assert _vent_clash(tmp_path, 75) > 0.3
+def _clash(tmp_path, vent, a=0.0, slide=0.0, lift=0.0, what="lid"):
+    return seated_overlap(tmp_path, vent["bracket"], vent[what], _in_use(a, slide, lift))
 
 
-def test_vent_lid_falls_shut_and_opens_at_a_few_pascals(tmp_path):
-    """Computed from the lid's mesh, nothing measured: its weight's moment about the knife against the pressure's moment
-    over its plan. Bare it opens near 8 Pa; each M3 x 4 screw in the bar (0.5 g, pencil) takes about 0.6 Pa off, and with all
-    six in it still falls shut (owner, 2026-12-09: "a very low Pa", and "an option to easily adjust")."""
-    lid = _part(tmp_path, "vent_lid_right")                     # rotate([90, 0, 0]): model z is -y here
-    assert lid.is_watertight and len(lid.split()) == 1
-    arm = VENT_Z + lid.center_mass[1]                           # the lid's centre, back from the knife toward the long side
-    close = 1.07e-6 * lid.volume * 9.81 * arm * 1e-3            # N m, ASA 1.07 g/cm3
-    lo, hi = VENT_Z + lid.bounds[0][1], VENT_Z + lid.bounds[1][1]
-    area = (lid.bounds[1][0] - lid.bounds[0][0]) * (hi**2 - lo**2) / 2 * 1e-9   # m3: Pa times this is N m
-    screw = 0.5e-3 * 9.81 * 4.0e-3
-    bare, full = close / area, (close - 6 * screw) / area
-    assert 6.5 < bare < 9.5, bare
-    assert 1.0 < full < 6.0, full
-    print(f'vent: bare {bare:.1f} Pa, six screws {full:.1f} Pa, lid {lid.volume * 1.07e-3:.1f} g')
+@pytest.mark.parametrize("angle", range(0, OPEN + 1, 5))
+def test_vent_lid_swings_from_shut_to_its_stop_clear_of_the_bracket(tmp_path, vent, angle):
+    """Shut, the lid is drawn 0.05 off its seat and its cones 0.05 off their floors; on the way up nothing touches: not
+    the tail on the box's ramped floor, the bar or its screws' heads on the ramp, the cones in their grooves, or the
+    lid's edges on the bosses, lips and strips."""
+    assert _clash(tmp_path, vent, angle) < 0.01
+    assert _clash(tmp_path, vent, angle, what="heads") < 0.01
 
 
-def test_vent_lid_weight_pilots_are_blind(tmp_path):
+@pytest.mark.parametrize("angle", [0, 30, OPEN])
+def test_vent_lid_and_its_weights_swing_clear_of_the_shell(tmp_path, built, vent, angle):
+    """Open, the bar swings toward the panel, over the window in the shell's back."""
+    for what in ("lid", "heads"):
+        assert seated_overlap(tmp_path, built["shell"], vent[what], _in_use(angle, mate="shell")) < 0.01
+
+
+@pytest.mark.parametrize("angle", [68, 70])
+def test_vent_lid_stops_at_65_on_the_side_walls_strips(tmp_path, vent, angle):
+    """Owner, 2026-12-10: "try and support 65 degree opening". Past it the lid's top is in the strips."""
+    assert _clash(tmp_path, vent, angle) > 3
+
+
+@pytest.mark.parametrize("angle", [0, 20, 45, OPEN])
+def test_vent_lid_cannot_lift_off_its_cones(tmp_path, vent, angle):
+    """Owner, 2026-12-10, of the knife: a breath "can flip it up, back and then slipping down". Here a roof lies 0.3 over
+    each cone: within that the lid is free, lifted 1 it is in the roofs. At 20 and 45 degrees nothing else is near."""
+    assert _clash(tmp_path, vent, angle, lift=1) > 3
+    if angle in (20, 45):
+        assert _clash(tmp_path, vent, angle, lift=0.25) < 0.01
+
+
+def test_vent_lid_shut_cannot_slide_out_toward_the_panel_or_past_its_closed_end(tmp_path, vent):
+    for slide in (0.5, 1, 2.5, RUN):                 # toward the panel: its long edge is in the seat and the wall at once
+        assert _clash(tmp_path, vent, 0, slide=slide) > 3, slide
+    assert _clash(tmp_path, vent, 0, slide=-1) > 2   # toward the front wall: each groove's closed end
+
+
+def test_vent_lid_open_is_held_home_by_a_detent_it_must_snap_over(tmp_path, vent):
+    """Open, the seat no longer holds it. On its floors (lift 0) each cone meets a ridge 1.5 along the run; lifted to
+    its roof (0.3) the ridge, 0.4 high, still stands in the way by a hair: a snap, by hand. Either side of it the run is clear."""
+    for angle in (30, OPEN):
+        assert _clash(tmp_path, vent, angle, slide=1.5) > 0.3
+        assert 0.02 < _clash(tmp_path, vent, angle, slide=1.5, lift=0.3) < 0.4
+        for slide in (0.5, 3, RUN):
+            assert _clash(tmp_path, vent, angle, slide=slide, lift=0.3 if slide < RUN else 0) < 0.01, (angle, slide)
+
+
+@pytest.mark.parametrize("tilt", [60, 70, 75])
+def test_vent_lid_way_in_is_clear(tmp_path, vent, tilt):
+    """It goes in tilted 60 to 75 degrees, tail down: down its own slope until each cone is over its way in, then
+    straight down 6 to the run. Coming out is the same, backwards."""
+    for lift in (0, 3, 6):
+        assert _clash(tmp_path, vent, tilt, slide=RUN, lift=lift) < 0.01, lift
+    for along in (4, 10, 20, 32):
+        s, c = np.sin(np.radians(tilt)), np.cos(np.radians(tilt))
+        assert _clash(tmp_path, vent, tilt, slide=RUN + along * c, lift=6 + along * s) < 0.01, along
+
+
+def test_vent_lid_cannot_leave_by_its_way_in_unless_tilted_steeply(tmp_path, vent):
+    """At 30 degrees, its cones over their ways in, the tail is still under the side lips."""
+    assert _clash(tmp_path, vent, 30, slide=RUN, lift=6) > 1
+
+
+def _vent_moments(lid):
+    """From the printed lid's mesh, top face down: per angle open, the pressure across the lid (Pa) its weight's moment
+    about the cones balances, bare and with six screws. Positive closes. Nothing measured: ASA 1.07 g/cm3, each screw
+    0.5 g at the bar's foot, the pressure taken as even over the lid's plan."""
+    y0, z0 = ZFI - PY + LID_Y, 1 - PZ                                # the cones' axis, as the lid prints
+    u, w = y0 - lid.center_mass[1], z0 - lid.center_mass[2]          # the lid's centre: toward the panel, and up, in use
+    face = (lid.face_normals[:, 2] < -0.999) & (lid.triangles_center[:, 2] < 1e-3)   # its top face, on the bed
+    lever = (lid.area_faces[face] * (y0 - lid.triangles_center[face, 1])).sum() * 1e-9   # m3: Pa times this is N m
+    su, sw = y0 - HEADS[0][1], z0 - lid.bounds[1][2]
+    rows = []
+    for a in range(0, OPEN + 1, 5):
+        c, s = np.cos(np.radians(a)), np.sin(np.radians(a))
+        bare = 1.07e-6 * lid.volume * 9.81 * (u * c - w * s) * 1e-3
+        six = bare + 6 * SCREW_G * 1e-3 * 9.81 * (su * c - sw * s) * 1e-3
+        rows.append((a, bare / lever, six / lever))
+    return rows, np.degrees(np.arctan2(u, w))
+
+
+def test_vent_lid_weight_closes_it_from_every_angle_bare_and_with_six_screws(vent):
+    """Owner, 2026-12-09: "a very low Pa", and "an option to easily adjust". The bar's foot hangs below the cones' axis,
+    so the weight closes the lid at every angle up to its stop, bare or with all six screws in; with the weight above
+    the axis, as the knife's bar was, six screws would carry the open lid over centre."""
+    lid = vent["lid"]
+    assert lid.is_watertight
+    rows, over = _vent_moments(lid)
+    print(f"\nvent lid {lid.volume * 1.07e-3:.1f} g; bare it goes over centre at {over:.0f} degrees")
+    print("open, degrees | bare, Pa | six screws, Pa")
+    for a, bare, six in rows:
+        print(f"{a:13d} | {bare:8.1f} | {six:14.1f}")
+        assert bare > 0.5 and six > 0.5, (a, bare, six)
+    assert 6.0 < rows[0][1] < 8.5 and 3.5 < rows[0][2] < 5.5, rows[0]   # to open: bare, and with six screws
+    assert over > OPEN + 10
+
+
+def test_vent_lid_weight_pilots_are_blind(vent):
     """Owner, 2026-12-10: the holes "can stay only if they do not allow gas/air to pass through them". As printed, top
-    face on the bed: through the lid and its first 1.5 nothing but solid; above that the six pilots per lid, open to the bar."""
-    m = _part(tmp_path, "vent_lids")
+    face on the bed: each pilot ends in solid, at least 1.5 above the bed; six per lid, open at the bar's foot."""
+    m, lid = vent["lids"], vent["lid"]
     loops = lambda z: len(m.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1]).discrete)
     assert loops(0.5) == 2                                              # the two lids' plates, whole
-    assert loops(2.5) - loops(1.4) == 12                                # the pilots start between, 1.5 up: six per lid
+    assert loops(12.0) - loops(8.0) == 12                               # the pilots: six per lid, in the bar's last 4.5
+    for x, y in HEADS:
+        end = ray_hits(lid, (x, y, 50), (0, 0, -1))[0][2]               # down a pilot from the bar's foot
+        assert 1.5 <= end == pytest.approx(lid.bounds[1][2] - 4.5, abs=0.01)
 
 
-def test_vent_lids_print_top_face_down_two_to_a_plate(tmp_path):
-    m = _part(tmp_path, "vent_lids")
+def test_vent_lids_print_top_face_down_two_to_a_plate(vent):
+    m = vent["lids"]
     assert len(m.split()) == 2 and m.is_watertight
-    assert m.bounds[0][2] == pytest.approx(0, abs=0.01) and m.bounds[1][2] == pytest.approx(6, abs=0.01)   # plate 1, bar 5
+    assert m.bounds[0][2] == pytest.approx(0, abs=0.01) and m.bounds[1][2] == pytest.approx(13, abs=0.01)   # plate 1, bar 12
     n, c, a = m.face_normals, m.triangles_center, m.area_faces
-    assert a[(n[:, 2] < -0.72) & (c[:, 2] > 0.05)].sum() < 1.0   # nothing overhead: the chamfer, knife and bar all narrow upward
-    assert 2 * 3300 < m.volume < 2 * 4300, m.volume
+    assert a[(n[:, 2] < -0.72) & (c[:, 2] > 0.05)].sum() < 1.0   # nothing overhead: chamfer, stalks, cones and bar narrow upward or lean 45
+    assert 2 * 4500 < m.volume < 2 * 5600, m.volume
+
+
+def test_bracket_without_the_vent_is_the_plain_corbel_bracket(tmp_path):
+    shutil.copy(HERE / "model.scad", tmp_path / "model.scad")
+    (tmp_path / "plain.scad").write_text(HEAD + 'part = "bracket_right";\nvent = false;\n')
+    plain = trimesh.load(build_scad(tmp_path / "plain.scad", tmp_path, "plain", render=False)["stl"])
+    with_vent = _part(tmp_path, "bracket_right")
+    assert plain.is_watertight and len(plain.split()) == 1
+    assert with_vent.is_watertight and len(with_vent.split()) == 1
+    assert 1500 < with_vent.volume - plain.volume < 3500      # the bosses, seat, lips and strips, and the gussets' flat tops
