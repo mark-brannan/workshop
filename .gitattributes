@@ -4,4 +4,4 @@ projects/**/out/** linguist-generated
 plates/out/** linguist-generated
 # out/printed/ archives the slicer projects that were actually printed
 # (shop.slicer3mf); a person's record, not a regenerated output.
-projects/**/out/printed/** -linguist-generated
+**/out/printed/** -linguist-generated
