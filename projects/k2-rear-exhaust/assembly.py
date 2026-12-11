@@ -88,18 +88,21 @@ def write_bracket_pose():
 
 
 def write_vent_section():
-    """out/vent-section.png: the right outlet cut through its middle and through a saddle, lid shut and at its stop.
-    Seen from the side: the panel on the left, the mouth up."""
+    """out/vent-section.png: the right outlet cut through its middle and through a cone's boss: the lid shut, open at
+    its stop, and going in. Seen from the side: the panel on the left, the mouth up."""
     osc, font = OpenSCAD(), ImageFont.load_default(26)
-    shots = [("Shut: cut through the middle", 0, 105), ("Fans on: open to its stop, 65", 65, 105),
-             ("Shut: cut 2 from the side wall, through a saddle", 0, 132.6), ("Open: the lid on the saddle's shoulder", 65, 132.6)]
+    boss = 105 + 29.65 - 1.6   # 1.6 out from the side wall's inside: through the boss, its groove and the cone in it
+    shots = [("Shut: cut through the middle", 0, 0, 0, 105), ("Shut: cut 1.6 from the side wall, through a cone's boss", 0, 0, 0, boss),
+             ("Fans on: open to its stop, 65, the lid's top on the strips", 65, 0, 0, 105),
+             ("Going in: tilted 70, each cone over its way in", 70, 5, 7, boss)]
     w, h = 900, 760
     sheet = Image.new("RGB", (2 * w, 2 * (h + 44)), BG)
     draw = ImageDraw.Draw(sheet)
     with tempfile.TemporaryDirectory() as tmp:
-        for k, (say, pose, x) in enumerate(shots):
+        for k, (say, pose, slide, lift, x) in enumerate(shots):
             png = Path(tmp) / f"{k}.png"
-            shoot(osc, png, ['part="vent_cut"', f"vent_pose={pose}", f"vent_cut_x={x}"], "-40,-28,62,105,-28,62", ["--projection=ortho"], (w, h))
+            shoot(osc, png, ['part="vent_cut"', f"vent_pose={pose}", f"vent_slide={slide}", f"vent_lift={lift}", f"vent_cut_x={x}"],
+                  "-40,-28,62,105,-28,62", ["--projection=ortho"], (w, h))
             sheet.paste(Image.open(png).convert("RGB"), (w * (k % 2), (h + 44) * (k // 2) + 44))
             draw.text((w * (k % 2) + 16, (h + 44) * (k // 2) + 8), say, fill=(240, 240, 240), font=font)
     sheet.save(HERE / "out" / "vent-section.png", optimize=True)
@@ -132,7 +135,7 @@ def write_outlets_3d():
              "down the mouth": ((-105, -28, 30), (-105, -60, 220))}
     scenes = [Scene("as it fits", bodies(), views=views, note="the test print's two pieces as mounted, the lid shut"),
               Scene("lifted off", bodies(explode=70), views=views, note="the bracket and its lid lifted 70 straight up off the shell piece"),
-              Scene("vent open", bodies(pose=65), views=views, note="the lid at its stop, 65 degrees: fans on"),
+              Scene("vent open", bodies(pose=65), views=views, note="the lid at its stop, 65 degrees, its top on the strip up each side wall: fans on"),
               Scene("as it prints", [scad_body("test plate", plate, [], teal)],
                     views={"from above": ((80, 0, 25), (200, -260, 220))}, note="part-test-plate.scad as it lies on the bed")]
     return write_viewer(HERE / "out" / "k2-rear-exhaust_outlets_3d.html", "k2-rear-exhaust, the test print", scenes=scenes)
@@ -164,7 +167,7 @@ def write_3d():
         scad_body("right vent lid, open 65", model, ['part="vent_lid_right"', "vent_pose=65"], sand)],
         views={"outlet, behind": ((105, -30, 65), (185, -200, 130)), "down the mouth": ((105, -28, 60), (105, -60, 220)),
                "outlet, panel side": ((105, -20, 65), (160, 160, 120))},
-        note="the lids at their stop, 65 degrees: fans on")
+        note="the lids at their stop, 65 degrees, each one's top on the strip up each side wall: fans on")
     printing = Scene("current brackets as they print", [
         scad_body("both brackets, mouth down", model, ['part="brackets"'], teal)],
         views={"from above": ((0, 0, 25), (120, -260, 220)), "the ramp": ((0, 0, 25), (60, 300, 120))},

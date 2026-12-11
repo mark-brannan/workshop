@@ -76,15 +76,21 @@ def test_line_width_is_a_parameter():
 
 
 @pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
-def test_rear_exhaust_test_plate_starts_nothing_in_mid_air_but_the_vent_saddles_stops(tmp_path):
-    # the bracket prints mouth down on a solid ramp, its inside face 45° from the lip: no layer of the plate starts on air
-    # but the low edge of each vent saddle's stop, the shoulder the open lid lands on. The project's README lists it,
-    # printed bare: "each saddle's shelf, 2 x 3.4 ... printed bare (rung 1)". Mouth down that face looks down 9° off
-    # flat, too steep for the flat overhang check to take, so it shows here: one layer's start, no further from the
-    # outlet's side wall than the saddle is long (vent_saddle, 3.4), one in each side wall, both at one height.
+def test_rear_exhaust_test_plate_starts_nothing_in_mid_air_and_its_bracket_has_only_the_flat_faces_its_readme_lists(tmp_path):
+    # the bracket prints mouth down on a solid ramp, its inside face 45° from the lip: no layer of the plate starts on air.
+    # What the bracket lays flat over air the project's README lists, each printed bare: the two screw gussets' tops, the
+    # vent lid's rest (25.0 up from the bed); the two cone bosses' tops, 0.3 under the lid (25.3 up); the two screw heads'
+    # seats (27.8 up). Nothing else on the bracket faces the bed flat, bar a sliver at the box's bottom edge.
     stl = tmp_path / "plate.stl"
     r = OpenSCAD().run(ROOT / "projects/k2-rear-exhaust/part-test-plate.scad", stl)
     assert r.returncode == 0, r.stderr
-    found = hanging(trimesh.load(stl))
-    stops = [h for h in found if h["z_to"] == h["z"] and h["length"] <= 3.4 and h["reach"] <= 3.4]
-    assert found == stops and len(stops) <= 2 and len({h["z"] for h in stops}) <= 1, found
+    plate = trimesh.load(stl)
+    assert hanging(plate) == []
+    bracket = max(plate.split(only_watertight=False), key=lambda b: b.bounds[1][2])
+    down = (bracket.face_normals[:, 2] < -0.999) & (bracket.triangles_center[:, 2] > 0.05)
+    flat = {}
+    for z, a in zip(bracket.triangles_center[down, 2].round(1), bracket.area_faces[down]):
+        flat[float(z)] = flat.get(float(z), 0) + float(a)
+    flat = {z: a for z, a in flat.items() if a > 1}
+    assert set(flat) == {25.0, 25.3, 27.8}, flat
+    assert flat[25.0] < 8 and 45 < flat[25.3] < 60 and 30 < flat[27.8] < 42, flat
