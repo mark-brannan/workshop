@@ -7,9 +7,11 @@
     shop views <file.scad> <view> [out.png] [-D k=v ...]   six labelled views of one model view, montaged
     shop widget projects/<slug> [name]  an inline 3D view, as HTML for the chat's widget; name picks out/<slug>_<name>_3d.html
     shop view projects/<slug> [name]   a link to click: the project's 3D view (or any out/ file), served on localhost
+    shop measure <mesh> [--at x|y|z=<h>] [--holes z[=<h>,..]] [--between z=<a>,<b>]   a mesh's box, sections, holes and distances
     shop doctor                        which shop tools this box has
     shop printer                       K2 Plus status (read-only)
     shop printer events [klippy.log]   bed drops, shutdowns, restarts and job starts from klippy.log (read-only)
+    shop printer gcode <MACRO>         send one macro from a named list (BOX_NOZZLE_CLEAN); refused during a job
     shop printer stop [name]           stop every printer, or one by name (k2): emergency stop, then confirms shutdown
     shop stop                          stop everything in the shop: every printer, then every shop watch on this box
     shop ledger [pull] [--last N]      K2 Plus filament and cost per job, kept in a file outside the repo (read-only)
@@ -76,6 +78,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import view
 
         return view.main(rest)
+    if cmd == "measure":
+        from . import measure
+
+        return measure.main(rest)
     if cmd == "doctor":
         return doctor()
     if cmd == "printer":
