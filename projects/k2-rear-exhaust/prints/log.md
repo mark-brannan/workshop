@@ -1,5 +1,11 @@
 # Print log: k2-rear-exhaust
 
+## 2026-12-11, rear-exhaust-hinge-test-asa, ASA, about 2 h, finished
+![final frame](2026-12-11_rear-exhaust-hinge-test-asa.jpg)
+- Plate `plates/rear-exhaust-hinge-test-asa.plate`: test-plate bracket, shell piece and fin, and one vent lid, the left (owner, 2026-12-11: no more than one copy of the vent lids); outer brim 5; 39.15 g sliced, 1 h 55.
+- Bed look before start: UNSURE (dark frame); started per the rule. Not soaked: bed 90, chamber 51.7 at start.
+- Frame (layer 306) shows every part standing, brims down, nothing moved; no stringing seen from this camera.
+
 ## 2026-12-10, probe-holder-exhaust-test-asa (test print and two vent lids, on a plate with the Onefinity probe holder), ASA, 3 h 41, finished
 ![final frame](2026-12-10_probe-holder-exhaust-test-asa.jpg)
 - Plate `plates/probe-holder-exhaust-test-asa.plate`, sliced `plates/out/probe-holder-exhaust-test-asa.gcode` (800212d). On it, from this project: `bracket`, `shell-piece` and `shell-fin`, the test print (left bracket with 45° corner gussets, and the cut-away shell piece with its breakaway fin); `vent-lid-1` and `vent-lid-2`, the gravity vent lids (blind counterweight pilots for M3 x 4, 1.5 mm solid above each). Also on it: `probe-holder` (onefinity-probe-holder).
