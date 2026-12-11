@@ -304,8 +304,14 @@ def test_taper_is_flat_below_60_and_70_percent_at_the_top():
 
 def test_taper_sends_nothing_during_the_start_macro():
     assert taper_due(-10, 83.4, 0.5, 0, None) is None  # probing at Z -10, layer 0: the queue is the macro's
-    assert taper_due(0.2, 83.4, 0.5, 1, None) == 100
     assert taper_due(0.2, 83.4, 1.0, 1, None) is None
+    assert taper_due(83.4, 83.4, 1.0, 400, None) == 70
+
+
+def test_taper_stands_down_for_a_speed_the_user_set():
+    assert taper_due(10, 83.4, 1.75, 50, None) is None
+    assert taper_due(80, 83.4, 1.75, 400, 90) is None
+    assert taper_due(80, 83.4, 0.9, 400, 90) == 74
     assert taper_due(83.4, 83.4, 1.0, 400, 70) is None
 
 

@@ -552,8 +552,10 @@ def taper_pct(z: float, height: float, start: float = 60, end: int = 70) -> int:
 
 def taper_due(z: float, height: float, speed_factor: float, layer: int, sent: int | None,
               start: float = 60, end: int = 70) -> int | None:
-    """The M220 percentage to send now, or None. Nothing before layer 1: the start macro holds the g-code queue."""
-    if layer < 1:
+    """The M220 percentage to send now, or None. Nothing before layer 1: the start macro holds the g-code queue.
+
+    A speed the user set at the printer (neither 100% nor the last one sent) wins: the taper stands down."""
+    if layer < 1 or round(speed_factor * 100) != (100 if sent is None else sent):
         return None
     pct = taper_pct(z, height, start, end)
     return None if pct == round(speed_factor * 100) or pct == sent else pct
