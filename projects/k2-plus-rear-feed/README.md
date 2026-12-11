@@ -8,11 +8,11 @@ RS-485 cable. Nothing here prints; `assembly.py` draws it.
 
 Redrawn 2026-12-11 (agent). The 45° buffer of 2026-12-08 is gone from the drawing; git history holds it.
 
-- The buffer stands upright left of the exhaust shell: the mount's left column of holes, rows 2 and 3, on the bracket's two screws.
+- The buffer stands upright left of the exhaust shell: the mount's outboard column of holes, rows 3 and 4, on the bracket's two screws (owner, 2026-12-11). It hangs about 19 over the corner post (x 4.5 to 39.5; the panel starts at x 23); whether the plate sits flat there is unknown.
 - The left riser runs straight through the Y and the push-fit union, as drawn. Riser and slot positions are both pencil.
 - The CFS tube comes over the back edge at x 230, between the risers, drops 40 off the panel past the shell, and loops up into the buffer.
 - Two 485 cables (manual p. 11): the long one from the CFS to the printer's port, dropping at x 82; the short one from the CFS to the buffer's socket. The socket's place on the buffer is guessed.
-- Tightest bends (computed): buffer to the Y 27, too tight; CFS over the edge 86, in the loop 67; spool to the Y 42. The Y cannot go further inboard: the slot sends the tube out sideways and the union hangs on it (owner, 2026-12-11). Moving the buffer is what opens the bend: one row lower 35; on the mount's other hole column, 30 outboard over the corner post, 42; both, 49. Feeding the buffer into the Y's straight leg gives 19.
+- Tightest bends (computed): buffer to the Y 49 (27 where it hung first); CFS over the edge 86, in the loop 78; spool to the Y 42. The Y cannot go further inboard: the slot sends the tube out sideways and the union hangs on it (owner, 2026-12-11). Moving the buffer is what opens the bend: one row lower 35; on the mount's other hole column, 30 outboard over the corner post, 42; both, 49. Feeding the buffer into the Y's straight leg gives 19.
 
 ![rear feed](out/rear-feed.png)
 
