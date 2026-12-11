@@ -8,7 +8,7 @@
 
 // "plate" (the default build) is the two printed parts as they print, one object each; the printer's own panel
 // is a stand-in for the pictures and the 3D view only, never in a 3MF.
-part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, bracket_left, bracket_right, brackets_mounted, brackets, joint_cut, test_plate, test_shell_mounted, vent_lid_left, vent_lid_right, vent_lids, vent_cut, vent_open]
+part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, bracket_left, bracket_right, brackets_mounted, brackets, joint_cut, test_plate, test_shell_mounted, vent_lid_left, vent_lid_right, vent_lids, vent_lid_left_print, vent_cut, vent_open]
 door_pull = 0;     // mm the door is drawn out through the flat face
 panel = true;      // the stand-in back panel
 // Each outlet: the outline raised flat over its port, a window cut in the back under it, and a bracket screwed on the
@@ -718,6 +718,7 @@ if (part == "vent_cut") rotate([90, 0, 0]) {   // each cut alone, so the lid kee
     color(SAND) intersection() { vent_lid(1); translate([vent_cut_x, 0, -10]) cube(200); }
 }
 if (part == "vent_open") rotate([90, 0, 0]) for (s = [-1, 1]) { bracket(s); vent_lid(s, vent_open); }
+if (part == "vent_lid_left_print") vent_lid_print(-1);   // the test plate's lid alone: its bracket is the left outlet's
 if (part == "vent_lids") for (s = [-1, 1]) translate([0, s * 26 - (wing_z + zf) / 2, 0]) vent_lid_print(s);
 if (part == "brackets") for (s = [-1, 1]) translate([s * 40, 0, 0]) bracket_print(s);
 if (part == "fit") { shell(); door(); }
