@@ -40,7 +40,8 @@ RISER_LAP, RISER_TOP = 30.0, 700.0        # risers: slid down over the outlet, t
 SPOOL_C, SPOOL_D, SPOOL_W = (-150.0, -60.0, 430.0), 200.0, 70.0   # spool on the beam beside the printer: centre, across, wide (guessed)
 BEAM = (-280.0, -240.0, 0.0, 90.0)        # the structural beam/stud: x0, x1, y0, y1 (guessed)
 PORT485 = (92.5, 96.0)                    # RS-485 port, x and z (dimensions: photo, ±5)
-BUF_ROW = int(__import__('os').environ.get('BUF_ROW', 2))   # mount hole row (1-3 from the buffer's low end) on the lower screw
+BUF_DX = 0.0     # -30: the mount's other hole column on the screws, buffer 30 outboard (bend 42; 49 with BUF_ROW 3)
+BUF_ROW = 2   # mount hole row (1-3 from the buffer's low end) on the lower screw
 CABLE_X = 82.0                            # the 485 cable's drop, between the buffer and the left riser
 CFS_Y, LOOP_TOP = -40.0, 470.0            # CFS tube runs down 40 off the panel, clear of the shell, then loops
 CFS = (57.5, 437.5, 60.0, 350.0, 250.0)   # CFS on top: x0, x1, y0, y1, height (guessed, README)
@@ -161,8 +162,8 @@ def build():
     # The mount with its holes behind the buffer (part-under.scad), upright, left of the exhaust shell: the left column
     # of holes, rows 2 and 3, on the bracket's two screws. Mesh: plate on XY, length along y, clips up +z.
     mount = scad_mesh(ROOT / "projects/k2-clip-in-filament-buffer-side-mount/model.scad", 'part="use"', 'mount_holes="under"')
-    mb, _ = place(mount, (X, Z, -Y), np.array([HOLES_X - 25.43, 0, HOLES_Z[0] - (17.5 + 30 * (BUF_ROW - 1))]))
-    bx0, bz0 = HOLES_X - 25.43 + 22.93, HOLES_Z[0] - (17.5 + 30 * (BUF_ROW - 1)) + 60 - BUF[2] / 2
+    mb, _ = place(mount, (X, Z, -Y), np.array([HOLES_X + BUF_DX - 25.43, 0, HOLES_Z[0] - (17.5 + 30 * (BUF_ROW - 1))]))
+    bx0, bz0 = HOLES_X + BUF_DX - 25.43 + 22.93, HOLES_Z[0] - (17.5 + 30 * (BUF_ROW - 1)) + 60 - BUF[2] / 2
     buf = box(bx0, bx0 + BUF[0], -4 - BUF[1], -4, bz0, bz0 + BUF[2])
     top = np.array([bx0 + BUF[0] / 2, -4 - BUF[1] / 2, bz0 + BUF[2]])
     bot = top - BUF[2] * Z
