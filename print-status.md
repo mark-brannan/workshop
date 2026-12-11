@@ -9,6 +9,7 @@ Problems are what went wrong on that job, once someone has seen it; blank is "no
 
 | Project | State | Last print | Problems with the last print | Next, notes |
 |---|---|---|---|---|
+| [gridfinity-wire-spool-holder](projects/gridfinity-wire-spool-holder/) · [out](plates/out/) | printed, not assembled | [2026-12-10](projects/gridfinity-wire-spool-holder/prints/2026-12-10_gridfinity-wire-spool-holder.jpg) | | downloaded model; needs 7 M3x8 screws to assemble |
 | [halmet-enclosure-mount](projects/halmet-enclosure-mount/) · [out](projects/halmet-enclosure-mount/out/) | done | | | |
 | [din-rail-psu-mount](projects/din-rail-psu-mount/) · [out](projects/din-rail-psu-mount/out/) | done | | | |
 | [heater-fan-mount](projects/heater-fan-mount/) · [out](projects/heater-fan-mount/out/) | next, ASA-CF | 2026-11-22 | the reprint fell at layer 420 (k2-plus-mods printer notes, Camera) | collar and spigot gauges fit (user, 2026-11-28), no retest; the print proves the fan, PWM board, knob, LED window and the three parts together; reprint TBD, the user (2026-12-05): "I'm going to try sanding the version we have to avoid wasting filament on a reprint" |
