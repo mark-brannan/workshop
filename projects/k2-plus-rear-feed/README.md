@@ -1,15 +1,18 @@
 # K2 Plus rear feed (render only)
 
-Purpose: see the back of the K2 Plus with the CFS buffer in
-[the side mount](../k2-clip-in-filament-buffer-side-mount/README.md) tilted 45°, fed from a CFS on top, and
-[the Y](../k2-plus-y/README.md) 10 mm before the push-fit union on the tube into the chamber. Nothing here
-prints; `assembly.py` draws it.
+Purpose: see the whole back of the K2 Plus as it will be fitted: the CFS buffer upright in
+[the side mount](../k2-clip-in-filament-buffer-side-mount/README.md) with its holes behind the buffer, the
+[exhaust shell](../k2-rear-exhaust/README.md) with its two outlet brackets and the risers going up from them, a spool
+on an arm off the printer's side feeding [the Y](../k2-plus-y/README.md), and a CFS on top with its tube and its
+RS-485 cable. Nothing here prints; `assembly.py` draws it.
 
-- The buffer is tilted 45° and moved in and down (owner's idea, 2026-12-08): top end up and outboard, inlet low and inboard.
-- Tilted, the mount's two holes no longer sit on the bracket's two screws, drawn in yellow: it needs new holes or an adapter.
-- The CFS tube comes over the back edge at x 230, clear of the slot and the chute, drops, and loops up into the buffer.
-- Tightest bends (computed): buffer to the Y 89; CFS to buffer 70 in the loop, 66 over the edge. Upright, buffer to Y was 55.
-- The loop's low point is at z 316, across the outboard fan grille, 15 off it.
+Redrawn 2026-12-11 (agent). The 45° buffer of 2026-12-08 is gone from the drawing; git history holds it.
+
+- The buffer stands upright left of the exhaust shell: the mount's left column of holes, rows 2 and 3, on the bracket's two screws.
+- The left riser runs straight through the Y and the push-fit union, as drawn. Riser and slot positions are both pencil.
+- The CFS tube comes over the back edge at x 230, between the risers, drops 40 off the panel past the shell, and loops up into the buffer.
+- The RS-485 cable drops at x 82, between the buffer and the left riser, 11 clear of the riser.
+- Tightest bends (computed): buffer to the Y 27; CFS over the edge 86, in the loop 67; spool to the Y 129.
 
 ![rear feed](out/rear-feed.png)
 
@@ -24,6 +27,7 @@ Seen from behind: x from the printer's outer side on the left (its right side se
 | Tube into the chamber | a rubber slot on the panel's top edge at x ≈ 200, z ≈ 612; the push-fit union hangs loose on the tube at x ≈ 158–183 | same figure; [wiki, Replace PTFE tube](https://wiki.creality.com/en/k2-flagship-series/k2-plus/replace-ptfe-tube) | drawing and photo |
 | Spool bracket screws | 30 apart, one above the other, x ≈ 37, z ≈ 384 and 414 | spacing: the mount's mesh; place: the figure and [unbox photo](https://wiki.creality.com/en/k2-flagship-series/k2-plus/unbox-guide) | mesh; place ±10 |
 | Buffer | 35 × 25 × 114 box, one push-fit each end | the mount's clips: 35 inside, catch 25 up, 114 between end walls | mesh |
+| RS-485 port | x 92.5, z 96 | [dimensions](../k2-plus-mods/dimensions/README.md), photo | ±5 |
 | Where the buffer ships | lying flat, x 182–302, z ≈ 455 (in the 3D view, unticked) | the figure | drawing |
 
 ## Guessed or inferred
@@ -33,6 +37,7 @@ Seen from behind: x from the printer's outer side on the left (its right side se
   end and one output at the other; which end is down depends on how it clips in.
 - The Y lies along the panel's top edge, flat face to the panel, outlet toward the union, curved leg down to the
   buffer; its inlet fittings end about 33 from the printer's side.
-- The CFS on top: 380 × 290 × 250, centred, its outlet 60 up its back face at x 230.
-- The tube from the spool on its wall beam is drawn cut short; its real run is unknown here.
+- The CFS on top: 380 × 290 × 250, centred, its outlet 60 up its back face at x 230; its 485 cable leaves its back at x 122.
+- The spool: 200 across, 70 wide, on an arm 120 out from the side at mid-depth, z 430.
+- The risers: 67 × 52 sleeves, 30 down over each outlet, straight up to z 700, then a 100 mm Y and the 4 in duct. Their real path is the owner's and unmeasured here.
 - PC4-M10 fittings drawn as 12 hex × 8.
