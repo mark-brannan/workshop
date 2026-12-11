@@ -1,0 +1,127 @@
+<svg viewBox="0 0 760 680" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="12">
+<style>
+.t{fill:#e6e9ee}.dim{fill:#8b95a3}.h{fill:#f2f4f7;font-size:16px;font-weight:600}
+.brd{fill:#1d3b2a;stroke:#5f9c74;stroke-width:1.5}
+.d1{fill:#1b3350;stroke:#4f77ad;stroke-width:1.5}
+.pin{fill:#e8c35a;stroke:#fff3c4;stroke-width:.8}
+.off{fill:#3a4250;stroke:#77808c;stroke-width:.8}
+.pl{fill:#c9d1da;font-size:9px}.pd{fill:#6b7480;font-size:9px}
+.lead{fill:none;stroke-width:4;stroke-linecap:round}
+.halo{fill:none;stroke:#aeb4bb;stroke-width:7;stroke-linecap:round}
+.joint{fill:#fff3c4;stroke:#15181d;stroke-width:1}
+.mid{fill:none;stroke:#ffe27a;stroke-width:2}
+</style>
+<rect width="760" height="680" fill="#15181d"/>
+<text x="20" y="26" class="h">Power: daisy chain</text>
+<text x="20" y="44" class="dim">3V3 → TM1637 → OLED · G → radar → TM1637 → OLED · 5V → radar alone</text>
+<text x="20" y="60" class="dim">Seen through the open back, the side you solder from. D1 mini lifted out to the left, same way up.</text>
+<rect x="330" y="166" width="226" height="402" rx="4" fill="#1f2329" stroke="#77808c" stroke-width="2"/>
+<rect x="426" y="158" width="28" height="12" fill="#15181d"/>
+<text x="462" y="152" class="dim" font-size="10">cable slot</text>
+<rect class="brd" x="374" y="177" width="138" height="138" rx="3"/>
+<text x="443" y="255" text-anchor="middle" class="t" font-weight="600">OLED</text>
+<circle class="pin" cx="424" cy="186" r="3.5"/>
+<text x="424" y="200" text-anchor="middle" class="pl">GND</text>
+<circle class="pin" cx="437" cy="186" r="3.5"/>
+<text x="437" y="210" text-anchor="middle" class="pl">VCC</text>
+<circle class="off" cx="449" cy="186" r="3.5"/>
+<text x="449" y="200" text-anchor="middle" class="pd">SCL</text>
+<circle class="off" cx="462" cy="186" r="3.5"/>
+<text x="462" y="210" text-anchor="middle" class="pd">SDA</text>
+<rect class="brd" x="339" y="329" width="208" height="118" rx="3"/>
+<text x="450" y="392" text-anchor="middle" class="t" font-weight="600">TM1637</text>
+<circle class="off" cx="346" cy="369" r="3.5"/>
+<text x="354" y="372" text-anchor="start" class="pd">CLK</text>
+<circle class="off" cx="346" cy="381" r="3.5"/>
+<text x="354" y="384" text-anchor="start" class="pd">DIO</text>
+<circle class="pin" cx="346" cy="394" r="3.5"/>
+<text x="354" y="397" text-anchor="start" class="pl">VCC</text>
+<circle class="pin" cx="346" cy="407" r="3.5"/>
+<text x="354" y="410" text-anchor="start" class="pl">GND</text>
+<rect class="brd" x="388" y="469" width="110" height="80" rx="3"/>
+<text x="443" y="525" text-anchor="middle" class="t" font-weight="600">radar</text>
+<circle class="off" cx="418" cy="478" r="3.5"/>
+<text x="418" y="494" text-anchor="middle" class="pd">TX</text>
+<circle class="off" cx="430.7" cy="478" r="3.5"/>
+<text x="430.7" y="504" text-anchor="middle" class="pd">RX</text>
+<circle class="off" cx="443" cy="478" r="3.5"/>
+<text x="443" y="494" text-anchor="middle" class="pd">OUT</text>
+<circle class="pin" cx="455.7" cy="478" r="3.5"/>
+<text x="455.7" y="504" text-anchor="middle" class="pl">GND</text>
+<circle class="pin" cx="468" cy="478" r="3.5"/>
+<text x="468" y="494" text-anchor="middle" class="pl">5V</text>
+<rect x="379" y="364" width="128" height="171" rx="4" fill="none" stroke="#4f77ad" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="502" y="545" text-anchor="end" fill="#6d8fbf" font-size="10">D1 goes here, last</text>
+<rect class="d1" x="60" y="349" width="128" height="171" rx="5"/>
+<rect x="107" y="338" width="34" height="20" rx="2" fill="#9aa0a6"/>
+<text x="124" y="332" text-anchor="middle" class="dim" font-size="10">USB, up</text>
+<rect x="104" y="420" width="40" height="80" rx="2" fill="#2b2f36" stroke="#666"/>
+<text x="124" y="464" text-anchor="middle" class="dim" font-size="10">can</text>
+<text x="124" y="300" text-anchor="middle" class="t" font-weight="600">D1 mini</text>
+<text x="124" y="316" text-anchor="middle" class="dim" font-size="10">can side toward you</text>
+<circle class="pin" cx="67" cy="379" r="4"/>
+<text x="76" y="382" class="pl">5V</text>
+<circle class="pin" cx="67" cy="392" r="4"/>
+<text x="76" y="395" class="pl">G</text>
+<circle class="off" cx="67" cy="405" r="4"/>
+<text x="76" y="408" class="pd">D4</text>
+<circle class="off" cx="67" cy="418" r="4"/>
+<text x="76" y="421" class="pd">D3</text>
+<circle class="off" cx="67" cy="431" r="4"/>
+<text x="76" y="434" class="pd">D2</text>
+<circle class="off" cx="67" cy="444" r="4"/>
+<text x="76" y="447" class="pd">D1</text>
+<circle class="off" cx="67" cy="457" r="4"/>
+<text x="76" y="460" class="pd">RX</text>
+<circle class="off" cx="67" cy="470" r="4"/>
+<text x="76" y="473" class="pd">TX</text>
+<circle class="pin" cx="181" cy="379" r="4"/>
+<text x="173" y="382" text-anchor="end" class="pl">3V3</text>
+<circle class="off" cx="181" cy="392" r="4"/>
+<text x="173" y="395" text-anchor="end" class="pd">D8</text>
+<circle class="off" cx="181" cy="405" r="4"/>
+<text x="173" y="408" text-anchor="end" class="pd">D7</text>
+<circle class="off" cx="181" cy="418" r="4"/>
+<text x="173" y="421" text-anchor="end" class="pd">D6</text>
+<circle class="off" cx="181" cy="431" r="4"/>
+<text x="173" y="434" text-anchor="end" class="pd">D5</text>
+<circle class="off" cx="181" cy="444" r="4"/>
+<text x="173" y="447" text-anchor="end" class="pd">D0</text>
+<circle class="off" cx="181" cy="457" r="4"/>
+<text x="173" y="460" text-anchor="end" class="pd">A0</text>
+<circle class="off" cx="181" cy="470" r="4"/>
+<text x="173" y="473" text-anchor="end" class="pd">RST</text>
+<path fill="none" stroke="#ff5a5a" stroke-width="4" stroke-linecap="round" d="M67,379 C20,380 20,615 260,612 C430,610 480,540 468,478"/>
+<path fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="0 16 5 5 5 100000" d="M67,379 C20,380 20,615 260,612 C430,610 480,540 468,478"/>
+<circle class="joint" cx="67" cy="379" r="2.5"/>
+<circle class="joint" cx="468" cy="478" r="2.5"/>
+<text x="260" y="628" text-anchor="middle" fill="#ff5a5a" font-size="11">red, flagged · 5 V, radar only · 55</text>
+<path fill="none" stroke="#aeb4bb" stroke-width="7" stroke-linecap="round" d="M67,392 C35,395 40,592 250,592 C410,592 458,530 455.7,478"/>
+<path fill="none" stroke="#050505" stroke-width="4" stroke-linecap="round" d="M67,392 C35,395 40,592 250,592 C410,592 458,530 455.7,478"/>
+<circle class="joint" cx="67" cy="392" r="2.5"/>
+<circle class="joint" cx="455.7" cy="478" r="2.5"/>
+<text x="250" y="586" text-anchor="middle" fill="#e6e9ee" font-size="11">black · 50</text>
+<path fill="none" stroke="#aeb4bb" stroke-width="7" stroke-linecap="round" d="M455.7,478 C452,455 352,455 346,407"/>
+<path fill="none" stroke="#050505" stroke-width="4" stroke-linecap="round" d="M455.7,478 C452,455 352,455 346,407"/>
+<circle class="joint" cx="455.7" cy="478" r="2.5"/>
+<circle class="joint" cx="346" cy="407" r="2.5"/>
+<text x="472" y="461" text-anchor="start" fill="#e6e9ee" font-size="11">black · 60</text>
+<path fill="none" stroke="#aeb4bb" stroke-width="7" stroke-linecap="round" d="M346,407 C300,400 290,170 424,186"/>
+<path fill="none" stroke="#050505" stroke-width="4" stroke-linecap="round" d="M346,407 C300,400 290,170 424,186"/>
+<circle class="joint" cx="346" cy="407" r="2.5"/>
+<circle class="joint" cx="424" cy="186" r="2.5"/>
+<text x="300" y="250" text-anchor="end" fill="#e6e9ee" font-size="11">black · 85</text>
+<path fill="none" stroke="#ff5a5a" stroke-width="4" stroke-linecap="round" d="M181,379 C250,379 280,394 346,394"/>
+<circle class="joint" cx="181" cy="379" r="2.5"/>
+<circle class="joint" cx="346" cy="394" r="2.5"/>
+<text x="262" y="375" text-anchor="middle" fill="#ff5a5a" font-size="11">red · 40</text>
+<path fill="none" stroke="#ff5a5a" stroke-width="4" stroke-linecap="round" d="M346,394 C318,330 318,150 437,186"/>
+<circle class="joint" cx="346" cy="394" r="2.5"/>
+<circle class="joint" cx="437" cy="186" r="2.5"/>
+<text x="300" y="290" text-anchor="end" fill="#ff5a5a" font-size="11">red · 85</text>
+<circle fill="none" stroke="#ffe27a" stroke-width="2" cx="455.7" cy="478" r="7"/>
+<circle fill="none" stroke="#ffe27a" stroke-width="2" cx="346" cy="394" r="7"/>
+<circle fill="none" stroke="#ffe27a" stroke-width="2" cx="346" cy="407" r="7"/>
+<text x="20" y="650" class="dim" font-size="11">○ mid-chain joint: twist the in and out wires, tin as one, solder to the pad.</text>
+<text x="20" y="666" class="dim" font-size="11">Lengths in mm, cut before soldering. Board drawings are not to scale; go by the names printed on each board.</text>
+</svg>
