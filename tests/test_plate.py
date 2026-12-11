@@ -132,3 +132,19 @@ def test_a_part_and_its_fins_go_to_the_bed_as_one(tmp_path, at):
     assert fin.bounds[1][2] == pytest.approx(bar.bounds[0][2])  # the fin's top still meets the bar's lowest edge
     edge = bar.vertices[bar.vertices[:, 2].argmin()][:2]
     assert (fin.bounds[0][:2] - 3 <= edge).all() and (edge <= fin.bounds[1][:2] + 3).all()  # and stands under it
+
+
+def test_a_body_standing_on_another_rides_in_its_object(tmp_path):
+    # Orca refuses an object with an empty first layer: a fin standing on the part goes into the part's object as a
+    # second mesh, still a body of its own; a fin on the bed stays an object
+    import zipfile
+
+    import trimesh
+    from shop.plate import Placed, write_3mf
+    part = trimesh.creation.box((20, 20, 10)); part.apply_translation((0, 0, 5))
+    rider = trimesh.creation.box((2, 2, 5)); rider.apply_translation((0, 0, 12.6))
+    fin = trimesh.creation.box((2, 20, 4)); fin.apply_translation((15, 0, 2))
+    write_3mf([Placed("part", part), Placed("rider", rider), Placed("fin", fin)], tmp_path / "p.3mf")
+    model = zipfile.ZipFile(tmp_path / "p.3mf").read("3D/3dmodel.model").decode()
+    assert model.count("<item ") == 2 and model.count("<component ") == 2
+    assert '<object id="4" name="part" type="model"><components><component objectid="1"/><component objectid="2"/>' in model
