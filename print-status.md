@@ -1,6 +1,6 @@
 # Print status
 
-One row per project: where it stands, from the user's word. Updated 2026-12-11.
+One row per project: where it stands, from the user's word. Updated 2026-12-12.
 Evidence for "printed" is the K2 Plus job history; a project is never done on a guess.
 Kept by the `print-status` skill; `uv run python .claude/skills/print-status/report.py` prints the report and its lint.
 
@@ -16,7 +16,7 @@ Problems are what went wrong on that job, once someone has seen it; blank is "no
 | [desk-presence-sensor](projects/desk-presence-sensor/) · [out](projects/desk-presence-sensor/out/) | done, in use | | | the user is happy with the last print; a new back plate maybe, TBD |
 | [bme688-cabin-screen](projects/gas-sensors/bme688-cabin-screen/) · [out](projects/gas-sensors/bme688-cabin-screen/out/) | done | | | |
 | [printer-chute-transition](projects/printer-chute-transition/) · [out](projects/printer-chute-transition/out/) | done, functional | | friction fit poor | attach with tape or similar, no cyanoacrylate. Obsolete once the rear exhaust design is finished (user, 2026-12-05) |
-| [calibration](projects/calibration/) · [out](projects/calibration/out/) | printed, not reviewed | | | review card: what the prints show |
+| [calibration](projects/calibration/) · [out](projects/calibration/out/) | printed, not reviewed | [2026-11-25](projects/calibration/prints/2026-11-25_max_flow_PETG.jpg) | | ledger: melt-rate test (max_flow PETG) 2026-11-25; tolerance print 2026-11-21, no frame kept; review card: what the prints show |
 | [photocell-flame-pod](projects/photocell-flame-pod/) · [out](projects/photocell-flame-pod/out/) | next, not urgent |  |  | the user (2026-12-05): "not urgent"; fit is good; reprint for the finish with the flame glyph on the cover, 3 shells + 3 covers on one plate (modelled); no gauge |
 | [onefinity-probe-holder](projects/onefinity-probe-holder/) · [out](projects/onefinity-probe-holder/out/) | printed, fit tried by the owner; redraw in progress | [2026-12-10](projects/onefinity-probe-holder/prints/2026-12-10_probe-holder-exhaust-test-asa.jpg) | the owner (2026-12-10): the square "is a little bit undersized...it works", "a little play, a few mm at least"; flat side down, "a little extra play", "it feels like maybe the cradle is not a perfect 90 degrees" | taken off the plate and tried with the probe both ways (owner, 2026-12-10): "generally I am happy with the onefinity probe mount. I think I would tweak a few things (maybe not to reprint, but to publicly share it). I would decrease the overall depth of the part so it doesn't stick out from the wall as much."; redraw in progress, no reprint asked for; words and photos in the [print log](projects/onefinity-probe-holder/prints/log.md); first print, 2026-12-10, ASA, on the `probe-holder-exhaust-test-asa` plate with the rear-exhaust test print; not watched; gauge skipped (owner, 2026-12-10), so this print was the first test of its fits; the user (2026-12-05): "Yes, but not highest priority" |
 | [esp32-mrd066a-mount](projects/esp32-mrd066a-mount/) · [out](projects/esp32-mrd066a-mount/out/) | needed, not high priority | | | never printed |
@@ -28,7 +28,7 @@ Problems are what went wrong on that job, once someone has seen it; blank is "no
 | [halmet-piezo-pod](projects/halmet-piezo-pod/) · [out](projects/halmet-piezo-pod/out/) | new design, from scratch | | the box blocks too much sound and its vent holes are not exposed | not a reprint |
 | [din-rail-bench-stand](projects/din-rail-bench-stand/) · [out](projects/din-rail-bench-stand/out/) | needs more work | | | never printed |
 | [esp32-freenove-universal-mount](projects/esp32-freenove-universal-mount/) · [out](projects/esp32-freenove-universal-mount/out/) | done | | | Freenove universal breakout board; other boards get their own project |
-| [shower-sump-platform](projects/shower-sump-platform/) · [out](projects/shower-sump-platform/out/) | next, after the small parts | | | not printed |
+| [shower-sump-platform](projects/shower-sump-platform/) · [out](projects/shower-sump-platform/out/) | printed, not looked at by the user | [2026-11-26](projects/shower-sump-platform/prints/2026-11-26_shower-sump-platform_scad_PETG_2h6m.jpg) | | ledger: completed, PETG, 55.53 g; was "next, after the small parts" |
 | [lux-capsule](projects/lux-capsule/) · [out](projects/lux-capsule/out/) | needs design work | | | |
 | [bme688-halpi2](projects/gas-sensors/bme688-halpi2/) · [out](projects/gas-sensors/bme688-halpi2/out/) | designed, not printed | | | |
 | [k2-bowden-strain-relief](projects/k2-bowden-strain-relief/) · [out](projects/k2-bowden-strain-relief/out/) | printed, fit untested | [2026-12-05](projects/k2-bowden-strain-relief/prints/2026-12-05_k2-wiper-bowden-relief.jpg) | frame shows curly strings on the add-on's top at layer 41 (agent's reading) | printed in ASA on the `k2-wiper-bowden-relief` plate with the nozzle wiper, 2026-12-05. Next: the user's read of the part, then the fit test on the extruder; nothing measured on this printer (README) |
