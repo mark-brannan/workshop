@@ -34,9 +34,11 @@ module mount_brim() for (i = [0, 1]) translate([0, 0, i * brim_l]) linear_extrud
 }
 
 // The brush holder diagonally, as the 2026-12-06 confidence plate's tilted cartridge (model.scad tilted(), tilt_fin, tilt_sheet;
-// it stood on its fins and finished). Turned 45° about Y, X toward Z: every square face lies at 45°, and the cleat pocket's
-// 45° faces stand vertical, so nothing is steeper than 45°. It stands on the edge where its back meets its floor (installed X 2.2,
-// Z -19.3), the full 20 along Y, sunk 0.3 for a 0.6 flat. Turns only, never a mirror.
+// it stood on its fins and finished). Turned 45° about Y, Z toward X (owner, 2026-12-12: the other lean; the 2026-12-08 lean,
+// X toward Z, left the cleat's hook a floating cantilever, "worse than printing an unsupported flat roof"): every square face
+// lies at 45°, the cleat hook rises from the holder's back, and the notch under it prints a short flat roof, bare. It stands on
+// the edge where its floor meets its far end (installed X 32, Z -19.3), flat Y 3.45 to 16.55, sunk 0.3 for a 0.6 flat.
+// Turns only, never a mirror.
 // The S is not on this plate: it has not changed since the 2026-12-08 print, which is installed.
 hold_dx = 75;                  // the holder's bed edge along print X: the parts stand more than the taller one's 35 apart
 sink = 0.3;                    // model.scad tilt_sink
@@ -45,13 +47,14 @@ fin_top = [0.6, 1.5];          // narrows to 0.6 over its last 1.5
 fin_gap = 0.2;                 // a layer, the fin's top to the underside
 rib = [0.6, 0.5];              // across the fin, along Y; one layer, filling the gap
 sheet = [5, 0.4];              // the fins' brim: this far round them, two layers (owner, 2026-12-06: fins stand on a full brim)
-// Out from the bed edge (+ under the cradle's floor, the side it leans to; - under its back). Centre of mass 4.1 out, 15.4 up,
-// on a part 35 tall: the fins at 5 and 10 reach just past it and beyond, the one at -4 under the back makes the stance 14, the
-// tip rule's 35 / 2.5. Agent's numbers, pencil.
-fins = [[5, 3.45, 16.55, [3.75, 6.5, 10, 13.5, 16.25]], [10, 3.45, 16.55, [3.75, 6.5, 10, 13.5, 16.25]],
-        [-4, 0.6, 19.4, [1.2, 4, 7, 10, 13, 16, 18.8]]];   // [s, y0, y1, rib Y]; the cradle's floor is flat Y 3.45 to 16.55 inside its rounded corners, the back 0 to 20
+// Out from the bed edge (- under the cradle's floor, the side it leans to; + under its far end). Centre of mass 5.6 out, 17.3 up
+// (measured, the mesh), on a part 35 tall: the fins at -5 and -10 reach just short of it and past it, the one at 4 under the far
+// end makes the stance 14, the tip rule's 35 / 2.5. Agent's numbers, pencil.
+fins = [[-5, 3.45, 16.55, [3.75, 6.5, 10, 13.5, 16.25]], [-10, 3.45, 16.55, [3.75, 6.5, 10, 13.5, 16.25]],
+        [4, 3.0, 17.0, [3.3, 6.5, 10, 13.5, 16.7]],
+        [-18.8, 0.3, 19.7, [1.3, 2.5, 6.5, 10, 13.5, 17.5, 18.7]]];   // under the floor-back corner: the back's ends (Y 0 to 2.8, 17.2 to 20) start there past the floor's rounded corners   // [s, y0, y1, rib Y]; the underside is flat Y 3.3 to 16.7 under the floor, 2.65 to 17.35 under the far end (measured)
 module holder_pose() translate([hold_dx, 0, 0]) intersection() {
-    translate([-(2.2 + 19.3) / sqrt(2), 0, -(2.2 - 19.3) / sqrt(2) - sink]) rotate([0, -45, 0]) brush_holder();
+    translate([-(32 - 19.3) / sqrt(2), 0, (32 + 19.3) / sqrt(2) - sink]) rotate([0, 45, 0]) brush_holder();
     translate([-100, -100, 0]) cube(200);
 }
 module holder_fin(s, y0, y1, ribs) let (xc = hold_dx + s, top = abs(s) - fin_top[0] / 2 - sink - fin_gap) {
@@ -68,7 +71,7 @@ module holder_fin(s, y0, y1, ribs) let (xc = hold_dx + s, top = abs(s) - fin_top
 module holder_fins() {
     for (f = fins) holder_fin(f[0], f[1], f[2], f[3]);
     linear_extrude(sheet[1]) difference() {
-        offset(r = sheet[0]) translate([hold_dx - 4 - fin_t / 2, 0]) square([14 + fin_t, 20]);
+        offset(r = sheet[0]) translate([hold_dx - 18.8 - fin_t / 2, 0]) square([22.8 + fin_t, 20]);
         offset(delta = 0.1) projection(cut = true) translate([0, 0, -sheet[1] + 0.001]) holder_pose();
     }
 }
