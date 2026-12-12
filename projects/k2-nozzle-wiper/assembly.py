@@ -2,8 +2,9 @@
 
 out/assembly.png  as installed, props off, with the PTFE tube (white) and the brass brush (dark head, brass bristles)
 out/seated.png    the same, seated on the chute stand-in (grey; the inserts brass)
-out/k2-nozzle-wiper_3d.html  rotatable: the wiper, tube and brush on the chute stand-in, each toggled and see-through
-out/k2-nozzle-wiper_bare_3d.html  rotatable: the bare mount, tube and brush on the chute stand-in
+out/k2-nozzle-wiper_3d.html  rotatable, the project's one view: the bare mount (part-bare.scad, the current design), tube and
+                             brush on the chute stand-in; the dovetails and the cartridge wiper (model.scad) as "before" tabs
+out/k2-nozzle-wiper_bare-print_3d.html  rotatable: the bare plate as it prints
 """
 
 import tempfile
@@ -12,7 +13,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 from shop.scad import OpenSCAD
-from shop.viewer import scad_body, write_viewer
+from shop.viewer import Scene, scad_body, write_viewer
 
 HERE = Path(__file__).parent
 DATUM_C = (-0.2, -4.0, 3.1)   # model.scad's datum_c: the datum in its construction frame
@@ -73,11 +74,10 @@ if __name__ == "__main__":
         bodies = list(pool.map(lambda b: scad_body(b[0], scad, [f'part="{b[1]}"'], b[2]), [
             ("wiper", "wiper", "#b9a8e0"), ("spring cartridge", "cartridge", "#e0a050"), ("brush cartridge", "brush_cartridge", "#7ec8a0"), ("PTFE tube", "tube", "#f2f2f2"),
             ("brush", "brush", "#b08d3c"), ("chute stand-in", "chute", "#7d858f")]))
-    print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_3d.html", "k2-nozzle-wiper on the chute stand-in", bodies,
-                                    note="as installed · origin at the datum, machine axes: +X outward from the chute, +Y toward the back of the chamber, Z up",
-                                    views={"datum corner": ((-2, -1.8, -3.1), (26, -34.8, 24.9))}, start="datum corner")))
+    cartridge = Scene("cartridge wiper (before)", bodies, {"datum corner": ((-2, -1.8, -3.1), (26, -34.8, 24.9))},
+                      "as installed · origin at the datum, machine axes: +X outward from the chute, +Y toward the back of the chamber, Z up",
+                      "datum corner")
     tube, chute = bodies[3], bodies[5]
-    from shop.viewer import Scene
 
     def bare_scene(name, joint):   # one tab per high grip: the cleat, or the dovetails it replaces
         j = f'joint="{joint}"'
@@ -95,7 +95,9 @@ if __name__ == "__main__":
 
     with ThreadPoolExecutor(2) as pool:
         scenes = list(pool.map(lambda a: bare_scene(*a), [("French cleat", "cleat"), ("dovetails (before)", "dovetail")]))
-    print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_bare_3d.html", "bare mount on the chute stand-in", scenes=scenes)))
+    # the current design opens the project's one view (the page shop view and the Stop hook point at), the older ones as tabs
+    print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_3d.html", "bare mount on the chute stand-in",
+                                    scenes=[*scenes, cartridge])))
     pp = HERE / "part-bare-print.scad"   # the derived print as it prints: the parts, and their brims and fins apart
     printed = [scad_body("mount and brush holder", pp, ['breakaway_fins="off"'], "#b9a8e0"),
                scad_body("brims and fins", pp, ['breakaway_fins="only"'], "#e0a050")]

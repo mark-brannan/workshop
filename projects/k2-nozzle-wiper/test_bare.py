@@ -225,7 +225,8 @@ def print_plate(tmp_path_factory):
 def test_the_print_poses_are_the_parts_turned_each_on_the_bed(print_plate, mount, holder):
     (m, h), _ = print_plate
     assert round(m.volume, 1) == round(mount.volume, 1)                                                # turns only, nothing lost
-    assert 0 < holder.volume - h.volume < 0.6 * 0.3 / 2 * 20 + 0.1                                     # but the 0.3 sunk under the bed edge
+    hook_fin = 0.45 * 2.0 * (5.9 + 5.9)                                                                # the in-part fin under the hook's edge (owner, 2026-12-12)
+    assert 0 < holder.volume + hook_fin - h.volume < 0.6 * 0.3 / 2 * 20 + 0.1                          # but the 0.3 sunk under the bed edge
     assert round(m.bounds[0][2], 2) == 0 and round(m.bounds[1][2], 2) == 20.0                          # the mount on its end, 20 tall
     assert round(h.bounds[0][2], 2) == 0 and 34 < h.bounds[1][2] < 36                                  # the holder turned 45°, 35 tall
     assert h.bounds[0][0] - m.bounds[1][0] > 35                                                        # apart by more than the taller
@@ -235,10 +236,8 @@ def test_the_holder_stands_on_its_fins_over_one_sheet(tmp_path, print_plate):
     from shop.testing import seated_overlap
     (_, h), props = print_plate
     fins = max(props, key=lambda b: b.bounds[0][0])
-    assert len(props) == 2                                                            # one fins object, the hook stub tied in
-    assert 32.37 < fins.bounds[1][2] < 32.57                                         # the stub's ribs under the cleat hook's head (Z 32.57), none into it
-    high = fins.section(plane_origin=[0, 0, 25], plane_normal=[0, 0, 1])            # over the lower half (the tallest fin 18.8 of 34.8): only the stub's two posts
-    assert len(high.discrete) == 2 and all(abs(d[:, 1].mean() - 10) > 10 for d in high.discrete)   # past the holder's ends, Y 0 and 20
+    assert len(props) == 2                                                            # the mount's brim and one fins object, nothing on the bed for the hook
+    assert fins.bounds[1][2] < 19                                                     # the tallest fin, 18.8: none climbs to the hook (Z 32.57)
     com = h.center_mass[0]
     foot = h.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1]).bounds
     assert fins.bounds[0][0] < foot[0][0] - 4 and fins.bounds[1][0] > com + 5                           # props both sides, past the centre of mass
@@ -269,3 +268,17 @@ def test_the_mounts_end_on_the_bed_is_its_whole_profile(print_plate, mount):
     foot = m.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1])
     profile = mount.section(plane_origin=[0, 0.1, 0], plane_normal=[0, 1, 0])
     assert abs(foot.to_planar()[0].area - profile.to_planar()[0].area) < 1.0   # every layer is the profile: nothing starts in mid-air
+
+
+def test_the_hook_head_stands_on_one_line_fin_inside_the_holder(print_plate):
+    """Owner, 2026-12-12: a fin one line thick from the notch floor (Z 30.37) to a layer under the head's flat (Z 32.57)."""
+    (_, h), _ = print_plate
+    for y in (3.0, 17.0):
+        cut = h.section(plane_origin=[0, y, 0], plane_normal=[0, 1, 0]).to_2D(to_2D=[[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1]])[0]
+        from shapely.geometry import LineString
+        across = LineString([(64.5, 31.5), (66.4, 31.5)])          # across the notch floor, mid-height
+        hits = [p for p in cut.polygons_full if p.intersects(across)]
+        inside = sum(p.intersection(across).length for p in hits)
+        assert 0.4 < inside < 0.5                                   # the fin's one line, and nothing else in the notch
+        gap = LineString([(66.0, 32.38), (66.0, 32.56)])             # the layer between its top and the head
+        assert not any(p.intersects(gap) for p in cut.polygons_full)
