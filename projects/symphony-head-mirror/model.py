@@ -1,7 +1,7 @@
 """Outline of the head mirror over the sink, for a shatterproof replacement.
 
-A four-sided plate with no right angles, solved from the owner's tape and
-speed-square readings (README). Writes a DXF on LightBurn layer ``cut`` and a
+A four-sided plate with no right angles, solved from the owner's tape
+readings: four edges and the short diagonal (README). Writes a DXF on LightBurn layer ``cut`` and a
 dimensioned PNG, both viewed from the FRONT (the reflective face).
 
     uv run python projects/symphony-head-mirror/model.py
@@ -26,13 +26,18 @@ class Params:
     wide: float = 10 + 5 / 8      # end with the two touching adhesive pads
     bottom: float = 20 + 1 / 16   # other long edge
     narrow: float = 9 + 7 / 8     # other end; read 9 13/16 and 9 15/16
-    corner_deg: float = 85.0      # speed square at the narrow-top corner
+    diag_short: float = 21 + 5 / 16  # wide-top to narrow-bottom, tape (2026-12-12); sets the shape
+    corner_deg: float | None = None  # narrow-top corner; None = solved from diag_short (speed square read 85)
     clearance_mm: float = 0.0     # taken off every edge for the replacement; 0 = original size
 
 
 def corners(p: Params = Params()) -> dict[str, np.ndarray]:
     """Corners in mm, front view, origin at the narrow-top corner, Y up."""
-    t = np.radians(p.corner_deg)
+    if p.corner_deg is None:
+        c = (p.top**2 + p.narrow**2 - p.diag_short**2) / (2 * p.top * p.narrow)
+        t = np.arccos(c)
+    else:
+        t = np.radians(p.corner_deg)
     nt = np.array([0.0, 0.0])
     wt = np.array([p.top, 0.0])
     nb = nt + p.narrow * np.array([np.cos(t), -np.sin(t)])

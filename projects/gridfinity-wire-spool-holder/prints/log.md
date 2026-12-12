@@ -5,3 +5,4 @@
 - Plate `plates/gridfinity-wire-spool-holder.plate`: base, both brackets, two shafts; full 5 mm outer brim; 113.8 g sliced, ~4 h 24 m at 100%.
 - The user raised speed to 125% for several layers, then 175%.
 - Frame (layer 413) shows every part standing, the shafts and bracket post straight, brims down.
+- User: "the wire spool caddy was a success!" (2026-12-11)

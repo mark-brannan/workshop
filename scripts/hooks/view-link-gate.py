@@ -4,7 +4,7 @@
 A project counts as touched when, this turn (everything after the user's last prompt), an edit landed on
 any file under ``projects/<slug>/``, ``shop build`` ran on it, or any file under it changed on disk since
 the prompt (so a script's writes count too; caches and hidden folders such as ``__pycache__`` do
-not). For each touched project, in any worktree:
+not, nor do files git reports unchanged from HEAD, which is how a merge or pull's files look). For each touched project, in any worktree:
 
   1. its views (``out/<slug>_3d.html``, ``out/<slug>_<name>_3d.html``) all older than its newest model
      source, or none built: block, and say to run ``shop build projects/<slug>``;
@@ -23,6 +23,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -66,16 +67,32 @@ def this_turn(transcript: Path) -> tuple[list[dict], float | None]:
     return [e for e in entries[last + 1:] if e.get("type") == "assistant" and not e.get("isSidechain")], since
 
 
+def differs_from_head(cwd: Path) -> set[Path] | None:
+    """Files under ``projects/`` git reports changed from HEAD or untracked; None where git cannot say.
+
+    A merge or pull rewrites files on disk and commits them: clean against HEAD, so not this session's work."""
+    def git(*args: str) -> list[str]:
+        p = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, timeout=10, check=True)
+        return [n for n in p.stdout.split("\0") if n]
+    try:
+        names = git("diff", "--relative", "--name-only", "-z", "HEAD", "--", "projects")
+        names += git("ls-files", "-o", "--exclude-standard", "-z", "--", "projects")
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return {cwd / n for n in names}
+
+
 def changed_on_disk(cwd: Path, since: float | None) -> list[Path]:
-    """Projects under cwd with any file modified after since."""
+    """Projects under cwd with any file modified after since, leaving out what git says is unchanged from HEAD."""
     root = cwd / "projects"
     if since is None or not root.is_dir():
         return []
+    dirty = differs_from_head(cwd)
     out = []
     for proj in sorted(d for d in root.iterdir() if d.is_dir()):
         try:
             if any(f.stat().st_mtime > since for f in proj.rglob("*")
-                   if f.is_file() and not _cache(f.relative_to(proj))):
+                   if f.is_file() and not _cache(f.relative_to(proj)) and (dirty is None or f in dirty)):
                 out.append(proj)
         except OSError:
             continue

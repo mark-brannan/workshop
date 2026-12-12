@@ -69,7 +69,7 @@ Aboard, 2026-11-21 (owner's tape and speed square; source
 
 The sump's wings are D-shaped lobes, widest (215 mm tip to tip) at their middle, so the deck is widened over the taped
 widths to cover them (owner, 2026-11-22); `wing_overlay.py` checks it. The hull is fixed, so that puts the deck about
-12 mm higher on the hull than tab height; re-take the widths before printing. `opening` is 59 deep so the 89 mm
+12 mm higher on the hull than tab height. The widths are not re-taken (owner, 2026-12-12: "I don't think it's important. I'll check the last petg print by hand when I bring it next time, and adjust if needed but probably just print at that size and use thickened epoxy to get the right fit"). `opening` is 59 deep so the 89 mm
 deck keeps 15 mm end strips. Bosses stop at the skirt's outer face. Known: `shop build` warns of a 3 mm flat
 ceiling over the O3 pilots at x = +-100, where the skirt passes over the boss.
 

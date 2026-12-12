@@ -4,8 +4,8 @@
 // owner's mesh has it, measured from the plate top.
 // Print pose: turned 45° about Y onto the plate's chamfered outer edge, so every layer crosses a clip at 45°
 // instead of along its root, and every hook underside, wall face and the plate underside slopes at 45°.
-// Two breakaway fins, objects of their own, stand under the plate.
-// parts: buffer-side-mount, fin-high, fin-low
+// Two breakaway fins, objects of their own, stand under the plate; two more stand on the plate top under the upper hooks' tips.
+// parts: buffer-side-mount, fin-high, fin-low, hook-fin-front, hook-fin-back
 include <BOSL2/std.scad>
 
 /* [Plate] */
@@ -161,10 +161,43 @@ module fin(fx) {
     }
 }
 
+// A breakaway fin under one upper hook's tip (the left clips': turned 45°, their tips hang lowest, in mid-air).
+// It stands on the plate top, both ends touching only at 0.5 ribs across a fin_gap: posts at its foot, ribs at its top.
+hook_fin_foot = 6;   // foot across X, print pose: its underside parallels the plate top, fin_gap above it
+hook_rib_pitch = 2;  // along Y: the hook's first layers and the fin's foot span under 2 between ribs
+hook_rib_l = 1.5;    // across X under the catch face, from 0.2 inside the tip: the rib stays a line wide in the layers
+                     // where the hook's tip first grows one, so no layer between them is empty
+module hook_fin(y0) {
+    xt = (xin_l + hook_reach + pt + hook_under) / sqrt(2);    // the hook's tip in print X, Z
+    zt = lift + (pt + hook_under - xin_l - hook_reach) / sqrt(2);
+    function under(x) = lift + pt * sqrt(2) - x + fin_gap;   // the fin's underside: the plate top, fin_gap up
+    top = zt - fin_gap;
+    xl = xt - hook_fin_foot;
+    xf = xt - fin_t;                                         // right face under the tip; left face fin_t in
+    xr0 = xt - 0.2 - hook_rib_l;                             // the ribs' left side, under the catch face
+    n = ceil((clip_w - 0.6 - rib_w) / hook_rib_pitch);
+    ys = [for (i = [0:n]) 0.3 + (clip_w - 0.6 - rib_w) * i / n];
+    intersection() {
+        translate([0, y0, 0]) union() {
+            // the fin's top widens leftward at 45° to carry the ribs: flat, fin_gap under the tip
+            rotate([90, 0, 0]) translate([0, 0, -clip_w]) linear_extrude(clip_w) polygon([
+                [xl, under(xl)], [xt, under(xt)], [xt, top], [xr0 - 0.05, top], [xf, top - (xf - xr0 + 0.05)],
+                [xf, under(xl) + (xf - xl)],
+            ]);
+            for (y = ys) {
+                // ribs up to the catch face; posts down to the plate top: both trimmed 0.02 short below
+                translate([xr0, y, top - 0.3]) cube([hook_rib_l, rib_w, fin_gap + hook_rib_l + 1]);
+                for (x = [xt - rib_t - 0.05, xl + 1]) translate([x, y, under(x + rib_t) - fin_gap - 0.5]) cube([rib_t, rib_w, fin_gap + 1.3]);
+            }
+        }
+        print_pose() translate([-100, -100, pt + 0.02]) cube([300, 400, hook_under - 0.04]);
+    }
+}
+
 part = "print";  // [print, use]
 breakaway_fins = "on";  // [on, off, only] shop build exports the fin as its own object
 if (part == "use") mount();
 else {
     if (breakaway_fins != "only") print_pose() render() mount();
-    if (breakaway_fins != "off") for (fx = fin_x) fin(fx);
+    if (breakaway_fins != "off") { for (fx = fin_x) fin(fx); for (y = clip_y) hook_fin(y); }
 }

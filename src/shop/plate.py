@@ -82,15 +82,60 @@ def pack(parts: list[tuple[str, trimesh.Trimesh]], bed=BED, margin=MARGIN, gap=G
     return placed
 
 
+FLOAT = 0.05  # mm: a body whose bottom is this far above the lowest body's does not start on the bed
+
+
+def riders(placed: list[Placed]) -> dict[int, int]:
+    """Bodies that start above the bed and rest on another (a breakaway fin standing on the part): index -> host index.
+
+    Orca refuses an object whose first layer is empty, so such a body rides in its host's object as a second part,
+    still a mesh of its own: the slicer unions the two only where they touch, as two objects would.
+    The host is the largest body on the bed whose box meets the rider's, and larger than the rider. Only a model that stands on z 0, as a print
+    pose does, has a bed to judge by; any other is left one object per body.
+    """
+    if not placed:
+        return {}
+    z0 = min(float(p.mesh.bounds[0][2]) for p in placed)
+    if abs(z0) > 1e-3:
+        return {}
+    on_bed = [i for i, p in enumerate(placed) if p.mesh.bounds[0][2] <= z0 + FLOAT]
+    out = {}
+    for i, p in enumerate(placed):
+        if i in on_bed:
+            continue
+        lo, hi = p.mesh.bounds[0] - 0.1, p.mesh.bounds[1] + 0.1
+        meets = [j for j in on_bed if (placed[j].mesh.bounds[0] <= hi).all() and (placed[j].mesh.bounds[1] >= lo).all()]
+        host = max(meets, key=lambda j: placed[j].mesh.volume) if meets else None
+        if host is not None and placed[host].mesh.volume > p.mesh.volume:   # a support rides on its part, not a part on its fin
+            out[i] = host
+    return out
+
+
 def write_3mf(placed: list[Placed], path: Path, on_bed: bool = False) -> None:
-    """``on_bed``: the meshes sit in bed coordinates, so each item says so and ``shop slice`` keeps it there."""
-    objs, items = [], []
-    for i, p in enumerate(placed, start=1):
+    """One object per body, named; a body resting on another rides in its object as a part (``riders``).
+
+    ``on_bed``: the meshes sit in bed coordinates, so each item says so and ``shop slice`` keeps it there."""
+    def mesh(p: Placed) -> str:
         v = "".join(f'<vertex x="{a:.4f}" y="{b:.4f}" z="{c:.4f}"/>' for a, b, c in p.mesh.vertices)
         t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in p.mesh.faces)
-        objs.append(f'<object id="{i}" name="{p.name}" type="model"><mesh><vertices>{v}</vertices>'
-                    f"<triangles>{t}</triangles></mesh></object>")
-        items.append(f'<item objectid="{i}"' + (' transform="1 0 0 0 1 0 0 0 1 0 0 0"' if on_bed else "") + "/>")
+        return f"<mesh><vertices>{v}</vertices><triangles>{t}</triangles></mesh>"
+
+    ride = riders(placed)
+    objs, items = [], []
+    for i, p in enumerate(placed, start=1):
+        objs.append(f'<object id="{i}" name="{p.name}" type="model">{mesh(p)}</object>')
+    n = len(placed)
+    for i, p in enumerate(placed):
+        if i in ride:
+            continue
+        oid = i + 1
+        mine = [j for j, h in ride.items() if h == i]
+        if mine:  # an assembly: the host's mesh and each rider's, as components, under the host's name
+            n += 1
+            oid = n
+            parts = "".join(f'<component objectid="{k + 1}"/>' for k in [i] + mine)
+            objs.append(f'<object id="{oid}" name="{p.name}" type="model"><components>{parts}</components></object>')
+        items.append(f'<item objectid="{oid}"' + (' transform="1 0 0 0 1 0 0 0 1 0 0 0"' if on_bed else "") + "/>")
     model = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" '
              'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
              f'<resources>{"".join(objs)}</resources><build>{"".join(items)}</build></model>')

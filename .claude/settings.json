@@ -3,7 +3,25 @@
     "allow": [
       "Bash(uv run shop stop)",
       "Bash(uv run shop printer stop)",
-      "Bash(uv run shop printer stop k2)"
+      "Bash(uv run shop printer stop k2)",
+      "Bash(uv run shop printer gcode BOX_NOZZLE_CLEAN)",
+      "Bash(ssh root@192.168.0.190 uptime)",
+      "Bash(ssh root@192.168.0.190 ps)",
+      "Bash(ssh root@192.168.0.190 ps w)",
+      "Bash(ssh root@192.168.0.190 top -bn1)",
+      "Bash(ssh root@192.168.0.190 free)",
+      "Bash(ssh root@192.168.0.190 df -h)",
+      "Bash(ssh root@192.168.0.190 cat /proc/loadavg)",
+      "Bash(ssh root@192.168.0.190 ls -l /mnt/UDISK/timelapse)"
+    ],
+    "deny": [
+      "Bash(ssh root@192.168.0.190 kill:*)",
+      "Bash(ssh root@192.168.0.190 killall:*)",
+      "Bash(ssh root@192.168.0.190 pkill:*)",
+      "Bash(ssh root@192.168.0.190 reboot:*)",
+      "Bash(ssh root@192.168.0.190 poweroff:*)",
+      "Bash(ssh root@192.168.0.190 /etc/init.d/*)",
+      "Bash(ssh root@192.168.0.190 service:*)"
     ]
   },
   "hooks": {

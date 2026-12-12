@@ -1,6 +1,6 @@
 # Print status
 
-One row per project: where it stands, from the user's word. Updated 2026-12-10.
+One row per project: where it stands, from the user's word. Updated 2026-12-11.
 Evidence for "printed" is the K2 Plus job history; a project is never done on a guess.
 Kept by the `print-status` skill; `uv run python .claude/skills/print-status/report.py` prints the report and its lint.
 
@@ -9,7 +9,7 @@ Problems are what went wrong on that job, once someone has seen it; blank is "no
 
 | Project | State | Last print | Problems with the last print | Next, notes |
 |---|---|---|---|---|
-| [gridfinity-wire-spool-holder](projects/gridfinity-wire-spool-holder/) · [out](plates/out/) | printed, not assembled | [2026-12-10](projects/gridfinity-wire-spool-holder/prints/2026-12-10_gridfinity-wire-spool-holder.jpg) | | downloaded model; needs 7 M3x8 screws to assemble |
+| [gridfinity-wire-spool-holder](projects/gridfinity-wire-spool-holder/) · [out](plates/out/) | done | [2026-12-10](projects/gridfinity-wire-spool-holder/prints/2026-12-10_gridfinity-wire-spool-holder.jpg) | | the user (2026-12-11): "the wire spool caddy was a success!"; downloaded model, 7 M3x8 screws |
 | [halmet-enclosure-mount](projects/halmet-enclosure-mount/) · [out](projects/halmet-enclosure-mount/out/) | done | | | |
 | [din-rail-psu-mount](projects/din-rail-psu-mount/) · [out](projects/din-rail-psu-mount/out/) | done | | | |
 | [heater-fan-mount](projects/heater-fan-mount/) · [out](projects/heater-fan-mount/out/) | next, ASA-CF | 2026-11-22 | the reprint fell at layer 420 (k2-plus-mods printer notes, Camera) | collar and spigot gauges fit (user, 2026-11-28), no retest; the print proves the fan, PWM board, knob, LED window and the three parts together; reprint TBD, the user (2026-12-05): "I'm going to try sanding the version we have to avoid wasting filament on a reprint" |
@@ -33,15 +33,21 @@ Problems are what went wrong on that job, once someone has seen it; blank is "no
 | [bme688-halpi2](projects/gas-sensors/bme688-halpi2/) · [out](projects/gas-sensors/bme688-halpi2/out/) | designed, not printed | | | |
 | [k2-bowden-strain-relief](projects/k2-bowden-strain-relief/) · [out](projects/k2-bowden-strain-relief/out/) | printed, fit untested | [2026-12-05](projects/k2-bowden-strain-relief/prints/2026-12-05_k2-wiper-bowden-relief.jpg) | frame shows curly strings on the add-on's top at layer 41 (agent's reading) | printed in ASA on the `k2-wiper-bowden-relief` plate with the nozzle wiper, 2026-12-05. Next: the user's read of the part, then the fit test on the extruder; nothing measured on this printer (README) |
 | [k2-chain-cover](projects/k2-chain-cover/) · [out](projects/k2-chain-cover/out/) | built for ASA-CF fit test, not printed | | | the print is the fit test; nothing measured on this printer (README) |
-| [k2-clip-in-filament-buffer-side-mount](projects/k2-clip-in-filament-buffer-side-mount/) · [out](projects/k2-clip-in-filament-buffer-side-mount/out/) | important, drawing first | 2026-12-04 | clips snapped off flush with the plate at a layer line when the welded fin combs were picked out (owner's photos, per README) | the user (2026-12-05): "this is important...but needs a drawing with the Y and the printer to see if we can fit it all in nicely"; redrawn part: plate 2.5, root fillets, turned 45°, two breakaway fins; not yet reprinted |
+| [k2-clip-in-filament-buffer-side-mount](projects/k2-clip-in-filament-buffer-side-mount/) · [out](plates/out/) | printed 2026-12-11, ASA, not yet looked at by the user | [2026-12-11](projects/k2-clip-in-filament-buffer-side-mount/prints/2026-12-11_buffer-mount-under-asa.jpg) |  | holes-behind variant alone, in its 45° pose (owner, 2026-12-11: "It should (intentionally) be printed on a 45 degree for strength"): `plates/out/buffer-mount-under-asa.gcode`, 31.65 g, 1 h 42 (Orca), ASA, outer brim, 100 % infill; hook fins under the upper hook tips, which began in mid-air (2026-12-11); approved to print when the printer is free; the user (2026-12-05): "this is important...but needs a drawing with the Y and the printer to see if we can fit it all in nicely" |
 | [k2-nozzle-cam-mount](projects/k2-nozzle-cam-mount/) · [out](projects/k2-nozzle-cam-mount/out/) | designed, not printed | | | print pose not chosen (README) |
-| [k2-rear-exhaust](projects/k2-rear-exhaust/) · [out](projects/k2-rear-exhaust/out/) | test print printed, vent lid tried: it leaves its saddle; drawn to scale, not ready to print | [2026-12-10](projects/k2-rear-exhaust/prints/2026-12-10_probe-holder-exhaust-test-asa.jpg) | | test print (left bracket with 45° corner gussets, cut-away shell piece with its breakaway fin) and the two gravity vent lids printed 2026-12-10, ASA, on the `probe-holder-exhaust-test-asa` plate; not watched; still on the plate, then a lid tried on the bracket by the user, 2026-12-10: a gentle breath from below flips it up and back and it drops between the saddle and the wall, "'locked' upright"; the hinge redrawn as a cone hinge, pencil, unprinted. Before that: test piece (bracket and shell) printed 2026-12-08, not yet looked at by the user; the user (2026-12-07): should be "near the top" of the list |
+| [k2-rear-exhaust](projects/k2-rear-exhaust/) · [out](projects/k2-rear-exhaust/out/) | test print printed, vent lid tried: it leaves its saddle; cone-hinge test printed 2026-12-11, one vent lid; fit untried | [2026-12-11](projects/k2-rear-exhaust/prints/2026-12-11_rear-exhaust-hinge-test-asa.jpg) | | test print (left bracket with 45° corner gussets, cut-away shell piece with its breakaway fin) and the two gravity vent lids printed 2026-12-10, ASA, on the `probe-holder-exhaust-test-asa` plate; not watched; still on the plate, then a lid tried on the bracket by the user, 2026-12-10: a gentle breath from below flips it up and back and it drops between the saddle and the wall, "'locked' upright"; the hinge redrawn as a cone hinge, pencil, unprinted. Before that: test piece (bracket and shell) printed 2026-12-08, not yet looked at by the user; the user (2026-12-07): should be "near the top" of the list |
 | [nozzle-cam-sleeve](projects/nozzle-cam-sleeve/) · [out](projects/nozzle-cam-sleeve/out/) | designed, not printed | | | |
 | [one-wire-bus-board](projects/one-wire-bus-board/) · [out](projects/one-wire-bus-board/out/) | designed, not printed | | | four forms drawn, a comparison to order from (commit baa2154) |
 | [one-wire-enclosure](projects/one-wire-enclosure/) · [out](projects/one-wire-enclosure/out/) | designed, not printed | | | hole positions photo-based until the caliper list at the foot of the README is done (README) |
 | [symphony-head-mirror](projects/symphony-head-mirror/) · [out](projects/symphony-head-mirror/out/) | outline drawn, not printed | | | DXF outline from tape and speed-square readings (commit 2d9a94b) |
 | [tool-caddy](projects/tool-caddy/) · [out](projects/tool-caddy/out/) | prototype, not printed | | | numbers owner-stated, not calipered (README) |
 | [workshop-relay-box](projects/workshop-relay-box/) · [out](projects/workshop-relay-box/out/) | first draft, not printed | | | not ready to print (README) |
+
+## Watched jobs
+
+What `shop watch` saw at each watched job's end and just after, newest first, the last 10: the printer's own word and the camera's last frame. A model's reading of that frame is marked as one; no person has looked at the part yet.
+
+- 2026-12-11 03:57, rear-exhaust-hinge-test-asa.gcode: the printer said the job was complete at layer 306. No fault in the 10 min watched after the end. Bed at Z 173.0 mm. Final frame after layer 306: /home/solace/.local/state/print-watch/rear-exhaust-hinge-test-asa/final.jpg, not yet looked at.
 
 ## Indefinitely deferred
 

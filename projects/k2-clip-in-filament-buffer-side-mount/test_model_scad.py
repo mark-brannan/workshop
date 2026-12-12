@@ -76,21 +76,50 @@ def test_clip_roots_are_filleted(use):
         assert y_span > 12.5, (x0, y0, y_span)  # a radius-3 fillet is 1.34 wide at 0.5 up
 
 
-def test_print_pose_is_part_and_two_fins_on_the_bed(printed):
+def _bodies(printed):
+    """The part, the two fins on the bed, and the two hook fins standing on the plate top."""
+    part, *rest = sorted(printed.split(), key=lambda b: -b.volume)
+    on_bed = [b for b in rest if b.bounds[0][2] < 0.05]
+    return part, on_bed, [b for b in rest if b.bounds[0][2] >= 0.05]
+
+
+def test_print_pose_is_part_and_four_fins(printed):
     bodies = printed.split()
-    assert len(bodies) == 3 and all(b.is_watertight for b in bodies)
+    assert len(bodies) == 5 and all(b.is_watertight for b in bodies)
     assert printed.bounds[0][2] == pytest.approx(0, abs=1e-6)
-    part, *fins = sorted(bodies, key=lambda b: -b.volume)
+    part, fins, hook_fins = _bodies(printed)
+    assert len(fins) == 2 and len(hook_fins) == 2
     for b, least in [(part, 240)] + [(f, 300) for f in fins]:  # mm² flat on the bed: the 2.1 chamfer strip; fin feet
         on_bed = (b.face_normals[:, 2] < -0.99) & (b.triangles_center[:, 2] < 0.05)
         assert b.area_faces[on_bed].sum() > least
     assert 20000 < part.volume < 26000  # mm3: the owner's 38,476 less half its plate
     assert sum(f.volume for f in fins) < 0.15 * part.volume
+    assert all(f.volume < 650 for f in hook_fins)  # mm3: 36 tall, 1.0 thick, 10 long, on a 6 foot
+
+
+@pytest.mark.parametrize("which", ["printed", "under_printed"])
+def test_nothing_starts_in_mid_air(which, request):
+    # the upper hooks' tips hang lowest in the 45° pose; with the hook fins under them, every layer of the part and
+    # every fin grows from the one below (shop.hanging: what the build warns on)
+    from shop.hanging import hanging
+    assert hanging(request.getfixturevalue(which)) == []
+
+
+@pytest.mark.parametrize("which", ["printed", "under_printed"])
+def test_hook_fins_reach_the_tips_and_touch_only_at_ribs(which, request):
+    m = request.getfixturevalue(which)
+    part, _, hook_fins = _bodies(m)
+    for f in hook_fins:  # five bodies (above): each hook fin stands clear of the part, or the union would join them
+        near = part.vertices[(part.vertices[:, 1] >= f.bounds[0][1]) & (part.vertices[:, 1] <= f.bounds[1][1])
+                             & (part.vertices[:, 0] >= f.bounds[0][0]) & (part.vertices[:, 0] <= f.bounds[1][0] + 0.1)
+                             & (part.vertices[:, 2] > f.bounds[0][2] + 5)]
+        tip_z = near[:, 2].min()  # the hook's tip: the lowest of the part over the fin
+        assert tip_z < f.bounds[1][2] < tip_z + 2  # the ribs run up the catch face, 1.7 back from the tip
 
 
 def test_every_layer_so_far_stands_over_its_supports(printed):
     # mid-print, the centre of mass of what is printed up to z must sit over the bed strip or a fin it has reached
-    part, *fins = sorted(printed.split(), key=lambda b: -b.volume)
+    part, fins, _ = _bodies(printed)  # the hook fins stand on the part; they hold nothing up
     strip = part.vertices[part.vertices[:, 2] < 0.05][:, 0]
     reach = [(f.bounds[1][2], f.centroid[0]) for f in fins]  # a fin's top is its ribs, where they meet the plate
     area = moment = 0.0

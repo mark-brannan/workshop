@@ -1,0 +1,4 @@
+# Buffer side mount, holes behind the buffer, alone: the part on its 45° bed strip, its two bed fins and two hook fins, ASA (2026-12-11).
+# Placed, not arranged: arranging moves a fin off its part.
+# Rebuild with: shop plate plates/buffer-mount-under-asa.plate   (after `shop build projects/k2-clip-in-filament-buffer-side-mount`)
+projects/k2-clip-in-filament-buffer-side-mount/out/k2-clip-in-filament-buffer-side-mount_under.stl at 0 0
