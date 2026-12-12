@@ -96,4 +96,9 @@ if __name__ == "__main__":
     with ThreadPoolExecutor(2) as pool:
         scenes = list(pool.map(lambda a: bare_scene(*a), [("French cleat", "cleat"), ("dovetails (before)", "dovetail")]))
     print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_bare_3d.html", "bare mount on the chute stand-in", scenes=scenes)))
+    pp = HERE / "part-bare-print.scad"   # the derived print as it prints: the parts, and their brims and fins apart
+    printed = [scad_body("mount and brush holder", pp, ['breakaway_fins="off"'], "#b9a8e0"),
+               scad_body("brims and fins", pp, ['breakaway_fins="only"'], "#e0a050")]
+    print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_bare-print_3d.html", "bare mount and brush holder as they print", printed,
+                                    note="as printed · the bed is Z 0", views={"holder end on": ((75, 10, 15), (75, -80, 15))}, start="holder end on")))
     osc.cleanup()
