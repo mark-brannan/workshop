@@ -132,6 +132,8 @@ Since 2026-12-08 the plate holds the mount and the brush holder; the S is off it
 |---|---|---|
 | Every square face, at 45° | 1 | bare |
 | Tipping: 35 tall on a 0.6 line, centre of mass 4.1 out toward the cradle and 15.4 up | 3 | fins 1.6 thick (four lines) at 5 and 10 under the cradle's floor and at 4 under its back, a 0.2 gap and one-layer ribs (0.6 x 0.5, five to seven each), all on one two-layer sheet 5 wide, 0.1 off the part: a stance of 14, the tip rule's 35 / 2.5. Agent's numbers, pencil |
+| The cleat hook's head, flat 2.3 over its notch at print Z 32.57 (owner, 2026-12-12: "a clean line") | 3 | a stub on the notch floor, two lines at its foot, its far face at 45°, a layer short of the head and ribbed to it; tied to the fins' sheet by a post past each end of the holder |
+| The hook band's far end, its wings past the cradle's walls (2026-12-12) | 3 | a fin at 15 out, Y 0.3 to 19.7, ribbed every 3.5 |
 
 Fins and sheet 0.61 cm3 (measured, the mesh); the holder 3.37 cm3. Ribs nub the cradle's underside and the back's outer face: file flush where the back meets the plate.
 
@@ -152,6 +154,11 @@ The high grip (owner, 2026-12-08: installed, the brush "still sagging a little l
 The French cleat (owner, 2026-12-08: "strong cleats/dovetails and minimizing brush distance from the chute"; covering the screws acceptable). In place of the three short tenons, one strip the mount's full 20 on the screw plate's outer face, Z -5.1 to -1.1: 2.0 at its root, its top a 45° bevel rising 2.0 out to its outer edge. The holder's block over the head's near end hangs on it, the brush where it was: a tongue in the pocket between the bevel and the plate, a 1.5 neck over the strip, a 1.4 front down past it. It goes on and off diagonally, up and out along the bevel; it no longer slides along Y. The strip's underside stays over a driver on the M3 heads at their slots' top ends (a Ø3 shank clears it by 0.45); a head goes in with the mount raised 1.3 or more in its slots. `joint = "dovetail"` draws the tenons, the second tab of the 3D view.
 
 Agent's statics, not tested: a 45° cleat holds by gravity and friction. A push on the bristles' far half would roll the holder off a frictionless one; at ASA's friction (about 0.3) it holds with about twice the margin it needs.
+
+Two cleats, top and bottom (owner, 2026-12-12: "It should have two"; of a leg in a pocket, a heel behind an upturned L and the 2026-12-07 low hook, the owner chose the low hook). The flat shelf under the cradle gives way to the 2026-12-07 shelf and 45° rail at the screw plate's foot, its foot level with the chute side's (Z -21.56), the rail's top the head's underside (Z -17.3); the holder carries the hook band again, the mount's full 20, its lip under the rail's lean. The rail's lean is parallel to the top cleat's bevel, so the holder still comes off up and out along both, or slides off along Y. Mount 2775 mm3, holder 3413 mm3. Pencil, not printed.
+
+In print, the cleat hook's head (print Z 32.57, flat over its notch) stands on a breakaway stub (owner, 2026-12-12: "a clean line" to cut with a knife or carbide deburrer): two lines wide on the notch floor, fused there, its far face rising at 45° 0.6 off the notch's wall, a layer short of the head and ribbed to it, either side of the bristles' cut. Each half is tied by a 1.6 square post, 0.2 past the holder's end, to the fins' sheet, so the fins stay one object. A fifth fin at 15 out, Y 0.3 to 19.7, holds the hook band's far end, whose wings past the cradle's walls otherwise start in mid-air. Plate `k2-wiper-bare`: 8.50 g, 48m44s (was 7.54 g, 42m46s). Orca calls the holder and its fins "floating": the holder on its rib-held fins, the stub on the holder's notch.
+
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|

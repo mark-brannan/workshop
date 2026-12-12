@@ -55,7 +55,13 @@ function ux(pts, face = x_face, s = -1) = [for (p = pts) [face + s * p[0], p[1]]
 module xz(y0, y1) translate([0, y1, 0]) rotate([90, 0, 0]) linear_extrude(y1 - y0) children();   // an (X, Z) profile run along Y, y0 to y1
 module rail2d(z, face = x_face, s = -1) let (n = rail_w / 2) offset(r = 0.3) offset(delta = -0.3)
     polygon(ux(face = face, s = s, pts = [[ru - n, z - 1], [ru + n, z - 1], [ru + n, z], [ru + n - rail_h, z + rail_h], [ru - n - rail_h, z + rail_h], [ru - n, z]]));   // leans toward the face; its foot buried in the shelf
-module shelf2d(z, face = x_face, s = -1) polygon(ux(face = face, s = s, pts = [[-wall_t, z - seat_h], [reach, z - seat_h], [reach, z], [-wall_t, z]]));   // under the plate too: one foot, no faces shared
+module shelf2d(z, face = x_face, s = -1, h = seat_h) polygon(ux(face = face, s = s, pts = [[-wall_t, z - h], [reach, z - h], [reach, z], [-wall_t, z]]));   // under the plate too: one foot, no faces shared
+module pass2d(z, face = x_face, s = -1) union() {   // the shelf and rail with their slip: the band slides over both
+    offset(delta = rail_clear) polygon(ux(face = face, s = s, pts = [[-1, z - seat_h - 1], [reach, z - seat_h - 1], [reach, z], [-1, z]]));
+    offset(r = rail_clear) rail2d(z, face, s);
+    polygon(ux(face = face, s = s, pts = [[ru - rail_w / 2 - rail_clear, z - 2], [ru + rail_w / 2 + rail_clear, z - 2], [ru + rail_w / 2 + rail_clear, z], [ru - rail_w / 2 - rail_clear, z]]));
+}
+module band_rect2d(z, face = x_face, s = -1, u0 = rail_clear) polygon(ux(face = face, s = s, pts = [[u0, z + rail_clear], [reach, z + rail_clear], [reach, z + band_h], [u0, z + band_h]]));   // the face to the shelf's edge, band_h tall
 
 // The spring side, option A (owner, 2026-12-07: "Let's go with A for now"): the inner plate a backwards L, its foot carried
 // chute-ward to the S's back and ending in a flared-tail dovetail into the S's thickened base. The S's back and the foot's end
@@ -124,11 +130,11 @@ hi_neck = tail_neck;           // the spring's tail, the same size (owner, 2026-
 hi_d = tail_d;                 // out from the face
 hi_z = -3.4;                   // its middle: the socket's floor 0.55 over the head's slot, the tip's top 0.75 under the plate's
 hi_slip = tail_slip;           // as the spring's tail
-low_hook = !brace;             // the shelf, rail and hook band at the foot: gone with the high tenon (owner, 2026-12-08: skeptical it is needed); the foot bears on the plate
+low_hook = true;               // the shelf, rail and hook band at the foot (gone with the high tenon, owner, 2026-12-08), back beside the cleat: the holder hangs on two, top and bottom (owner, 2026-12-12: "It should have two"; the 2026-12-07 rail chosen over a leg in a pocket or a heel behind an upturned L)
 brace_wall = 2.0;              // the walls beside the bristles
 // The shelf (owner, 2026-12-08): the screw plate carried down past the cradle, level with the chute side's foot, and out
 // under the cradle's near end, an L. Its top is the cradle's floor; its underside 45° from its outer edge back to the foot.
-shelf = true;
+shelf = !low_hook;              // the flat shelf, in place of the low hook's shelf and rail
 shelf_reach = 6.0;             // out from the plate's face under the cradle. Pencil
 shelf_t = 2.0;                 // at its outer edge
 shelf_slip = rail_clear;       // under the cradle as modelled; the cleat's slip lets the holder settle onto it
@@ -172,10 +178,14 @@ module cradle2d() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, zf =
 module end2d() round2d() difference() { translate([0, head_z - base_t]) square([len, brace_top - head_z + base_t]); holder_void2d(); }
 module yz(x0, x1) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children();   // a (Y, Z) profile run along X, x0 to x1
 module brush_holder() let (xn = x_out + rail_clear) {
-    assert(brace && !low_hook, "the holder is drawn for the high grip only");
+    assert(brace, "the holder is drawn for the high grip");
     difference() {
-        union() { yz(xn, x_out + chan) cradle2d(); yz(xn, xn + end_t) end2d(); }
+        union() {
+            yz(xn, x_out + chan) cradle2d(); yz(xn, xn + end_t) end2d();
+            if (low_hook) difference() { xz(0, len) round2d() band_rect2d(b_seat, x_out, 1, u0 = rail_clear + end_t / 2); yz(xn - 1, x_out + chan + 1) holder_void2d(); }   // the hook band at the foot, the mount's length, grown from inside the end plate
+        }
         xz(-1, len + 1) if (joint == "cleat") cleat_way2d(); else offset(delta = hi_slip) hi2d();   // the pocket and its way on
+        if (low_hook) xz(-1, len + 1) pass2d(b_seat, x_out, 1);                                     // the low shelf and rail with their slip, open along Y
     }
 }
 module brush_standin() let (y = brush_y) {   // the brush, its head's end on the plate's face
@@ -200,7 +210,7 @@ module mount() union() { difference() {
         translate([x_face, 0, inner_bottom]) cube([wall_t, len, deck_top - inner_bottom]);               // inner plate, chute side
         translate([x_face, 0, deck_top - wall_t]) cube([wall_t - x_face, len, wall_t]);                  // deck, top at the main edge
         if (spring) xz(0, len) { translate([s_back, base_bottom]) square([x_in - s_back, base_h]); tail2d(); }   // the L's foot, under the plate too, and its dovetail
-        if (brush && low_hook) xz(0, len) { shelf2d(b_seat, x_out, 1); rail2d(b_seat, x_out, 1); }                   // and at the screw plate's, facing out
+        if (brush && low_hook) xz(0, len) { shelf2d(b_seat, x_out, 1, h = b_seat - base_bottom); rail2d(b_seat, x_out, 1); }   // its foot level with the chute side's (owner, 2026-12-08)                   // and at the screw plate's, facing out
         if (brush && brace && joint == "dovetail") for (y = hi_ys) xz(y[0], y[1]) hi2d();                          // the brush holder's high tenons
         if (brush && brace && shelf) let (zs = head_z - base_t - shelf_slip, xe = x_out + shelf_reach) xz(0, len)
             polygon([[0, base_bottom], [max(x_out, xe - (zs - shelf_t - base_bottom)), base_bottom], [xe, zs - shelf_t], [xe, zs], [0, zs]]);   // the shelf under the cradle, its underside 45°

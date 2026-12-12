@@ -160,8 +160,27 @@ def test_the_brush_holder_hangs_on_the_cleat(tmp_path, mount, holder, move, enga
 
 def test_the_screw_plate_turns_out_under_the_cradle_level_with_the_chute_side(mount, holder):
     assert round(mount.bounds[0][2], 2) == -21.56                       # one bottom plane, both sides
-    under = mount.section(plane_origin=[5, 10, 0], plane_normal=[1, 0, 0]).bounds   # 3 out from the face, under the cradle
-    assert round(under[1][2], 2) == round(holder.bounds[0][2] - 0.2, 2)  # the shelf's top 0.2 under the cradle
+    shelf = mount.section(plane_origin=[11, 10, 0], plane_normal=[1, 0, 0]).bounds   # 9 out from the face, past the rail
+    band = holder.section(plane_origin=[11, 2, 0], plane_normal=[1, 0, 0]).bounds    # the hook band over it
+    assert round(shelf[1][2], 2) == round(band[0][2] - 0.2, 2)          # the shelf's top 0.2 under the band
+
+
+def test_the_holder_hangs_on_two_cleats_top_and_bottom(mount):
+    """Owner, 2026-12-12: "It should have two". The 45° strip at the top and the 2026-12-07 rail at the foot."""
+    rail = mount.section(plane_origin=[6.5, 10, 0], plane_normal=[1, 0, 0]).bounds    # through the rail, 4.5 out
+    assert round(rail[1][2], 2) == -17.3                                # its top: the head's underside
+    strips = mount.section(plane_origin=[3.9, 2, 0], plane_normal=[1, 0, 0]).discrete   # 1.9 out: the top strip, and the shelf and rail
+    top = max(strips, key=lambda d: d[:, 2].max())
+    assert top[:, 2].min() > -5.2 and len(strips) == 3                  # the strip near the deck, cut over the bristles, and the rail at the foot
+
+
+@pytest.mark.parametrize("move, engaged", [
+    ("translate([0, 0, 0.5])", True),    # the head pushed up at the foot: the lip under the rail's lean
+    ("translate([2, 0, 0])", True),      # pulled straight out
+])
+def test_the_hook_band_catches_the_rail(tmp_path, mount, holder, move, engaged):
+    from shop.testing import seated_overlap
+    assert (seated_overlap(tmp_path, mount, holder, move) > 0.001) == engaged
 
 
 def _yz(m, x):
@@ -216,7 +235,10 @@ def test_the_holder_stands_on_its_fins_over_one_sheet(tmp_path, print_plate):
     from shop.testing import seated_overlap
     (_, h), props = print_plate
     fins = max(props, key=lambda b: b.bounds[0][0])
-    assert len(props) == 2 and fins.bounds[1][2] < h.bounds[1][2] * 0.6              # one fins object, under the part's lower half (the tallest, under the floor-back corner, 18.8 of 34.8)
+    assert len(props) == 2                                                            # one fins object, the hook stub tied in
+    assert 32.37 < fins.bounds[1][2] < 32.57                                         # the stub's ribs under the cleat hook's head (Z 32.57), none into it
+    high = fins.section(plane_origin=[0, 0, 25], plane_normal=[0, 0, 1])            # over the lower half (the tallest fin 18.8 of 34.8): only the stub's two posts
+    assert len(high.discrete) == 2 and all(abs(d[:, 1].mean() - 10) > 10 for d in high.discrete)   # past the holder's ends, Y 0 and 20
     com = h.center_mass[0]
     foot = h.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1]).bounds
     assert fins.bounds[0][0] < foot[0][0] - 4 and fins.bounds[1][0] > com + 5                           # props both sides, past the centre of mass
