@@ -78,7 +78,7 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 | Spring cartridge on the front jaw | slip along a 45° rail on the seat across the jaw's foot (owner, 2026-12-04: the flat spring is the winner); its back 0.2 off the jaw's chute face; it slides on from the X 20 end. No end stop yet (owner's call): the chute's forward wall stops the X 0 end at 0.2 | rail clearance 0.2, pencil | tight: sand the rail's lean; loose: it rattles, a reprint of the spring alone |
 | Mount screws | vertical pills, 3.8 across, countersunk; axes from 4.0 to 11.5 below the slot's closed end (7.5 of travel); the head face between them is flat (the millimetre scale cut there is gone, owner, 2026-12-09). The front jaw's self-tapped 2.8 pills are kept for a chute without inserts | 10 apart (stock slots ~10.05, owner); holes guessed 6.1 ± 0.7 below the edge, 7.0 ± 0.9 below the slot's closed end with the tube on the nozzle | the travel covers 3 below the guess and 4.5 above |
 | Tube between its ears | held by an M2 in the bore at each end | 16.0 bay, 2.05 holes, as published | loose: one M2 x 20 right through |
-| Tube height | sprung against the nozzle, set by touch | top 5.0 resting on the lip (`nozzle_z` 1.4 over the main edge, 4.5 over the recess floor, + `tube_press` 0.5), the published 1.2 raised 3.8; 6.0 more up the screws' pills | the travel and the spring take it |
+| Tube height | sprung against the nozzle, set by touch | top 4.8 resting on the lip (`tube_z` 1.7 over the main edge, + `recess_depth` 3.1 to the recess floor; measured on the built tube), the published 1.2 raised 3.55; 6.0 more up the screws' pills | the travel and the spring take it |
 | Spring's give | published: "initially quite strong", softens after a few prints, 150 hours in PETG; no number | legs 1.45 thick, as published | too stiff: the reserve spring; a reprint |
 | Brush head in its channel | friction: a light press at the head's two top long edges, by design (owner, 2026-12-03: 11.0 x 7.8 printed "too loose of a slip fit") | slot 10.7 x 7.5 for a 10.5 x 7.0 to 7.4 head: 0.1 a side, 0.1 to 0.5 over; a 0.5 chamfer at 45° under each lip presses a 7.4 head's edges 0.2 and just meets a 7.0 one; lips 1.35 over, the gap between them the bristles' 8.0. Pencil | loose: a shim. Tight: the head will not slide in, a reprint; the chamfer is the first thing to shave |
 | Brush cartridge on the screw wall | slip, along the 45° rail at the wall's foot, its lip under the rail's lean | 0.2 on every face (`rail_clear`, `dt_clear`, pencil) | tight: it will not slide, the rail gauge says first. Loose: it rocks; friction and the nozzle's push are all that hold it down |
@@ -162,7 +162,7 @@ Agent's statics, not tested: a 45° cleat holds by gravity and friction. A push 
 | Brush head in the holder | friction at the head's top long edges, as `model.scad`'s cradle | slot 10.7 x 7.5, pencil | loose: a shim. Tight: shave the chamfers |
 | Holder on the screw plate's rail | slip; its lip under the lean takes the wipe's pull off the plate | 0.2 every face, the brush rail's, pencil | tight: sand the lean. Loose: it rocks; friction and the nozzle's push hold it |
 | Bristle tips | 2.0 over the crown with the 7.0 head | head 7.0 to 7.4 + bristles 14 (owner, both ~) | a 7.4 head: 2.4. Still on the hotend body: trim the bristles |
-| Room under the screw plate | the shelf's foot at Z -21.8, 9.8 out from the plate | pencil: `model.scad`'s foot at -18.5 was confirmed | a millimetre: nothing to the fit; if the chute's outside meets it, a reprint with the shelf shallower |
+| Room under the screw plate | the shelf's foot at Z -21.8, 9.8 out from the plate | pencil: `model.scad`'s foot at -18.5 was confirmed | the foot is 0.2 lower than the -18.5 confirmed 2026-12-04 (model Z -18.7, datum -21.8; measured): nothing to the fit unless the chute's outside meets that 0.2, then a reprint with the shelf shallower (pencil) |
 
 Flagged, the slot over the lip: it could land in a transition fit. The comb proved 4.0 on a slot 3 thick; the part's is
 20 long and 7.8 deep, over a wall that may bulge at its inserts. Snug: file the front jaw's slot face. Stuck: 4.5 and a reprint.
@@ -304,7 +304,7 @@ Built, 2026-12-01 (owner: "The deck should raise to the height of the wall. The 
 | Deck | one flat rectangle, its top at the chute's main edge, 3.1 over the cut-out's floor (was 2.0); 32.9 x 11.7, its chute-side edge at the front jaw's chute face (was 2.0 in from the slot) | owner; 3.1 is the photo read; the edge at the jaw's face the agent's, pencil, so the mound lands on deck all the way across |
 | Slot for the forward wall | 4.0 wide at the front end, through the deck, open to the chute side | owner; 4.0 is the wall's 3.5 and 0.5 slip, pencil |
 | Mound | a ridge over the slot the deck's whole width, to the front jaw's chute face (owner), crown 4.4: 0.3 clear of the wall's top, 1.0 thick, ramped at 45° both ways, and at 45° down over the screw wall from the lip's line (owner, 2026-12-01: "stop where the screw wall begins, or taper down ... to match the other sides"; taper chosen) | owner's option, built; the numbers the agent's, pencil |
-| Gusset | upright against the screw wall, on the forward wall's outside face, across the lip's line (the orientation of 1dccb77): a triangle, its long edge from the deck's top at the chute-side edge (the front jaw's chute face) down to the screw wall's bottom; 7.9 across, 19.1 tall, 2.0 along the lip (owner, 2026-12-01: thin everything for consistency; was 3.8 like the screw wall); its face whole against the forward wall's outside face, no cut-back (owner: "There should be no gap between any surface of the chute, near the datum and the part") | owner: "Locate the point on the top of the deck, at the furthest forward edge (closest to ptfe tube in X) ... trace an edge down to the bottom of the screw wall". The flat plate (7ecb605) and the 6-deep wall (33c3c37) were misreadings |
+| Gusset | upright against the screw wall, on the forward wall's outside face, across the lip's line (the orientation of 1dccb77): a triangle, its long edge from the deck's top at the chute-side edge (the front jaw's chute face) down to the screw wall's bottom; 6.0 across, 21.8 tall (measured on the built wiper, 2026-12-12), 2.0 along the lip (owner, 2026-12-01: thin everything for consistency; was 3.8 like the screw wall); its face whole against the forward wall's outside face, no cut-back (owner: "There should be no gap between any surface of the chute, near the datum and the part") | owner: "Locate the point on the top of the deck, at the furthest forward edge (closest to ptfe tube in X) ... trace an edge down to the bottom of the screw wall". The flat plate (7ecb605) and the 6-deep wall (33c3c37) were misreadings |
 | Screw wall | carried 6.0 past the front end outside the lip's line (owner: "past the datum, past the vertical corner's edge"), its whole height, 18.7 below the floor (16.0 until 2026-12-04) | whole height the agent's reading of "the bottom of the screw wall", pencil; was 6 |
 
 Axes: the model's are the printer's (Frame, above). The owner's X and Y are the printer's.
@@ -358,20 +358,20 @@ Owner, 2026-12-03, on a tube clip running the tube's length: "a fundamental flaw
 the crown of the ptfe tube clear of the spring and holder. it MUST be positioned so that the nozzle can wipe on the ptfe tube
 along and not the model." The tube is held at its ends only; its ears stand off the nozzle's line.
 
-Heights above the chute lip's top, the part resting on it (its lowest setting):
+Heights above the chute lip's top, the part resting on it (its lowest setting). The three top rows are measured on the built meshes, 2026-12-12 (the brush's, the spring cartridge's and the tube's tops, datum Z + 3.1, the recess floor); the mound's 4.4 and the deck's 3.1 were re-read on the built wiper the same way. The rows from the brush channel down are the 2026-12-01 design's and have not been remeasured since the brush moved onto its cradle:
 
 | | mm |
 |---|---|
-| Bristle tips | 7.0 |
-| Tube ears' tops, full discs | 6.4 |
-| Tube's top | 5.0 |
+| Bristle tips | 6.8 |
+| Tube ears' tops, full discs | 6.15 |
+| Tube's top | 4.8 |
 | The mound over the forward wall's slot, past the tube's end | 4.4 |
 | Deck over the lip, at the chute's main edge | 3.1 |
 | The brush channel's bed-side wall | 1.3 |
 | The spring's root on the front jaw's chute face | -7.2 |
 | Brush channel's far wall | -10.4 |
 
-The spring, its ears and the tube are the published ones raised 3.8 up the front jaw's chute face; the W's section is
+The spring, its ears and the tube are the published ones raised 3.55 up the front jaw's chute face (`rise`, as built); the W's section is
 unchanged, its root grows from the same face. The ears are full 6.7 discs, 2.3 round the M2 hole, standing 1.4 over the tube's top (owner, 2026-12-01: full rings).
 Agent's estimate, pencil: the nozzle passes 3 or more from either ear on every recorded wipe line; the toolhead's
 silicone boot likely brushes the ear tops (boot underside 1.7 over the tip, a photo read, against the ears' 1.4).
