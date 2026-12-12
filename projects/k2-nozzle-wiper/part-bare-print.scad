@@ -68,8 +68,25 @@ module holder_fin(s, y0, y1, ribs) let (xc = hold_dx + s, top = abs(s) - fin_top
         translate([0, 0, 0.3]) holder_pose();
     }
 }
+// Under the cleat hook's head (owner, 2026-12-12: "some kind of small support on the hooked cleat"): its underside, print Z 32.57,
+// runs 2.3 out from the hook's stem over the notch. A stub 0.8 across (two lines) stands under its free end on the notch's floor
+// and the stem's foot, one layer short of it, touching at ribs; the 1.5 left between stub and stem prints bare. Measured on the mesh.
+hook_z = [30.2, 32.57];        // the notch's floor (30.37, sunk a hair), the head's underside
+hook_x = [-9.0, -8.2];         // from hold_dx: the head's free end is at -9.0
+hook_y = [[0.3, 5.6], [14.4, 19.7]];   // the hook's two runs along Y, 0 to 5.9 and 14.1 to 20
+module hook_stub() for (r = hook_y) {
+    difference() {
+        translate([hold_dx + hook_x[0], r[0], hook_z[0]]) cube([hook_x[1] - hook_x[0], r[1] - r[0], hook_z[1] - fin_gap - hook_z[0]]);
+        holder_pose();
+    }
+    for (y = [r[0] + 0.3 : 1.6 : r[1] - 0.3]) difference() {
+        translate([hold_dx + (hook_x[0] + hook_x[1]) / 2 - rib[0] / 2, y - rib[1] / 2, hook_z[1] - fin_gap - 0.01]) cube([rib[0], rib[1], fin_gap + 0.01]);
+        holder_pose();
+    }
+}
 module holder_fins() {
     for (f = fins) holder_fin(f[0], f[1], f[2], f[3]);
+    hook_stub();
     linear_extrude(sheet[1]) difference() {
         offset(r = sheet[0]) translate([hold_dx - 18.8 - fin_t / 2, 0]) square([22.8 + fin_t, 20]);
         offset(delta = 0.1) projection(cut = true) translate([0, 0, -sheet[1] + 0.001]) holder_pose();

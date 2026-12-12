@@ -216,7 +216,7 @@ def test_the_holder_stands_on_its_fins_over_one_sheet(tmp_path, print_plate):
     from shop.testing import seated_overlap
     (_, h), props = print_plate
     fins = max(props, key=lambda b: b.bounds[0][0])
-    assert len(props) == 2 and fins.bounds[1][2] < h.bounds[1][2] * 0.6              # one fins object, under the part's lower half (the tallest, under the floor-back corner, 18.8 of 34.8)
+    assert len(props) == 2 and fins.bounds[1][2] < h.bounds[1][2]                    # one fins object, under the part (the hook's stub reaches 32.57 of 34.8)
     com = h.center_mass[0]
     foot = h.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1]).bounds
     assert fins.bounds[0][0] < foot[0][0] - 4 and fins.bounds[1][0] > com + 5                           # props both sides, past the centre of mass
