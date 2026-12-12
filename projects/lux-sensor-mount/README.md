@@ -1,6 +1,6 @@
 # Lux sensor head on the instrument tube
 
-Symphony: [`diagrams/electrical/symphony-dc-overview.drawio`](https://github.com/mark-brannan/symphony/tree/main/diagrams/electrical/symphony-dc-overview.drawio)
+Related: [`diagrams/electrical/symphony-dc-overview.drawio`](https://github.com/mark-brannan/symphony/tree/main/diagrams/electrical/symphony-dc-overview.drawio)
 
 Purpose: an upward-facing VEML7700 lux sensor at the end of an arm clamped to the vane frame's 1.5" tube,
 sealed behind a glass cabochon and a PTFE diffuser.

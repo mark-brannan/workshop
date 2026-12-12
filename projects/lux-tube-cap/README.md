@@ -1,6 +1,6 @@
 # Lux sensor head on top of a 1.5" tube
 
-Symphony: [`diagrams/electrical/symphony-dc-overview.drawio`](https://github.com/mark-brannan/symphony/tree/main/diagrams/electrical/symphony-dc-overview.drawio)
+Related: [`diagrams/electrical/symphony-dc-overview.drawio`](https://github.com/mark-brannan/symphony/tree/main/diagrams/electrical/symphony-dc-overview.drawio)
 
 Purpose: the simplest head that caps a 38.1 mm tube, zip-tied on, carrying the VEML7700 under a glass cabochon and PTFE diffuser,
 with a cat5 run to a QwiicBus EndPoint. Same electronics as [lux-sensor-mount](../lux-sensor-mount/README.md), no arm.

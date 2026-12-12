@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import trimesh
 from shop.scad import build_scad, find_openscad
-from shop.testing import ray_hits
+from shop.testing import ray_hits, seated_overlap
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
@@ -101,10 +101,17 @@ def test_posts_clear_display():
 
 
 def test_display_offsets_match_calipers():
-    assert np.isclose((P["disp_dx"] - P["disp_l"] / 2) + P["board_l"] / 2, 5)  # pin end
+    assert np.isclose(P["board_l"] / 2 - (P["disp_dx"] + P["disp_l"] / 2), 7.1)  # clean end
     assert np.isclose(P["board_w"] / 2 + (P["disp_dy"] - P["disp_w"] / 2), 4.5)  # -Y edge
 
 
 def test_lip_fits_inside_shell():
     assert P["lip_clear"] > 0 and P["lip_t"] >= 1
     assert P["hole_dx"] / 2 + P["tube_d"] / 2 < IN_L / 2
+
+
+def test_printed_back_turned_over_fits_printed_shell(shell, back, tmp_path):
+    # the printed meshes in the pose they are used: the back turned over about X, its outer face on top of the shell
+    place = f"translate([0, 0, {SHELL_H + P['cover_t']}]) rotate([180, 0, 0])"
+    assert seated_overlap(tmp_path, shell, back, place) < 0.01
+    assert seated_overlap(tmp_path, shell, back, place, mirror="[1, 0, 0]") > 1  # tongue at the wrong end

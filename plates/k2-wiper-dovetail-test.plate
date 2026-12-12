@@ -1,0 +1,3 @@
+# The spring cartridge (fins, outer brim) and the four-dovetail comparison gauge with pull tabs, ASA. Rebuild with: shop plate plates/k2-wiper-dovetail-test.plate   (after `shop build projects/k2-nozzle-wiper`)
+projects/k2-nozzle-wiper/out/k2-nozzle-wiper_spring.stl          at -32 0
+projects/k2-nozzle-wiper/out/k2-nozzle-wiper_gauge-dovetails.stl at 30 0

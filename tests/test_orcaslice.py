@@ -1,0 +1,139 @@
+import json, shutil, zipfile
+from pathlib import Path
+
+import pytest
+
+from shop import orcacheck, orcaslice, slicer3mf
+
+ROOT = Path(__file__).resolve().parents[1]
+# Saved from Orca (K2 Plus, ASA), frozen here: a project's own 3MF loses its
+# Orca settings whenever shop build rewrites it.
+SAVED = ROOT / "tests/fixtures/orca-saved-k2plus-asa.3mf"
+FULL = ["0.20mm Strength @Creality K2 Plus 0.4 nozzle", "", "Creality K2 Plus 0.4 nozzle"]
+CUBE = [(x, y, z) for z in (-5, 5) for y in (-5, 5) for x in (-5, 5)]  # centred on the origin, as OpenSCAD leaves it
+TRIS = [(0, 2, 1), (1, 2, 3), (4, 5, 6), (5, 7, 6), (0, 1, 4), (1, 5, 4),
+        (2, 6, 3), (3, 6, 7), (0, 4, 2), (2, 4, 6), (1, 3, 5), (3, 7, 5)]
+
+
+def bare(path: Path, transform: str = "") -> Path:
+    v = "".join(f'<vertex x="{x}" y="{y}" z="{z}"/>' for x, y, z in CUBE)
+    t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in TRIS)
+    tr = f' transform="{transform}"' if transform else ""
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("[Content_Types].xml", '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                   '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                   '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
+        z.writestr("_rels/.rels", '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                   '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
+        z.writestr("3D/3dmodel.model", '<?xml version="1.0"?><model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
+                   f'<resources><object id="1" name="cube" type="model"><mesh><vertices>{v}</vertices><triangles>{t}</triangles></mesh></object></resources>'
+                   f'<build><item objectid="1"{tr}/></build></model>')
+    return path
+
+
+def test_placed_tells_a_plate_from_a_bare_build(tmp_path):
+    assert not orcaslice.placed(bare(tmp_path / "a.3mf"))
+    assert orcaslice.placed(bare(tmp_path / "b.3mf", "1 0 0 0 1 0 0 0 1 100 100 5"))
+
+
+def fake_orca(tmp_path, monkeypatch, result: dict):
+    """An orca-slicer that exports with inherits_group truncated, as the real one does."""
+    seen = {}
+
+    def run(cmd, cwd, **_):
+        seen["cmd"] = cmd
+        cwd = Path(cwd)
+        (cwd / "result.json").write_text(json.dumps(result))
+        if result["return_code"] == 0:
+            (cwd / "plate_1.gcode").write_text("; filament_type = ASA\n")
+            settings = orcaslice.read_settings(Path(cmd[-1]))
+            settings["inherits_group"] = settings["inherits_group"][:2]
+            with zipfile.ZipFile(Path(cmd[-1])) as zin, zipfile.ZipFile(cwd / "sliced.3mf", "w") as zout:
+                zout.writestr("3D/3dmodel.model", zin.read("3D/3dmodel.model"))
+                zout.writestr("3D/Objects/cube_1.model", zin.read("3D/3dmodel.model"))
+                zout.writestr(orcaslice.SETTINGS, json.dumps(settings))
+        return type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+    monkeypatch.setattr(orcaslice.subprocess, "run", run)
+    return seen
+
+
+def test_kept_3mf_carries_the_grafted_settings_whole(tmp_path, monkeypatch):
+    seen = fake_orca(tmp_path, monkeypatch, {"return_code": 0})
+    out = tmp_path / "out"
+    model = bare(tmp_path / "m_scad.3mf")
+    kept, gcode = orcaslice.slice_model(SAVED, model, out)
+    assert (kept, gcode) == (out / "m_scad.3mf", out / "m_scad.gcode")
+    assert orcaslice.read_settings(kept)["inherits_group"] == FULL
+    assert gcode.read_text().startswith("; filament_type")
+    assert seen["cmd"][seen["cmd"].index("--arrange") + 1] == "1"  # unplaced: arranged
+
+
+def test_a_placed_plate_keeps_its_placement(tmp_path, monkeypatch):
+    seen = fake_orca(tmp_path, monkeypatch, {"return_code": 0})
+    orcaslice.slice_model(SAVED, bare(tmp_path / "p.3mf", "1 0 0 0 1 0 0 0 1 100 100 5"), tmp_path / "out")
+    assert seen["cmd"][seen["cmd"].index("--arrange") + 1] == "0"
+
+
+def test_a_failed_slice_reports_orcas_error(tmp_path, monkeypatch):
+    fake_orca(tmp_path, monkeypatch, {"return_code": -50, "error_string": "The plate has nothing to slice"})
+    with pytest.raises(RuntimeError, match="-50: The plate has nothing to slice"):
+        orcaslice.slice_model(SAVED, bare(tmp_path / "m.3mf"), tmp_path / "out")
+    assert not (tmp_path / "out" / "m.3mf").exists()
+
+
+@pytest.mark.skipif(shutil.which("orca-slicer") is None, reason="orca-slicer not installed")
+def test_real_slice_survives_a_build_and_orcacheck(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    model = bare(out / "cube_scad.3mf")
+    kept, gcode = orcaslice.slice_model(SAVED, model, out)
+    assert kept == model and gcode.stat().st_size > 0
+    assert orcacheck.warnings(kept) == []
+    prior = slicer3mf.read_prior(kept)  # what shop build does when it rewrites the 3MF
+    bare(kept)
+    assert "kept" in slicer3mf.carry(prior, kept)
+    assert orcacheck.warnings(kept) == []
+
+
+def two_bodies(path: Path, on_bed: bool) -> Path:
+    import trimesh
+    from shop.plate import Placed, write_3mf
+    write_3mf([Placed("brim", trimesh.creation.box((20, 20, 0.4))), Placed("part", trimesh.creation.box((5, 5, 20)))],
+              path, on_bed=on_bed)
+    return path
+
+
+def test_several_unplaced_objects_are_not_arranged_apart(tmp_path, monkeypatch):
+    seen = fake_orca(tmp_path, monkeypatch, {"return_code": 0})
+    with pytest.raises(RuntimeError, match="arranging moves each on its own"):
+        orcaslice.slice_model(SAVED, two_bodies(tmp_path / "m.3mf", on_bed=False), tmp_path / "out")
+    assert "cmd" not in seen
+
+
+def test_a_plate_keeps_its_placement_whatever_its_lines_say(tmp_path, monkeypatch):
+    seen = fake_orca(tmp_path, monkeypatch, {"return_code": 0})
+    orcaslice.slice_model(SAVED, two_bodies(tmp_path / "p.3mf", on_bed=True), tmp_path / "out")
+    assert seen["cmd"][seen["cmd"].index("--arrange") + 1] == "0"
+
+
+def test_asa_and_abs_part_fan_is_capped_per_filament():
+    s = {"filament_type": ["ASA", "PETG", "ABS"], "fan_max_speed": ["80", "80", "20"],
+         "overhang_fan_speed": ["100", "100", "100"], "fan_min_speed": ["10", "10", "10"]}
+    changed = orcaslice.cap_fan(s)
+    assert s["fan_max_speed"] == ["30", "80", "20"]
+    assert s["overhang_fan_speed"] == ["30", "100", "30"]
+    assert s["fan_min_speed"] == ["10", "10", "10"]
+    assert len(changed) == 2
+
+
+def test_petg_fan_is_left_alone():
+    s = {"filament_type": ["PETG"], "fan_max_speed": ["90"]}
+    assert orcaslice.cap_fan(s) == [] and s["fan_max_speed"] == ["90"]
+
+
+def test_a_slice_of_asa_keeps_the_capped_fan(tmp_path, monkeypatch):
+    fake_orca(tmp_path, monkeypatch, {"return_code": 0})
+    kept, _ = orcaslice.slice_model(SAVED, bare(tmp_path / "m.3mf"), tmp_path / "out")
+    s = orcaslice.read_settings(kept)
+    assert s["filament_type"] == ["ASA"] and max(float(x) for x in s["fan_max_speed"]) <= orcaslice.FAN_CAP

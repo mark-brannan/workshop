@@ -1,6 +1,6 @@
 # Masthead sky sensor
 
-Symphony: [`diagrams/electrical/nav-light-controller.md`](https://github.com/mark-brannan/symphony/tree/main/diagrams/electrical/nav-light-controller.md)
+Related: [`diagrams/electrical/nav-light-controller.md`](https://github.com/mark-brannan/symphony/tree/main/diagrams/electrical/nav-light-controller.md)
 
 Purpose: one small head at the masthead that logs daylight, its colour, UV and cloud cover (sky infrared temperature)
 to Signal K. One custom board, assembled by JLCPCB, under one PTFE disc; the cat5 run down the mast plugs into it.

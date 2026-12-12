@@ -38,6 +38,7 @@ def detect() -> list[Tool]:
             which("orca-slicer"),
             "/Applications/OrcaSlicer.app",
             WIN / "Program Files/OrcaSlicer/orca-slicer.exe",
+            *sorted((WIN / "Users").glob("*/AppData/Local/Microsoft/WindowsApps/orca-slicer.exe")),
         )),
         Tool("LightBurn", "laser", _first(
             which("lightburn"),
@@ -50,4 +51,5 @@ def detect() -> list[Tool]:
             Path.home() / "Applications/Autodesk Fusion.app",  # Autodesk's Mac installer default
             *_win_appdata("Autodesk/webdeploy"),
         )),
+        Tool("SupportFins", "fin second opinion", _first(which("support-fins"))),
     ]

@@ -5,20 +5,25 @@ name: build
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      # symphony is public: its checkout lets the tests fail on a dead Symphony: link.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      # symphony is public: its checkout lets the tests fail on a dead Related: link into it.
+      - uses: actions/checkout@v7
         with:
           repository: mark-brannan/symphony
           path: .symphony
           filter: blob:none
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
       - run: uv sync
@@ -32,8 +37,22 @@ jobs:
       # failed) where openscad.exe is absent, which is every runner for now.
       - name: Build every model
         run: xvfb-run -a uv run python -m shop.build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: out
           path: projects/*/out/**
           if-no-files-found: error
+
+  # Refuses to call an empty PR green.
+  nonempty:
+    uses: mark-brannan/.github/.github/workflows/nonempty-diff.yml@main
+
+  # The single gating status, reported as "ci-gate / gate"; the shared Mergify
+  # queue waits on it. Add a gating job above, then add it to these needs.
+  ci-gate:
+    needs: [build, nonempty]
+    if: always()
+    permissions: {}
+    uses: mark-brannan/.github/.github/workflows/ci-gate.yml@main
+    with:
+      results: ${{ toJSON(needs) }}

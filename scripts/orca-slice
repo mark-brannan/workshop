@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Kept for the old name: `shop slice` is the command (src/shop/orcaslice.py).
+#   scripts/orca-slice <settings.3mf> <model.3mf> <outdir> [--bed "Textured PEI Plate"] [--arrange auto|0|1]
+exec uv run --project "$(dirname "$(readlink -f "$0")")/.." shop slice "$@"

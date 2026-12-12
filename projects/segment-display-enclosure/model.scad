@@ -20,10 +20,11 @@ hole_d = 2.8;
 disp_l = 30;
 disp_w = 14;
 disp_h = 7;          // display face above the board's front
-disp_dx = -0.75;     // toward the header (-X): pin end 5 (owner, exact); clean end measured 7.1, 6.5 by difference
+disp_dx = -1.35;     // toward the header (-X): clean end 7.1 (caliper). First print, window anchored 5 from the pin end: the display came through only with the board pushed hard to the clean-end wall, case holes then ~0.5 toward the pin end (owner, 2026-11-24)
 disp_dy = -0.25;     // 4.5 to the -Y edge, 5 to +Y (caliper); -Y is the bottom edge seen from the front, pins on the right
 disp_recess = 0.5;   // display face sits this far behind the shell's outer face
 window_clear = 0.3;  // per side around the display body
+window_chamfer = 0.8; // 45 deg lead-in on the window's inner edge, for a tight or different board (owner, 2026-11-25); the outer face stays flush
 
 /* [Header] (owner, caliper) */
 hdr_w = 10.2;        // 4 pins x 2.54
@@ -95,6 +96,11 @@ module shell() {
             linear_extrude(board_z) posts_2d();
         }
         translate([0, 0, -1]) linear_extrude(face_t + 2) disp_keepout();
+        // 45 deg chamfer round the window's inner edge: widens upward, so it prints without support
+        hull() {
+            translate([0, 0, face_t - window_chamfer]) linear_extrude(0.01) disp_keepout();
+            translate([0, 0, face_t]) linear_extrude(0.01) offset(delta = window_chamfer) disp_keepout();
+        }
         for (h = holes) translate([h[0], h[1], face_t - 1]) cylinder(d = pilot_d, h = board_z);
         // header end: open from the rim down to the bottom of the plug window
         translate([-out_l/2 - 1, -notch_w/2, notch_z]) cube([wall + 2, notch_w, shell_h]);
@@ -136,5 +142,5 @@ else if (part == "back") back();
 else {
     shell();
     module_standin();
-    translate([0, 0, shell_h + cover_t + 10]) mirror([0, 0, 1]) back();  // exploded 10 mm
+    translate([0, 0, shell_h + cover_t + 10]) rotate([180, 0, 0]) back();  // turned over, exploded 10 mm
 }

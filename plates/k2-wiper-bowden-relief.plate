@@ -1,0 +1,4 @@
+# Nozzle wiper (mount, brush cartridge, lean spring) and the tube strain add-on, one job (user, 2026-12-05).
+# Rebuild with: shop plate plates/k2-wiper-bowden-relief.plate   (after `shop build` of each project)
+projects/k2-nozzle-wiper/out/k2-nozzle-wiper_scad.stl
+projects/k2-bowden-strain-relief/out/k2-bowden-strain-relief_scad.stl

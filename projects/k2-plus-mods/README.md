@@ -1,6 +1,6 @@
 # K2 Plus mods
 
-Rollout plan for firmware and macro mods on the Creality K2 Plus (firmware 1.1.7.0).
+Rollout plan for firmware and macro mods on the Creality K2 Plus (firmware 1.1.8.0 since 2026-11-18; 1.1.7.0 when the plan was written).
 Already done: root over SSH with key login (`ssh root@192.168.0.190`), fork of
 [Rcpilot33/k2-improvements](https://github.com/Rcpilot33/k2-improvements) cloned to
 `~/k2-improvements` with `upstream` pointing at Rcpilot33.
@@ -9,6 +9,7 @@ Every step: snapshot first, show the diff with a plain-English line per change,
 apply on the user's yes, check, record the result here.
 
 Machine facts (fan map, tach channels, addresses): [printer-notes.md](printer-notes.md).
+The printer's size and shape (back panel, waste chute, ports): [dimensions/](dimensions/README.md).
 
 ## Steps
 
@@ -21,7 +22,54 @@ Machine facts (fan map, tach channels, addresses): [printer-notes.md](printer-no
 | 4 | KAMP: adaptive mesh and purge where the part sits | mesh covers only the part area in Fluidd | restore from snapshot | two-way |
 | 5 | Pressure advance and input shaper per material, fills the calibration table in `AGENTS.md` | values written to the table with source | — (measure only) | two-way |
 | 6 | Moonraker into Home Assistant | printer entities show in HA | remove the integration | two-way |
-| 7 | Full Rcpilot33 install, then the Cartographer probe | — | factory reset | **one-way: needs a factory reset, 1.1.7.0 untested upstream. Stop and confer.** |
+| 7 | Full Rcpilot33 install, then the Cartographer probe | — | factory reset | **one-way: needs a factory reset. Stop and confer.** Upstream validated 1.1.8.0, this printer's firmware (log, 2026-12-01) |
+
+## Ladder
+
+Step 7 taken a rung at a time: pieces of the Rcpilot33 suite copied in by hand, lowest risk first, each tried and its
+result logged below. Destination, the owner's current thinking (2026-12-01): the Cartographer, "Yes, probably"; a mod
+is assumed to have a benefit until strong evidence shows it has none, and the doing builds expertise either way.
+A factory reset is not counted as a cost (owner, 2026-12-01): rung 1 makes it a re-run.
+
+| Rung | What | Answers, from the log and printer notes | Touches | Undo |
+|---|---|---|---|---|
+| 1 | One command re-applies every change of ours | 18 Nov update wiped the macro edits; done 2026-12-01: `patches/apply.sh` | repo script | — |
+| 2 | Fork brought up to current upstream | the 30 Nov inventory read code a month old | `~/k2-improvements`, the GitHub fork | — |
+| 3 | Screw-turn readout (`SCREWS_TILT_CALCULATE`) | the bed screw test (owner, 28 Nov); 0.45 to 0.84 mm slope | one new Python module, one cfg | remove the include |
+| 4 | Mesh saved per bed and chamber temperature | mesh re-probed every start; mesh once taken at 50 °C | our `START_PRINT`, one cfg | remove the include |
+| 5 | Guarded restart | `key798` and "motor parameters are initializing" after a restart, 17, 22 (twice) and 29 Nov | `configfile.py` | copy back from `/rom` |
+| 6 | Safe-XY probe module, fast stop | 22 Nov bed gouge; 16 Nov soak only an emergency stop could end | new Python modules | remove them |
+| 7 | Cartographer mounted, wired and flashed beside the stock probe | V4 AIO owned; fit in the published mount unread | toolhead, USB cable | unplug |
+| 8 | Core stack with our soak in `custom/overrides.cfg`, then the probe switch | 9 x 9 mesh at 42.5 mm spacing on a bed 0.45 mm out; Home Assistant (step 6) | boot path, root home, Moonraker, Fluidd, six Klipper files | factory reset, then rung 1. **Confer first.** |
+
+## Access: getting into the printer
+
+The printer is `root@192.168.0.190`. SSH takes keys only (password login off since 2026-11-30); adbd is off.
+The root password is for the touchscreen or a console, not SSH. It is in sops, in `~/home-automation/printer.sops.yaml`
+under `k2plus_root_password`. Read it: `cd ~/home-automation && sops -d --extract '["k2plus_root_password"]' printer.sops.yaml`.
+Change it: `ssh -t root@192.168.0.190 passwd`, then `cd ~/home-automation && sops printer.sops.yaml`, edit the line, commit.
+A second printer gets its own key in that file (`<name>_root_password`).
+
+**Add a box (laptop, Mac mini, a Pi).** A new box cannot add itself; a box that already has a key does it.
+
+1. On the new box, make a key and print its public half: `ssh-keygen -t ed25519 && cat ~/.ssh/id_ed25519.pub`
+2. On a box that already works (the WSL box or the Mac), append that one line:
+   `ssh root@192.168.0.190 'echo "ssh-ed25519 AAAA... name" >> /etc/dropbear/authorized_keys'`
+3. On the new box: `ssh root@192.168.0.190 true`. No password prompt and no error means it worked.
+
+Keys today (2): the Mac and the WSL box. Boxes not yet added (owner, 2026-11-30, no way in right now): the other Mac mini, the laptop, the Home Assistant Pi.
+
+**Lost every key.** Password SSH is off, so there is no way in over the network. Undo needs the touchscreen's own
+root shell or a console, which is untried here. Keep one box with a key.
+
+**After a firmware update,** check: `patches/apply.sh --check` (every change of ours, SSH and adbd included).
+The update of 18 Nov reset the stock config files.
+
+## Klipper patches
+
+Every change of ours on the printer, kept in `patches/` as diffs against the factory files in `/rom`, plus our own cfg files.
+`patches/apply.sh --check` lists each as ok or MISSING; `patches/apply.sh` re-applies what is missing, then restart Klipper.
+The list: `patches/remote.sh`. A new change to the printer is not done until it is in that list.
 
 ## Step 3 settings
 
@@ -54,3 +102,26 @@ Reference only: `macros/start_print` in Rcpilot33/k2-improvements. No full insta
 - 2026-11-16 23:50: first real ABS print, from a warm printer straight after the soak; looks fine on a quick look (user). ASA not tried: CFS issue (user). Mains is 110 V; 240 V split phase is available in the shop (user). A plug-in power meter is on the printer (user). The old failure, from before this project: ABS and ASA prints refused to start after a long heat-up with an abnormal-heating error on the bed or chamber, code possibly CB2565 (user, from memory). Read on the printer: `verify_heater.py` raises `key565` for "Heater heater_bed not heating at expected rate" (`key559` chamber heater, `key564` nozzle, `key558` other); `heaters.py` raises `key519` when the chamber heater's fan reads 0. Creality's own logs show codes as two letters plus a number (`FR2836` beside `error_code: 2836`), and 2111 sits beside `key111` (extrude below minimum temperature), so the number looks like 2000 + key (inference, two examples). CB2565 would then be the bed's heating-rate fault, the one the 16 Nov fault-line entry describes. Not confirmed from history: the retained Creality logs (`/mnt/UDISK/creality/userdata/log`, master and display server, from 17 Sep) hold no 2565, 2559, 2558 or 2564. `key559` in `master-server.log` is a filament-usage record in a different numbering, not a fault. Other codes seen there: 2836 (most), 2835, 2837, 2849, 2789, 528, 109, 2111, unexamined.
 - 2026-11-17 00:10: bed rate check widened on the user's yes: `[verify_heater heater_bed] check_gain_time` 120→240 in `printer.cfg` (snapshot `~/k2-backups/2026-11-17-0010-config.tar.gz`, 24 files; Klipper ready; Moonraker reports 240.0). Undo: set it back to 120 and restart. `idle_timeout` is 99999999 s, so nothing turns the heaters off unattended. Meter at the wall (user): 123.8 V; 127 W mid-print, 26–29 W just after the print stopped.
 - 2026-11-12 19:35: camera not readable by the agent: no snapshot URL, Fluidd camera tile black.
+- 2026-11-28: saved bed mesh read over Moonraker during an ASA-CF job, bed 90 °C, 9 x 9 over 340 mm: 0.487 mm high to low, 0.454 mm with tilt removed, 0.24 mm in the centre 170 mm square; front and back edges high, a band across the middle low. Bed heating rate from `out/2026-11-16-cold-abs.csv` at 100% power: 3.7 °C/min at 22–41 °C, 0.9 at 85–89 °C; wall watts during bed heating not yet read. Order (user): wall-watt reading and a bed screw test, then the heater-fan box reprint, then the Cartographer (V4 AIO, USB and CAN, owned). A replacement bed is its own task, not tied to the Cartographer.
+- 2026-11-28, late in the same ASA-CF job: wall meter 316, 375, 345 W (user). Moonraker's last 5 min then: bed 90 °C at 0.55 mean power (0.4–0.7), chamber heater on at 0.3 for 289 s, nozzle 270 °C at 0.33, part fan 27%. One reading, two unknown heaters: bed and chamber wattage not separable from it.
+- 2026-11-28 21:37–21:43: heaters stepped one at a time after the job, wall meter read by the user, vents open, part fan 55%, 123.8 V at the wall on 17 Nov. All off: 33.5 W. Bed alone at 100%: 260 W, so the bed heater makes about 226 W, against 800 W rated; about 68 Ω, which is an 800 W element at 230 V. Chamber heater alone: the printer reported it on at 50% from 21:39:20 and 100% from 21:40:22, the meter stayed at 26 W for at least two minutes, then jumped to 381 W, so about 355 W at switch-on; the delay is unexplained. Earlier readings the same evening with both on: 470 W (bed 0.60, chamber 1.00) and 452 W (bed 0.70, chamber 1.00), which put the running chamber heater at 260–300 W. Heat hold targets restored after (bed 90, chamber 50). Unread: which terminals of the bed's relay board this unit's bed wires land on (the board is reported to have N, 110B and 220B).
+- 2026-11-29: why the chamber heater waits for the bed, read on the printer: stock `/usr/share/klipper/klippy/extras/heaters.py` (identical to the `/rom` copy), `ControlBangBang.temperature_update`, sets the chamber heater's power to 0 whenever `heater_bed_state == 1` (bed heating); its comment says the bed comes first and the chamber heater starts once the bed is done. Creality's rule; the reason given is priority, and a power budget for an 800 W bed beside the chamber heater is a guess. On this unit the bed makes 226 W, so both at once is about 615 W at the wall (33.5 idle + 226 + 355). In the 16 Nov cold start that rule held the chamber heater at 0 for 49 min of an ~88 min heat-up. Heat-up time for ASA and ABS is the owner's biggest pain point (owner, 2026-11-29).
+- 2026-11-29 01:20: bed-first rule patched out on the owner's yes: `heaters.py` line 280 `if is_chamber_heater and heater_bed_state == 1:` → `if False and ...` (snapshot `~/k2-backups/2026-11-29-0120-config.tar.gz` on the WSL box, 30 files). Undo: copy the file back from `/rom/usr/share/klipper/klippy/extras/heaters.py`, restart Klipper; a firmware update likely restores it. After `/etc/init.d/klipper restart` the first gcode failed `key798` (motor connection); a `FIRMWARE_RESTART` cleared it.
+- 2026-11-29 01:24–02:38: cold-start soak with the patch (`out/2026-11-29-patched-heatup.csv`, chamber-heater sensor): bed 19→90 °C (target 90, not 100), chamber 15→49.4 °C, epoxy plate, vents closing during the run (owner), both heaters at 100% from the start. Soak PASS at 74 min, then the heater-fan-mount box (ASA-CF, spool) started. Against the 16 Nov cold start (bed target 100, room ~12 °C, so not like for like): bed 90 at 30.7 min (35.2), chamber 40 at 33.8 (64.6), 45 at 45.5 (75.1), 48 at 63.8 (83.8). About 30 min saved to 45 °C. The last few degrees are now the slow part: chamber heater at 100% from 45.5 to 74 min for 45→49.4 °C with the bed already holding at ~0.6 power, so the chamber heater against chamber losses sets the pace, not the bed.
+- 2026-11-30: the three Python patches saved as `patches/*.patch` with `apply.sh`; `--check` found all three in place. Config snapshot `~/k2-backups/2026-11-30-1957-config.tar.gz`.
+- 2026-11-30 20:05: step 2 applied on the owner's order, minus the root password (the owner's `passwd`, not done). `/etc/config/dropbear` `PasswordAuth` and `RootPasswordAuth` set to off (original `dropbear.bak-20261130` beside it), dropbear restarted; key login re-checked from a second connection. adbd stopped and disabled at boot; port 5037 refused, Moonraker 7125 still up. Undo: over a key session restore the dropbear backup and restart it; `/etc/init.d/adbd enable && /etc/init.d/adbd start`. A firmware update may reset both: re-check.
+- 2026-11-30 20:50: step 4 survey, nothing changed. Stock Klipper here has no `ADAPTIVE=1`, but `BED_MESH_CALIBRATE` takes `MESH_MIN`, `MESH_MAX` and `PROBE_COUNT`, and `[exclude_object]` is on. Creality's probe module (`prtouch_v3_wrapper.so`) replaces `BED_MESH_CALIBRATE` and has its own area leveling: given `GCODE_FILE=` it reads the file ("Region Levelling"), switch `regional_prtouch_switch` (commented out in `printer.cfg`, default on), `regional_prtouch_percentage` 0.8. Only `BED_MESH_CALIBRATE_START_PRINT` passes `GCODE_FILE`, and only the screen calls it; our START_PRINT does not mesh. Saved mesh today: full bed, 9 x 9, 5–345 mm. OrcaSlicer files already carry `EXCLUDE_OBJECT_DEFINE` polygons. Purge already goes to the rear chute (`NOZZLE_CLEAR`, `BOX_NOZZLE_CLEAN`). Untested: whether area leveling actually shrinks the mesh.
+- 2026-11-30 20:35: area leveling tested during an ASA heat soak (bed 90, chamber 50, both held): `G28`, then `BED_MESH_CALIBRATE GCODE_FILE='k2-nozzle-wiper_ASA_38m.gcode'` (snapshot `~/k2-backups/2026-11-30-2100-config.tar.gz`, 35 files; old mesh kept in memory as profile `full_20261130`, not saved). It read the part's extent (157–193 x 149–198 mm), re-probed the 3 x 3 block of the 9 x 9 grid around it (132.5–217.5 mm) plus check points along the front and left edges, and merged them into the full-bed mesh: 52 touches, 124 s. So stock firmware already meshes where the part sits; the result is still a full-bed mesh, refreshed only near the part.
+- 2026-11-30 20:55: step 4 written on the owner's yes: in START_PRINT after `CHAMBER_SOAK`, when the screen has not already levelled, `M190` then `BED_MESH_CALIBRATE GCODE_FILE='{printer.print_stats.filename}'` (original `gcode_macro.cfg.bak-20261130` beside it). Not live yet: loading it needs a Klipper restart, which turns the heaters off, so it waits until the ASA soak and print are done. Undo: copy the backup over `gcode_macro.cfg`, restart.
+- 2026-11-30 21:05: live, on the owner's order before the ASA print: `FIRMWARE_RESTART`, ready in ~24 s, no `key798`; bed 90 and chamber 50 (`M141`) set again at once (bed dipped to 86 °C, chamber held 49.5). Live START_PRINT carries `GCODE_FILE=`. Mesh is back to the saved full-bed one until the first print re-probes.
+- 2026-12-01: second look at the Rcpilot33 suite, by three research sub-agents (their reads, not re-read, except where marked). Nothing changed on the printer.
+  - Firmware is 1.1.8.0, not 1.1.7.0: `upgrade-server.log` shows `sys = 1.1.5.5`, `1.1.6.1`, `1.1.7.0`, then `1.1.8.0` (re-read 2026-12-01); the 18 Nov update was that one. Upstream's VALIDATION.md (deleted upstream 26 Nov, read from git history) records 1.1.8.0 validated on 18 Nov for the stock probe and Cartographer; its README range for the Plus is 1.1.3.13 to 1.1.8.0, and its after-update repair accepts only that range.
+  - `~/k2-improvements` sits at `2a7a86e` (29 Oct), 61 commits behind upstream `1e55f90` (26 Nov); the 30 Nov inventory read the old one. The GitHub fork's listed parent is Jamin Collins's archived repo; its `main` is Rcpilot33's history.
+  - A macro defined twice (read: `configfile.py` on the printer): sections of the same name merge and the last `gcode:` parsed replaces the earlier one whole. Upstream's installer puts its `custom/main.cfg` include last in `printer.cfg`, and `custom/overrides.cfg` last inside that, so upstream wins over stock and `overrides.cfg` wins over upstream. `rename_existing` cannot wrap a macro of the same name.
+  - Only `START_PRINT` and `M191` collide with ours. `CHAMBER_*`, `HEAT_HOLD`, `BED_VIEW`, `END_PRINT` and `_IF_HOME_Z` do not. Installed as is, upstream's `START_PRINT` replaces ours, so our capped soak and `GCODE_FILE` area mesh are dropped without a message; it also sets `forced_leveling: false`, which stops the screen's mesh, so "both mesh paths would run" (30 Nov session) was wrong.
+  - Upstream's soak (`M191` "bed assist") raises the bed to 105 C at Z195 with fans cycling and has no time cap; 105 C is past this bed's fault line (16 Nov). It keeps Creality's bed-first rule, which our `heaters.py` patch removes. Upstream settings: `bed_assist_bed_target`, `bed_assist_enabled` in `overrides.cfg`. Upstream touches none of our three patched Python files.
+  - Upstream's mesh: `MESH_IF_NEEDED` loads a saved profile named for bed and chamber temperature, or probes once and saves it; `Z_TILT_ADJUST` every print.
+  - Every menu feature needs the bootstrap first: Entware under `/mnt/UDISK/opt`, root's home moved to `/mnt/UDISK/root`. The menu installs one feature at a time and has no uninstall. Cfg and Python drops copied by hand work without the bootstrap (inferred).
+  - Cartographer (V4 AIO named as supported, USB only, no CAN path) needs the whole core stack, replaces six Klipper Python files with no backup, removes `[prtouch_v3]` from `printer.cfg`, and uses a USB bridge binary with no published source. Its back-out is a known-good stock backup or a factory reset. Mesh 50 x 50 (6.7 mm spacing against 42.5 mm today). The published mount (MakerWorld 1174588) is drawn for the V3 right-angle probe; whether the V4 AIO fits it is unread.
+  - Field reports (21 GitHub issue threads, 5 Creality forum threads; Reddit not reachable): no unbootable printer found; the breakages reported are on firmware 1.1.2 to 1.1.3 with the archived original repo. The maintainer works nearly alone (385 of 505 commits). No third-party report on 1.1.7.0 or 1.1.8.0. Sources disagree on whether a factory reset deletes `printer_data`.
+- 2026-12-01: rung 1. `apply.sh` now covers all 12 changes: three Python patches, `gcode_macro.cfg` and `sensorless.cfg` as diffs against `/rom/usr/share/klipper/config/F008_CR0CN240319C13`, our two cfg files, the `printer.cfg` includes and bed `check_gain_time`, dropbear key-only, adbd off. Tested on a factory copy in the printer's `/tmp`: check 12 MISSING, apply, check 12 ok, second apply changes nothing, result matches live. Live `--check`: 12 ok. Busybox `patch` places a hunk wherever its context matches, so the 3-line-context macro diff landed in the wrong macro; the macro diff carries 25 lines.

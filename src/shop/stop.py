@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""The shop's cords: stop the whole shop, or only its printers.
+
+    shop stop                 everything in the shop: every ``shop watch`` on this box, then every printer
+    shop printer stop         every printer (and the watchers, which only ever drive a printer)
+    shop printer stop k2      one printer, by name
+    shop stop status          one line per printer: its own word on its state
+    shop stop reset           the user's: clear the pulled mark so jobs may start again
+
+No questions, no preflight. A pull always stops something: a name no printer has stops every printer.
+Pulling twice does no harm. The watchers end first, so no fault recovery restarts a job. A stopped
+printer has heaters and motors off and Z unhomed; nothing moves again until a firmware restart.
+A pull leaves a mark that ``shop watch`` start, soak and fault restart refuse on until ``reset``.
+
+Exit 0 only when every printer asked for says shutdown; 2 when a stop was sent but not confirmed;
+1 when no path reached a printer. The last line printed is the whole result. One printer takes 40 s at most.
+
+Standard library only, and runnable as a plain file (``python3 src/shop/stop.py``), so a pull
+needs no virtualenv. ``scripts/workshop-andon`` is the one door in from outside the shop. A new printer is one more entry in ``PRINTERS``. The printer's address is fixed
+here and redirects are refused, so this command can never be pointed, or led, somewhere else with the key.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+from collections.abc import Callable, Iterator
+from pathlib import Path
+
+DOWN, UNCONFIRMED, UNREACHED = "down", "unconfirmed", "unreached"
+POWER_OFF = "Power switch on the back."
+WATCHERS = r"shop watch( |$)"  # what a running watcher's command line holds
+MARK = Path.home() / ".local/state/shop/stopped"
+TIMEOUT = 3
+BUDGET = 40  # seconds for one printer, sends and confirmation; whatever pulls the cord for everything gives it 45
+
+K2_HOST = "192.168.0.190"
+K2_DIRECT = f"http://{K2_HOST}:7125"  # Moonraker; drops a call now and then, so every path is tried twice
+K2_PROXY = f"http://{K2_HOST}:4408"  # the web proxy, which wants the key
+K2_SSH = f"root@{K2_HOST}"
+K2_KEYFILE = Path.home() / ".config/secrets/k2plus_api_key.env"
+SSH_STOP = ("import urllib.request as u;"
+            "u.urlopen(u.Request('http://127.0.0.1:7125/printer/emergency_stop',data=b'',method='POST'),timeout=5);"
+            "print('ok')")
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None  # a redirect would carry the key to wherever it points
+
+
+OPENER = urllib.request.build_opener(NoRedirect)
+
+
+def k2_key() -> str | None:
+    try:
+        for line in K2_KEYFILE.read_text().splitlines():
+            if line.startswith("K2PLUS_API_KEY="):
+                return line.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return os.environ.get("K2PLUS_API_KEY")
+
+
+def http(base: str, path: str, post: bool = False, key: str | None = None):
+    req = urllib.request.Request(base + path, data=b"" if post else None, headers={"X-Api-Key": key} if key else {},
+                                 method="POST" if post else "GET")
+    with OPENER.open(req, timeout=TIMEOUT) as r:
+        return json.load(r)["result"]
+
+
+def ssh_stop() -> None:
+    cmd = ["ssh", "-o", "BatchMode=yes", "-o", f"ConnectTimeout={TIMEOUT}", "-o", "LogLevel=ERROR", "--", K2_SSH, "python3", "-c", SSH_STOP]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT * 3)
+    if r.returncode:
+        raise RuntimeError(r.stderr.strip() or f"ssh exit {r.returncode}")
+
+
+def k2_paths() -> Iterator[tuple[str, Callable[[], object]]]:
+    """Every way to reach the K2's emergency stop, most direct first."""
+    key = k2_key()
+    yield "moonraker direct", lambda: http(K2_DIRECT, "/printer/emergency_stop", post=True)
+    if key:
+        yield "web proxy", lambda: http(K2_PROXY, "/printer/emergency_stop", post=True, key=key)
+    yield "ssh", ssh_stop
+
+
+def k2_state() -> str | None:
+    """Klipper's state in the printer's own word, by any path that answers; None when none does."""
+    key = k2_key()
+    for base, k in ((K2_DIRECT, None), (K2_PROXY, key)):
+        if base == K2_PROXY and not key:
+            continue
+        for _ in range(2):
+            try:
+                return http(base, "/printer/objects/query?webhooks", key=k)["status"]["webhooks"].get("state")
+            except Exception:  # noqa: BLE001
+                time.sleep(0.5)
+    return None
+
+
+def stop_k2() -> str:
+    """Emergency-stop the K2 Plus by the first path that takes it, then ask the printer whether it is down."""
+    taken, began = None, time.monotonic()
+    for name, call in k2_paths():
+        for attempt in (1, 2):
+            if time.monotonic() - began > BUDGET * 0.7:
+                break
+            try:
+                call()
+                taken = name
+                break
+            except Exception as e:  # noqa: BLE001
+                print(f"stop  k2: {name} try {attempt} failed: {type(e).__name__}: {e}", file=sys.stderr)
+        if taken:
+            break
+    state = None
+    for i in range(5):
+        if i and time.monotonic() - began > BUDGET:
+            break
+        state = k2_state()
+        if state == "shutdown":
+            print(f"stop  k2 is shut down (e-stop by {taken or 'none; it was down already'}): heaters and motors off, Z unhomed")
+            return DOWN
+        time.sleep(1)
+    if taken:
+        print(f"stop  k2 e-stop sent by {taken}, NOT CONFIRMED: printer says {state or 'nothing'}. {POWER_OFF}")
+        return UNCONFIRMED
+    print(f"stop  k2 NOT STOPPED: no path reached it. {POWER_OFF}")
+    return UNREACHED
+
+
+PRINTERS: dict[str, Callable[[], str]] = {"k2": stop_k2}
+STATES: dict[str, Callable[[], str | None]] = {"k2": lambda: k2_state()}
+
+
+def end_watchers() -> bool:
+    """End every ``shop watch`` on this box. They are not per printer yet, so a pull on one printer ends them all."""
+    try:
+        return subprocess.run(["pkill", "-f", WATCHERS], capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def mark(what: str) -> None:
+    try:
+        MARK.parent.mkdir(parents=True, exist_ok=True)
+        MARK.write_text(f"{time.strftime('%Y-%m-%dT%H:%M:%S%z')} {what}\n")
+    except OSError as e:
+        print(f"stop  could not leave the pulled mark ({e})", file=sys.stderr)
+
+
+def pulled() -> str | None:
+    """When the cord was pulled and on what, while the mark stands; None once the user has reset it."""
+    try:
+        return MARK.read_text().strip() or "at an unknown time"
+    except OSError:
+        return None
+
+
+def pull(names: list[str] | tuple[str, ...] = (), what: str = "shop") -> int:
+    unknown = [n for n in names if n not in PRINTERS]
+    chosen = [n for n in names if n in PRINTERS]
+    if unknown or not chosen:
+        if unknown:
+            print(f"stop  no printer named {', '.join(unknown)} (have: {', '.join(PRINTERS)}); stopping every printer")
+        chosen = list(PRINTERS)
+    mark(what if what == "shop" else "printer " + " ".join(chosen))
+    if end_watchers():
+        print("stop  shop watch ended on this box")
+    results = {name: PRINTERS[name]() for name in chosen}
+    said = ", ".join(f"{n} {r}" for n, r in results.items())
+    if set(results.values()) == {DOWN}:
+        print(f"stop  STOPPED, all confirmed: {said}")  # the last line is the whole result, for whatever called
+        return 0
+    print(f"stop  NOT ALL STOPPED: {said}. {POWER_OFF}")
+    return 1 if UNREACHED in results.values() else 2
+
+
+def printer_main(argv: list[str]) -> int:
+    """``shop printer stop [name ...]``"""
+    return pull(argv, what="printer")
+
+
+def main(argv: list[str]) -> int:
+    """``shop stop [status|reset]``"""
+    verb = argv[0] if argv else ""
+    if verb in ("-h", "--help"):
+        print(__doc__)
+        return 64
+    if verb == "status":
+        for name, state in STATES.items():
+            print(f"{name}  {state() or 'no answer'}")
+        print(f"cord  {'pulled ' + pulled() if pulled() else 'not pulled'}")
+        return 0
+    if verb == "reset":
+        was = pulled()
+        MARK.unlink(missing_ok=True)
+        print(f"stop  mark cleared (was: {was})" if was else "stop  no mark to clear")
+        return 0
+    return pull()
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

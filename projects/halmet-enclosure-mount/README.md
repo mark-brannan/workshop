@@ -1,6 +1,6 @@
 # HALMET adapter plate for the 158x90x60 waterproof box
 
-Symphony: [`firmware/halmet`](https://github.com/mark-brannan/symphony/tree/main/firmware/halmet), [`reference/halmet_firmware.md`](https://github.com/mark-brannan/symphony/tree/main/reference/halmet_firmware.md), [`diagrams/electrical/chart-table-cabinet.drawio`](https://github.com/mark-brannan/symphony/tree/main/diagrams/electrical/chart-table-cabinet.drawio)
+Related: [`firmware/halmet`](https://github.com/mark-brannan/symphony/tree/main/firmware/halmet), [`reference/halmet_firmware.md`](https://github.com/mark-brannan/symphony/tree/main/reference/halmet_firmware.md), [`diagrams/electrical/chart-table-cabinet.drawio`](https://github.com/mark-brannan/symphony/tree/main/diagrams/electrical/chart-table-cabinet.drawio)
 
 Purpose: hold a Hat Labs HALMET board in Hat Labs' pre-drilled 158x90x60 mm
 enclosure (SKU ECK-PW158-H). The board's two M3 slots match nothing in the box,
@@ -22,9 +22,11 @@ inside measurements: [`enclosure/`](enclosure/README.md).
 - [x] Raised SSD1306 display posts (`model.scad`, tests, overlay)
 - [x] Hex-lightened plate replaces the open frame; every display post on solid plate
 - [x] Tie points worked from above: staples replace the slot pairs that looped under the plate
-- [ ] Print a staple, check a tie threads it
-- [ ] Fit check in the box, then tune the box parameters
-- [ ] Final print or cut, fitted
+- [x] Staples softened: rounded edges, flared mouths, flat roof
+- [x] Punch-out fin dropped: the roof's 3.4 mm flat span bridges on its own
+- [x] Print a staple, check a tie threads it and the roof bridged clean
+- [x] Fit check in the box, then tune the box parameters
+- [x] Final print or cut, fitted
 
 ## Known, and from what
 
@@ -77,10 +79,11 @@ owner's eyeball numbers. The frame is built to be tuned from a fit check.
   terminal block does not rock the board.
 - Flat underneath, resting on the six bosses. Four pads reach over the no-hole posts, which sit
   about 1 mm lower; a 1 mm stick-on pad on each closes the gap if the plate rocks.
-- Zip-tie strain relief: small rounded staples, 5 x 8.4 mm and 6 mm tall, each with a tunnel the
-  tie passes under, all worked from above with the plate screwed in. Six along the gland-side edge,
-  two on the left end beside the terminal blocks. The tunnel's roof is a 45-degree peak inside the
-  block, so it prints without supports. Ties to 3.6 mm wide. The laser profile has no tie points: use stick-on tie mounts.
+- Zip-tie strain relief: small staples, 5 x 8.4 mm and 4.5 mm tall, rounded on every edge but the foot, with a 0.8 mm chamfer at the foot of each leg,
+  each with a low slot the tie passes under, all worked from above with the plate screwed in. Six along the gland-side edge,
+  two on the left end beside the terminal blocks. The slot is 2 mm high under a flat roof, its top corners chamfered 0.5 mm, its mouths flared 0.5 mm
+  so the tie bends over a curve. The roof's flat span, 3.4 mm between the chamfers, prints as a bridge
+  between the legs, no support. Ties to 3.6 mm wide. The laser profile has no tie points: use stick-on tie mounts.
 - `board_dy` moves the board, rails and standoffs together, away from the
   gland-nut wall.
 - Display tier, a separate flat print (`part-tier-row.scad`), no supports: two TM1637s on 3 mm printed bosses and
@@ -116,7 +119,7 @@ The tier overhangs the HALMET's right edge by 2 mm, so the HALMET comes off with
 ## Wiring
 
 Pin numbers are from `HALMET.kicad_pcb` (hatlabs/HALMET-hardware) pad nets, read 2026-11-17.
-GPIO picks avoid the strapping pins (5, 12, 15) and GPIO 33, which symphony-halmet drives as a test pulse.
+GPIO picks avoid the strapping pins (5, 12, 15) and GPIO 33, which symphony-halmet drives as a test pulse. The hours display's DIO is on GPIO 13 (the JTAG TCK pin, header pin 17), which gives up hardware JTAG debugging; GPIO 14 (pin 19) stays free as an output.
 
 | From | HALMET connector, pin | Net |
 |---|---|---|
@@ -127,16 +130,23 @@ GPIO picks avoid the strapping pins (5, 12, 15) and GPIO 33, which symphony-halm
 | DS18B20 VDD | 1-Wire, 2 | 3V3 |
 | DS18B20 DQ | 1-Wire, 3 | GPIO 4, 2.2 k pull-up on the board |
 | SSD1306 GND, VCC, SCL, SDA | I2C 4-pin socket, 1, 2, 3, 4 | GND, 3V3, GPIO 22, GPIO 21 |
-| TM1637 VCC | GPIO 2x10, 1 | 3V3 |
-| TM1637 GND | GPIO 2x10, 3 | GND |
-| TM1637 DIO | GPIO 2x10, 5 | GPIO 17 |
-| TM1637 CLK | GPIO 2x10, 7 | GPIO 16 |
+| TM1637 VCC, both displays | GPIO 2x10, 1 | 3V3 |
+| TM1637 GND, both displays | GPIO 2x10, 3 | GND |
+| TM1637 CLK, both displays | GPIO 2x10, 7 | GPIO 16 |
+| TM1637 DIO, RPM display | GPIO 2x10, 5 | GPIO 17 |
+| TM1637 DIO, hours display | GPIO 2x10, 17 | GPIO 13 |
 | LM393 VCC | GPIO 2x10, 20 | 3V3 |
 | LM393 GND | GPIO 2x10, 18 | GND |
 | LM393 DO | GPIO 2x10, 10 | GPIO 34, input only, no internal pull-up |
+| 10 k pull-up | GPIO 2x10, 10 to 20 | GPIO 34 to 3V3, so an unplugged module reads no flame |
+| Piezo + | power/N2K 4-pin, 2 | V+ |
+| Piezo − | N-FET drain | switched low side |
+| N-FET gate | GPIO 2x10, 8, through 100 Ω; 100 k gate to source | GPIO 32 |
+| N-FET source | GPIO 2x10, 16 | GND |
 
 The 1-Wire header order is G, V, D; the one-wire bus board's terminals are G, D, V, so the cable between them crosses V and D.
 The A and D input terminals sit on the isolated side (their own ground); none of these parts uses them.
+The piezo alarm leaves this box for an engine-room pod: [`halmet-piezo-pod`](../halmet-piezo-pod/README.md#wiring).
 
 ## Fit check
 

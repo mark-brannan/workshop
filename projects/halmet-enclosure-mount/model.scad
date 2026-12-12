@@ -35,15 +35,20 @@ tab_blend = 3;       // concave fillet where the lobe meets the front edge
 tab_bevel = 2.5;     // the front tabs slope down this much from the plate's front edge to the tip, clear of the gland nuts
 
 /* [Zip-tie strain relief: a small staple on the plate, the tie passes under its bar] */
-tie_w = 4.4;         // tunnel width; takes ties up to 3.6 mm wide
-tie_t = 2;           // tunnel height at its sides, above the plate
+tie_w = 4.4;         // slot width; takes ties up to 3.6 mm wide
+tie_t = 2;           // slot height above the plate, under a flat roof
 tie_len = 5;         // staple thickness along the tie's run
-tie_wall = 2;        // staple legs either side of the tunnel
-tie_rise = 6;        // staple top above the plate; the tunnel's 45-degree peaked roof sits inside
-tie_round = 1;       // corner radius
-tie_bar_y = -28.5;   // staples along the gland-side edge, front face clear of the tab bevel
+tie_wall = 2;        // staple legs either side of the slot
+tie_rise = 4.5;      // staple top above the plate
+tie_round = 0.8;     // the block's edges: vertical and top
+tie_chamfer = 0.5;   // the slot's roof meets its walls on a 45-degree chamfer
+tie_foot = 0.8;      // 45-degree chamfer at the foot of each leg, outside; the mouth faces stay plain, clear of the end bars' screw pockets
+tie_mouth = 0.5;     // the slot's mouths flare by this radius at the roof and walls, so the tie bends over a curve
+tie_bar_y = -27.7;   // staples along the gland-side edge, foot chamfer clear of the plate's front edge and the tab bevel
 tie_bar_xs = [-55, -33, -11, 11, 33, 55];  // evenly along the gland-side edge
 tie_end_ys = [-10.5, 10.5];  // loops on the left end, between bosses
+tie_right_ys = [-10.5];      // right end: the front one mirrors the left; the back one's place is the tier pad at (70, 10.85)
+tie_back = [[48, 34.2]];     // loops along the back edge, run along X, behind the OLED; foot chamfer clear of the rim
 
 /* [Board position on the floor] */
 board_dx = -20.75;   // left edge just clear of the left fork slots
@@ -175,9 +180,10 @@ plate_rects = concat(                         // outline as [x0, y0, x1, y1] box
     []);   // the front tabs are front_tab2d
 keep_rects = concat(
     [[-100, -100, -(boss_span/2 - slot_reach - slot_in - screw_d/2 - 1.5), 100], [boss_span/2 - slot_reach - slot_in - screw_d/2 - 1.5, -100, 100, 100]],
-    [[-lid_col_x + 1, -100, lid_col_x - 1, tie_bar_y + tie_ly/2 + 1]],   // solid band along the gland side
-    [for (x = tie_bar_xs) [x - tie_lx/2 - 1, tie_bar_y - tie_ly/2 - 1, x + tie_lx/2 + 1, tie_bar_y + tie_ly/2 + 1]],
-    [for (y = tie_end_ys) [-bar_x1, y - tie_lx/2 - 1, -(bar_x0 + bar_x1)/2 + tie_ly/2 + 1, y + tie_lx/2 + 1]]);
+    [[-lid_col_x + 1, -100, lid_col_x - 1, tie_bar_y + tie_ly/2 + tie_foot + 1]],   // solid band along the gland side
+    [for (x = tie_bar_xs) [x - tie_lx/2 - 1, tie_bar_y - tie_ly/2 - 1, x + tie_lx/2 + 1, tie_bar_y + tie_ly/2 + tie_foot + 1]],
+    [for (sx = [-1, 1], y = (sx < 0 ? tie_end_ys : tie_right_ys)) let (xc = sx*(bar_x0 + bar_x1)/2) [xc - tie_ly/2 - 1, y - tie_lx/2 - 1, xc + tie_ly/2 + 1, y + tie_lx/2 + 1]],
+    [for (p = tie_back) [p[0] - tie_lx/2 - 1, p[1] - tie_ly/2 - 1, p[0] + tie_lx/2 + 1, p[1] + tie_ly/2 + tie_foot + 1]]);
 keep_discs = concat(   // [x, y, r]
     [for (sx = [-1, 1]) [sx*post_dx/2, post_dy/2, pad_r]],
     [for (sx = [-1, 1]) [sx*post_dx/2, -post_dy/2 + tab_dy, tab_r]],
@@ -209,20 +215,44 @@ module solid2d() { difference() { outline2d(); lattice2d(); } }
 // Children at each tie loop's centre: the tie runs along local X, the channel's width along local Y.
 module tie_each() {
     for (x = tie_bar_xs) translate([x, tie_bar_y]) children();
-    for (y = tie_end_ys) translate([-(bar_x0 + bar_x1)/2, y]) rotate(90) children();
+    for (sx = [-1, 1], y = (sx < 0 ? tie_end_ys : tie_right_ys)) translate([sx*(bar_x0 + bar_x1)/2, y]) rotate(90) children();
+    for (p = tie_back) translate(p) rotate(180) children();   // foot chamfer faces the rim, as on the gland-side row
 }
 
-// Staple: a rounded block with a tunnel through it along the tie's run. The tunnel's roof
-// is a 45-degree peak, so it prints without supports.
+// Staple: a block rounded on every edge but its foot, a chamfer at the foot of each leg, and a low
+// flat-roofed slot along the tie's run.
 module tie_loops() {
-    tie_each() translate([0, 0, body_t - 0.01]) linear_extrude(tie_rise + 0.01)
-        offset(r = tie_round) square([tie_lx - 2*tie_round, tie_ly - 2*tie_round], center = true);
+    r = tie_round;
+    tie_each() translate([0, 0, body_t - 0.01]) {
+        hull() for (sx = [-1, 1], sy = [-1, 1])
+            translate([sx*(tie_lx/2 - r), sy*(tie_ly/2 - r), 0]) {
+                cylinder(r = r, h = tie_rise + 0.01 - r, $fn = 32);
+                translate([0, 0, tie_rise + 0.01 - r]) sphere(r = r, $fn = 32);
+            }
+        hull() {
+            linear_extrude(0.01) offset(r = r, $fn = 32) square([tie_lx - 2*r - 0.2, tie_ly - 2*r + 2*tie_foot - 0.2], center = true);
+            translate([0, 0, tie_foot]) linear_extrude(0.01) offset(r = r, $fn = 32) square([tie_lx - 2*r - 0.2, tie_ly - 2*r - 0.2], center = true);   // 0.1 inside the block: no coincident faces
+        }
+    }
 }
 
-module tie_channels() {
-    tie_each() translate([0, 0, body_t]) rotate([90, 0, 90]) linear_extrude(tie_lx + 0.02, center = true)
-        polygon([[-tie_w/2, 0], [tie_w/2, 0], [tie_w/2, tie_t], [0, tie_t + tie_w/2], [-tie_w/2, tie_t]]);
+// The slot in local coordinates: straight through the middle, roof corners chamfered, each mouth
+// a quarter-round flare at the roof and both walls, built from hulled slices. The floor is the plate, left flat.
+module tie_slot() {
+    n = 8;
+    function sl(k) = [tie_lx/2 - tie_mouth + tie_mouth*sin(90*k/n), tie_mouth*(1 - cos(90*k/n))];
+    module slice(x, g) {
+        w = tie_w/2 + g; h = tie_t + g; c = tie_chamfer;
+        translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(0.01, center = true)
+            polygon([[-w, 0], [w, 0], [w, h - c], [w - c, h], [-w + c, h], [-w, h - c]]);
+    }
+    hull() for (sx = [-1, 1]) slice(sx*(tie_lx/2 - tie_mouth), 0);
+    for (sx = [-1, 1]) scale([sx, 1, 1]) {
+        for (k = [0 : n - 1]) hull() { slice(sl(k)[0], sl(k)[1]); slice(sl(k + 1)[0], sl(k + 1)[1]); }
+    }
 }
+
+module tie_channels() { tie_each() translate([0, 0, body_t]) tie_slot(); }
 
 module fork_slots() {
     for (sx = [-1, 1], k = [-1, 0, 1]) scale([sx, 1]) translate([0, k*boss_pitch]) hull() {
@@ -257,8 +287,8 @@ module tab_bevel_cut() {
     y0 = plate_y_lo - 0.2;          // the bevel starts just out on the tab: starting at the edge itself left a non-manifold edge
     k = tab_bevel/run;
     rotate([90, 0, 90]) linear_extrude(200, center = true) polygon([
-        [plate_y_lo + 0.5, body_t + k*(plate_y_lo + 0.5 - y0)], [-frame_w/2 - 1, body_t - k*(y0 + frame_w/2 + 1)],
-        [-frame_w/2 - 1, body_t + 1], [plate_y_lo + 0.5, body_t + 1]]);
+        [plate_y_lo - 0.1, body_t + k*(plate_y_lo - 0.1 - y0)], [-frame_w/2 - 1, body_t - k*(y0 + frame_w/2 + 1)],
+        [-frame_w/2 - 1, body_t + 1], [plate_y_lo - 0.1, body_t + 1]]);
 }
 
 // Z = 0 is the top of the rest posts; the holed bosses reach up into the pockets.

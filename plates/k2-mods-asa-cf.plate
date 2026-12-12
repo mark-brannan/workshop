@@ -1,0 +1,6 @@
+# K2 Plus mods, one small ASA-CF job: three drag chain link and clip sets and the tube strain add-on.
+# Rebuild with: shop plate plates/k2-mods-asa-cf.plate   (after `shop build` of each project)
+projects/k2-drag-chain-link/out/k2-drag-chain-link_scad.stl
+projects/k2-drag-chain-link/out/k2-drag-chain-link_scad.stl
+projects/k2-drag-chain-link/out/k2-drag-chain-link_scad.stl
+projects/k2-bowden-strain-relief/out/k2-bowden-strain-relief_scad.stl

@@ -1,0 +1,26 @@
+--- a/usr/share/klipper/klippy/extras/heater_fan.py
++++ b/usr/share/klipper/klippy/extras/heater_fan.py
+@@ -19,6 +19,14 @@
+         self.fan_speed = config.getfloat("fan_speed", 1., minval=0., maxval=1.)
+         self.last_speed = 0.
+         self.is_ptc_fan = config.getint("is_ptc_fan", 0)
++        self.ptc_speed = 0.3  # workshop 2026-11-29: SET_PTC_FAN_SPEED changes it live; undo: copy from /rom
++        if self.is_ptc_fan:
++            self.printer.lookup_object('gcode').register_command(
++                "SET_PTC_FAN_SPEED", self.cmd_SET_PTC_FAN_SPEED,
++                desc="Chamber heater fan while heating: SPEED=0.3..1")
++    def cmd_SET_PTC_FAN_SPEED(self, gcmd):
++        self.ptc_speed = gcmd.get_float('SPEED', 0.3, minval=0.3, maxval=1.)
++        gcmd.respond_info("PTC fan speed %.2f" % self.ptc_speed)
+     def handle_ready(self):
+         pheaters = self.printer.lookup_object('heaters')
+         self.heaters = [pheaters.lookup_heater(n) for n in self.heater_names]
+@@ -40,7 +48,7 @@
+                 if chamber_heater.last_pwm_value==0:
+                     speed = 0
+                 else:
+-                    speed = 0.3
++                    speed = self.ptc_speed
+                 if chamber_heater.control.count!=20:
+                     speed = 0
+         if speed != self.last_speed:

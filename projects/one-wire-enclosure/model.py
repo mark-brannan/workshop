@@ -151,6 +151,8 @@ def main(path):
 
 
 if __name__ == "__main__":
-    _, _, rep = main("projects/one-wire-enclosure/out/holes.png")
+    from pathlib import Path
+
+    _, _, rep = main(Path(__file__).parent / "out/holes.png")
     for n, m in rep.items():
         print(n, {k: round(v, 2) for k, v in m.items() if v < 90})

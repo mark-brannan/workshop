@@ -1,0 +1,11 @@
+--- a/usr/share/klipper/klippy/extras/verify_heater.py
++++ b/usr/share/klipper/klippy/extras/verify_heater.py
+@@ -60,6 +60,8 @@
+             # Chamber heater is not heating
+             if temp <= target + self.hysteresis:
+                 self.error = 0.
++            # Held off (bed has priority): re-arm the approach check on resume
++            self.last_target = 0.
+             return eventtime + 1.
+         self.error += (target - self.hysteresis) - temp
+         if not self.approaching_target:

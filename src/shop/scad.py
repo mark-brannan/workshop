@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import time
+import zipfile
 from pathlib import Path
 
 import ezdxf
@@ -173,6 +174,87 @@ def has_mode_variable(scad_path: Path) -> bool:
     return re.search(r'^\s*mode\s*=\s*"', scad_path.read_text(), re.M) is not None
 
 
+def has_breakaway_fins_variable(scad_path: Path) -> bool:
+    """The model has breakaway fins it can leave out or draw alone: a top-level ``breakaway_fins = "on"; // [on, off, only]``."""
+    return re.search(r'^\s*breakaway_fins\s*=\s*"', scad_path.read_text(), re.M) is not None
+
+
+def export_apart(osc: OpenSCAD, scad_path: Path, stl: Path, *args: str) -> int:
+    """Write ``stl`` as the model without its fins plus its fins alone, laid together and not unioned, so a rib that
+    touches the part stays a separate body. Returns the number of bodies the two exports hold."""
+    import trimesh
+
+    halves = []
+    try:
+        for value in ("off", "only"):
+            tmp = stl.with_name(f"{stl.stem}.fins-{value}.stl")
+            osc.run(scad_path, tmp, *args, "-D", f'breakaway_fins="{value}"')
+            halves.append(trimesh.load(tmp, force="mesh"))
+    finally:
+        for value in ("off", "only"):
+            stl.with_name(f"{stl.stem}.fins-{value}.stl").unlink(missing_ok=True)
+    # ASCII, as OpenSCAD wrote the halves: a binary STL's single precision merges vertices a model keeps a hair apart,
+    # and the reloaded mesh is then open and in pieces
+    trimesh.util.concatenate(halves).export(stl, file_type="stl_ascii")
+    return sum(len(h.split(only_watertight=False)) for h in halves)
+
+
+def bodies(mesh) -> list:
+    """A mesh's separate bodies. A sealed cavity's surface is a shell of its own, turned inward; it stays with the
+    body round it, or the slicer gets the body solid and the cavity as a loose object."""
+    import trimesh
+
+    shells = mesh.split(only_watertight=False)
+    voids = [s for s in shells if s.is_watertight and s.volume < 0]
+    solids = [s for s in shells if not any(s is v for v in voids)]
+    held = {id(s): [s] for s in solids}
+    for v in voids:
+        around = [s for s in solids if (s.bounds[0] <= v.bounds[0]).all() and (s.bounds[1] >= v.bounds[1]).all()]
+        if around:
+            held[id(min(around, key=lambda s: s.volume))].append(v)
+        else:
+            solids.append(v)
+            held[id(v)] = [v]
+    return [trimesh.util.concatenate(held[id(s)]) if len(held[id(s)]) > 1 else s for s in solids]
+
+
+def split_bodies(stl: Path) -> list:
+    """The STL's separate bodies, front to back then left to right (stable names across builds)."""
+    import trimesh
+
+    parts = bodies(trimesh.load(stl, force="mesh"))
+    return sorted(parts, key=lambda b: (round(b.bounds[0][1], 1), round(b.bounds[0][0], 1)))
+
+
+def part_names(scad: Path) -> list[str]:
+    """Names from a ``// parts: base, lid`` line, in split_bodies order (front to back, then left to right)."""
+    m = re.search(r"^//\s*parts:\s*(.+)$", Path(scad).read_text(), re.M)
+    return [n.strip() for n in m.group(1).split(",") if n.strip()] if m else []
+
+
+def body_names(declared: list[str], n: int, base: str) -> tuple[list[str], str | None]:
+    """A name per body: the ``// parts:`` names when there is one per body, else ``base`` (one body)
+    or ``base-1``, ``base-2``, ... with a warning to declare them."""
+    if n == 1:
+        return [declared[0] if declared else base], None
+    if len(declared) == n:
+        return declared, None
+    return [f"{base}-{i}" for i in range(1, n + 1)], (
+        f"{n} objects but {len(declared)} names on the '// parts:' line;"
+        f" objects are named {base}-1, {base}-2, ...: declare a name per part")
+
+
+def name_object(tmf: Path, name: str) -> None:
+    """Replace OpenSCAD's default object name in a one-object 3MF."""
+    with zipfile.ZipFile(tmf) as z:
+        items = [(i, z.read(i.filename)) for i in z.infolist()]
+    with zipfile.ZipFile(tmf, "w", zipfile.ZIP_DEFLATED) as z:
+        for info, data in items:
+            if info.filename == "3D/3dmodel.model":
+                data = data.decode().replace('name="OpenSCAD Model"', f'name="{name}"', 1).encode()
+            z.writestr(info, data)
+
+
 def build_scad(scad_path: Path | str, outdir: Path | str, name: str, two_d: bool = False, *, render: bool = True, threemf: bool = False) -> dict:
     """Write ``name``.stl (and .dxf when ``two_d``, .3mf when asked) plus PNGs into ``outdir``.
 
@@ -180,7 +262,10 @@ def build_scad(scad_path: Path | str, outdir: Path | str, name: str, two_d: bool
     (see ``finish_dxf``).
 
     For a 2D model that exposes ``mode = "2d"`` the STL is the extruded form
-    (``-D mode="3d"``). Returns format -> path, plus ``times`` (seconds) and
+    (``-D mode="3d"``). A model with a top-level ``breakaway_fins = "on"`` is exported twice, ``-D breakaway_fins="off"`` and
+    ``-D breakaway_fins="only"``, and the two laid together without a union: its fins are bodies of their own in the STL
+    and objects of their own in the 3MF, named on the ``// parts:`` line like any body. Returns format -> path,
+    plus ``times`` (seconds) and
     ``version``; render failures are recorded under ``render_error``.
     """
     scad_path, outdir = Path(scad_path), Path(outdir)
@@ -195,17 +280,40 @@ def build_scad(scad_path: Path | str, outdir: Path | str, name: str, two_d: bool
         finish_dxf({"cut": raw}, dxf)
         raw.unlink()
         paths["dxf"] = dxf
+    apart = None  # bodies in a model exported with its fins apart
     if not two_d or three_d:
         stl = outdir / f"{name}.stl"
-        osc.run(scad_path, stl, *three_d)
+        if has_breakaway_fins_variable(scad_path):
+            apart = export_apart(osc, scad_path, stl, *three_d)
+        else:
+            osc.run(scad_path, stl, *three_d)
         paths["stl"] = stl
     if threemf:
         tmf = outdir / f"{name}.3mf"
         prior = slicer3mf.read_prior(tmf)
-        osc.run(scad_path, tmf, *three_d)
+        before = slicer3mf.read_existing(tmf)
+        if apart is None:
+            osc.run(scad_path, tmf, *three_d)
         paths["3mf"] = tmf
-        if prior is not None:
-            paths["3mf_note"] = slicer3mf.carry(prior, tmf)
+        bodies = split_bodies(paths["stl"]) if "stl" in paths else []
+        declared = part_names(scad_path)
+        base = name.removesuffix("_scad")
+        if apart is not None or len(bodies) > 1:  # a plate: one object per body, so the slicer can move each
+            from .plate import Placed, write_3mf
+
+            declared, warning = body_names(declared, len(bodies), base)
+            if apart not in (None, len(bodies)):
+                warning = f"{apart} bodies exported but {len(bodies)} in the STL: a fin shares an edge with the part and reads as one body with it"
+            if warning:
+                paths["3mf_warning"] = warning
+            write_3mf([Placed(n, b) for n, b in zip(declared, bodies)], tmf)
+            if prior is not None:
+                paths["3mf_note"] = slicer3mf.archive(prior, tmf) + "; settings not carried onto a multi-object plate"
+        else:
+            name_object(tmf, declared[0] if declared else base)
+            if prior is not None:
+                paths["3mf_note"] = slicer3mf.carry(prior, tmf)
+        slicer3mf.keep_if_unchanged(before, tmf)
     paths["times"]["export"] = time.perf_counter() - t0
 
     if render:

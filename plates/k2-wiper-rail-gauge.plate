@@ -1,0 +1,3 @@
+# The 45° rail gauge alone: the rail slice upright, the hook slice and the rail slice tilted 45° on their fins and brims, ASA.
+# Rebuild with: shop plate plates/k2-wiper-rail-gauge.plate   (after `shop build projects/k2-nozzle-wiper`)
+projects/k2-nozzle-wiper/out/k2-nozzle-wiper_gauge-dovetail.stl at 0 0

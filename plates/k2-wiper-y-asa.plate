@@ -1,0 +1,4 @@
+# Nozzle wiper test print with its wall gauge, and the two K2 Plus Y variants, one ASA job (owner, 2026-12-01).
+# Rebuild with: shop plate plates/k2-wiper-y-asa.plate   (after `shop build` of each project)
+projects/k2-nozzle-wiper/out/k2-nozzle-wiper_scad.stl
+projects/k2-plus-y/out/k2-plus-y_scad.stl

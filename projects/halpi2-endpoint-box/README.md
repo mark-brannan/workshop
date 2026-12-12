@@ -1,7 +1,5 @@
 # HALPI2 EndPoint box
 
-Symphony: none yet
-
 Purpose: hold the HALPI2-end QwiicBus EndPoint just outside the HALPI2, where plain I2C becomes cat5e.
 A round 4-core lead (a USB offcut will do) leaves the HALPI2 through one of its PG7 glands and enters this box's end wall to a 4-way 2.54 mm screw terminal.
 The terminal is soldered at the bench into the board's header row (GND, 3V3, SDA, SCL).
