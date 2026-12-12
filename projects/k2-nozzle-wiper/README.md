@@ -593,3 +593,14 @@ The owner filmed both replays.
 | Bristle height | 2.0 over the crown, still on the hotend body: trim the bristles; under the nozzle tip: a shim under the head |
 
 Next test (owner's rule): reprint the mount, fit it, install the cfg, run `WIPE_TUBE_BRUSH` cold and watched.
+
+### Open wiper branches (agent's read, 2026-12-12; nothing landed, none deleted)
+
+The model on main is the bare mount with the 45 degree rail cleat and the S spring cartridge; these branches all predate it. A "park" is the agent's reading, the owner's to confirm. `uv run pytest projects/k2-nozzle-wiper` passes (77) on main.
+
+- `claude/brush-head-holder-design-304890` (2 WIP commits, 2026-12-01): park; a lipped cradle for the brush head sunk 2.8 into the back jaw, marked "not for main", tests not updated, superseded by the rail cleat holder.
+- `claude/k2-wiper-wedge-clamp` (2 commits, 2026-12-01): park; adds `part-wedge-clamp.scad` and a test, the brush wedged against the bed-side wall under a separate clamp on two M2 screws, a concept never wired into the model.
+- `claude/pickup-17961053669c184905-c54174` (1 WIP commit, 2026-11-30): park; straight-stem props with 45 degree wedge caps in `model.scad`, not a closed solid (29 bodies), props since dropped from the bare mount's print poses.
+- `claude/noz-wiper-spring-reprint-16ba86` (1 commit, 2026-12-03): park; the front jaw as the end-notch dovetail with the cartridge's arms wrapping it, which neither cartridge has used since 2026-12-04's move to the 45 degree rail; no revert, per the owner's lean to the dovetail cartridge.
+- `wiper-s-dovetail` (1 commit, 2026-12-07): park, never land; the owner rejected it ("completely counteracts the spring functionality"), kept as a record.
+- `claude/k2-wiper-corner-wrap`, `claude/k2-wiper-holes-slots-e98c75`, `claude/wiper-print-poses`: already in main, nothing to land; the branch names are stale and can go on the owner's word.
