@@ -121,6 +121,10 @@ to solder outside the box: pencil, from guessed pin positions on the D1 mini and
 | 3V3 → TM1637 VCC → OLED VCC | red | 40, 85 |
 | G → radar GND → TM1637 GND → OLED GND | black | 50, 60, 85 |
 
+Soldering guides, drawn as the boards lie in the box seen through the open back:
+[power](wiring/power.svg) and [signals](wiring/signals.svg). Regenerate with
+`python3 wiring/draw.py` when a colour, length or pin changes.
+
 The radar takes the hardware UART at 256000 baud, so the logger moves to D4 (GPIO2), as in
 [d1-mini-sensor-node](../d1-mini-sensor-node/esphome/node.yaml). Radar OUT is not wired; D5 now
 drives the TM1637. Firmware: [`esphome/desk.yaml`](esphome/desk.yaml).
