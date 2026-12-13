@@ -1,5 +1,11 @@
 # Print log: k2-nozzle-wiper
 
+## 2026-12-13, k2-wiper-bare (mount and holder on two cleats), ASA, 33 min, finished
+![final frame](2026-12-13_k2-wiper-bare.jpg)
+- Plate `plates/out/k2-wiper-bare.gcode` (a5ad742), re-uploaded: the printer held the 2026-12-09 slice. 8.26 g sliced, 46m07s estimated. Epoxy plate, spool, vents closed; soak PASS at 60 min, chamber 49.0 C. Printer: complete, 33.3 min.
+- Checkpoint frames layers 22 to 167 (agent's reading, pencil): both brims flat, both parts clean throughout. Frames missed at layers 46, 49 and 52.
+- Frame above grabbed after the job. Not yet looked at by the user.
+
 ## 2026-12-09, k2-wiper-bare (French-cleat brush holder, diagonal), ASA, 28 min, finished
 ![final frame](2026-12-09_k2-wiper-bare.jpg)
 - Plate `plates/out/k2-wiper-bare.gcode` (d936aa0): the mount, and the brush holder turned 45° on three fins over one sheet; no S. 6.88 g sliced. Ledger: started 01:15, completed.
