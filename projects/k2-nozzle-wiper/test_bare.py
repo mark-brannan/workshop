@@ -70,12 +70,22 @@ def mount(tmp_path_factory):
     return _build(tmp_path_factory, 'piece="mount"')
 
 
+@pytest.fixture(scope="module")
+def dt_mount(tmp_path_factory):   # option A, the S on its flared tail, kept as spring_joint="dovetail"
+    return _build(tmp_path_factory, 'piece="mount"', 'spring_joint="dovetail"')
+
+
+@pytest.fixture(scope="module")
+def dt_sprung(tmp_path_factory):
+    return _build(tmp_path_factory, 'piece="spring"', 'spring_joint="dovetail"')
+
+
 BASE_TOP = 1.7 - 2.0 - 6.7 / 2 - 2 * (1.8 + 2.5)    # -12.25: the S's base and the L's foot, from here down 9.31
 
 
-def test_the_mount_is_one_closed_body_with_its_tail_2_past_the_foot(mount):
-    assert mount.is_watertight and len(mount.split()) == 1
-    (x0, _, z0), _ = mount.bounds
+def test_option_a_mount_is_one_closed_body_with_its_tail_2_past_the_foot(dt_mount):
+    assert dt_mount.is_watertight and len(dt_mount.split()) == 1
+    (x0, _, z0), _ = dt_mount.bounds
     assert (round(x0, 2), round(z0, 2)) == (-9.5, -21.56)   # the tail's tip; the S's foot, now the lowest (the brush shelf gone)
 
 
@@ -84,14 +94,14 @@ def _z_span(mesh, x):
     return s.bounds[1][2] - s.bounds[0][2]
 
 
-def test_the_tail_flares_so_the_s_cannot_pull_off_chute_ward(mount):
-    assert round(_z_span(mount, -7.55), 1) == 3.1     # the neck, at the foot's end face
-    assert round(_z_span(mount, -9.45), 1) == 5.3     # the tip
+def test_the_tail_flares_so_the_s_cannot_pull_off_chute_ward(dt_mount):
+    assert round(_z_span(dt_mount, -7.55), 1) == 3.1     # the neck, at the foot's end face
+    assert round(_z_span(dt_mount, -9.45), 1) == 5.3     # the tip
 
 
-def test_the_s_stands_wholly_on_its_back_plane(sprung):
-    assert round(sprung.bounds[1][0], 2) == -7.5       # limbs, base and trimmed ears all end on X -7.5: it prints flat
-    base = sprung.slice_plane([0, 0, BASE_TOP - 0.1], [0, 0, -1])
+def test_option_a_s_stands_wholly_on_its_back_plane(dt_sprung):
+    assert round(dt_sprung.bounds[1][0], 2) == -7.5       # limbs, base and trimmed ears all end on X -7.5: it prints flat
+    base = dt_sprung.slice_plane([0, 0, BASE_TOP - 0.1], [0, 0, -1])
     assert round(base.bounds[0][0], 2) == -11.5        # nothing chute-ward of the base
 
 
@@ -103,9 +113,9 @@ def test_the_s_stands_wholly_on_its_back_plane(sprung):
     ("translate([0, 0, -0.5])", True),    # the nozzle's push down: the lower flank
     ("translate([0, 25, 0])", False),     # slid off along Y, its one way off
 ])
-def test_the_spring_piece_rides_the_dovetail(tmp_path, mount, sprung, move, engaged):
+def test_option_a_s_rides_the_dovetail(tmp_path, dt_mount, dt_sprung, move, engaged):
     from shop.testing import seated_overlap
-    assert (seated_overlap(tmp_path, mount, sprung, move) > 0.001) == engaged
+    assert (seated_overlap(tmp_path, dt_mount, dt_sprung, move) > 0.001) == engaged
 
 
 @pytest.fixture(scope="module")
@@ -284,20 +294,11 @@ def test_the_hook_head_stands_on_one_line_fin_inside_the_holder(print_plate):
         assert not any(p.intersects(gap) for p in cut.polygons_full)
 
 
-@pytest.fixture(scope="module")
-def cleat_mount(tmp_path_factory):
-    return _build(tmp_path_factory, 'piece="mount"', 'spring_joint="cleat"')
 
-
-@pytest.fixture(scope="module")
-def cleat_spring(tmp_path_factory):
-    return _build(tmp_path_factory, 'piece="spring"', 'spring_joint="cleat"')
-
-
-def test_the_cleat_draft_s_is_one_closed_body_where_option_a_puts_it(cleat_spring, sprung):
-    assert cleat_spring.is_watertight and len(cleat_spring.split()) == 1
-    assert np.allclose(cleat_spring.bounds[0][:2], sprung.bounds[0][:2])   # the S's front face and its Y run, as option A's
-    assert np.allclose(cleat_spring.bounds[1][1:], sprung.bounds[1][1:])   # its ears' tops the same: the tube where it was
+def test_the_s_is_one_closed_body_where_option_a_put_it(sprung, dt_sprung):
+    assert sprung.is_watertight and len(sprung.split()) == 1
+    assert np.allclose(sprung.bounds[0][:2], dt_sprung.bounds[0][:2])   # the S's front face and its Y run, as option A's
+    assert np.allclose(sprung.bounds[1][1:], dt_sprung.bounds[1][1:])   # its ears' tops the same: the tube where it was
 
 
 @pytest.mark.parametrize("move, engaged", [
@@ -307,6 +308,6 @@ def test_the_cleat_draft_s_is_one_closed_body_where_option_a_puts_it(cleat_sprin
     ("translate([0.5, 0, 0])", True),     # toward the plate
     ("translate([0, 25, 0])", False),     # slid off along Y, its one way off
 ])
-def test_the_cleat_draft_s_hangs_on_its_cleat_and_shelf(tmp_path, cleat_mount, cleat_spring, move, engaged):
+def test_the_s_hangs_on_its_cleat_and_shelf(tmp_path, mount, sprung, move, engaged):
     from shop.testing import seated_overlap
-    assert (seated_overlap(tmp_path, cleat_mount, cleat_spring, move) > 0.001) == engaged
+    assert (seated_overlap(tmp_path, mount, sprung, move) > 0.001) == engaged

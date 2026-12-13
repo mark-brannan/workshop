@@ -1,5 +1,5 @@
-// The bare mount and its S as they print, no props. The mount on its Y 0 end: every profile (deck, plates, the L's foot and
-// tail, shelf and rail) lies flat in the layers. The S on its back (X -7.5), its socket's floor a 6.0 bridge. Turns only.
+// The bare mount and its S as they print, no props. The mount on its Y 0 end: every profile (deck, plates, the S's shelf and
+// cleat, the brush side's shelf and rail) lies flat in the layers. s_pose is option A's S (spring_joint="dovetail"). Turns only.
 // Each stands in a modelled brim, two layers, fused to the part (best-practices.md, Brims), Orca's brim off. The S's runs round
 // the hull of its first layer, spanning its folds' mouths; the mount's hugs its whole first layer but for the slot over the
 // chute wall (mount_brim below). The brims are drawn as breakaway_fins so the build keeps them objects of their own.

@@ -2,7 +2,7 @@
 // Datum frame (README ## Frame): origin the datum, +X outward from the chute, +Y toward the back, Z 0 the main edge.
 // parts: bare-mount, brush-holder, s-spring
 
-spring = true;         // a Bambu-style S spring and tube ears under the tube, inside the chute (photos/bambu-spring-tube-*.png), its own piece on a flared-tail dovetail at the inner plate's foot
+spring = true;         // a Bambu-style S spring and tube ears under the tube, inside the chute (photos/bambu-spring-tube-*.png), its own piece hung on a cleat (spring_joint)
 piece = "both";        // [both, mount, spring, brush, brush_standin] which bodies; both: mount, spring and brush holder
 explode = 0;           // the spring piece slid this far along +Y, its way off the dovetail, for the exploded view
 with_tube = false;     // the PTFE tube at the Spec, a stand-in for the views
@@ -158,10 +158,10 @@ cleat_pts = [[x_out, cleat_root], [x_out + cleat_foot, cleat_root], [x_out + cle
 module cleat2d() polygon(cleat_pts);   // on the face, none of it inside the plate
 module cleat_way2d() offset(delta = cleat_slip) polygon(cleat_pts);   // the strip's pocket in the holder, the full length: it slides on along Y
 
-// The spring side, option C, drawn for comparison (owner, 2026-12-12: "keeping that for similarity in fitment of the parts"):
+// The spring side, option C (owner, 2026-12-13: "do it", for "similarity in fitment of the parts" with the brush holder):
 // main's C (model.scad spring_c) on the bare. The S's foot a plate hung on the brush holder's cleat, turned to the inner plate's
 // chute face, standing on a shelf across the mount's foot; it slides on along Y. The S where option A has it. All pencil.
-spring_joint = "dovetail";     // [dovetail, cleat] the S on option A's flared tail, or on a cleat and shelf
+spring_joint = "cleat";        // [cleat, dovetail] the S on a cleat and shelf, or on option A's flared tail
 s_cl_top = base_top - 1.5;     // the cleat's outer top edge: the foot plate's neck over it 1.5, as model.scad c_top
 s_cl_root = s_cl_top - (cleat_top - cleat_root);   // the brush holder's strip, the same 4.05
 s_foot_bot = s_cl_root - 1.0;  // the foot plate's underside, 1.0 under the pocket

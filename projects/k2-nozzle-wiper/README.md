@@ -98,9 +98,10 @@ Z -12.25 to -21.56, and ends in a flared tail 2.0 deep: neck 3.0 at the foot, ti
 X -11.5 to -7.5 and the same 9.31 tall, holds the socket. The S slides on along Y, no end stop. Limbs, base and ears all end
 on X -7.5, so the S prints flat on its back.
 
-Drawn beside it, not chosen: main's C on the bare (owner, 2026-12-12: "keeping that for similarity in fitment of the parts").
-`spring_joint = "cleat"`, the 3D view's "S on a cleat too (draft)" tab: the brush holder's cleat on the inner plate's chute face,
-the S's foot hung on it over a shelf, the S where A has it.
+Since 2026-12-13 the S hangs on a cleat instead (owner: "do it", for "similarity in fitment of the parts"): main's C on the bare,
+the brush holder's cleat on the inner plate's chute face, the S's foot hung on it over a shelf, the S where A had it. It slides on
+along Y. A stays as `spring_joint = "dovetail"`, the 3D view's "S on its dovetail (before)" tab. The S's print pose is open:
+its foot now reaches past its back to the plate, so it no longer lies flat on its back. All pencil; not printed.
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
@@ -161,7 +162,7 @@ Agent's statics, not tested: a 45° cleat holds by gravity and friction. A push 
 
 Two cleats, top and bottom (owner, 2026-12-12: "It should have two"; of a leg in a pocket, a heel behind an upturned L and the 2026-12-07 low hook, the owner chose the low hook). The flat shelf under the cradle gives way to the 2026-12-07 shelf and 45° rail at the screw plate's foot, its foot level with the chute side's (Z -21.56), the rail's top the head's underside (Z -17.3); the holder carries the hook band again, the mount's full 20, its lip under the rail's lean. The rail's lean is parallel to the top cleat's bevel, so the holder still comes off up and out along both, or slides off along Y. Mount 2775 mm3, holder 3413 mm3. Pencil, not printed.
 
-In print, the cleat hook's head (print Z 32.57, flat over its notch) stands on one fin a line thick inside the part, from the notch floor to a layer under the head's free edge, either side of the bristles' cut (owner, 2026-12-12; the first try, a stub tied to the bed by posts, was "stupid": "There's no reason for them to touch the bed"). It is fused to the floor, so the knife cut is there. A fifth fin at 15 out, Y 0.3 to 19.7, holds the hook band's far end, whose wings past the cradle's walls otherwise start in mid-air. Plate `k2-wiper-bare`: 8.31 g, 46m12s (was 7.54 g, 42m46s with one cleat). Orca calls the holder "floating": it stands on rib-held fins.
+In print, the cleat hook's head (print Z 32.57, flat over its notch) stands on one fin a line thick inside the part, from the notch floor to a layer under the head's free edge, either side of the bristles' cut (owner, 2026-12-12; the first try, a stub tied to the bed by posts, was "stupid": "There's no reason for them to touch the bed"). It is fused to the floor, so the knife cut is there. A fifth fin at 15 out, Y 0.3 to 19.7, holds the hook band's far end, whose wings past the cradle's walls otherwise start in mid-air. Plate `k2-wiper-bare`: 8.26 g, 46m07s with the S's shelf and cleat (8.31 g, 46m12s on its tail). Orca calls the holder "floating": it stands on rib-held fins.
 
 
 | Pair | Fit | Number | If it is off |
