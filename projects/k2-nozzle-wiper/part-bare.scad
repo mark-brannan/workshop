@@ -83,7 +83,8 @@ module s_spring() let (x0 = tube_x - s_depth / 2, ly = s_y[1] - s_y[0]) {
     translate([x0, s_y[1] - s_t, bar2 - s_t]) cube([s_depth, s_t, bar1 - bar2 + s_t]);                // turn, back end
     translate([x0, s_y[0], bar2 - s_t]) cube([s_depth, ly, s_t]);                                    // middle bar
     translate([x0, s_y[0], base_top - 0.01]) cube([s_depth, s_t, bar2 - base_top + 0.01]);            // turn, front end
-    xz(s_y[0], s_y[1]) difference() {                                                                // the base, its socket round the tail
+    if (spring_joint == "cleat") xz(s_y[0], s_y[1]) s_foot2d();                                      // the foot plate, its pocket round the cleat
+    else xz(s_y[0], s_y[1]) difference() {                                                           // the base, its socket round the tail
         translate([x0, base_bottom]) square([s_depth, base_h + 0.01]);
         offset(delta = tail_slip) tail2d();
     }
@@ -157,6 +158,21 @@ cleat_pts = [[x_out, cleat_root], [x_out + cleat_foot, cleat_root], [x_out + cle
 module cleat2d() polygon(cleat_pts);   // on the face, none of it inside the plate
 module cleat_way2d() offset(delta = cleat_slip) polygon(cleat_pts);   // the strip's pocket in the holder, the full length: it slides on along Y
 
+// The spring side, option C, drawn for comparison (owner, 2026-12-12: "keeping that for similarity in fitment of the parts"):
+// main's C (model.scad spring_c) on the bare. The S's foot a plate hung on the brush holder's cleat, turned to the inner plate's
+// chute face, standing on a shelf across the mount's foot; it slides on along Y. The S where option A has it. All pencil.
+spring_joint = "dovetail";     // [dovetail, cleat] the S on option A's flared tail, or on a cleat and shelf
+s_cl_top = base_top - 1.5;     // the cleat's outer top edge: the foot plate's neck over it 1.5, as model.scad c_top
+s_cl_root = s_cl_top - (cleat_top - cleat_root);   // the brush holder's strip, the same 4.05
+s_foot_bot = s_cl_root - 1.0;  // the foot plate's underside, 1.0 under the pocket
+s_shelf_top = s_foot_bot - cleat_slip;
+s_shelf_t = 2.0;               // at its outer edge, its underside 45° back to the plate
+s_front = tube_x - s_depth / 2;   // -11.5: the S's front face, the foot's and the shelf's edge
+s_cl_pts = ux([[0, s_cl_root], [cleat_foot, s_cl_root], [cleat_d, s_cl_root + cleat_d - cleat_foot], [cleat_d, s_cl_top], [0, s_cl_top - cleat_d]]);
+module s_cleat2d() polygon(s_cl_pts);   // on the inner plate's chute face, none of it inside the plate
+module s_shelf2d() let (e = x_face - s_front, zo = s_shelf_top - s_shelf_t) polygon(ux([[-wall_t, base_bottom], [max(0, e - (zo - base_bottom)), base_bottom], [e, zo], [e, s_shelf_top], [-wall_t, s_shelf_top]]));
+module s_foot2d() difference() { translate([s_front, s_foot_bot]) square([x_face - cleat_slip - s_front, base_top + 0.01 - s_foot_bot]); offset(delta = cleat_slip) s_cleat2d(); }
+
 module hi2d(d = hi_d) let (n = hi_neck / 2, t = n + d * tan(tail_a))   // (X, Z), from inside the plate to the tip, wider at the tip
     polygon([[x_out - 1, hi_z - n], [x_out, hi_z - n], [x_out + d, hi_z - t], [x_out + d, hi_z + t], [x_out, hi_z + n], [x_out - 1, hi_z + n]]);
 
@@ -202,14 +218,15 @@ hi_ys = [[0, screws_y[0] - csk_d / 2 - 0.3], [screws_y[0] + csk_d / 2 + 0.3, scr
 module csk() hull() for (z = pill_z) translate([wall_t - csk_h, 0, z]) rotate([0, 90, 0]) cylinder(d1 = screw_slot_w, d2 = csk_d, h = csk_h + 0.01, $fn = 40);
 module pill(w) hull() for (z = pill_z) translate([0, 0, z]) rotate([0, 90, 0]) cylinder(d = w, h = 1, center = true, $fn = 40);
 
-inner_bottom = spring ? base_top - 0.5 : plate_bottom;   // with the spring, down into the L's foot
+inner_bottom = !spring ? plate_bottom : spring_joint == "cleat" ? base_bottom : base_top - 0.5;   // with the spring, down into the L's foot, or to the shelf's
 outer_bottom = brush ? (shelf && brace ? base_bottom : min(plate_bottom, low_hook ? b_seat - 0.5 : head_z - base_t)) : plate_bottom;   // with the brush, down into its shelf, or level with the chute side's foot
 module mount() union() { difference() {
     union() {
         let (zb = brush && brace && shelf ? head_z - base_t - 1 : outer_bottom) translate([0, 0, zb]) cube([wall_t, len, deck_top - zb]);   // outer plate, screw side; below the shelf's top, the shelf is the plate
         translate([x_face, 0, inner_bottom]) cube([wall_t, len, deck_top - inner_bottom]);               // inner plate, chute side
         translate([x_face, 0, deck_top - wall_t]) cube([wall_t - x_face, len, wall_t]);                  // deck, top at the main edge
-        if (spring) xz(0, len) { translate([s_back, base_bottom]) square([x_in - s_back, base_h]); tail2d(); }   // the L's foot, under the plate too, and its dovetail
+        if (spring && spring_joint == "cleat") xz(0, len) { s_shelf2d(); s_cleat2d(); }              // the S's shelf and its cleat
+        else if (spring) xz(0, len) { translate([s_back, base_bottom]) square([x_in - s_back, base_h]); tail2d(); }   // the L's foot, under the plate too, and its dovetail
         if (brush && low_hook) xz(0, len) { shelf2d(b_seat, x_out, 1, h = b_seat - base_bottom); rail2d(b_seat, x_out, 1); }   // its foot level with the chute side's (owner, 2026-12-08)                   // and at the screw plate's, facing out
         if (brush && brace && joint == "dovetail") for (y = hi_ys) xz(y[0], y[1]) hi2d();                          // the brush holder's high tenons
         if (brush && brace && shelf) let (zs = head_z - base_t - shelf_slip, xe = x_out + shelf_reach) xz(0, len)

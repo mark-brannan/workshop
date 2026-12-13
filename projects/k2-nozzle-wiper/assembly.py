@@ -3,7 +3,7 @@
 out/assembly.png  as installed, props off, with the PTFE tube (white) and the brass brush (dark head, brass bristles)
 out/seated.png    the same, seated on the chute stand-in (grey; the inserts brass)
 out/k2-nozzle-wiper_3d.html  rotatable, the project's one view: the bare mount (part-bare.scad, the current design), tube and
-                             brush on the chute stand-in; the dovetails and the cartridge wiper (model.scad) as "before" tabs
+                             brush on the chute stand-in; the S on a cleat as a draft tab; the dovetails and the cartridge wiper (model.scad) as "before" tabs
 out/k2-nozzle-wiper_bare-print_3d.html  rotatable: the bare plate as it prints
 """
 
@@ -79,11 +79,11 @@ if __name__ == "__main__":
                       "datum corner")
     tube, chute = bodies[3], bodies[5]
 
-    def bare_scene(name, joint):   # one tab per high grip: the cleat, or the dovetails it replaces
-        j = f'joint="{joint}"'
+    def bare_scene(name, joint, spring_joint="dovetail"):   # one tab per grip: the brush holder's cleat or dovetails, the S's tail or cleat
+        j, sj = f'joint="{joint}"', f'spring_joint="{spring_joint}"'
         return Scene(name, [
-            scad_body("bare mount", HERE / "part-bare.scad", ['piece="mount"', j], color="#b9a8e0"),
-            scad_body("S spring", HERE / "part-bare.scad", ['piece="spring"'], "#e0a050"),
+            scad_body("bare mount", HERE / "part-bare.scad", ['piece="mount"', j, sj], color="#b9a8e0"),
+            scad_body("S spring", HERE / "part-bare.scad", ['piece="spring"', sj], "#e0a050"),
             # the head's end against the screw plate's outer face, X 2.0: the M3 heads sit flush in their countersinks
             scad_body("M3 heads", HERE / "part-bare.scad", ["screw_heads=true"], "#c0c4c8"),
             scad_body("brush holder", HERE / "part-bare.scad", ['piece="brush"', j], "#7ec8a0"),
@@ -93,8 +93,8 @@ if __name__ == "__main__":
             "as installed · origin at the datum, machine axes: +X outward from the chute, +Y toward the back of the chamber, Z up",
             "end on")
 
-    with ThreadPoolExecutor(2) as pool:
-        scenes = list(pool.map(lambda a: bare_scene(*a), [("French cleat", "cleat"), ("dovetails (before)", "dovetail")]))
+    with ThreadPoolExecutor(3) as pool:
+        scenes = list(pool.map(lambda a: bare_scene(*a), [("French cleat", "cleat"), ("S on a cleat too (draft)", "cleat", "cleat"), ("dovetails (before)", "dovetail")]))
     # the current design opens the project's one view (the page shop view and the Stop hook point at), the older ones as tabs
     print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_3d.html", "bare mount on the chute stand-in",
                                     scenes=[*scenes, cartridge])))

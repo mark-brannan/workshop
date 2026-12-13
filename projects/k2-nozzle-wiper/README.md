@@ -98,6 +98,10 @@ Z -12.25 to -21.56, and ends in a flared tail 2.0 deep: neck 3.0 at the foot, ti
 X -11.5 to -7.5 and the same 9.31 tall, holds the socket. The S slides on along Y, no end stop. Limbs, base and ears all end
 on X -7.5, so the S prints flat on its back.
 
+Drawn beside it, not chosen: main's C on the bare (owner, 2026-12-12: "keeping that for similarity in fitment of the parts").
+`spring_joint = "cleat"`, the 3D view's "S on a cleat too (draft)" tab: the brush holder's cleat on the inner plate's chute face,
+the S's foot hung on it over a shelf, the S where A has it.
+
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
 | S's back on the foot's end face | full contact, the clamp face (owner: "two mating surfaces making full contact"): the nozzle's push toward the plate lands here | 0 by design | fat faces: the tail binds in Z first; sand the S's back |

@@ -282,3 +282,31 @@ def test_the_hook_head_stands_on_one_line_fin_inside_the_holder(print_plate):
         assert 0.4 < inside < 0.5                                   # the fin's one line, and nothing else in the notch
         gap = LineString([(66.0, 32.38), (66.0, 32.56)])             # the layer between its top and the head
         assert not any(p.intersects(gap) for p in cut.polygons_full)
+
+
+@pytest.fixture(scope="module")
+def cleat_mount(tmp_path_factory):
+    return _build(tmp_path_factory, 'piece="mount"', 'spring_joint="cleat"')
+
+
+@pytest.fixture(scope="module")
+def cleat_spring(tmp_path_factory):
+    return _build(tmp_path_factory, 'piece="spring"', 'spring_joint="cleat"')
+
+
+def test_the_cleat_draft_s_is_one_closed_body_where_option_a_puts_it(cleat_spring, sprung):
+    assert cleat_spring.is_watertight and len(cleat_spring.split()) == 1
+    assert np.allclose(cleat_spring.bounds[0][:2], sprung.bounds[0][:2])   # the S's front face and its Y run, as option A's
+    assert np.allclose(cleat_spring.bounds[1][1:], sprung.bounds[1][1:])   # its ears' tops the same: the tube where it was
+
+
+@pytest.mark.parametrize("move, engaged", [
+    ("", False),                          # seated: slip on every face of the cleat and over the shelf
+    ("translate([-0.5, 0, 0])", True),    # the wipe's pull chute-ward: the cleat's bevel catches
+    ("translate([0, 0, -0.5])", True),    # the nozzle's push down: the shelf takes it
+    ("translate([0.5, 0, 0])", True),     # toward the plate
+    ("translate([0, 25, 0])", False),     # slid off along Y, its one way off
+])
+def test_the_cleat_draft_s_hangs_on_its_cleat_and_shelf(tmp_path, cleat_mount, cleat_spring, move, engaged):
+    from shop.testing import seated_overlap
+    assert (seated_overlap(tmp_path, cleat_mount, cleat_spring, move) > 0.001) == engaged
