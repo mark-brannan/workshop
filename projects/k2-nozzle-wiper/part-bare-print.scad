@@ -69,14 +69,14 @@ module holder_fin(s, y0, y1, ribs) let (xc = hold_dx + s, top = abs(s) - fin_top
         translate([0, 0, 0.3]) holder_pose();
     }
 }
-// The cleat's hook head overhangs its notch flat, print Z 32.57, its free edge at X 65.72, over the notch floor (Z 30.37, X
-// 64.06 to 66.35; measured on the mesh), either side of the bristles' cut. One fin a line thick stands on the floor under
+// The cleat's hook head overhangs its notch flat, print Z 31.86, its free edge at X 65.02, over the notch floor (Z 30.37, X
+// 64.06 to 67.76; measured on the mesh, 2026-12-15, with the 3.0 cleat), either side of the bristles' cut. One fin a line thick stands on the floor under
 // that edge and stops a layer short of the head (owner, 2026-12-12: "a simple fin, one line thick probably, to protect the
 // hanging edge. It goes inside the part, from flat layer to hanging layer"; the earlier stub's posts to the bed, "stupid",
 // are gone). It is fused to the floor, so it is the holder's own object in the print, cut off there with a knife: by the
 // owner's word a departure from AGENTS.md's "a support stays apart".
-hook_fin = [65.8, 66.25];                 // print X: a line (0.45), under the edge, wholly on the floor
-hook_fin_z = [30.37, 32.57];              // the notch floor, the head's flat underside
+hook_fin = [65.1, 65.55];                 // print X: a line (0.45), under the edge, wholly on the floor
+hook_fin_z = [30.37, 31.86];              // the notch floor, the head's flat underside
 hook_fin_ys = [[0.05, 5.95], [14.05, 19.95]]; // the head either side of the bristles' cut, all but a hair at its ends
 module hook_fin() for (ys = hook_fin_ys)
     translate([hook_fin[0], ys[0], hook_fin_z[0] - 0.1]) cube([hook_fin[1] - hook_fin[0], ys[1] - ys[0], hook_fin_z[1] - fin_gap - hook_fin_z[0] + 0.1]);

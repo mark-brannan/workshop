@@ -235,7 +235,7 @@ def print_plate(tmp_path_factory):
 def test_the_print_poses_are_the_parts_turned_each_on_the_bed(print_plate, mount, holder):
     (m, h), _ = print_plate
     assert round(m.volume, 1) == round(mount.volume, 1)                                                # turns only, nothing lost
-    hook_fin = 0.45 * 2.0 * (5.9 + 5.9)                                                                # the in-part fin under the hook's edge (owner, 2026-12-12)
+    hook_fin = 0.45 * 1.29 * (5.9 + 5.9)                                                               # the in-part fin under the hook's edge (owner, 2026-12-12)
     assert 0 < holder.volume + hook_fin - h.volume < 0.6 * 0.3 / 2 * 20 + 0.1                          # but the 0.3 sunk under the bed edge
     assert round(m.bounds[0][2], 2) == 0 and round(m.bounds[1][2], 2) == 20.0                          # the mount on its end, 20 tall
     assert round(h.bounds[0][2], 2) == 0 and 34 < h.bounds[1][2] < 36                                  # the holder turned 45°, 35 tall
@@ -281,16 +281,16 @@ def test_the_mounts_end_on_the_bed_is_its_whole_profile(print_plate, mount):
 
 
 def test_the_hook_head_stands_on_one_line_fin_inside_the_holder(print_plate):
-    """Owner, 2026-12-12: a fin one line thick from the notch floor (Z 30.37) to a layer under the head's flat (Z 32.57)."""
+    """Owner, 2026-12-12: a fin one line thick from the notch floor (Z 30.37) to a layer under the head's flat (Z 31.86)."""
     (_, h), _ = print_plate
     for y in (3.0, 17.0):
         cut = h.section(plane_origin=[0, y, 0], plane_normal=[0, 1, 0]).to_2D(to_2D=[[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1]])[0]
         from shapely.geometry import LineString
-        across = LineString([(64.5, 31.5), (66.4, 31.5)])          # across the notch floor, mid-height
+        across = LineString([(64.5, 31.1), (66.4, 31.1)])          # across the notch floor, mid-height
         hits = [p for p in cut.polygons_full if p.intersects(across)]
         inside = sum(p.intersection(across).length for p in hits)
         assert 0.4 < inside < 0.5                                   # the fin's one line, and nothing else in the notch
-        gap = LineString([(66.0, 32.38), (66.0, 32.56)])             # the layer between its top and the head
+        gap = LineString([(65.3, 31.67), (65.3, 31.85)])             # the layer between its top and the head
         assert not any(p.intersects(gap) for p in cut.polygons_full)
 
 
