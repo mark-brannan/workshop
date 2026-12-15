@@ -4,7 +4,8 @@
 ![final frame](2026-12-13_k2-wiper-bare.jpg)
 - Plate `plates/out/k2-wiper-bare.gcode` (a5ad742), re-uploaded: the printer held the 2026-12-09 slice. 8.26 g sliced, 46m07s estimated. Epoxy plate, spool, vents closed; soak PASS at 60 min, chamber 49.0 C. Printer: complete, 33.3 min.
 - Checkpoint frames layers 22 to 167 (agent's reading, pencil): both brims flat, both parts clean throughout. Frames missed at layers 46, 49 and 52.
-- Frame above grabbed after the job. Not yet looked at by the user.
+- Frame above grabbed after the job.
+- Owner (2026-12-15): "The cleats for the brush holder are not good.  They didn't hold and it droops down worse than before...part of the problem is the screws stick out too much, but also they do not have enough overlapping surface on the upper cleats." Proposed: "a small recess on the brush holder near where the screw heads are likely to be (just below the cleats)".
 
 ## 2026-12-09, k2-wiper-bare (French-cleat brush holder, diagonal), ASA, 28 min, finished
 ![final frame](2026-12-09_k2-wiper-bare.jpg)
