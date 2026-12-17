@@ -26,9 +26,6 @@ Then `shop build`, `shop doctor` (which tools this box has), `shop fusion`
 
 Every tool the workshop needs. `setup.sh` checks each, runs the install script for a
 missing one that has a script, and exits non-zero naming every tool still missing.
-`WORKSHOP_NO_INSTALL=1 ./setup.sh` only reports. Install scripts live outside any
-worktree, once per box, and pin versions; `install-orcaslicer-linux` runs `sudo apt-get`
-for libwebkit2gtk.
 
 | Tool | Needed for | Install |
 |---|---|---|
