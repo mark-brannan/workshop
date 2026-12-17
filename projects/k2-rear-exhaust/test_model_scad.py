@@ -272,6 +272,17 @@ def test_test_print_is_the_main_model(tmp_path):
         assert view.volume == pytest.approx(main.volume, rel=1e-6) and np.allclose(view.bounds, main.bounds, atol=1e-3)
 
 
+def test_bracket_alone_is_the_main_models_bracket(tmp_path):
+    """AGENTS.md, Derived prints: part-bracket.scad sets only `part`, and its one body is the assembly's bracket."""
+    own = [ln for ln in (HERE / "part-bracket.scad").read_text().splitlines() if ln.strip() and not ln.startswith("//")]
+    assert own == ["include <model.scad>", 'part = "bracket_print";']
+    printed, main = _part(tmp_path, "bracket_print"), _part(tmp_path, "bracket_left")
+    assert len(printed.split(only_watertight=False)) == 1
+    assert printed.volume == pytest.approx(main.volume, rel=1e-5)
+    assert np.allclose(sorted(printed.extents), sorted(main.extents), atol=1e-2)
+    assert printed.bounds[0][2] == pytest.approx(0, abs=1e-3)       # on the bed
+
+
 # The gravity vent's cone hinge (pencil, unprinted). The tests seat the printed lid in the printed bracket: each mesh in
 # its print pose, the lid carried to where it is used by a turn and a slide, never a mirror. The lid is its own mirror
 # image left to right, so a mirrored lid would seat as well; what engages is checked instead: roofs, stops, lips, detent.
