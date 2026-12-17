@@ -71,6 +71,18 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
 - Magnets: four 6 mm, one each side of each outlet, inside the shell at the panel face (owner, 2026-12-09). Each bracket screw's pad runs on to the panel as a foot, the pocket in its middle, so a magnet pulls on the block its screw bites. Two more, for the door's pull, inside on the pill's floor each side of the basin's mouth, x -5 and 86, each on a 45 degree corbel up the floor wall (owner, 2026-12-09). A seventh the same way under the top wall at x 0, the shell's middle (owner, 2026-12-09).
 
   ![magnet feet, panel side](out/magnet-feet.png)
+- Segment adapter (`part-adapter.scad`; pencil, nothing printed): what hangs below the door, for the purge chute's printed
+  segments. The shell is not changed. Owner, 2026-12-17: "the bend is necessary"; the ball "still 'out' and down, not
+  straight down"; "the inner wall of that section is parallel to the panel and the outer wall is transitioning out".
+  - Sleeve: 2 thick on three sides of the stub, the stub's end on a seat, cut back round the door's pull.
+  - Duct: its panel-side wall stays on the panel for 25; its outer wall leans out 60° off vertical.
+  - Neck and ball: 8 of round neck, then the segments' ball, 60 across, on one line 30° off vertical, out from the panel.
+    The ball's centre is 43 from the panel.
+  - Bond (agent's pick, not tried): an M3 x 6 self-tapper through each side of the sleeve into the stub's 4.4 wall, its
+    2.5 pilot drilled through the sleeve's hole; an acetone weld, ASA to ASA, if the screws work loose.
+  - Prints ball rim on the bed, its line upright: 20.7 cm³ of model, 84 tall.
+
+  ![segment adapter](out/adapter.png)
 - Outlets: the outline raised flat to the pill's top over each port. Under each outlet a window in the back, 30 down
   from its upper edge; the bracket is 1503481's outlet (63 x 48 outside, 1.85 wall, mouth at y 80) on a box with no
   floor over the window. The box's walls pass through the back's 2.4, line on line, inside a 1.2 x 3 lip round the
@@ -213,6 +225,9 @@ Every position is from 1503481's mesh, unchecked on the printer; a millimetre of
 | Magnets (tested, owner, 2026-12-16) | 6 x 3, four at the outlets' screw pads , two inside on the pill's floor and one under the top wall's middle (6 mm: owner, 2026-12-07; 3 thick: agent) | pencil | a thicker magnet stands proud of the rim and holds the rim off the panel: deepen `mag_h` |
 | Panel under each magnet | solid steel: the top four's edges 3.8 outside the port's 90 circle, the right floor one's 0.3 | mesh | a magnet over the grille's perforations holds little: move it out along the pad |
 | Chute side | right of centre seen from behind | mesh | a reprint: the shell mates one way round |
+| Socket over the adapter's ball | 66 across its outside | agent's guess, read off no part | over 86 it touches the panel; the adapter reprints with a bigger `ad_out` |
+| Adapter's ball | 60 across, 0.8 wall | `catcherforRing.3mf`, as [printer-chute-transition](../printer-chute-transition/) read it | a socket that will not go on: the adapter reprints |
+| Adapter's neck | 8 | agent | a tilted socket's rim meets the duct sooner: the chain swings less |
 | Right port's edge | x 60 if the opening is the mesh's 90 circle | mesh | the right rib stands 2.9 to 5.3 inside it, and the port leaks into the chute: the chute jogs left, as 1503481's cover does |
 
 ## Fits
@@ -221,6 +236,9 @@ Every position is from 1503481's mesh, unchecked on the printer; a millimetre of
 |---|---|---|
 | Door in its slot | slip, loose | 0.3 a face, 0.3 an edge (pencil) |
 | Shell on the panel | the rim is the one clamp surface; magnets sit 0 to 0.2 under it | unproven |
+| Adapter's sleeve on the stub | slip, loose; two M3 cross screws or a weld hold it | 0.3 a face (pencil); unproven: `part-adapter-gauge.scad`, a 6 tall slice of the sleeve and seat, 2.1 cm³ |
+| Stub's end on the adapter's seat | the one rest along the chute; the sleeve's top stops at the door's slot | 0 |
+| Door's pull in the sleeve's cut | clear | 0.6 each side and under it |
 | Cutaway box in its window, thin lip | friction: line on line, finished by sanding or acetone; or +0.1 a side sanded down (interference by design) | 0; unproven, the gauge |
 
 The bracket-to-shell fit was tried on the test plate's shell piece (owner, 2026-12-16); `part-gauge.scad` is not printed and not needed before the full print.
@@ -228,6 +246,10 @@ The bracket-to-shell fit was tried on the test plate's shell piece (owner, 2026-
 ## Overhangs
 
 None on the bed: every wall, rib, groove, notch and pocket stands upright; the door prints waste side down.
+
+**Segment adapter.** Rim on the bed, 32.6 mm² of it is flatter than 45° (from the mesh), the two screw holes' tops among
+it. Its foot is the ball's 0.8 rim: `shop build` warns it may tip, so it takes a full brim. Nothing else is done until the
+print stage.
 
 **Chute screws.** One wall each side of the chute, no outer wall (owner, 2026-12-10: the double wall "looks like
 overengineering"; the pad accessible from outside "like a simple wing", no deep counterbore). Each wall curls into the
@@ -240,4 +262,4 @@ an H2.0 key, so an ISO 4762 socket cap (parts.md); a bigger head widens the chan
 
 ## Not drawn yet
 
-- The seal between rim and panel, the lids, the face's edge (square now), and what hangs below the door.
+- The seal between rim and panel, the lids, the face's edge (square now).

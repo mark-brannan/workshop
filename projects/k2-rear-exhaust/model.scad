@@ -8,7 +8,7 @@
 
 // "plate" (the default build) is the two printed parts as they print, one object each; the printer's own panel
 // is a stand-in for the pictures and the 3D view only, never in a 3MF.
-part = "plate"; // [plate, mounted, assembly, shell, door, gauge, fit, section, shell_mounted, door_mounted, panel, bracket_left, bracket_right, brackets_mounted, brackets, joint_cut, test_plate, test_shell_mounted, vent_lid_left, vent_lid_right, vent_lids, vent_lid_left_print, bracket_print, vent_cut, vent_open]
+part = "plate"; // [plate, mounted, assembly, shell, door, adapter, adapter_mounted, adapter_gauge, gauge, fit, section, shell_mounted, door_mounted, panel, bracket_left, bracket_right, brackets_mounted, brackets, joint_cut, test_plate, test_shell_mounted, vent_lid_left, vent_lid_right, vent_lids, vent_lid_left_print, bracket_print, vent_cut, vent_open]
 door_pull = 0;     // mm the door is drawn out through the flat face
 panel = true;      // the stand-in back panel
 // Each outlet: the outline raised flat over its port, a window cut in the back under it, and a bracket screwed on the
@@ -91,6 +91,26 @@ groove = 2;        // how far the door runs into each side wall
 foot_wall = 4.4;   // side walls at the door: groove plus one wall
 stub = 12;         // U-section left below the door for whatever hangs there
 lip = [22, 6, 3];  // the door's pull, which also stops it against the face
+
+/* [Segment adapter, mm: all pencil] */
+ad_gap = 0.3;      // the sleeve to the stub, each face, and the adapter to the panel
+ad_wall = 2;       // sleeve and duct walls
+ad_tilt = 30;      // the ball's axis, degrees off vertical, out from the panel
+ad_flank = 60;     // the duct's outer wall, degrees off vertical; its panel-side wall stays on the panel
+ad_out = 43;       // the ball's centre, out from the panel
+ad_neck = 8;       // straight round neck above the ball's waist, room for a tilted socket's rim
+ad_socket = 66;    // a segment's socket over the ball, across its outside: a guess, read off no part
+ad_screw = [3.6, 5.5]; // an M3 self-tapper through each side of the sleeve into the stub's wall: clearance hole, its height
+                   // above the stub's end. The pilot in the shell is drilled through this hole
+ad_slice = [2, 4]; // the sleeve gauge: this much of the duct under the seat, this much of the sleeve over it
+ball_wall = 0.8;   // the segments' own wall, 0.77 to 0.83 on catcherforRing.3mf
+// the segments' ball, outside, as [height from its rim, radius]: read from catcherforRing.3mf (../printer-chute-transition)
+BALL = [[0,27.8],[1.2,28.2],[2.3,28.6],[3.5,28.93],[4.7,29.23],[5.9,29.47],[7.1,29.65],
+        [8.3,29.79],[9.5,29.88],[10.8,29.92],[12,29.91],[13.2,29.85],[14.4,29.74],[15.6,29.58],
+        [16.8,29.37],[18,29.1],[19.2,28.8],[20.4,28.45],[21.5,28.05],[22.7,27.6],[23.8,27.1],
+        [24.9,26.55],[26.1,26.1],[27.1,25.8],[28.2,25.6],[29.2,25.54],[30,25.53]];
+ball_h = 30;       // rim to waist
+ball_wide = 10.8;  // the widest ring, above the rim: the ball's centre
 
 /* [Outlets, mm: 1503481's duct outlet] */
 outlet = [63.0, 48.0, 1.85]; // outside across, outside out from the face's back, wall: as 1503481's duct, so the risers still slide over
@@ -595,6 +615,56 @@ module door() color(TEAL) translate([0, 0, door_pull]) {
     translate([cx - lip[0]/2, y_door - door_gap - door_t - lip[1], D + door_gap]) cube([lip[0], lip[1] + door_t, lip[2]]);
 }
 
+// The segment adapter: what hangs below the door. A sleeve on three sides of the stub, the stub's end on a seat; below it a
+// duct whose panel-side wall stays on the panel while its outer wall leans out, into a round neck and the segments' ball,
+// neck and ball on one line leaning out from the panel. In (z out from the panel, v down from the stub's end):
+ad_rw = BALL[len(BALL) - 1][1];                                   // the waist's radius, and the neck's
+ad_half = throat/2 + foot_wall + ad_gap + ad_wall;                // the sleeve's outside, each side of the chute's centre
+ad_c2z = ad_out - (ad_neck + ball_h - ball_wide) * sin(ad_tilt);  // the neck's top, on the axis
+ad_c2v = (ad_c2z + ad_rw * cos(ad_tilt) - (D + ad_gap + ad_wall)) / tan(ad_flank) + ad_rw * sin(ad_tilt);
+// how far down the panel a wall at z0 runs before the neck's panel-side line, radius r, leaves it
+function ad_vp(r, z0) = ad_c2v + r * sin(ad_tilt) - (ad_c2z - r * cos(ad_tilt) - z0) / tan(ad_tilt);
+ad_rim = [cx, y_end - ad_c2v - (ad_neck + ball_h) * cos(ad_tilt), ad_c2z + (ad_neck + ball_h) * sin(ad_tilt)];   // the rim's centre
+assert(ad_out - ad_socket/2 >= 5, "segment adapter: a socket on the ball swings within 5 of the panel");
+assert(ad_c2v - ad_rw * sin(ad_tilt) >= 0, "segment adapter: the neck's top stands above the stub's end");
+module ad_axis() translate([cx, y_end - ad_c2v, ad_c2z]) rotate([90 - ad_tilt, 0, 0]) children();   // z down the line, 0 at the neck's top
+module ad_ball(inner = false) {
+    prof = concat([[-10, ball_h + 5], [BALL[0][1], ball_h + 5]], [for (p = BALL) [p[1], ball_h - p[0]]], [[ad_rw - 0.4, -1.5], [-10, -1.5]]);   // its top runs on up inside the neck
+    translate([0, 0, ad_neck]) rotate_extrude() intersection() {
+        if (inner) offset(delta = -ball_wall) polygon(prof); else polygon(prof);
+        translate([0, -1.5]) square([40, ball_h + (inner ? 2.5 : 1.5)]);
+    }
+}
+module ad_duct(inner = false) hull() {
+    if (inner) {   // the stub's own bore at the seat, so nothing faces up into the chute; the panel-side wall's top ends in an edge
+        translate([cx - throat/2, y_end - e, ad_gap + 0.4]) cube([throat, 2 * e, D - W - ad_gap - 0.4]);
+        v = ad_vp(ad_rw - ad_wall, ad_gap + ad_wall); h = ad_half - ad_wall;
+        translate([cx, y_end, ad_gap + ad_wall]) linear_extrude(e) polygon([[-throat/2, -2], [throat/2, -2], [h, -10], [h, -v], [-h, -v], [-h, -10]]);
+        ad_axis() translate([0, 0, -e]) cylinder(r1 = ad_rw - ad_wall, r2 = ad_rw - ball_wall, h = ad_neck + 2 * e);
+    } else {
+        translate([cx - ad_half, y_end - e, ad_gap]) cube([2 * ad_half, e, D + ad_wall]);
+        v = ad_vp(ad_rw, ad_gap);
+        translate([cx - ad_half, y_end - v, ad_gap]) cube([2 * ad_half, v, e]);
+        ad_axis() cylinder(r = ad_rw, h = ad_neck - 0.5);   // short of the waist: the ball's top crosses its end, so no two faces lie on each other
+    }
+}
+module ad_sleeve() difference() {
+    translate([cx - ad_half, y_end - e, ad_gap]) cube([2 * ad_half, stub + e, D + ad_wall]);
+    translate([cx - ad_half + ad_wall, y_end - 2 * e, -1]) cube([2 * (ad_half - ad_wall), stub + 1, D + ad_gap + 1]);   // the stub, and open to the panel
+    translate([cx - lip[0]/2 - 0.6, y_door - door_gap - door_t - lip[1] - 0.6, D]) cube([lip[0] + 1.2, stub, ad_gap + ad_wall + 1]);   // round the door's pull
+    for (s = [-1, 1]) translate([cx + s * (ad_half - ad_wall - 1), y_end + ad_screw[1], D/2]) rotate([0, s * 90, 0]) cylinder(d = ad_screw[0], h = ad_wall + 2);
+}
+module adapter() color(TEAL) difference() {
+    union() { ad_sleeve(); ad_duct(); ad_axis() ad_ball(); }
+    ad_duct(true);
+    ad_axis() ad_ball(true);
+}
+// the sleeve gauge: the adapter's own sleeve and seat, cut to a thin slice
+module adapter_gauge() intersection() {
+    adapter();
+    translate([cx - ad_half - 1, y_end - ad_slice[0], -1]) cube([2 * ad_half + 2, ad_slice[0] + ad_slice[1], D + ad_wall + 3]);
+}
+
 // Stand-in, for the picture only: the back panel with its two ports and chute hole.
 module panel_standin() color(DARK) translate([0, 0, -3]) linear_extrude(3) difference() {   // outline is a guess: only its ports and chute hole are from the mesh
     translate([-200, -140]) square([400, 290]);
@@ -701,8 +771,8 @@ module test_plate() {
 if (part == "test_plate") test_plate();
 if (part == "gauge") gauge();
 if (part == "plate") { translate([0, 0, D]) rotate([180, 0, 0]) shell(); translate([-cx, D/2 + 70, y_door - door_gap]) rotate([-90, 0, 0]) door(); }   // door beside the shell, clear of it
-if (part == "mounted") rotate([90, 0, 0]) { shell(); door(); }
-if (part == "assembly") rotate([90, 0, 0]) { shell(); door(); if (panel) panel_standin(); }
+if (part == "mounted") rotate([90, 0, 0]) { shell(); door(); adapter(); }
+if (part == "assembly") rotate([90, 0, 0]) { shell(); door(); adapter(); if (panel) panel_standin(); }
 if (part == "shell_mounted") rotate([90, 0, 0]) shell();
 if (part == "door_mounted") rotate([90, 0, 0]) door();
 if (part == "panel") rotate([90, 0, 0]) panel_standin();
@@ -725,6 +795,15 @@ if (part == "brackets") for (s = [-1, 1]) translate([s * 40, 0, 0]) bracket_prin
 if (part == "fit") { shell(); door(); }
 if (part == "shell") translate([0, 0, D]) rotate([180, 0, 0]) shell();                // flat face on the bed, a turn about x
 if (part == "door") translate([-cx, D/2, y_door - door_gap]) rotate([-90, 0, 0]) door();  // waste side on the bed, lip up
+if (part == "adapter_mounted") rotate([90, 0, 0]) adapter();
+if (part == "adapter") rotate([90 + ad_tilt, 0, 0]) translate(-ad_rim) adapter();   // the ball's rim on the bed, its line upright: a turn about x
+if (part == "adapter_gauge") rotate([90, 0, 0]) translate([-cx, -(y_end - ad_slice[0]), 0]) adapter_gauge();   // the cut under the seat on the bed
+if (part == "adapter_cut") rotate([90, 0, 0]) {   // the foot cut through the chute's middle, each part alone so it keeps its colour
+    color(SAND) intersection() { shell(); translate([cx, -400, -50]) cube(400); }
+    color(INK) intersection() { door(); translate([cx, -400, -50]) cube(400); }
+    intersection() { adapter(); translate([cx, -400, -50]) cube(400); }
+    if (panel) panel_standin();
+}
 if (part == "section") section();
 // the test print's view only: the left bracket and vent lid lifted straight up off the shell by `explode`
 explode = 0;

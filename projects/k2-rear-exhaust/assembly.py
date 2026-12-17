@@ -2,6 +2,7 @@
 
 out/assembly.png  as mounted, the foot from both sides with the door in and pulled, and the print pose
 out/foot-section.png  the foot cut at mid depth, to scale, with its dimensions
+out/adapter.png  the segment adapter on the stub: from behind, and cut through the chute's middle
 out/screw-bosses.png  the shell's screw pads round the left window, from the panel side
 out/test-plate.png  the test plate as it prints, from part-test-plate.scad
 out/k2-rear-exhaust_outlets_3d.html  the test print's own 3D view, from part-test-plate.scad
@@ -63,6 +64,7 @@ def main():
     write_bracket_pose()
     write_joint_pictures()
     write_vent_section()
+    write_adapter()
     concept = write_vent_hinge_concept()
     print(f"   {HERE / 'out' / 'assembly.png'}\n   {HERE / 'out' / 'foot-section.png'}\n   {html}\n   {outlets}\n   {concept}")
 
@@ -84,6 +86,23 @@ def write_bracket_pose():
     draw.text((16, SIZE[1] + 50), "outlet's mouth on the bed; the box's bottom-front corner ramped at 48 degrees",
               fill=(200, 200, 200), font=font)
     sheet.save(HERE / "out" / "bracket-print-pose.png", optimize=True)
+    osc.cleanup()
+
+
+def write_adapter():
+    """out/adapter.png: the segment adapter on the shell's stub, from behind and cut through the chute's middle (panel on the left)."""
+    osc, font = OpenSCAD(), ImageFont.load_default(26)
+    shots = [("From behind: sleeve on the stub, cut back round the door's pull", ['part="assembly"'], "230,-330,-40,41,-30,-100", []),
+             ("Cut through the chute's middle: the panel on the left", ['part="adapter_cut"'], "-400,-20,-105,40,-20,-105", ["--projection=ortho"])]
+    sheet = Image.new("RGB", (2 * SIZE[0], SIZE[1] + 44), BG)
+    draw = ImageDraw.Draw(sheet)
+    with tempfile.TemporaryDirectory() as tmp:
+        for k, (say, cut, cam, extra) in enumerate(shots):
+            png = Path(tmp) / f"{k}.png"
+            shoot(osc, png, cut, cam, extra)
+            sheet.paste(Image.open(png).convert("RGB"), (SIZE[0] * k, 44))
+            draw.text((SIZE[0] * k + 16, 8), say, fill=(240, 240, 240), font=font)
+    sheet.save(HERE / "out" / "adapter.png", optimize=True)
     osc.cleanup()
 
 
@@ -157,8 +176,9 @@ def write_3d():
         scad_body("left bracket (printed)", model, ['part="bracket_left"'], teal),
         scad_body("right bracket (printed)", model, ['part="bracket_right"'], teal),
         scad_body("left vent lid (printed)", model, ['part="vent_lid_left"'], sand),
-        scad_body("right vent lid (printed)", model, ['part="vent_lid_right"'], sand), *printers],
-        views={**around, "outlet, behind": ((105, -30, 35), (185, -260, -40)), "outlet, panel side": ((105, -20, 35), (160, 200, 20))},
+        scad_body("right vent lid (printed)", model, ['part="vent_lid_right"'], sand),
+        scad_body("segment adapter (pencil, not printed)", model, ['part="adapter_mounted"'], teal), *printers],
+        views={**around, "adapter, from the side": ((41, -30, -110), (-260, -60, -100)), "adapter, behind": ((41, -30, -110), (120, -330, -60)), "outlet, behind": ((105, -30, 35), (185, -260, -40)), "outlet, panel side": ((105, -20, 35), (160, 200, 20))},
         note="the default build, as mounted")
     vents = Scene("vents open (pencil)", [
         scad_body("left bracket (printed)", model, ['part="bracket_left"'], teal),
@@ -172,8 +192,11 @@ def write_3d():
         scad_body("both brackets, mouth down", model, ['part="brackets"'], teal)],
         views={"from above": ((0, 0, 25), (120, -260, 220)), "the ramp": ((0, 0, 25), (60, 300, 120))},
         note="mouth on the bed, ramped corner, no flat roof")
+    adapter = Scene("segment adapter as it prints", [
+        scad_body("segment adapter, ball rim on the bed", HERE / "part-adapter.scad", [], teal)],
+        views={"from above": ((0, 0, 40), (140, -170, 150))}, note="the ball's rim on the bed, its line upright; the sleeve leans 30 degrees")
     return write_viewer(HERE / "out" / "k2-rear-exhaust_3d.html", "k2-rear-exhaust, as mounted",
-                        scenes=[current, vents, printing])
+                        scenes=[current, vents, printing, adapter])
 
 
 def hidden(body):

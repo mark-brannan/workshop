@@ -451,3 +451,69 @@ def test_bracket_without_the_vent_is_the_plain_corbel_bracket(tmp_path):
     assert plain.is_watertight and len(plain.split()) == 1
     assert with_vent.is_watertight and len(with_vent.split()) == 1
     assert 1500 < with_vent.volume - plain.volume < 3500      # the bosses, seat, lips and strips, and the gussets' flat tops
+
+
+# The segment adapter. Its numbers as model.scad derives them: the rim's centre in the model's frame, and the turn that
+# carries the adapter from its print pose (rim on the bed) back to where it hangs
+AD_T, AD_OUT, AD_RW = np.radians(30), 43.0, 25.53
+AD_C2Z = AD_OUT - (8 + 30 - 10.8) * np.sin(AD_T)
+AD_C2V = (AD_C2Z + AD_RW * np.cos(AD_T) - (D + 0.3 + 2)) / np.tan(np.radians(60)) + AD_RW * np.sin(AD_T)
+AD_RIM = (CX, Y_END - AD_C2V - 38 * np.cos(AD_T), AD_C2Z + 38 * np.sin(AD_T))
+AD_HOME = f"translate([{AD_RIM[0]}, {AD_RIM[1]}, {AD_RIM[2]}]) rotate([-120, 0, 0])"
+SHELL_POSE = f"translate([0, 0, {D}]) rotate([180, 0, 0])"   # the model's frame to the shell as it prints
+SOCKET = 33.0   # half a segment's socket over the ball, across its outside: the model's guess
+
+
+@pytest.fixture(scope="module")
+def adapter(tmp_path_factory):
+    return {n: _part(tmp_path_factory.mktemp(n), n) for n in ("adapter", "adapter_gauge")}
+
+
+def _hung(mesh):
+    m = mesh.copy()
+    m.apply_transform(trimesh.transformations.rotation_matrix(np.radians(-120), [1, 0, 0]))
+    m.apply_translation(AD_RIM)
+    return m
+
+
+def test_adapter_bounds_volume_closed_and_carries_the_segments_ball(adapter):
+    a = adapter["adapter"]
+    assert a.is_watertight and len(a.split()) == 1
+    assert np.allclose(a.bounds, [[-29.92, -29.92, 0], [29.92, 29.92, 84.1]], atol=0.1)   # rim on the bed, the ball's line upright
+    assert 18_000 < a.volume < 24_000
+    r, z = np.hypot(a.vertices[:, 0], a.vertices[:, 1]), a.vertices[:, 2]
+    for h, want in ((0, 27.8), (10.8, 29.92), (30, 25.53)):                              # rim, widest, waist: catcherforRing's
+        assert abs(r[np.abs(z - h) < 0.05].max() - want) < 0.05, h
+    assert len(ray_hits(a, (0, 0, -5), (0, 0, 1))) == 0                                  # open up the ball's line
+
+
+def test_adapter_sleeve_seats_on_the_stub_clear_of_the_shell_and_the_shut_door(built, adapter, tmp_path):
+    a = adapter["adapter"]
+    assert seated_overlap(tmp_path, built["shell"], a, f"{SHELL_POSE} {AD_HOME}") == 0
+    assert seated_overlap(tmp_path, built["shell"], a, f"{SHELL_POSE} translate([0.5, 0, 0]) {AD_HOME}") > 5   # 0.3 a face
+    assert seated_overlap(tmp_path, built["shell"], a, f"{SHELL_POSE} translate([0, 0.5, 0]) {AD_HOME}") > 5   # the stub's end on its seat
+    door_pose = f"translate([{-CX}, {D / 2}, {Y_DOOR - 0.3}]) rotate([-90, 0, 0])"
+    assert seated_overlap(tmp_path, built["door"], a, f"{door_pose} {AD_HOME}") == 0                           # the pull, in the sleeve's cut
+
+
+def test_adapter_hangs_clear_of_the_panel_with_room_for_a_socket_to_swing(built, adapter):
+    hung = _hung(adapter["adapter"])
+    assert hung.bounds[0][2] >= 0.29                                             # nothing reaches the panel
+    assert np.allclose(hung.bounds[:, 0], [CX - 29.92, CX + 29.92], atol=0.05)   # centred on the chute
+    centre = np.array(AD_RIM) + 10.8 * np.array([0, np.cos(AD_T), -np.sin(AD_T)])
+    assert centre[2] - SOCKET >= 5                                               # a socket's sweep, off the panel
+    assert np.linalg.norm(built["fit"].vertices - centre, axis=1).min() > SOCKET + 5   # and off the shell and the door's pull
+    for down in (3, 12, 24):                                                     # the duct's panel-side wall stays on the panel
+        assert abs(ray_hits(hung, (CX, Y_END - down, -5), (0, 0, 1))[0][2] - 0.3) < 0.05, down
+
+
+def test_adapter_gauge_is_a_slice_of_the_adapter_and_seats_on_the_stub(built, adapter, tmp_path):
+    g = adapter["adapter_gauge"]
+    assert g.is_watertight and len(g.split()) == 1
+    assert np.allclose(g.bounds[:, [0, 2]], [[-27.7, 0], [27.7, 6]], atol=0.05)   # the sleeve's width; 2 under the seat, 4 over
+    home = f"{SHELL_POSE} translate([{CX}, {Y_END - 2}, 0]) rotate([-90, 0, 0])"
+    assert seated_overlap(tmp_path, built["shell"], g, home) == 0
+    assert seated_overlap(tmp_path, built["shell"], g, home.replace("translate([40.5", "translate([41.0")) > 2
+    for f in ("part-adapter.scad", "part-adapter-gauge.scad"):                    # a derived print sets nothing but `part`
+        code = [ln for ln in (HERE / f).read_text().splitlines() if ln.strip() and not ln.startswith("//")]
+        assert code[0] == "include <model.scad>" and len(code) == 2 and code[1].startswith("part = "), f
