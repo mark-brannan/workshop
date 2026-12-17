@@ -5,6 +5,7 @@
 - Plate `plates/rear-exhaust-hinge-test-asa.plate`: test-plate bracket, shell piece and fin, and one vent lid, the left (owner, 2026-12-11: no more than one copy of the vent lids); outer brim 5; 39.15 g sliced, 1 h 55.
 - Bed look before start: UNSURE (dark frame); started per the rule. Not soaked: bed 90, chamber 51.7 at start.
 - Frame (layer 306) shows every part standing, brims down, nothing moved; no stringing seen from this camera.
+- Looked at by the owner, said 2026-12-16: "The last print I looked at seemed to have a decent fit."
 
 ## 2026-12-10, probe-holder-exhaust-test-asa (test print and two vent lids, on a plate with the Onefinity probe holder), ASA, 3 h 41, finished
 ![final frame](2026-12-10_probe-holder-exhaust-test-asa.jpg)
