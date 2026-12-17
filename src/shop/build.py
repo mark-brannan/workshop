@@ -162,8 +162,9 @@ def _has_model(p: Path) -> bool:
 
 
 def _project_dir(arg: str) -> Path | None:
-    """A named project: the path as given, else a bare slug under projects/; None when neither holds a model."""
-    for p in (Path(arg).resolve(), ROOT / "projects" / arg):
+    """A named project: the path as given, else a bare slug under projects/ of the checkout
+    the shell is in (a worktree), else of the one `shop` was installed from; None when none holds a model."""
+    for p in (Path(arg).resolve(), Path.cwd() / "projects" / arg, ROOT / "projects" / arg):
         if _has_model(p):
             return p
     return None
