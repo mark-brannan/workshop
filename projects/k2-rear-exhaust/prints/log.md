@@ -6,6 +6,7 @@
 - Bed look before start: UNSURE (dark frame); started per the rule. Not soaked: bed 90, chamber 51.7 at start.
 - Frame (layer 306) shows every part standing, brims down, nothing moved; no stringing seen from this camera.
 - Looked at by the owner, said 2026-12-16: "The last print I looked at seemed to have a decent fit."
+- The owner, 2026-12-16: "I've printed a test print of this for the brackets, the lid, and the gauge to fit the bracket to the shell." "I have tried the lid. That was the point of the print." "Magnets: tested. Fan opening we have pics and detailed diagrams of the k2 plus now." "We are not testing runout with the CFS, we are testing it with the spool holder only."
 
 ## 2026-12-10, probe-holder-exhaust-test-asa (test print and two vent lids, on a plate with the Onefinity probe holder), ASA, 3 h 41, finished
 ![final frame](2026-12-10_probe-holder-exhaust-test-asa.jpg)

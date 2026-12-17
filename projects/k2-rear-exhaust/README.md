@@ -33,15 +33,14 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
   covers everything 1503481 covers (the pill, the fans, both chute screws within 0.03), except, then, the chute cover's two
   top corners (R6, about 0.3 mm short). The cover's lip now stands on the hole's edges, R3 outside (owner, 2026-12-09:
   "match the shape and size of the actual chute opening"); the picture predates it. ![compare](out/compare-1503481.png)
-- **Fan opening size: unknown** (owner, 2026-12-09: "I don't know yet ... it probably doesn't matter that much").
-  The 90 circle is the mesh's guess.
+- Fan opening: covered by the printer's pictures and diagrams, [dimensions](../k2-plus-mods/dimensions/README.md) (owner, 2026-12-16).
 - **Gravity vents: the cone hinge, drawn 2026-12-10, all pencil, nothing printed.** Under Drawn. Open on them:
   - Open at its stop the lid leaves about 47% of the outlet's area, panel side of the lid (from the mesh, in plan). The knife lid left about 59%: the pivot went from 9 to 15 in from the front wall so the bar clears the box's ramped floor.
   - Open at its stop the lid's top edge is 0.4 under the outlet's mouth (from the mesh); nothing stands above the mouth.
   - Screws in the bar make the lid easier to open and harder to hold wide open: six take 11.3 Pa at 65° (table under Drawn). What the fans give there is unknown.
   - The weight screws: M3 x 4 self-tappers at 0.5 g each, head 5.6 x 2.4, is a guess; none weighed.
   - The shut lid's rest: each gusset's top shows about 2 mm² beside the 3 wide seat, which lies 0.05 under the lid's edge. The print decides which bears.
-  - Untried by hand: the way in, the ridge's snap, the 0.3 of lift under each roof.
+  - Tried by the owner on the 2026-12-11 test print: "seemed to have a decent fit" (2026-12-16).
   - What is still undecided about the system (the outside fan's switch, the purge):
     [`../k2-plus-mods/rear-exhaust.md`](../k2-plus-mods/rear-exhaust.md), Gravity vents.
 
@@ -211,7 +210,7 @@ Every position is from 1503481's mesh, unchecked on the printer; a millimetre of
 | Throat | 42 | the printer's chute opening is 46 x 42 (mesh); a purge piece is "no more than 15mm diameter on the high end (and probably less than 10mm on average)" (owner's estimate, 2026-11-30) | a jam above the door; a reprint to widen |
 | Recess | 76 mouth, 20 deep | agent | too shallow or narrow: pieces rest on the floor; too deep: the foot meets what is below |
 | Door clearance | 0.3 a face and edge | agent | a door to sand, or a loose one that leaks |
-| Magnets | 6 x 3, four at the outlets' screw pads , two inside on the pill's floor and one under the top wall's middle (6 mm: owner, 2026-12-07; 3 thick: agent) | pencil | a thicker magnet stands proud of the rim and holds the rim off the panel: deepen `mag_h` |
+| Magnets (tested, owner, 2026-12-16) | 6 x 3, four at the outlets' screw pads , two inside on the pill's floor and one under the top wall's middle (6 mm: owner, 2026-12-07; 3 thick: agent) | pencil | a thicker magnet stands proud of the rim and holds the rim off the panel: deepen `mag_h` |
 | Panel under each magnet | solid steel: the top four's edges 3.8 outside the port's 90 circle, the right floor one's 0.3 | mesh | a magnet over the grille's perforations holds little: move it out along the pad |
 | Chute side | right of centre seen from behind | mesh | a reprint: the shell mates one way round |
 | Right port's edge | x 60 if the opening is the mesh's 90 circle | mesh | the right rib stands 2.9 to 5.3 inside it, and the port leaks into the chute: the chute jogs left, as 1503481's cover does |
@@ -224,7 +223,7 @@ Every position is from 1503481's mesh, unchecked on the printer; a millimetre of
 | Shell on the panel | the rim is the one clamp surface; magnets sit 0 to 0.2 under it | unproven |
 | Cutaway box in its window, thin lip | friction: line on line, finished by sanding or acetone; or +0.1 a side sanded down (interference by design) | 0; unproven, the gauge |
 
-Gauge before any full print: the foot alone (ribs, recess, slot, stub) with the door.
+The bracket-to-shell fit was tried on the test plate's shell piece (owner, 2026-12-16); `part-gauge.scad` is not printed and not needed before the full print.
 
 ## Overhangs
 
