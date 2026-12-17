@@ -36,6 +36,13 @@ ensure() {
   if run_install "$2" && doctor_has "$1"; then return 0; fi
   note "$1" "scripts/$2"
 }
+# a tool the CLI calls by name: on PATH, not any install `shop doctor` finds
+# (doctor also counts the Mac GUI app and the Windows exe, which slicing can't use)
+ensure_cmd() { # command, label, install script
+  command -v "$1" >/dev/null 2>&1 && return 0
+  if run_install "$3" && command -v "$1" >/dev/null 2>&1; then return 0; fi
+  note "$2" "scripts/$3"
+}
 # tools with no script: a command on PATH, or any of several
 need_cmd() { # label, hint, command...
   label=$1; hint=$2; shift 2
@@ -44,8 +51,8 @@ need_cmd() { # label, hint, command...
 }
 
 need_cmd node "$pm node$([ "$sfx" = linux ] && echo js); 20.10 or later" node
-ensure OpenSCAD "install-openscad-$sfx"
-ensure OrcaSlicer "install-orcaslicer-$sfx"
+if [ "$sfx" = linux ]; then ensure_cmd openscad OpenSCAD install-openscad-linux; else ensure OpenSCAD "install-openscad-$sfx"; fi
+ensure_cmd orca-slicer OrcaSlicer "install-orcaslicer-$sfx"
 if command -v node >/dev/null 2>&1; then ensure SupportFins install-support-fins; else note SupportFins "needs node first"; fi
 need_cmd ffmpeg "$pm ffmpeg" ffmpeg
 need_cmd "montage (ImageMagick)" "$pm imagemagick" montage

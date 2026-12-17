@@ -22,6 +22,9 @@ def _box(tmp: Path, present: list[str], doctor: str) -> dict:
     return {"PATH": str(bin), "HOME": str(tmp), "WORKSHOP_NO_INSTALL": "1", "DOCTOR": doctor}
 
 
+FULL_CMDS = ["node", "ffmpeg", "montage", "docker", "orca-slicer", "openscad"]
+
+
 def _run(env: dict) -> subprocess.CompletedProcess:
     return subprocess.run(["/bin/sh", str(ROOT / "setup.sh")], env=env, capture_output=True, text=True)
 
@@ -30,7 +33,7 @@ FULL = "OpenSCAD    yes  default modeller\nOrcaSlicer  yes  print\nSupportFins y
 
 
 def test_full_box_passes(tmp_path):
-    r = _run(_box(tmp_path, ["node", "ffmpeg", "montage", "docker"], FULL))
+    r = _run(_box(tmp_path, FULL_CMDS, FULL))
     assert r.returncode == 0, r.stderr
 
 
@@ -42,6 +45,15 @@ def test_every_missing_tool_is_named(tmp_path):
 
 
 def test_one_missing_tool_is_the_only_one_named(tmp_path):
-    r = _run(_box(tmp_path, ["node", "ffmpeg", "montage", "docker"], FULL.replace("OrcaSlicer  yes", "OrcaSlicer  -  ")))
+    cmds = [c for c in FULL_CMDS if c != "orca-slicer"]
+    r = _run(_box(tmp_path, cmds, FULL.replace("OrcaSlicer  yes", "OrcaSlicer  -  ")))
     assert r.returncode == 1
     assert "OrcaSlicer" in r.stderr and "OpenSCAD" not in r.stderr and "ffmpeg" not in r.stderr
+
+
+def test_gui_only_orcaslicer_is_still_missing(tmp_path):
+    """doctor counts the GUI app; slicing needs `orca-slicer` on PATH, so setup.sh names it."""
+    cmds = [c for c in FULL_CMDS if c != "orca-slicer"]
+    r = _run(_box(tmp_path, cmds, FULL))
+    assert r.returncode == 1
+    assert "OrcaSlicer" in r.stderr, r.stderr
