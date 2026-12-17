@@ -101,8 +101,7 @@ prints ran on the PLA numbers.
 A second opinion on where fins go and how few: run that project's
 command-line tool on the bare part in its print pose, and compare its fins
 with the modelled ones. `support-fins` comes from
-`scripts/install-support-fins` (once per box, Linux, Pi or Mac; it is not in
-the repo). It needs Node 20.10 or later and says how to get it if the box
+`scripts/install-support-fins` (`setup.sh` runs it; README "New box"). It needs Node 20.10 or later and says how to get it if the box
 lacks it; `shop doctor` shows whether the box has the tool.
 
 ```
@@ -118,8 +117,7 @@ fins from it, however it stands.
 ## Slice headless
 
 `orca-slicer` is a native OrcaSlicer, the same version as the user's
-Windows install, from `scripts/install-orcaslicer-linux` or, on a Mac,
-`scripts/install-orcaslicer-mac` (once per box; it is not in the repo). On a
+Windows install, installed by `setup.sh` (README "New box"). On a
 Mac the user's presets are in `~/Library/Application Support/OrcaSlicer/user/`
 (system presets are packed in `system/*.opc`); copy that folder as `--datadir`.
 
