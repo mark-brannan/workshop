@@ -1,5 +1,12 @@
 # Print log: k2-rear-exhaust
 
+## 2026-12-17, k2-rear-exhaust_shell, ASA, about 4 h 20 of printing, finished
+- The shell alone, `out/k2-rear-exhaust_shell.gcode`, 126.75 g sliced, 4 h 37 estimate; spool feed, CFS printing off, runout sensor on, epoxy plate, vents closed.
+- First start stuck: the soak ended and the bed cooled while a question waited; the job's chamber wait (M191 S50) held the queue with the bed off. E-stopped on the owner's yes, soaked again and started straight after it.
+- The spool ran out on layer 145 of 145; the runout sensor paused the job cleanly (spool-holder runout test, passed). The owner reloaded.
+- Each RESUME set the nozzle's target to 0; the first resume laid plastic as the nozzle cooled, and the owner saw poor bonding on that layer ("we just didn't have good adhesion between the prior later and new layer"). The second stopped on key111, extrude below minimum temp; the nozzle was set back to 260 by hand each time. Purge at the park position "acting funny", the replacement wiper having problems (owner, 2026-12-17).
+- Checkpoint frames through layer 132: walls clean, brim down, nothing moved (agent's reading). Not yet looked at off the plate.
+
 ## 2026-12-11, rear-exhaust-hinge-test-asa, ASA, about 2 h, finished
 ![final frame](2026-12-11_rear-exhaust-hinge-test-asa.jpg)
 - Plate `plates/rear-exhaust-hinge-test-asa.plate`: test-plate bracket, shell piece and fin, and one vent lid, the left (owner, 2026-12-11: no more than one copy of the vent lids); outer brim 5; 39.15 g sliced, 1 h 55.
