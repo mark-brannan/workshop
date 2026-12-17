@@ -78,7 +78,10 @@ def _publish(branch: str, name: str, data: dict) -> str:
             _git("fetch", "-q", "origin", f"refs/heads/{branch}")
             _git("worktree", "add", "-q", "--detach", str(wt), "FETCH_HEAD")
         else:
-            _git("worktree", "add", "-q", "--orphan", "-b", branch, str(wt))
+            # `worktree add --orphan` needs git 2.42; macOS ships 2.39.
+            _git("worktree", "add", "-q", "--detach", str(wt))
+            _git("checkout", "-q", "--orphan", branch, cwd=wt)
+            _git("rm", "-rfq", "--ignore-unmatch", ".", cwd=wt)
         try:
             (wt / name).write_text(json.dumps(data))
             _git("add", name, cwd=wt)
