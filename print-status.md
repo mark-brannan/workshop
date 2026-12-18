@@ -47,6 +47,7 @@ Problems are what went wrong on that job, once someone has seen it; blank is "no
 
 What `shop watch` saw at each watched job's end and just after, newest first, the last 10: the printer's own word and the camera's last frame. A model's reading of that frame is marked as one; no person has looked at the part yet.
 
+- 2026-12-18 07:52, rear-exhaust-adapter-bracket-lid-door-asa.gcode: the printer said the job was complete (2h04 printing, 18.6 m of filament); ASA, epoxy plate, soaked 24 min first. The parts sat on the bed's front edge, out of the camera's view, so no frame shows them; not yet looked at by the user.
 - 2026-12-18 04:53, Orca YOLO Flow Calibration - ASA-CF_spool.gcode: the printer went to standby with no job loaded at layer 0. No fault in the 10 min watched after the end. Bed at Z 5.0 mm. No final frame: the camera gave none.
 - 2026-12-11 03:57, rear-exhaust-hinge-test-asa.gcode: the printer said the job was complete at layer 306. No fault in the 10 min watched after the end. Bed at Z 173.0 mm. Final frame after layer 306: /home/solace/.local/state/print-watch/rear-exhaust-hinge-test-asa/final.jpg, not yet looked at.
 
