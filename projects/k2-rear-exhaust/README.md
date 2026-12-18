@@ -74,13 +74,16 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
 - Segment adapter (`part-adapter.scad`; pencil, nothing printed): what hangs below the door, for the purge chute's printed
   segments. The shell is not changed. Owner, 2026-12-17: "the bend is necessary"; the ball "still 'out' and down, not
   straight down"; "the inner wall of that section is parallel to the panel and the outer wall is transitioning out".
-  - Sleeve: 2 thick on three sides of the stub, the stub's end on a seat, cut back round the door's pull.
+  - Sleeve: 2 thick on three sides of the stub, cut back round the door's pull. The stub's end rests on a ledge that
+    catches 1.7 of its wall on three sides.
+  - Walls: 2 through the duct, thinning down the neck to the ball's 0.8, the segments' own (measured on the mesh,
+    2026-12-17: median 2.0; the first draw ran 5 to 7.7 at the sides and under 1 at the panel).
   - Duct: its panel-side wall stays on the panel for 25; its outer wall leans out 60° off vertical.
   - Neck and ball: 8 of round neck, then the segments' ball, 60 across, on one line 30° off vertical, out from the panel.
     The ball's centre is 43 from the panel.
   - Bond (agent's pick, not tried): an M3 x 6 self-tapper through each side of the sleeve into the stub's 4.4 wall, its
     2.5 pilot drilled through the sleeve's hole; an acetone weld, ASA to ASA, if the screws work loose.
-  - Prints ball rim on the bed, its line upright: 20.7 cm³ of model, 84 tall.
+  - Prints ball rim on the bed, its line upright: 17.6 cm³ of model, 84 tall.
 
   ![segment adapter](out/adapter.png)
 - Outlets: the outline raised flat to the pill's top over each port. Under each outlet a window in the back, 30 down
@@ -236,8 +239,8 @@ Every position is from 1503481's mesh, unchecked on the printer; a millimetre of
 |---|---|---|
 | Door in its slot | slip, loose | 0.3 a face, 0.3 an edge (pencil) |
 | Shell on the panel | the rim is the one clamp surface; magnets sit 0 to 0.2 under it | unproven |
-| Adapter's sleeve on the stub | slip, loose; two M3 cross screws or a weld hold it | 0.3 a face (pencil); unproven: `part-adapter-gauge.scad`, a 6 tall slice of the sleeve and seat, 2.1 cm³ |
-| Stub's end on the adapter's seat | the one rest along the chute; the sleeve's top stops at the door's slot | 0 |
+| Adapter's sleeve on the stub | slip, loose; two M3 cross screws or a weld hold it | 0.3 a face (pencil); unproven. No gauge: "I don't think we need to do a gauge" (owner, 2026-12-17), so the adapter's own print is the first test of this fit |
+| Stub's end on the adapter's ledge | the one rest along the chute; the sleeve's top stops at the door's slot | 0 |
 | Door's pull in the sleeve's cut | clear | 0.6 each side and under it |
 | Cutaway box in its window, thin lip | friction: line on line, finished by sanding or acetone; or +0.1 a side sanded down (interference by design) | 0; unproven, the gauge |
 

@@ -466,7 +466,7 @@ SOCKET = 33.0   # half a segment's socket over the ball, across its outside: the
 
 @pytest.fixture(scope="module")
 def adapter(tmp_path_factory):
-    return {n: _part(tmp_path_factory.mktemp(n), n) for n in ("adapter", "adapter_gauge")}
+    return {n: _part(tmp_path_factory.mktemp(n), n) for n in ("adapter",)}
 
 
 def _hung(mesh):
@@ -480,7 +480,7 @@ def test_adapter_bounds_volume_closed_and_carries_the_segments_ball(adapter):
     a = adapter["adapter"]
     assert a.is_watertight and len(a.split()) == 1
     assert np.allclose(a.bounds, [[-29.92, -29.92, 0], [29.92, 29.92, 84.1]], atol=0.1)   # rim on the bed, the ball's line upright
-    assert 18_000 < a.volume < 24_000
+    assert 15_500 < a.volume < 19_500
     r, z = np.hypot(a.vertices[:, 0], a.vertices[:, 1]), a.vertices[:, 2]
     for h, want in ((0, 27.8), (10.8, 29.92), (30, 25.53)):                              # rim, widest, waist: catcherforRing's
         assert abs(r[np.abs(z - h) < 0.05].max() - want) < 0.05, h
@@ -507,13 +507,12 @@ def test_adapter_hangs_clear_of_the_panel_with_room_for_a_socket_to_swing(built,
         assert abs(ray_hits(hung, (CX, Y_END - down, -5), (0, 0, 1))[0][2] - 0.3) < 0.05, down
 
 
-def test_adapter_gauge_is_a_slice_of_the_adapter_and_seats_on_the_stub(built, adapter, tmp_path):
-    g = adapter["adapter_gauge"]
-    assert g.is_watertight and len(g.split()) == 1
-    assert np.allclose(g.bounds[:, [0, 2]], [[-27.7, 0], [27.7, 6]], atol=0.05)   # the sleeve's width; 2 under the seat, 4 over
-    home = f"{SHELL_POSE} translate([{CX}, {Y_END - 2}, 0]) rotate([-90, 0, 0])"
-    assert seated_overlap(tmp_path, built["shell"], g, home) == 0
-    assert seated_overlap(tmp_path, built["shell"], g, home.replace("translate([40.5", "translate([41.0")) > 2
-    for f in ("part-adapter.scad", "part-adapter-gauge.scad"):                    # a derived print sets nothing but `part`
-        code = [ln for ln in (HERE / f).read_text().splitlines() if ln.strip() and not ln.startswith("//")]
-        assert code[0] == "include <model.scad>" and len(code) == 2 and code[1].startswith("part = "), f
+def test_adapter_duct_is_one_even_wall_thick(adapter):
+    hung = _hung(adapter["adapter"])
+    for down in (5, 12, 20):                                                     # the panel-side wall
+        h = ray_hits(hung, (CX, Y_END - down, -5), (0, 0, 1))
+        assert abs(h[1][2] - h[0][2] - 2) < 0.15, down
+    h = ray_hits(hung, (CX - 60, Y_END - 10, 12), (1, 0, 0))                     # a side wall, under the seat's ledge
+    assert abs(h[1][0] - h[0][0] - 2) < 0.15
+    code = [ln for ln in (HERE / "part-adapter.scad").read_text().splitlines() if ln.strip() and not ln.startswith("//")]
+    assert code[0] == "include <model.scad>" and len(code) == 2 and code[1].startswith("part = ")   # a part file sets nothing but `part`
