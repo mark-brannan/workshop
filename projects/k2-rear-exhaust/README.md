@@ -250,9 +250,11 @@ The bracket-to-shell fit was tried on the test plate's shell piece (owner, 2026-
 
 None on the bed: every wall, rib, groove, notch and pocket stands upright; the door prints waste side down.
 
-**Segment adapter.** Rim on the bed, 32.6 mm² of it is flatter than 45° (from the mesh), the two screw holes' tops among
-it. Its foot is the ball's 0.8 rim: `shop build` warns it may tip, so it takes a full brim. Nothing else is done until the
-print stage.
+**Segment adapter.** Rim on the bed, 32.6 mm² of it is flatter than 45° (from the mesh), in two places, both printed
+bare (rung 1): the two screw holes' tops, 11.3 mm², small round holes; and a 0.13 mm step round the inside of the waist,
+21.3 mm², under a third of a line. Its foot is the ball's 0.8 rim, so it takes the slicer's full outer brim, 5 mm.
+Sliced with the shell's settings (Generic ASA, 0.20 Strength, High Temp Plate) (owner, 2026-12-18: "Slice it"):
+18.15 g, 1h04, 420 layers; no bridge listed, no slicer warning. Not printed.
 
 **Chute screws.** One wall each side of the chute, no outer wall (owner, 2026-12-10: the double wall "looks like
 overengineering"; the pad accessible from outside "like a simple wing", no deep counterbore). Each wall curls into the
