@@ -102,3 +102,23 @@ def test_a_moved_hole_rebuilds_the_plate_without_its_settings(sliced_plate, shif
     plate.build(f)
     assert slicer3mf.read_prior(tmf) is None
     assert [p.read_bytes() for p in (tmf.parent / "printed").iterdir()] == [saved]
+
+
+@pytest.mark.parametrize("damage", [lambda b: b[:200], lambda b: b"", lambda b: b"version https://git-lfs.github.com/spec/v1\noid sha256:0\nsize 1\n"],
+                         ids=["truncated", "empty", "lfs-pointer"])
+def test_an_unreadable_plate_stl_rebuilds_the_plate(sliced_plate, damage):
+    _, f, tmf = sliced_plate
+    stl = tmf.with_suffix(".stl")
+    whole = stl.read_bytes()
+    stl.write_bytes(damage(whole))
+    plate.build(f)
+    assert stl.read_bytes() == whole
+    assert slicer3mf.read_prior(tmf) is None
+
+
+def test_small_changes_do_not_add_up_unseen(sliced_plate):
+    part, f, tmf = sliced_plate
+    for shift in (0.004, 0.008):
+        slab(hole_x=shift).export(part)
+        plate.build(f)
+    assert slicer3mf.read_prior(tmf) is None

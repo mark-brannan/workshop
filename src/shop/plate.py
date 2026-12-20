@@ -200,7 +200,7 @@ def lay_out(entries: list[tuple[Path, tuple[float, float] | None]]) -> list[Plac
 SAME = 0.005  # mm: well over what rounding and a new triangulation move a surface (under 0.0005), a tenth of the finest fit step (0.05)
 
 
-def same_solid(a: trimesh.Trimesh, b: trimesh.Trimesh, tol: float = SAME) -> bool:
+def same_solid(a: trimesh.Trimesh, b: trimesh.Trimesh) -> bool:
     """The two meshes bound the same solid, however each is cut into triangles.
 
     Bounds, volume and body count first, being cheap; a moved hole can leave all three equal, so then each surface is
@@ -211,18 +211,17 @@ def same_solid(a: trimesh.Trimesh, b: trimesh.Trimesh, tol: float = SAME) -> boo
 
     from .scad import bodies
 
-    if not len(a.faces) or not len(b.faces) or np.abs(a.bounds - b.bounds).max() > tol:
+    if not len(a.faces) or not len(b.faces) or np.abs(a.bounds - b.bounds).max() > SAME:
         return False
-    if abs(a.volume - b.volume) > tol * max(a.area, b.area) or len(bodies(a)) != len(bodies(b)):
+    if abs(a.volume - b.volume) > SAME * max(a.area, b.area) or len(bodies(a)) != len(bodies(b)):
         return False
 
     def strays(m: trimesh.Trimesh, other: trimesh.Trimesh) -> bool:
-        t = m.triangles
-        points = np.vstack([m.vertices, t.mean(axis=1), m.vertices[m.edges_unique].mean(axis=1)])
+        points = np.vstack([m.vertices, m.triangles_center, m.vertices[m.edges_unique].mean(axis=1)])
         # zero-area triangles add no surface; a signed distance (vtkImplicitPolyDataDistance) crashes on them
         surface = pv.PolyData.from_regular_faces(other.vertices, other.faces[other.area_faces > 0])
         _, nearest = surface.find_closest_cell(points, return_closest_point=True)
-        return not (np.linalg.norm(nearest - points, axis=1) <= tol).all()
+        return not (np.linalg.norm(nearest - points, axis=1) <= SAME).all()
 
     return not strays(a, b) and not strays(b, a)
 
@@ -233,13 +232,10 @@ def unchanged(stl: Path, merged: bytes) -> bool:
     if old == merged:
         return True
     try:
-        a, b = (trimesh.load(BytesIO(d), file_type="stl", force="mesh") for d in (old, merged))
-    except Exception:   # a truncated or LFS-pointer STL on disk: rebuild, as a byte mismatch always did
+        was = trimesh.load(BytesIO(old), file_type="stl", force="mesh")
+    except Exception:  # a truncated file or an LFS pointer: the reader raises whatever it trips on
         return False
-    if not same_solid(a, b):
-        return False
-    stl.write_bytes(merged)   # so the next build short-circuits on bytes; the 3MF is untouched
-    return True
+    return same_solid(was, trimesh.load(BytesIO(merged), file_type="stl", force="mesh"))
 
 
 def build(plate: Path) -> Path:
@@ -255,7 +251,7 @@ def build(plate: Path) -> Path:
     merged = trimesh.util.concatenate([p.mesh for p in placed]).export(file_type="stl")
     if tmf.exists() and stl.exists() and unchanged(stl, merged):   # its parts have not changed: slicer settings and all stay
         print(f"{plate.name}: parts unchanged, {tmf.relative_to(ROOT)} kept")
-        return tmf
+        return tmf  # the STL stays too, as the solid the slicer had: rewritten each time, changes under SAME would add up unseen
     prior, before = slicer3mf.read_prior(tmf), slicer3mf.read_existing(tmf)
     write_3mf(placed, tmf, on_bed=True)
     if prior is not None:   # a part changed under a sliced plate: the plate follows the part, the slicer project is kept aside
