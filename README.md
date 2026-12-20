@@ -29,7 +29,7 @@ missing one that has a script, and exits non-zero naming every tool still missin
 
 | Tool | Needed for | Install |
 |---|---|---|
-| uv | `shop`, every build, the andon cord (`scripts/workshop-andon`) | `brew install uv`; Linux: https://docs.astral.sh/uv/ (onto a PATH that cron and non-interactive ssh see). `setup.sh` stops without it |
+| uv | `shop`, every build | `brew install uv`; Linux: https://docs.astral.sh/uv/ (onto a PATH that cron and non-interactive ssh see). `setup.sh` stops without it |
 | OpenSCAD + BOSL2 | `.scad` models, `shop build`, `shop views` | `scripts/install-openscad-linux` or `scripts/install-openscad-mac` |
 | OrcaSlicer | headless slicing, `shop slice`, `shop plate` | `scripts/install-orcaslicer-linux` or `scripts/install-orcaslicer-mac` |
 | node 20.10+ | `support-fins` | `brew install node`; `sudo apt install nodejs` |
