@@ -90,3 +90,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t055355z
 - a plate's old STL stays on disk when the solid is the same, so small changes cannot add up unseen Undo: write the fresh STL in build()'s unchanged path ([#41](https://github.com/mark-brannan/workshop/pull/41))
+
+### 20261220t060435z
+- replaces the earlier line that preflight skips plates: its stale g-code check now covers plates/out, with a one hour allowance for plates only Undo: revert PR 40 ([#40](https://github.com/mark-brannan/workshop/pull/40))
