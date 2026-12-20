@@ -19,7 +19,7 @@ check exists: `projects/k2-plus-mods/printer-notes.md`.
 | Part | Does | Returns |
 |---|---|---|
 | `shop watch preflight <file> [--plate … --vents …] [--fix]` | Checks the job against the printer. `--fix` sends the fixes and strips tool changes from a spool job, on the printer over SSH | `ok`/`FAIL` lines, then PASS or FAIL |
-| `shop watch soak <file> --plate …` | One `HEAT_HOLD` for ASA/ABS; ends by the macro's own timer | PASS, or FAIL with the reason |
+| `shop watch soak <file> --plate …` | One `HEAT_HOLD` for ASA/ABS; ends by the macro's own timer. Passes at its first look when the printer's history shows bed and chamber already hot for 9 min | PASS, or FAIL with the reason |
 | `shop watch start <file> [--plate … --vents …] [--bed-confirmed]` | a fresh look at the bed (Look before you ask), preflight `--fix`, CFS switch, start, confirms it is printing | `start … printing` or FAIL |
 | `shop watch next` | Blocks until the next checkpoint layer, then grabs the frame. At the end it prints `DONE`, then watches 10 min more for a fault (`--after-min`, 0 skips it) | `CHECKPOINT` + frame path, `DONE` then `END` (exit 3, or 1 on a late fault), or `FAULT` |
 | `shop watch frame <layer> <out.jpg>` | One camera frame now | the file |
@@ -84,7 +84,8 @@ look needs a fresh yes.
    `curr_bed_type` label is the slicer's and is not the plate on the bed;
    never raise it.
 2. `preflight … --fix`. A FAIL with no fix goes to the user with its line. A `STALE GCODE` warning goes to the user with its line before `start`: the file on the printer was sliced before the model last changed shape.
-3. ASA or ABS: `soak` in the background; on PASS, go on, unless the user is still to approve the model (above).
+3. ASA or ABS: `soak` in the background, on a restart too: it passes at once
+   when the printer is still hot through, and waits when it isn't. On PASS, go on, unless the user is still to approve the model (above).
 4. `start`: it looks at the bed itself. Only on NOT CLEAR, ask (Look before you ask).
 5. `next` in the background. On `CHECKPOINT`, Read the frame, send it with one
    line on what it shows (brim down or lifting, part on the bed or moved,

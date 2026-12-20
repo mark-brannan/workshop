@@ -21,7 +21,8 @@ At the job's end it takes a final frame, keeps watching for a fault for 10 minut
 bed is, and writes all of it in plain words to print-status.md, so no one starts from "completed" alone.
 Exit 0 frame ready, 3 job ended, 1 fault for the user (one after the end too). It never cancels a print.
 Preflight reads only, unless ``--fix`` sends the fixes it names. Soak sends one ``HEAT_HOLD``
-and never another, so the macro's own off-timer bounds an unattended soak. Exit 0 pass, 1 fail.
+and never another, so the macro's own off-timer bounds an unattended soak. Where the printer's own history shows
+bed and chamber hot for the last HOT_MIN minutes, soak passes at its first look. Exit 0 pass, 1 fail.
 Why each check exists: projects/k2-plus-mods/printer-notes.md.
 """
 
@@ -67,6 +68,8 @@ ASKS_TIMEOUT = 5  # seconds; it reads GitHub
 MACROS = ("HEAT_HOLD", "BED_VIEW")
 DEFAULT_CHAMBER = 50  # a high-temp file that names no chamber temperature
 MAX_CHAMBER = 50  # the skill's ceiling; above it needs the user's word
+BED_MIN = 15  # minutes the bed holds target before a soak passes
+HOT_MIN = 9  # pencil: minutes of bed and chamber both hot that count as soaked; the printer keeps about 10 of history
 OBJECTS = [
     "webhooks",
     "print_stats",
@@ -152,7 +155,7 @@ class Soak:
     bed: float
     chamber: float
     deadline_s: float
-    bed_min: float = 15
+    bed_min: float = BED_MIN
     band: float = 2
     chamber_band: float = 1
     since: float | None = None
@@ -166,6 +169,14 @@ class Soak:
             n += 1
         if n:
             self.since = -n * step_s
+
+    def already_hot(self, beds: list[float], chambers: list[float], step_s: float = 1.0) -> bool:
+        """Both were hot for every one of the last HOT_MIN minutes: one hot reading says nothing of the plate and frame.
+        A short history is a no."""
+        n = int(HOT_MIN * 60 / step_s)
+        return (min(len(beds), len(chambers)) >= n
+                and all(abs(b - self.bed) <= self.band for b in beds[-n:])
+                and all(c >= self.chamber - self.chamber_band for c in chambers[-n:]))
 
     def held_min(self, t: float) -> float:
         return 0.0 if self.since is None else (t - self.since) / 60
@@ -471,13 +482,23 @@ def soak(a: argparse.Namespace) -> int:
     hold = int(st["gcode_macro _HEAT_HOLD_VARS"]["hold_min"])
     s = Soak(bed, chamber, (hold - 10) * 60, a.bed_min)
     print(f"soak  bed {bed:.0f}  chamber {chamber:.0f}  hold {hold} min  pass: chamber >= {chamber - s.chamber_band:.0f} C, bed {a.bed_min:.0f} min at target", flush=True)
-    hist = api("/server/temperature_store", timeout=30)
-    b0, c0 = hist["heater_bed"], hist["heater_generic chamber_heater"]
-    if b0["targets"][-1] >= bed - 0.5 and c0["targets"][-1] >= chamber - 0.5:
-        s.seed(b0["temperatures"], b0["targets"])  # already holding: a second HEAT_HOLD would restart its timer
+    holding = st["heater_bed"]["target"] >= bed - 0.5 and st["heater_generic chamber_heater"]["target"] >= chamber - 0.5
+    hot = False
+    try:
+        hist = api("/server/temperature_store", timeout=30)
+        b0 = hist["heater_bed"]
+        if holding:
+            s.seed(b0["temperatures"], b0["targets"])
+        hot = a.bed_min <= BED_MIN and s.already_hot(b0["temperatures"], hist["temperature_sensor chamber_temp"]["temperatures"])
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"soak  no usable temperature history ({type(e).__name__}: {e}); nothing credited beyond {s.held_min(0):.0f} min", flush=True)
+    if holding:  # a second HEAT_HOLD would restart its timer
         print(f"soak  already holding; bed at target {s.held_min(0):.0f} min already", flush=True)
     else:
         gcode(f"HEAT_HOLD BED={bed:.0f} CHAMBER={chamber:.0f}")
+    if hot:  # credit the bed's wait only: the look below still wants heaters on, bed in band and chamber warm
+        s.since = -a.bed_min * 60
+        print(f"soak  already hot: bed and chamber held for the last {HOT_MIN} min; passes at the first look that still reads hot", flush=True)
     t0, last = time.monotonic(), -1
     while True:
         time.sleep(a.poll)
@@ -1002,7 +1023,7 @@ def main(argv: list[str]) -> int:
     sk.add_argument("--over-rating", action="store_true", help="accept a bed above the plate's rating")
     sk.add_argument("--bed", type=float, help="default: the file's first-layer bed temperature")
     sk.add_argument("--chamber", type=float, help=f"default: the file's chamber temperature, else {DEFAULT_CHAMBER}")
-    sk.add_argument("--bed-min", type=float, default=15)
+    sk.add_argument("--bed-min", type=float, default=BED_MIN)
     sk.add_argument("--poll", type=float, default=30)
     up = sub.add_parser("upload")
     up.add_argument("file")
