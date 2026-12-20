@@ -44,6 +44,66 @@ two hooks round its lips with the channel open between. Nothing pins it lengthwi
 
 Modules clip onto the rail between the brackets, so they only need room from each other, not from the frame.
 
+## Mains inlet bracket
+
+**This part carries mains voltage. It is a pencil draft: not printed, not wired, no inlet chosen.**
+
+`part-inlet.scad` is one end bracket with a closed box on it for a C14 inlet with fuse and switch, in the back post above
+the back rail, facing back. It replaces the stand's left end, seen from the front; the other end is the plain bracket.
+It fits that end only: at the right end the same print would put the box inside, over the rails.
+
+![the stand with the inlet, from behind and from the front](out/din-rail-bench-stand_inlet_stand.png)
+![the box, from behind and from inside](out/din-rail-bench-stand_inlet_box.png)
+![lid off](out/din-rail-bench-stand_inlet_open.png)
+![inside the box](out/din-rail-bench-stand_inlet_inside.png)
+![side view with sizes](out/din-rail-bench-stand_side.png)
+
+- The bracket is 55 thick at the box and 20 elsewhere, plus a 3 mm lid on the stand's outer end. The box takes no rail length.
+- The inlet goes in from behind and is held by two screws. Two screws out and it draws straight back, the stand whole.
+  Four screws take the lid off, from the outer end, to reach the wires.
+- The cord to the back rail leaves through a cord gland in the box's inner wall, between the back rail's modules and the flat rail's.
+  The gland is the strain relief.
+- The frame's diagonal stops at the box and goes on below it: whole, it stood right behind the inlet's tabs. The box's walls and floor carry across.
+- The box keeps 3.5 off the back rail's holder, so its hooks still flex.
+- With the lid on, a 1 mm ball cannot reach the inlet's tabs from outside; a test looks for a way in, and finds one with the lid off.
+
+### Sizes to measure
+
+All pencil. They are together in `model.scad` under "MEASURE HERE"; the box follows from them, and the model stops
+with a message where a size no longer fits. The inlet's part number, or a caliper on the part, settles all but the gland.
+
+| Size | Drawn | Source | A wrong guess costs |
+|---|---|---|---|
+| Cutout | 47 × 27.5 | the first brief's guess, room to spare | 1 over: an edge to file; 1 under: a gap the flange covers |
+| Screws, centre to centre | 40 | agent, from memory of common modules | a reprint |
+| Flange | 52 × 50 over the ears | agent's guess | a flange past the box's edge, or a reprint |
+| Depth behind the panel | 30 body + 10 tabs | agent's guess | nothing up to about 46 in all; past that the gland and front wall move |
+| Cord gland | PG11: hole 18.6, nut 24, head 22 long | hole as on [`workshop-relay-box`](../workshop-relay-box/), also pencil; the rest guessed | a hole to ream, or a washer |
+
+### Fits
+
+| Pair | Fit | Clearance |
+|---|---|---|
+| Inlet body in the cutout | slip | in the cutout's own size, pencil |
+| Lid lip and tongue in the box | slip, loose | 0.3 a side, pencil |
+| Lid on the box | clamped at the box's rim; the lip ends 3 inside and touches nothing | |
+| M3 self-tapping screws | 2.6 pilot, 3.4 in the lid | pencil, as `workshop-relay-box` |
+
+### Before it is ever wired, a person checks
+
+- Earth: continuous from the inlet's earth tab to every metal rail and to the supply's earth.
+- The fuse: rated for the cord, the switch and the load, and in the live wire.
+- The plastic: its flame rating. Ordinary ASA and PETG filament is not rated for holding live parts.
+- Every tab: a fully insulated connector, crimped, that stays on when pulled.
+- The gland: grips the actual cord's jacket, and a hard pull moves nothing inside.
+- The lid and the inlet: screwed down, nothing live to be touched, no wire pinched under the lip.
+
+### Printing it
+
+Flat, outer end up, 55 tall; the lid lies beside it, outer face down. Nothing hangs: the cutout is open to the box's open side,
+and a tongue on the lid closes it. The two 2.6 mm holes for the inlet's screws lie on their side and print bare.
+No gauge yet: the size to prove first is the cutout with its two screw holes, once the inlet is in hand.
+
 ## How it prints
 
 Flat, as modelled, 20 mm tall; every wall is vertical, so no overhangs. The rail slots and ladder slot run straight through.
