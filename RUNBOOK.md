@@ -123,18 +123,22 @@ Mac the user's presets are in `~/Library/Application Support/OrcaSlicer/user/`
 
 The CLI cannot resolve a preset's `inherits` from those packed bundles, so a
 user preset file passed to `--load-settings` fails ("Preset was not found in
-the loaded bundle"). With no saved project for the model, borrow the settings
-of one that is:
+the loaded bundle"). Name a shared profile, or a 3MF saved from OrcaSlicer:
 
 ```
-shop slice <saved.3mf> projects/<slug>/out/<slug>_scad.3mf projects/<slug>/out [--bed "Textured PEI Plate"]
+shop slice asa projects/<slug>/out/<slug>_scad.3mf projects/<slug>/out [--bed "Textured PEI Plate"]
 ```
+
+| Name | Settings |
+|---|---|
+| `asa` | 0.20 layers, 6 walls, 20% infill, full 5 mm brim; the 2026-12-10 wire spool holder's |
+| `asa-cf` | 0.24 layers, 5 walls, 40% infill, full 10 mm brim; from one print only, the 2026-11-29 heater-fan box |
+| `<saved.3mf>` | that project's own |
 
 It leaves `<slug>_scad.3mf` carrying those settings (kept by the next `shop
 build`) and `<slug>_scad.gcode`, prints the g-code header, then Orca's
-warnings on the kept 3MF; exit 0 is a clean slice. Saved projects to borrow:
-K2 Plus PETG at 0.20 Strength, `projects/shower-sump-platform/out/shower-sump-platform_scad.3mf`;
-K2 Plus ASA, `projects/k2-clip-in-filament-buffer-side-mount/out/printed/k2-clip-in-filament-buffer-side-mount_scad.95a873b1.3mf`.
+warnings on the kept 3MF; exit 0 is a clean slice. A saved project to borrow for
+K2 Plus PETG at 0.20 Strength, `projects/shower-sump-platform/out/shower-sump-platform_scad.3mf`.
 The raw CLI slices with the settings carried in a 3MF saved from OrcaSlicer,
 so slice the user's saved project, not a bare mesh:
 
