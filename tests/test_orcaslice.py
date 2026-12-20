@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from shop import orcacheck, orcaslice, slicer3mf
+from shop import footing, orcacheck, orcaslice, slicer3mf
 
 ROOT = Path(__file__).resolve().parents[1]
 # Saved from Orca (K2 Plus, ASA), frozen here: a project's own 3MF loses its
@@ -137,3 +137,39 @@ def test_a_slice_of_asa_keeps_the_capped_fan(tmp_path, monkeypatch):
     kept, _ = orcaslice.slice_model(SAVED, bare(tmp_path / "m.3mf"), tmp_path / "out")
     s = orcaslice.read_settings(kept)
     assert s["filament_type"] == ["ASA"] and max(float(x) for x in s["fan_max_speed"]) <= orcaslice.FAN_CAP
+
+
+@pytest.mark.parametrize("name, filament", [("asa", "ASA"), ("asa-cf", "ASA-CF")])
+def test_a_shared_profile_is_grafted_by_name(tmp_path, monkeypatch, name, filament):
+    fake_orca(tmp_path, monkeypatch, {"return_code": 0})
+    source = orcaslice.settings_source(name)
+    kept, _ = orcaslice.slice_model(source, bare(tmp_path / "m.3mf"), tmp_path / "out")
+    s = orcaslice.read_settings(kept)
+    assert s == orcaslice.read_settings(source)  # whole, and nothing left for the fan cap to change
+    assert s["filament_type"] == [filament]
+    assert s.keys() == orcaslice.read_settings(SAVED).keys()  # every setting resolved, as Orca saves it
+    assert float(s["chamber_temperature"][0]) > 40  # at 40 or less this printer leaves the chamber heater off
+    assert s["brim_type"] in footing.FULL_BRIMS and float(s["brim_width"]) >= footing.BRIM_WIDTH
+
+
+def test_every_profile_file_has_a_name_and_a_help_line():
+    assert {p.stem for p in orcaslice.PROFILES.glob("*.json")} == set(orcaslice.PROFILE_HELP)
+
+
+def test_a_path_is_still_a_path_and_an_unknown_name_is_refused(tmp_path, capsys):
+    assert orcaslice.settings_source(str(SAVED)) == SAVED
+    with pytest.raises(SystemExit):
+        orcaslice.main(["asa-gf", str(bare(tmp_path / "m.3mf")), str(tmp_path / "out")])
+    assert "asa, asa-cf" in capsys.readouterr().err
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.skipif(shutil.which("orca-slicer") is None, reason="orca-slicer not installed")
+def test_orca_slices_with_a_shared_profile(tmp_path):
+    source = orcaslice.settings_source("asa-cf")
+    _, gcode = orcaslice.slice_model(source, bare(tmp_path / "cube.3mf"), tmp_path / "out")
+    want = orcaslice.read_settings(source)
+    used = dict(line[2:].rstrip("\n").split(" = ", 1) for line in gcode.open() if line.startswith("; ") and " = " in line)
+    for k in ("layer_height", "wall_loops", "sparse_infill_density", "brim_type", "brim_width", "inner_wall_speed",
+              "nozzle_temperature", "hot_plate_temp", "chamber_temperature", "fan_max_speed", "overhang_fan_speed"):
+        assert used[k] == (want[k] if isinstance(want[k], str) else want[k][0]), k
