@@ -11,7 +11,7 @@ fins when ``breakaway_fins != "off"``, the rest when ``breakaway_fins != "only"`
 bodies that only touch the part, each named on the ``// parts:`` line, and ``shop plate`` moves the
 model's bodies as one. Each ``part-<name>.scad`` beside it is a further printed part, built to
 ``out/<slug>_<name>.*``. Without
-OpenSCAD the .scad models are skipped, not failed (CI has none). An ``assembly.py`` beside them runs
+OpenSCAD the .scad models are skipped, not failed. An ``assembly.py`` beside them runs
 last, so its views are redrawn from the meshes just built; then `out/<slug>_3d.html`, a rotatable view
 (``shop.viewer``), unless `assembly.py` wrote its own; a named view (`out/<slug>_<name>_3d.html`) that the build did
 not redraw is deleted. Each fresh STL is read by the mesh checks (open mesh,
