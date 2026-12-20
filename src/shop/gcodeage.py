@@ -29,9 +29,9 @@ def sliced_at(header: str) -> datetime | None:
     return datetime.fromisoformat(f"{m[1]}T{m[2]}") if m else None
 
 
-def model_for(gcode: str, root: Path) -> Path | None:
+def model_for(gcode: str, root: Path, outs: tuple[str, ...] = ("projects/*/out",)) -> Path | None:
     """The 3MF whose stem the gcode name starts with (Orca names a slice ``<stem>_<material>_<time>``); the longest wins."""
-    hits = [p for p in root.glob("projects/*/out/*.3mf")
+    hits = [p for out in outs for p in root.glob(f"{out}/*.3mf")
             if gcode == p.stem + ".gcode" or gcode.startswith(p.stem + "_")]
     return max(hits, key=lambda p: len(p.stem), default=None)
 

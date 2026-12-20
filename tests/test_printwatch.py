@@ -350,6 +350,7 @@ def fake_printer(monkeypatch, tmp_path, state, filename):
     monkeypatch.setattr(pw, "read_job", lambda name: Job(name, "ASA", 90, 50, []))
     monkeypatch.setattr(pw.Path, "home", lambda: tmp_path)
     monkeypatch.setattr(pw, "STATUS", tmp_path / "print-status.md")  # never the repo's own list
+    monkeypatch.setattr(pw, "ROOT", tmp_path)  # nor the repo's own kept 3MFs
     return pw
 
 
@@ -862,3 +863,114 @@ def test_the_judge_may_say_the_part_is_hidden():
     assert "HIDDEN" in JUDGE
     assert caption("HIDDEN: nozzle over the part") == "part hidden: nozzle over the part"
     assert caption("OK") == "OK"
+
+
+def kept_3mf(path, parts):
+    """A kept 3MF of named boxes, each (name, width, depth, height), standing on the bed."""
+    import zipfile
+
+    import trimesh
+
+    objs, items, names = [], [], []
+    for i, (name, w, d, h) in enumerate(parts, 1):
+        m = trimesh.creation.box(bounds=[(0, 0, 0), (w, d, h)])
+        v = "".join(f'<vertex x="{x}" y="{y}" z="{z}"/>' for x, y, z in m.vertices)
+        t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
+        objs.append(f'<object id="{i}"><mesh><vertices>{v}</vertices><triangles>{t}</triangles></mesh></object>')
+        items.append(f'<item objectid="{i}" transform="1 0 0 0 1 0 0 0 1 {60 * i} 100 0"/>')
+        names.append(f'<object id="{i}"><metadata key="name" value="{name}"/></object>')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("3D/3dmodel.model", '<model xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
+                   f'<resources>{"".join(objs)}</resources><build>{"".join(items)}</build></model>')
+        z.writestr("Metadata/model_settings.config", f'<config>{"".join(names)}</config>')
+
+
+def framed(monkeypatch, tmp_path, height, name="part.gcode", upto=250):
+    """The layers framed by successive ``next`` calls over a mocked 300-layer job at 0.2 mm, quick enough that the
+    time rule never fires: the printer is a counter, one layer per poll, and the camera a stub."""
+    pw = fake_printer(monkeypatch, tmp_path, "printing", name)
+    at = {"layer": 0}
+
+    def fetch(objs):
+        if objs == pw.WATCH_OBJECTS:
+            at["layer"] += 1
+        n = at["layer"]
+        return {"webhooks": {"state": "ready"},
+                "print_stats": {"state": "printing", "filename": name, "info": {"current_layer": n}, "print_duration": float(n)},
+                "virtual_sdcard": {"file_position": n, "layer_count": 300},
+                "gcode_move": {"gcode_position": [0, 0, n * 0.2, 0], "speed_factor": 1.0}}
+
+    monkeypatch.setattr(pw, "fetch", fetch)
+    monkeypatch.setattr(pw, "read_job", lambda n: Job(n, "ASA", 90, height, []))
+    monkeypatch.setattr(pw, "frame", lambda a: Path(a.out).write_bytes(b"") and 0 or 0)
+    got = []
+    while not got or got[-1] < upto:
+        a = watch_args()
+        assert pw.next_(a) == 0
+        got.append(a.last_frame[0])
+    return got
+
+
+AS_TODAY = [2, 10, 40, 70, 100, 130, 160, 190, 220, 250]
+
+
+def test_a_part_over_the_tip_ratio_is_framed_every_10_layers(monkeypatch, tmp_path, capsys):
+    kept_3mf(tmp_path / "projects/part/out/part.3mf", [("post", 20, 20, 60)])  # ratio 3.0
+    assert framed(monkeypatch, tmp_path, 60) == [2, *range(10, 251, 10)]
+    line = "footing  post: 60.0 mm tall, mean foot 20.0 mm, ratio 3.00 (limit 2.5); a frame about every 10 layers"
+    assert capsys.readouterr().out.count(line) == 1  # said once a job, not at every frame
+
+
+def test_a_plates_kept_3mf_is_read_too(monkeypatch, tmp_path):
+    kept_3mf(tmp_path / "plates/out/part.3mf", [("post", 20, 20, 60)])
+    assert framed(monkeypatch, tmp_path, 60) == [2, *range(10, 251, 10)]
+
+
+@pytest.mark.parametrize("width", [24, 30])  # 60 tall: exactly the 2.5 ratio, and under it
+def test_a_part_at_or_under_the_tip_ratio_is_watched_as_today(monkeypatch, tmp_path, capsys, width):
+    kept_3mf(tmp_path / "projects/part/out/part.3mf", [("block", width, width, 60)])
+    assert framed(monkeypatch, tmp_path, 60) == AS_TODAY
+    out = capsys.readouterr().out
+    assert f"footing  block: 60.0 mm tall, mean foot {width:.1f} mm, ratio {60 / width:.2f} (limit 2.5)" in out
+    assert "every 10 layers" not in out
+
+
+def test_the_extra_frames_stop_at_the_tall_parts_top(monkeypatch, tmp_path):
+    # the post's 20 mm are layers 1 to 100; the block beside it goes on alone
+    kept_3mf(tmp_path / "plates/out/part.3mf", [("post", 5, 5, 20), ("block", 50, 50, 60)])
+    assert framed(monkeypatch, tmp_path, 60) == [2, *range(10, 91, 10), 120, 150, 180, 210, 240, 270]
+
+
+def test_no_kept_3mf_is_watched_as_today(monkeypatch, tmp_path, capsys):
+    assert framed(monkeypatch, tmp_path, 60) == AS_TODAY
+    assert "footing  not read: no kept 3MF matches its name; frames as usual" in capsys.readouterr().out
+
+
+def test_a_3mf_rebuilt_since_the_slice_is_not_this_jobs_footing(monkeypatch, tmp_path, capsys):
+    # 2026-12-09: the gauge-springs 3MF was rebuilt 23.1 tall beside a g-code 20.4 tall
+    kept_3mf(tmp_path / "projects/part/out/part.3mf", [("post", 5, 5, 23.1)])
+    assert framed(monkeypatch, tmp_path, 20.4) == AS_TODAY
+    assert "part.3mf is 23.1 mm tall and the job 20.4" in capsys.readouterr().out
+
+
+def test_an_unreadable_3mf_never_ends_the_watch(monkeypatch, tmp_path, capsys):
+    (tmp_path / "plates/out").mkdir(parents=True)
+    (tmp_path / "plates/out/part.3mf").write_bytes(b"not a zip")
+    assert framed(monkeypatch, tmp_path, 60) == AS_TODAY
+    assert "footing  not read: " in capsys.readouterr().out
+
+
+def test_the_tip_ratio_is_the_slice_guards_own(monkeypatch, tmp_path):
+    from shop import footing
+
+    kept_3mf(tmp_path / "plates/out/part.3mf", [("post", 20, 20, 60)])
+    monkeypatch.setattr(footing, "RATIO", 3.5)
+    assert framed(monkeypatch, tmp_path, 60) == AS_TODAY
+
+
+def test_a_tall_part_without_a_layer_count_still_gets_its_frames():
+    assert checkpoint_due(20, {10}) is None
+    assert checkpoint_due(21, {10}, tall=True) == 20
+    assert checkpoint_due(20, {10}, tall=True) is None
+    assert checkpoint_due(16, {10}, count=35, tall=True) == 15  # a short job's closer stride stays

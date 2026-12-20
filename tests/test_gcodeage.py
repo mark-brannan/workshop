@@ -60,6 +60,11 @@ def test_gcode_maps_to_the_longest_matching_3mf(tmp_path):
     assert gcodeage.model_for("sump_scad_draft_PETG_1h9m.gcode", tmp_path).name == "sump_scad.3mf"
     assert gcodeage.model_for("sump_scad_lid_PETG_9m.gcode", tmp_path).name == "sump_scad_lid.3mf"
     assert gcodeage.model_for("petg-2026-11-24.gcode", tmp_path) is None
+    plates = tmp_path / "plates/out"
+    plates.mkdir(parents=True)
+    (plates / "two-up.3mf").write_bytes(b"")
+    assert gcodeage.model_for("two-up.gcode", tmp_path) is None  # the age check reads projects only
+    assert gcodeage.model_for("two-up.gcode", tmp_path, ("projects/*/out", "plates/out")).name == "two-up.3mf"
 
 
 def test_a_settings_save_is_not_a_shape_change(tmp_path):
