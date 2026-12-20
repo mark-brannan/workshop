@@ -68,6 +68,13 @@ def test_gcode_maps_to_the_longest_matching_3mf(tmp_path):
     assert gcodeage.model_for("two-up.gcode", tmp_path).name == "two-up.3mf"
 
 
+def test_no_git_is_started_once_the_time_is_up(tmp_path, monkeypatch):
+    root = repo(tmp_path)
+    monkeypatch.setattr(gcodeage.subprocess, "run", lambda *a, **kw: pytest.fail("git was started"))
+    with pytest.raises(subprocess.TimeoutExpired):
+        gcodeage.last_change(root / "projects/box/out/box_scad.3mf", root, until=0.0)
+
+
 def test_a_settings_save_is_not_a_shape_change(tmp_path):
     root = repo(tmp_path)
     change = gcodeage.last_change(root / "projects/box/out/box_scad.3mf", root)
@@ -88,7 +95,9 @@ def test_gcode_sliced_after_the_shape_change_is_ok(tmp_path):
 
 @pytest.mark.parametrize("sliced, level, words", [
     ("14:36:00", "ok", "with the model's last shape change"),  # a plate's slice is committed with it, minutes later
-    ("12:00:00", "WARN", "STALE GCODE"),
+    ("14:27:00", "ok", "with the model's last shape change"),
+    ("14:26:00", "WARN", "STALE GCODE"),
+    ("14:07:00", "WARN", "STALE GCODE"),  # half an hour on is an edit, not the slice's own commit
 ])
 def test_a_plates_slice_is_checked_too(tmp_path, sliced, level, words):
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
