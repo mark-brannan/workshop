@@ -36,8 +36,11 @@ def test_placed_tells_a_plate_from_a_bare_build(tmp_path):
     assert orcaslice.placed(bare(tmp_path / "b.3mf", "1 0 0 0 1 0 0 0 1 100 100 5"))
 
 
-def fake_orca(tmp_path, monkeypatch, result: dict):
-    """An orca-slicer that exports with inherits_group truncated, as the real one does."""
+def fake_orca(tmp_path, monkeypatch, result: dict, resets: bool = False):
+    """An orca-slicer that exports with inherits_group truncated, as the real one does.
+
+    ``resets``: as for a model that was sliced before, a fan value not listed as an override goes back to the preset's 80.
+    """
     seen = {}
 
     def run(cmd, cwd, **_):
@@ -45,8 +48,10 @@ def fake_orca(tmp_path, monkeypatch, result: dict):
         cwd = Path(cwd)
         (cwd / "result.json").write_text(json.dumps(result))
         if result["return_code"] == 0:
-            (cwd / "plate_1.gcode").write_text("; filament_type = ASA\n")
             settings = orcaslice.read_settings(Path(cmd[-1]))
+            listed = settings["different_settings_to_system"][1].split(";")
+            fan = {k: "80" if resets and k not in listed else ",".join(settings[k]) for k in orcaslice.FAN_KEYS}
+            (cwd / "plate_1.gcode").write_text("; filament_type = ASA\n" + "".join(f"; {k} = {v}\n" for k, v in fan.items()))
             settings["inherits_group"] = settings["inherits_group"][:2]
             with zipfile.ZipFile(Path(cmd[-1])) as zin, zipfile.ZipFile(cwd / "sliced.3mf", "w") as zout:
                 zout.writestr("3D/3dmodel.model", zin.read("3D/3dmodel.model"))
@@ -137,3 +142,45 @@ def test_a_slice_of_asa_keeps_the_capped_fan(tmp_path, monkeypatch):
     kept, _ = orcaslice.slice_model(SAVED, bare(tmp_path / "m.3mf"), tmp_path / "out")
     s = orcaslice.read_settings(kept)
     assert s["filament_type"] == ["ASA"] and max(float(x) for x in s["fan_max_speed"]) <= orcaslice.FAN_CAP
+
+
+def test_the_cap_is_listed_as_an_override_in_its_filaments_slot():
+    s = {"filament_type": ["PETG", "ASA"], "fan_max_speed": ["90", "80"], "overhang_fan_speed": ["90", "20"],
+         "different_settings_to_system": ["brim_type", "", "chamber_temperature;fan_max_speed", "host_type"]}
+    orcaslice.cap_fan(s)
+    assert s["different_settings_to_system"] == ["brim_type", "", "chamber_temperature;fan_max_speed;overhang_fan_speed", "host_type"]
+
+
+def test_the_cap_holds_when_the_model_was_sliced_before(tmp_path, monkeypatch):
+    fake_orca(tmp_path, monkeypatch, {"return_code": 0}, resets=True)
+    _, gcode = orcaslice.slice_model(SAVED, bare(tmp_path / "m.3mf"), tmp_path / "out")
+    assert "; fan_max_speed = 30\n" in gcode.read_text()
+
+
+def test_a_gcode_over_the_fan_cap_is_refused_and_not_kept(tmp_path, monkeypatch):
+    fake_orca(tmp_path, monkeypatch, {"return_code": 0}, resets=True)
+    monkeypatch.setattr(orcaslice, "cap_fan", lambda settings: [])
+    with pytest.raises(RuntimeError, match="part fan is over the 30% cap.*fan_max_speed 80"):
+        orcaslice.slice_model(SAVED, bare(tmp_path / "m.3mf"), tmp_path / "out")
+    assert not list((tmp_path / "out").iterdir())
+
+
+@pytest.mark.parametrize("header, over", [
+    ("; filament_type = PETG;ASA\n; fan_max_speed = 90,30\n; fan_min_speed = 10,10\n; overhang_fan_speed = 90,30\n", []),
+    ("; filament_type = PETG;ASA\n; fan_max_speed = 90,80\n; fan_min_speed = 10,10\n; overhang_fan_speed = 90,30\n", ["fan_max_speed 80"]),
+    ("; filament_type = PETG\n; fan_max_speed = 90\n", []),
+    ("; filament_type = ABS\n; fan_max_speed = 30\n; fan_min_speed = 10\n", ["overhang_fan_speed not found"]),
+    ("G1 X0\n", ["filament_type not found"]),
+])
+def test_the_fan_is_read_from_the_gcode_per_filament(tmp_path, header, over):
+    (tmp_path / "a.gcode").write_text(header)
+    assert orcaslice.fan_over(tmp_path / "a.gcode") == over
+
+
+@pytest.mark.skipif(shutil.which("orca-slicer") is None, reason="orca-slicer not installed")
+def test_real_second_slice_keeps_the_cap(tmp_path):
+    """Orca resets an unlisted value to its preset when the model 3MF was sliced before."""
+    first, _ = orcaslice.slice_model(SAVED, bare(tmp_path / "cube.3mf"), tmp_path / "one")
+    _, gcode = orcaslice.slice_model(SAVED, first, tmp_path / "two")
+    assert orcaslice.fan_over(gcode) == []
+    assert "\nM106 S204" not in gcode.read_text()  # 80%
