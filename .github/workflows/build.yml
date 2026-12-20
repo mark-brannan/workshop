@@ -43,6 +43,7 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
         run: |
+          set -o pipefail
           case "$GITHUB_EVENT_NAME" in
             pull_request) args=(--base HEAD^1) ;;
             push) if git fetch -q --depth=1 origin "$BEFORE"; then args=(--base "$BEFORE"); else args=(--shared); fi ;;
@@ -110,7 +111,7 @@ jobs:
           exit "$rc"
       # Only what this run built, never the committed copies.
       - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && steps.pick.outputs.projects != '' }}
+        if: ${{ !cancelled() && (steps.pick.outputs.projects != '' || steps.pick.outputs.plates != '') }}
         with:
           name: out
           path: ${{ runner.temp }}/out
