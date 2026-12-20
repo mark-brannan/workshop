@@ -117,3 +117,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t120850z
 - shared slicer profiles are JSON text in profiles/, not 3MFs asa-cf keeps the heater-fan box's strength settings whole Undo: revert the PR, or edit profiles/*.json ([#48](https://github.com/mark-brannan/workshop/pull/48))
+
+### 20261220t124650z
+- shop slice refuses a slice whose part fan cannot be read from the g-code, not only one over the cap Undo: revert the PR ([#50](https://github.com/mark-brannan/workshop/pull/50))
