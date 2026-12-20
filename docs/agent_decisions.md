@@ -99,3 +99,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t061253z
 - CI pins BOSL2 to one commit; the install script still follows its tip on a box. Undo: drop BOSL2_COMMIT from build.yml ([#43](https://github.com/mark-brannan/workshop/pull/43))
+
+### 20261220t061257z
+- The build times out at 5 minutes per push and 20 for every project; the 20 rests on an estimate. Undo: change timeout-minutes in build.yml ([#43](https://github.com/mark-brannan/workshop/pull/43))
