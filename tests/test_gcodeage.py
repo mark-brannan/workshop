@@ -88,7 +88,9 @@ def test_gcode_sliced_after_the_shape_change_is_ok(tmp_path):
 
 @pytest.mark.parametrize("sliced, level, words", [
     ("14:36:00", "ok", "with the model's last shape change"),  # a plate's slice is committed with it, minutes later
-    ("12:00:00", "WARN", "STALE GCODE"),
+    ("14:27:00", "ok", "with the model's last shape change"),
+    ("14:26:00", "WARN", "STALE GCODE"),
+    ("14:07:00", "WARN", "STALE GCODE"),  # half an hour on is an edit, not the slice's own commit
 ])
 def test_a_plates_slice_is_checked_too(tmp_path, sliced, level, words):
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
