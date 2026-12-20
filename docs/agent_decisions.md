@@ -87,3 +87,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t055245z
 - a 3MF shape committed within an hour of the slice is taken as the sliced one; later, the watch says so and the frames still follow the 3MF preflight's stale g-code check still skips plates/out Undo: revert PR 40 ([#40](https://github.com/mark-brannan/workshop/pull/40))
+
+### 20261220t055355z
+- a plate's old STL stays on disk when the solid is the same, so small changes cannot add up unseen Undo: write the fresh STL in build()'s unchanged path ([#41](https://github.com/mark-brannan/workshop/pull/41))
