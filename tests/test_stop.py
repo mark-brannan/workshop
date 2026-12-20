@@ -27,7 +27,7 @@ def rig(monkeypatch, tmp_path):
             return name, (lambda: log.append(name)) if ok else boom
 
         monkeypatch.setattr(stop, "k2_paths", lambda: iter([path(n, ok) for n, ok in paths]))
-        monkeypatch.setattr(stop, "k2_state", lambda: next(seq, states[-1] if states else None))
+        monkeypatch.setattr(stop, "k2_state", lambda **kw: next(seq, states[-1] if states else None))
         monkeypatch.setitem(stop.PRINTERS, "k2", stop.stop_k2)
         return log
 
@@ -144,6 +144,9 @@ import threading  # noqa: E402
 from http.server import BaseHTTPRequestHandler, HTTPServer  # noqa: E402
 
 
+REAL_SLEEP, REAL_MONOTONIC = time.sleep, time.monotonic
+
+
 class Moonraker(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -166,7 +169,7 @@ class Moonraker(BaseHTTPRequestHandler):
         if self.server.obeys:
             self.server.state = "paused"
         if self.server.stall:
-            time.sleep(self.server.stall)  # the pause macro runs before Moonraker replies
+            REAL_SLEEP(self.server.stall)  # the pause macro runs before Moonraker replies
         self.reply(200, {"result": "ok"})
 
 
@@ -179,7 +182,9 @@ def moon(monkeypatch):
     monkeypatch.setattr(stop, "K2_DIRECT", base)
     monkeypatch.setattr(stop, "K2_PROXY", "http://127.0.0.1:1")  # no key, so never tried; and never the real proxy
     monkeypatch.setattr(stop, "k2_key", lambda: None)
-    monkeypatch.setattr(stop.time, "sleep", lambda s: None)
+    skew = [0.0]  # a sleep costs no real time but moves the clock, so a poll loop ends at its deadline at once
+    monkeypatch.setattr(stop.time, "sleep", lambda s: skew.__setitem__(0, skew[0] + s))
+    monkeypatch.setattr(stop.time, "monotonic", lambda: REAL_MONOTONIC() + skew[0])
     srv.watchers_ended = []
     monkeypatch.setattr(stop, "end_watchers", lambda: srv.watchers_ended.append(1) or True)  # never pkill on a test
     assert stop.K2_DIRECT.startswith("http://127.0.0.1:") and stop.K2_HOST not in stop.K2_DIRECT  # never the real printer
@@ -195,7 +200,7 @@ def posts(srv):
 def test_pause_sends_the_pause_and_exits_0_once_the_printer_says_paused(moon, capsys):
     assert stop.main(["pause"]) == 0
     assert posts(moon) == ["/printer/print/pause"] and moon.state == "paused"
-    assert capsys.readouterr().out.strip().splitlines()[-1] == "pause k2 paused"
+    assert capsys.readouterr().out.strip().splitlines()[-1].startswith("pause k2 paused")
 
 
 def test_pause_of_a_paused_print_sends_nothing_and_exits_0(moon, capsys):
@@ -274,14 +279,15 @@ def test_pause_that_outlasts_the_timeout_is_not_resent_and_still_exits_0(moon, m
     monkeypatch.setattr(stop, "TIMEOUT", 0.2)
     assert stop.main(["pause"]) == 0
     assert posts(moon) == ["/printer/print/pause"]
-    assert capsys.readouterr().out.strip().splitlines()[-1] == "pause k2 paused"
+    assert capsys.readouterr().out.strip().splitlines()[-1].startswith("pause k2 paused")
 
 
 def test_pause_ends_the_watchers_once_after_the_printer_says_paused(moon, monkeypatch, capsys):
     seen = []
     monkeypatch.setattr(stop, "end_watchers", lambda: seen.append(moon.state) or True)
     assert stop.main(["pause"]) == 0 and seen == ["paused"]
-    assert "start it again" in capsys.readouterr().out
+    last = capsys.readouterr().out.strip().splitlines()[-1]
+    assert last == "pause k2 paused; shop watch ended, start it again after resuming"  # andon shows only the last line
 
 
 def test_pause_that_fails_leaves_the_watchers_running(moon, monkeypatch, capsys):
@@ -290,10 +296,10 @@ def test_pause_that_fails_leaves_the_watchers_running(moon, monkeypatch, capsys)
     moon.refuse, moon.obeys = False, False
     assert stop.main(["pause"]) == 1
     out = capsys.readouterr().out
-    assert "may still be running" in out and "start it again" not in out
+    assert "may still be running" in out and "start it again" not in out and "after 35 s" in out
     # unreachable after the first state read: the state answers once, then the printer is gone
     answers = iter(["printing"])
-    monkeypatch.setattr(stop, "k2_print_state", lambda: next(answers, None))
+    monkeypatch.setattr(stop, "k2_print_state", lambda until=None: next(answers, None))
     dead = "http://127.0.0.1:1"
     monkeypatch.setattr(stop, "K2_DIRECT", dead)
     assert stop.main(["pause"]) == 1
@@ -306,3 +312,67 @@ def test_pause_with_nothing_to_pause_leaves_the_watchers_alone(moon):
     moon.state = "standby"
     stop.main(["pause"])
     assert moon.watchers_ended == []
+
+
+def test_a_pause_that_never_reached_the_printer_goes_on_to_the_proxy(moon, monkeypatch, capsys):
+    proxy = HTTPServer(("127.0.0.1", 0), Moonraker)
+    proxy.state, proxy.refuse, proxy.obeys, proxy.stall, proxy.log = "printing", False, True, 0, []
+    threading.Thread(target=proxy.serve_forever, daemon=True).start()
+    monkeypatch.setattr(stop, "K2_PROXY", f"http://127.0.0.1:{proxy.server_port}")
+    monkeypatch.setattr(stop, "k2_key", lambda: "test-key")
+    real = stop.http
+
+    def http(base, path, post=False, key=None, timeout=None):
+        if post and base == stop.K2_DIRECT:
+            raise stop.urllib.error.URLError(TimeoutError("connect timed out"))  # never reached the printer
+        out = real(base, path, post=post, key=key, timeout=timeout)
+        if post:
+            moon.state = "paused"  # the printer, which the direct mock speaks for, took the pause the proxy carried
+        return out
+
+    monkeypatch.setattr(stop, "http", http)
+    assert stop.main(["pause"]) == 0
+    assert posts(proxy) == ["/printer/print/pause"] and posts(moon) == []
+    err = capsys.readouterr().err
+    assert err.count("failed") == 1 and stop.K2_PROXY not in err  # the proxy's success leaves no failure for it
+    proxy.shutdown()
+    proxy.server_close()
+
+
+def test_pause_never_runs_past_its_one_deadline(moon, monkeypatch, capsys):
+    """A printer that answers every call with a timeout: the verb ends inside its budget, whatever the retries."""
+    clock = [1000.0]
+    monkeypatch.setattr(stop.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(stop.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    calls = []
+
+    def http(base, path, post=False, key=None, timeout=None):
+        calls.append(timeout)
+        clock[0] += timeout or stop.TIMEOUT  # each call burns its whole timeout
+        if "print_stats" in path and len(calls) == 1:
+            return {"status": {"print_stats": {"state": "printing"}}}
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(stop, "http", http)
+    monkeypatch.setattr(stop, "k2_key", lambda: "test-key")
+    began = clock[0]
+    assert stop.main(["pause"]) == 1
+    assert clock[0] - began <= stop.PAUSE_BUDGET + 0.001 < 45
+    assert max(c for c in calls if c) <= stop.TIMEOUT
+    assert moon.watchers_ended == []
+    assert "NOT PAUSED" in capsys.readouterr().out.strip().splitlines()[-1]
+
+
+def test_status_gives_a_hung_printer_only_its_short_budget(monkeypatch, capsys):
+    clock = [0.0]
+    monkeypatch.setattr(stop.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(stop.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    monkeypatch.setattr(stop, "k2_key", lambda: "test-key")
+
+    def http(base, path, post=False, key=None, timeout=None):
+        clock[0] += timeout or stop.TIMEOUT
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(stop, "http", http)
+    assert stop.main(["status"]) == 0
+    assert clock[0] <= stop.STATUS_BUDGET + 0.001 and "no answer" in capsys.readouterr().out
