@@ -111,3 +111,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t085237z
 - the changed-shape note gets 10 s in all, ssh and git together a plate committed within 10 minutes of its slice counts as the sliced one, down from an hour Undo: revert PR 46 ([#46](https://github.com/mark-brannan/workshop/pull/46))
+
+### 20261220t090411z
+- the changed-shape note runs at a job's first frame only, so a footing that reads late gets its frames but no note Undo: revert PR 46 ([#46](https://github.com/mark-brannan/workshop/pull/46))
