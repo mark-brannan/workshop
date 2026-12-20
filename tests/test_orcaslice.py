@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from shop import orcacheck, orcaslice, slicer3mf
+from shop import footing, orcacheck, orcaslice, slicer3mf
 
 ROOT = Path(__file__).resolve().parents[1]
 # Saved from Orca (K2 Plus, ASA), frozen here: a project's own 3MF loses its
@@ -51,7 +51,7 @@ def fake_orca(tmp_path, monkeypatch, result: dict, resets: bool = False):
             settings = orcaslice.read_settings(Path(cmd[-1]))
             listed = settings["different_settings_to_system"][1].split(";")
             fan = {k: "80" if resets and k not in listed else ",".join(settings[k]) for k in orcaslice.FAN_KEYS}
-            (cwd / "plate_1.gcode").write_text("; filament_type = ASA\n" + "".join(f"; {k} = {v}\n" for k, v in fan.items()))
+            (cwd / "plate_1.gcode").write_text(f"; filament_type = {';'.join(settings['filament_type'])}\n" + "".join(f"; {k} = {v}\n" for k, v in fan.items()))
             settings["inherits_group"] = settings["inherits_group"][:2]
             with zipfile.ZipFile(Path(cmd[-1])) as zin, zipfile.ZipFile(cwd / "sliced.3mf", "w") as zout:
                 zout.writestr("3D/3dmodel.model", zin.read("3D/3dmodel.model"))
@@ -170,6 +170,7 @@ def test_a_gcode_over_the_fan_cap_is_refused_and_not_kept(tmp_path, monkeypatch)
     ("; filament_type = PETG;ASA\n; fan_max_speed = 90,80\n; fan_min_speed = 10,10\n; overhang_fan_speed = 90,30\n", ["fan_max_speed 80"]),
     ("; filament_type = PETG\n; fan_max_speed = 90\n", []),
     ("; filament_type = ABS\n; fan_max_speed = 30\n; fan_min_speed = 10\n", ["overhang_fan_speed not found"]),
+    ("; filament_type = ASA\n; fan_max_speed = nil\n; fan_min_speed = 10\n; overhang_fan_speed = 30\n", ["fan_max_speed nil"]),
     ("G1 X0\n", ["filament_type not found"]),
 ])
 def test_the_fan_is_read_from_the_gcode_per_filament(tmp_path, header, over):
@@ -184,3 +185,39 @@ def test_real_second_slice_keeps_the_cap(tmp_path):
     _, gcode = orcaslice.slice_model(SAVED, first, tmp_path / "two")
     assert orcaslice.fan_over(gcode) == []
     assert "\nM106 S204" not in gcode.read_text()  # 80%
+
+
+@pytest.mark.parametrize("name, filament", [("asa", "ASA"), ("asa-cf", "ASA-CF")])
+def test_a_shared_profile_is_grafted_by_name(tmp_path, monkeypatch, name, filament):
+    fake_orca(tmp_path, monkeypatch, {"return_code": 0})
+    source = orcaslice.settings_source(name)
+    kept, _ = orcaslice.slice_model(source, bare(tmp_path / "m.3mf"), tmp_path / "out")
+    s = orcaslice.read_settings(kept)
+    assert s == orcaslice.read_settings(source)  # whole, and nothing left for the fan cap to change
+    assert s["filament_type"] == [filament]
+    assert s.keys() == orcaslice.read_settings(SAVED).keys()  # every setting resolved, as Orca saves it
+    assert float(s["chamber_temperature"][0]) > 40  # at 40 or less this printer leaves the chamber heater off
+    assert s["brim_type"] in footing.FULL_BRIMS and float(s["brim_width"]) >= footing.BRIM_WIDTH
+
+
+def test_every_profile_file_has_a_name_and_a_help_line():
+    assert {p.stem for p in orcaslice.PROFILES.glob("*.json")} == set(orcaslice.PROFILE_HELP)
+
+
+def test_a_path_is_still_a_path_and_an_unknown_name_is_refused(tmp_path, capsys):
+    assert orcaslice.settings_source(str(SAVED)) == SAVED
+    with pytest.raises(SystemExit):
+        orcaslice.main(["asa-gf", str(bare(tmp_path / "m.3mf")), str(tmp_path / "out")])
+    assert "asa, asa-cf" in capsys.readouterr().err
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.skipif(shutil.which("orca-slicer") is None, reason="orca-slicer not installed")
+def test_orca_slices_with_a_shared_profile(tmp_path):
+    source = orcaslice.settings_source("asa-cf")
+    _, gcode = orcaslice.slice_model(source, bare(tmp_path / "cube.3mf"), tmp_path / "out")
+    want = orcaslice.read_settings(source)
+    used = dict(line[2:].rstrip("\n").split(" = ", 1) for line in gcode.open() if line.startswith("; ") and " = " in line)
+    for k in ("layer_height", "wall_loops", "sparse_infill_density", "brim_type", "brim_width", "inner_wall_speed",
+              "nozzle_temperature", "hot_plate_temp", "chamber_temperature", "fan_max_speed", "overhang_fan_speed"):
+        assert used[k] == (want[k] if isinstance(want[k], str) else want[k][0]), k

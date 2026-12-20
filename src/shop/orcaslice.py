@@ -1,11 +1,11 @@
-"""Slice a model 3MF headless with the resolved settings of a saved OrcaSlicer project.
+"""Slice a model 3MF headless with a shared profile, or the resolved settings of a saved OrcaSlicer project.
 
-    shop slice <settings.3mf> <model.3mf> <outdir> [--bed "Textured PEI Plate"] [--arrange auto|0|1] [--tip-ok "<words>"]
+    shop slice <asa|asa-cf|settings.3mf> <model.3mf> <outdir> [--bed "Textured PEI Plate"] [--arrange auto|0|1] [--tip-ok "<words>"]
 
 The CLI cannot resolve a preset's ``inherits`` from the packed system bundles, so it can't use a
 user preset file directly. A project 3MF saved from the GUI carries every setting already
 resolved; this grafts that project's settings onto the model, slices it, and leaves in
-``<outdir>``:
+``<outdir>``. A shared profile is the same settings kept as ``profiles/<name>.json``:
 
 * ``<model name>.3mf``: Orca's own project export, with the grafted settings put back verbatim
   (the export truncates ``inherits_group``, and Orca then refuses its own file). Given the
@@ -38,6 +38,12 @@ import zipfile
 from pathlib import Path
 
 from . import bridges, footing, ledger, orcacheck
+
+PROFILES = Path(__file__).resolve().parents[2] / "profiles"
+PROFILE_HELP = {
+    "asa": "ASA, from the 2026-12-10 wire spool holder, but the part fan at the shop's cap of 30; that print ran at 80",
+    "asa-cf": "ASA-CF, from one print only, the 2026-11-29 heater-fan box",
+}
 
 SETTINGS = "Metadata/project_settings.config"
 ITEM = re.compile(r"<item\b[^>]*>")
@@ -77,7 +83,7 @@ def cap_fan(settings: dict) -> list[str]:
 
 
 def fan_over(gcode: Path) -> list[str]:
-    """Each ASA or ABS fan value over the cap in the g-code's own settings lines, or missing from them."""
+    """Each ASA or ABS fan value over the cap in the g-code's own settings lines, or not readable there."""
     found = {}
     with gcode.open(errors="replace") as f:
         for line in f:
@@ -93,11 +99,32 @@ def fan_over(gcode: Path) -> list[str]:
         values = found[k].split(",") if k in found else []
         if len(values) != len(hot):
             over.append(f"{k} not found")
-        over += [f"{k} {v}" for v, h in zip(values, hot) if h and float(v) > FAN_CAP]
+        for v, h in zip(values, hot):
+            try:
+                ok = not h or float(v) <= FAN_CAP
+            except ValueError:
+                ok = False
+            if not ok:
+                over.append(f"{k} {v}")
     return over
 
 
+def settings_source(arg: str) -> Path:
+    """A shared profile's file for its name, else ``arg`` as a path; raises ValueError when it is neither."""
+    if arg in PROFILE_HELP:
+        path = PROFILES / f"{arg}.json"
+        if not path.is_file():
+            raise ValueError(f"{arg}: shared profile file missing, looked for {path}")
+        return path
+    path = Path(arg)
+    if not path.is_file():
+        raise ValueError(f"{arg}: no such file, and not a shared profile ({', '.join(PROFILE_HELP)})")
+    return path
+
+
 def read_settings(threemf: Path) -> dict:
+    if threemf.suffix == ".json":
+        return json.loads(threemf.read_text(encoding="utf-8"))
     with zipfile.ZipFile(threemf) as z:
         return json.loads(z.read(SETTINGS))
 
@@ -170,7 +197,8 @@ def slice_model(settings_3mf: Path, model: Path, outdir: Path, bed: str | None =
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="shop slice", description=__doc__.splitlines()[0])
-    ap.add_argument("settings", type=Path, help="a 3MF saved from OrcaSlicer, carrying the settings")
+    ap.add_argument("settings", help="a shared profile: " + "; ".join(f"{n} ({h})" for n, h in PROFILE_HELP.items())
+                    + "; or a 3MF saved from OrcaSlicer, carrying the settings")
     ap.add_argument("model", type=Path, help="the model 3MF, e.g. projects/<slug>/out/<slug>_scad.3mf")
     ap.add_argument("outdir", type=Path, help="where the kept 3MF and g-code go, e.g. projects/<slug>/out")
     ap.add_argument("--bed", help="override curr_bed_type, e.g. 'Textured PEI Plate'")
@@ -181,12 +209,18 @@ def main(argv: list[str]) -> int:
     a = ap.parse_args(argv)
     if a.tip_ok is not None and not a.tip_ok.strip():
         ap.error("--tip-ok needs the user's words, not an empty string")
+    try:
+        source = settings_source(a.settings)
+    except ValueError as e:
+        ap.error(str(e))
+    if a.settings in PROFILE_HELP:
+        print(f"  profile {a.settings}: {PROFILE_HELP[a.settings]}")
     exe = shutil.which("orca-slicer")
     if exe is None:
         print("no orca-slicer on PATH: scripts/install-orcaslicer-linux or -mac", file=sys.stderr)
         return 2
     try:
-        kept, gcode = slice_model(a.settings, a.model, a.outdir.resolve(), a.bed, a.arrange, exe)
+        kept, gcode = slice_model(source, a.model, a.outdir.resolve(), a.bed, a.arrange, exe)
     except RuntimeError as e:
         print(e, file=sys.stderr)
         return 1

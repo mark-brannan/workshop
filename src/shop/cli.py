@@ -3,7 +3,8 @@
     shop build [projects/<slug> ...]   build every project, or the ones named
     shop gauge projects/<slug> "mount()" <z_plate> [<z_wall>]   a thin fit-check part sliced from the model
     shop plate plates/<name>.plate     many parts' STLs packed onto one K2 Plus plate (3MF)
-    shop slice <settings.3mf> <model.3mf> <outdir>   graft a saved Orca project's settings onto a model, slice, keep both
+    shop slice <asa|asa-cf|settings.3mf> <model.3mf> <outdir>   graft a shared profile's or a saved Orca project's settings
+                                       onto a model, slice, keep both
     shop views <file.scad> <view> [out.png] [-D k=v ...]   six labelled views of one model view, montaged
     shop widget projects/<slug> [name]  an inline 3D view, as HTML for the chat's widget; name picks out/<slug>_<name>_3d.html
     shop view projects/<slug> [name]   a link to click: the project's 3D view (or any out/ file), served on localhost
