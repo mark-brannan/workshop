@@ -88,6 +88,8 @@ class Change:
 
 def _git(root: Path, *args: str, until: float) -> bytes:
     left = min(GIT_S, until - time.monotonic())
+    if left <= 0:
+        raise subprocess.TimeoutExpired(["git", *args], 0)
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=True, timeout=left).stdout
 
 
