@@ -154,7 +154,7 @@
  "detect_thin_wall": "0",
  "different_settings_to_system": [
   "bottom_shell_layers;brim_type;seam_position;sparse_infill_density;sparse_infill_pattern;staggered_inner_seams;top_shell_layers;wall_sequence",
-  "fan_max_speed;overhang_fan_speed",
+  "fan_max_speed;overhang_fan_speed;fan_min_speed",
   "host_type;print_host;printer_agent;printhost_apikey"
  ],
  "disable_m73": "0",

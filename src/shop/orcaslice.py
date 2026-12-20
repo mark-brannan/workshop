@@ -18,7 +18,8 @@ Then the kept 3MF is sliced again as ``shop build`` would (``shop.orcacheck``) a
 printed. A part taller than ``footing.RATIO`` times its mean foot, with no full brim (Orca's outer
 brim, or a modelled one hugging its first-layer outline), is refused: exit 1, its g-code deleted,
 unless ``--tip-ok "<the user's words, date>"``. ASA and ABS have their part fan capped at ``FAN_CAP``
-percent, whatever the borrowed project says (best-practices.md, Part fan). Orca runs in a throwaway directory with its own ``--datadir``, so it never touches a GUI's
+percent, whatever the borrowed project says (best-practices.md, Part fan); the fan is read back from the
+g-code, and a slice over the cap is refused with nothing kept. Orca runs in a throwaway directory with its own ``--datadir``, so it never touches a GUI's
 config. ``--arrange auto`` arranges a one-object model with no placement (a 3MF straight from ``shop build``),
 keeps the placement of one that has it (any ``shop plate``), and refuses a model of several objects with
 none: Orca arranges each object on its own, and a modelled brim or fin lands away from its part.
@@ -53,10 +54,15 @@ CHECK = ("printer_settings_id", "print_settings_id", "filament_settings_id", "fi
 FAN_CAP = 30
 FAN_CAPPED = ("ASA", "ABS")
 FAN_KEYS = ("fan_max_speed", "fan_min_speed", "overhang_fan_speed")
+OVERRIDES = "different_settings_to_system"  # [process, one per filament, printer], each "key;key"
 
 
 def cap_fan(settings: dict) -> list[str]:
-    """Cap the part fan in place for each ASA or ABS filament; returns what changed, as ``key a -> b``."""
+    """Cap the part fan in place for each ASA or ABS filament; returns what changed, as ``key a -> b``.
+
+    Each capped key is also listed as that filament's override: where the model 3MF was sliced before,
+    Orca puts every unlisted value back to its preset's, and the fan ran at 80.
+    """
     hot = [t in FAN_CAPPED for t in settings.get("filament_type", [])]
     changed = []
     for k in FAN_KEYS:
@@ -67,7 +73,40 @@ def cap_fan(settings: dict) -> list[str]:
         if new != v:
             settings[k] = new
             changed.append(f"{k} {','.join(v)} -> {','.join(new)}")
+    listed = settings.get(OVERRIDES)
+    if isinstance(listed, list):
+        for i, capped in enumerate(hot, start=1):
+            if capped and i < len(listed):
+                keys = [k for k in listed[i].split(";") if k]
+                listed[i] = ";".join(keys + [k for k in FAN_KEYS if k in settings and k not in keys])
     return changed
+
+
+def fan_over(gcode: Path) -> list[str]:
+    """Each ASA or ABS fan value over the cap in the g-code's own settings lines, or not readable there."""
+    found = {}
+    with gcode.open(errors="replace") as f:
+        for line in f:
+            if line.startswith("; "):
+                key, eq, value = line[2:].partition(" = ")
+                if eq and key in ("filament_type", *FAN_KEYS):
+                    found[key] = value.strip()
+    if "filament_type" not in found:
+        return ["filament_type not found"]
+    hot = [t in FAN_CAPPED for t in found["filament_type"].split(";")]
+    over = []
+    for k in FAN_KEYS if any(hot) else ():
+        values = found[k].split(",") if k in found else []
+        if len(values) != len(hot):
+            over.append(f"{k} not found")
+        for v, h in zip(values, hot):
+            try:
+                ok = not h or float(v) <= FAN_CAP
+            except ValueError:
+                ok = False
+            if not ok:
+                over.append(f"{k} {v}")
+    return over
 
 
 def settings_source(arg: str) -> Path:
@@ -121,7 +160,7 @@ def error(tmp: Path, r: subprocess.CompletedProcess) -> str:
 
 def slice_model(settings_3mf: Path, model: Path, outdir: Path, bed: str | None = None,
                 arrange: str = "auto", exe: str = "orca-slicer") -> tuple[Path, Path]:
-    """Graft, slice and keep; returns the kept 3MF and the g-code. Raises RuntimeError on a failed slice."""
+    """Graft, slice and keep; returns the kept 3MF and the g-code. Raises RuntimeError on a failed slice, or a part fan over the cap."""
     if arrange == "auto" and not placed(model) and objects(model) > 1:
         raise RuntimeError(f"{model.name}: {objects(model)} objects with no placement; arranging moves each on its own, "
                            "a modelled brim or fin off its part. Place them: a plate line `<stl> at X Y` (shop plate), "
@@ -145,6 +184,9 @@ def slice_model(settings_3mf: Path, model: Path, outdir: Path, bed: str | None =
         gcodes = sorted(tmp.glob("plate_*.gcode"))
         if r.returncode or not ok or not gcodes or not (tmp / "sliced.3mf").exists():
             raise RuntimeError(error(tmp, r))
+        if over := fan_over(gcodes[0]):
+            raise RuntimeError(f"refused: the g-code's part fan is over the {FAN_CAP}% cap for {'/'.join(FAN_CAPPED)}, "
+                               f"or could not be read: {', '.join(over)}. Nothing was kept.")
         kept = outdir / model.name
         gcode = outdir / f"{model.stem}.gcode"
         graft(settings, tmp / "sliced.3mf", tmp / "kept.3mf")  # the export truncates inherits_group
