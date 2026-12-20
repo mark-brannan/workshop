@@ -514,7 +514,7 @@ EVERY_LAYERS = 5  # least layer gap between checkpoint frames once layers 2 and 
 FRAME_SHARE = 0.05  # and at most this share of the job's estimated time: 3 frames in a 22 min job left a 15 min gap in which the part failed (2026-12-03)
 TALL_LAYERS = 10  # most layers between checkpoint frames while a part over the tip ratio (footing.RATIO) is printing
 SAME_HEIGHT = 0.25  # mm the kept 3MF and the job may differ in height, about a layer; more, and the 3MF was rebuilt since the slice
-NOTE_S = 10  # seconds for the whole changed-shape note, ssh and git together: no watch runs meanwhile, so well under a 30 s poll; its git walk took 3.0 s at worst (2026-12-19)
+NOTE_S = 10  # seconds for the whole changed-shape note, ssh and git together: no watch runs meanwhile, so well under a 30 s poll; its git walk took 3.0 s at worst (2026-12-19), its ssh is unmeasured, so running out names the ssh's share
 AFTER_MIN = 10  # minutes the watch goes on looking for a fault after the job ends: on 2026-12-03 a key559 shutdown came 5.5 min after watch DONE and sat ten hours unseen
 DROPPED_SHARE = 0.97  # filament used under this share of the slicer's plan is named as part of the job not printed
 WATCHED_KEEP = 10  # job ends kept in print-status.md's watched-jobs section, newest first
@@ -554,15 +554,16 @@ def reshaped(name: str) -> str:
     """Words for a kept 3MF that changed shape well after the job was sliced, '' when it did not or nobody can say.
 
     Takes ``NOTE_S`` at most, and says so when that runs out."""
-    until = time.monotonic() + NOTE_S
+    start, ssh = time.monotonic(), NOTE_S
     try:
         model = gcodeage.model_for(name, ROOT)
         if model is None:
             return ""
         sliced = gcodeage.sliced_at(on_printer(f"head -c 400 {shlex.quote(GCODES + '/' + name)}", timeout=NOTE_S))
-        change = gcodeage.last_change(model, ROOT, until)
+        ssh = time.monotonic() - start
+        change = gcodeage.last_change(model, ROOT, start + NOTE_S)
     except subprocess.TimeoutExpired:
-        return f"{model.name}: not checked for a change since the slice, out of time ({NOTE_S} s)"
+        return f"{model.name}: not checked for a change since the slice, out of time ({NOTE_S} s, {ssh:.1f} of it the printer's ssh)"
     except Exception:  # noqa: BLE001: a note that can't be made never costs a tall part its frames
         return ""
     if sliced is None or change is None or change.when - sliced <= gcodeage.WITH_SLICE:
@@ -606,7 +607,8 @@ def tall_kept(job: Job, kept: Path | None) -> float | None:
     """``tall_to``, worked out once a job and kept in ``kept``: a 3MF rebuilt during the print changes nothing.
 
     None when the footing can't be read. No 3MF to judge by is kept as the job's answer; a read that failed any
-    other way is tried again at the next frame. Whatever goes wrong is one printed line, never the end of the watch."""
+    other way is tried once more, at the next frame. Whatever goes wrong is a printed line, never the end of the watch."""
+    text = ""
     try:
         text = kept.read_text()
         if text == "none":
@@ -617,16 +619,15 @@ def tall_kept(job: Job, kept: Path | None) -> float | None:
         pass
     try:
         tall = tall_to(job)
-    except Refused as e:
-        print(f"  footing  not read: {e}; frames as usual", flush=True)
-        tall = None
+        answer = str(tall)
     except Exception as e:  # noqa: BLE001: a running print is watched as usual whatever the 3MF holds
-        print(f"  footing  not read: {e}; frames as usual, read again at the next one", flush=True)
-        return None
+        tall = None
+        answer = "none" if isinstance(e, Refused) or text == "retry" else "retry"
+        print(f"  footing  not read: {e}; frames as usual" + ("; read once more at the next frame" if answer == "retry" else ""), flush=True)
     if kept:
         try:
             new = kept.with_name(kept.name + ".new")
-            new.write_text("none" if tall is None else str(tall))
+            new.write_text(answer)
             new.replace(kept)  # whole or not at all
         except OSError as e:
             print(f"  footing  not kept: {e}; read again at the next frame", flush=True)

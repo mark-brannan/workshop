@@ -68,6 +68,13 @@ def test_gcode_maps_to_the_longest_matching_3mf(tmp_path):
     assert gcodeage.model_for("two-up.gcode", tmp_path).name == "two-up.3mf"
 
 
+def test_no_git_is_started_once_the_time_is_up(tmp_path, monkeypatch):
+    root = repo(tmp_path)
+    monkeypatch.setattr(gcodeage.subprocess, "run", lambda *a, **kw: pytest.fail("git was started"))
+    with pytest.raises(subprocess.TimeoutExpired):
+        gcodeage.last_change(root / "projects/box/out/box_scad.3mf", root, until=0.0)
+
+
 def test_a_settings_save_is_not_a_shape_change(tmp_path):
     root = repo(tmp_path)
     change = gcodeage.last_change(root / "projects/box/out/box_scad.3mf", root)
