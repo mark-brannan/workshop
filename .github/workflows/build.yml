@@ -1,4 +1,5 @@
-# Cost: see the PR that last changed `timeout-minutes`. One job, no matrix.
+# One job, no matrix. Cost per push, measured on 2026-12-20 for a change to shared code: 2 min 23 s.
+# Every project (weekly, or on dispatch): about 13 minutes, estimated from that run, never measured.
 name: build
 
 on:
@@ -24,6 +25,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && 5 || 20 }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -115,7 +117,8 @@ jobs:
         with:
           name: out
           path: ${{ runner.temp }}/out
-          if-no-files-found: error
+          # a plate whose parts have not changed writes nothing
+          if-no-files-found: ${{ steps.pick.outputs.projects != '' && 'error' || 'ignore' }}
 
   # Refuses to call an empty PR green.
   nonempty:
