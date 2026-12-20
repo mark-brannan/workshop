@@ -196,8 +196,12 @@ The order the printer notes earned the hard way
 
    Without `--plate` and `--vents`, a fault before layer 1 is reported, not restarted.
    Frames come after layers 2 and 10, then whenever 15 minutes of print time
-   have passed since the last frame, however many layers. A part taller than
-   60 mm slows linearly to 70% speed at its top (`M220`); `--no-taper` turns
+   have passed since the last frame, however many layers. While a part over the
+   tip ratio is printing (taller than 2.5 times its mean foot, read from the kept
+   3MF the job was sliced from), they also come about every 10 layers, up to that
+   part's top. The first `next` of a job prints each such part's height, mean
+   foot and ratio. With no matching 3MF it says so, and the frames come as usual.
+   A part taller than 60 mm slows linearly to 70% speed at its top (`M220`); `--no-taper` turns
    that off, `--taper-from` and `--taper-to` move it. The taper only runs while
    `next` is running. Nothing here ever cancels a print.
 

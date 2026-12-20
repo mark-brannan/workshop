@@ -39,6 +39,21 @@ A script prints the table and its lint. Everything else here is yours.
 - User: "the B one barely moves" (2026-12-05)
 ```
 
+Every new entry has a **Footing** line, so the tip ratio can be checked against what really happened. On a plate of several parts, give one line for each part over the ratio, or one for the part nearest it:
+
+```markdown
+- Footing, bare-mount: height 20.0 mm; mean foot 6.5 mm; ratio 3.1; brim a modelled ring round the hull; outline contact hull corners only, 21%; outcome failed.
+```
+
+| Field | Where it comes from |
+|---|---|
+| Height, mean foot, ratio | the `footing` lines the job's first `shop watch next` prints |
+| Brim | kind and width: the slicer's (`outer_only 5`, `brim_ears`, none), or a modelled one's shape |
+| Outline contact | the share of the outline the brim grips: "whole" for the slicer's outer brim, else the % `shop slice` prints |
+| Outcome | finished, failed, or stopped; which part let go, when that was seen |
+
+A field nobody measured says `not recorded`. So does one the watch read from a 3MF it says changed shape after the slice. Never work a number out later. An older entry gets the line only from a measurement already on record, with its source.
+
 ## When to act
 
 - **A result said in passing.** In any session, the user says how a print went ("wiper springs feel way too stiff"). Update the row and the log in their words, then carry on with what you were doing.

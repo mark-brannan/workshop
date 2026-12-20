@@ -14,7 +14,8 @@ bed is clear. A restart before layer 1 refuses only on NOT CLEAR. Vents default 
 (closed for ASA/ABS, open otherwise) and the plate to epoxy.
 Start then re-runs preflight, re-sends the feed setting the screen undoes on idle, and starts the job.
 Next blocks until the next checkpoint frame (after layers 2 and 10, then whenever 15 minutes of
-print time, or 5% of the job's estimated time when that is less, have passed since the last frame), the job's end or a fault, tapering speed (M220) on a tall part as it goes. Before layer 1 it restarts
+print time, or 5% of the job's estimated time when that is less, have passed since the last frame, and about
+every 10 layers while a part over the tip ratio is printing), the job's end or a fault, tapering speed (M220) on a tall part as it goes. Before layer 1 it restarts
 Klipper and the job on a known fault, at most twice; after layer 1 it never touches the job.
 At the job's end it takes a final frame, keeps watching for a fault for 10 minutes (--after-min), reads where the
 bed is, and writes all of it in plain words to print-status.md, so no one starts from "completed" alone.
@@ -511,6 +512,8 @@ CHECKPOINTS = (2, 10)  # first-layer adhesion; after these, frames come by print
 EVERY_MIN = 15  # print minutes at most between checkpoint frames
 EVERY_LAYERS = 5  # least layer gap between checkpoint frames once layers 2 and 10 are framed (count // 10 above 50 layers): a short job ends inside EVERY_MIN
 FRAME_SHARE = 0.05  # and at most this share of the job's estimated time: 3 frames in a 22 min job left a 15 min gap in which the part failed (2026-12-03)
+TALL_LAYERS = 10  # most layers between checkpoint frames while a part over the tip ratio (footing.RATIO) is printing
+SAME_HEIGHT = 0.25  # mm the kept 3MF and the job may differ in height, about a layer; more, and the 3MF was rebuilt since the slice
 AFTER_MIN = 10  # minutes the watch goes on looking for a fault after the job ends: on 2026-12-03 a key559 shutdown came 5.5 min after watch DONE and sat ten hours unseen
 DROPPED_SHARE = 0.97  # filament used under this share of the slicer's plan is named as part of the job not printed
 WATCHED_KEEP = 10  # job ends kept in print-status.md's watched-jobs section, newest first
@@ -526,21 +529,88 @@ def frame_every(est_s: float) -> float:
     return min(EVERY_MIN * 60.0, FRAME_SHARE * est_s) if est_s > 0 else EVERY_MIN * 60.0
 
 
-def checkpoint_due(layer: int, done: set[int], elapsed: float = 0.0, count: int = 0, *, every: float = EVERY_MIN * 60) -> int | None:
+def checkpoint_due(layer: int, done: set[int], elapsed: float = 0.0, count: int = 0, *, every: float = EVERY_MIN * 60,
+                   tall: bool = False) -> int | None:
     """The checkpoint to frame at ``layer`` (frames trail by one), if newer than any done.
 
     Layers 2 and 10 always; after that the newest layer once ``elapsed`` print seconds since the
     last checkpoint frame reach ``every`` (``frame_every``), however many layers that spans, or once it
     is ``max(EVERY_LAYERS, count // 10)`` layers past the last, when the job's layer ``count`` is known (a 35-layer, 25 minute job got frames
-    at 2 and 10 and then none: the print ended before the 15 minutes)."""
+    at 2 and 10 and then none: the print ended before the 15 minutes). While a part over the tip ratio is
+    printing (``tall``) that gap is never more than ``TALL_LAYERS``."""
     newest, last = layer - 1, max(done, default=0)
     due = [c for c in CHECKPOINTS if last < c <= newest]
     if newest >= CHECKPOINTS[0] and elapsed >= every:
         due.append(newest)
-    if count and last >= CHECKPOINTS[-1] and newest - last >= max(EVERY_LAYERS, count // 10):
+    gaps = ([max(EVERY_LAYERS, count // 10)] if count else []) + ([TALL_LAYERS] if tall else [])
+    if gaps and last >= CHECKPOINTS[-1] and newest - last >= min(gaps):
         due.append(newest)
     latest = max(due, default=None)
     return latest if latest is not None and latest > last else None
+
+
+def reshaped(name: str) -> str:
+    """Words for a kept 3MF that changed shape well after the job was sliced, '' when it did not or nobody can say."""
+    try:
+        model = gcodeage.model_for(name, ROOT)
+        if model is None:
+            return ""
+        sliced = gcodeage.sliced_at(on_printer(f"head -c 400 {shlex.quote(GCODES + '/' + name)}", timeout=30))
+        change = gcodeage.last_change(model, ROOT)
+    except Exception:  # noqa: BLE001: a note that can't be made never costs a tall part its frames
+        return ""
+    if sliced is None or change is None or change.when - sliced <= gcodeage.WITH_SLICE:
+        return ""
+    return (f"{model.name} changed shape {change.when:%Y-%m-%d %H:%M}, after this job was sliced {sliced:%Y-%m-%d %H:%M}: "
+            "the part printing may stand on another foot than that 3MF's")
+
+
+def tall_to(job: Job) -> float:
+    """The height up to which a part over the tip ratio is printing, 0 when the job has none or its footing can't be read.
+
+    The parts come from the kept 3MF the job was sliced from, judged as the slice guard judges them (``footing``).
+    Prints the numbers the print log wants: each part over the ratio, else the one nearest it.
+    Whatever goes wrong here is one printed line, never the end of the watch."""
+    try:
+        from . import footing, threemf  # shapely and trimesh: only a watch pays for them
+
+        model = gcodeage.model_for(job.file, ROOT)
+        if model is None:
+            raise Refused("no kept 3MF matches its name")
+        placed = [(o, *(float(v) for v in o.mesh.bounds[:, 2])) for o in threemf.objects(model)]
+        top = max(z1 for _, _, z1 in placed)
+        if job.height and abs(top - job.height) > SAME_HEIGHT:
+            raise Refused(f"{model.name} is {top:.1f} mm tall and the job {job.height:.1f}, so it is not the model this was sliced from")
+        parts = []
+        for o, z0, z1 in placed:
+            if z0 <= footing.ON_BED:
+                contact, height = footing.first_layer(o.mesh), z1 - z0
+                foot = footing.mean_width(contact)
+                parts.append((footing.tips(contact, height), height / foot if foot >= footing.LINE else float("inf"), height, foot, o.name))
+        if not parts:
+            raise Refused(f"nothing in {model.name} starts at the bed")
+        over = [p for p in parts if p[0]]
+        for tips, ratio, height, foot, name in over or [max(parts)]:
+            stands = f"ratio {ratio:.2f}" if foot >= footing.LINE else "on an edge or at points, no ratio"
+            print(f"  footing  {name}: {height:.1f} mm tall, mean foot {foot:.1f} mm, {stands} (limit {footing.RATIO})"
+                  + (f"; a frame about every {TALL_LAYERS} layers up to its top" if tips else ""), flush=True)
+        return max((p[2] for p in over), default=0.0)
+    except Exception as e:  # noqa: BLE001: a running print is watched as usual whatever the 3MF holds
+        print(f"  footing  not read: {e}; frames as usual", flush=True)
+        return 0.0
+
+
+def tall_kept(job: Job, kept: Path | None) -> float:
+    """``tall_to``, worked out once a job and kept in ``kept``: a 3MF rebuilt during the print changes nothing.
+
+    None, or a file that can't be read, works it out again, which says its result."""
+    try:
+        return float(kept.read_text())
+    except (AttributeError, OSError, ValueError):
+        tall = tall_to(job)
+        if kept:
+            kept.write_text(str(tall))
+        return tall
 
 
 def taper_pct(z: float, height: float, start: float = 60, end: int = 70) -> int:
@@ -613,7 +683,7 @@ def fresh_frames(frames: Path, jid: str) -> None:
     marker = frames / "job"
     if not jid or (marker.exists() and marker.read_text() == jid):
         return
-    for f in [*frames.glob("layer-*.jpg"), frames / "last-duration", frames / "final.jpg"]:
+    for f in [*frames.glob("layer-*.jpg"), frames / "last-duration", frames / "tall-to", frames / "final.jpg"]:
         f.unlink(missing_ok=True)
     marker.write_text(jid)
 
@@ -753,7 +823,8 @@ def next_(a: argparse.Namespace) -> int:
     print(f"watching {a.file}")
     frames = Path(a.frames or Path.home() / ".local/state/print-watch" / Path(a.file).stem)
     frames.mkdir(parents=True, exist_ok=True)
-    fresh_frames(frames, job_id())
+    jid = job_id()
+    fresh_frames(frames, jid)
     done = {int(f.stem.split("-")[1]) for f in frames.glob("layer-*.jpg")}
     rec_file = frames / "recoveries"
     at_file = frames / "last-duration"  # print_duration at the last checkpoint frame
@@ -761,6 +832,8 @@ def next_(a: argparse.Namespace) -> int:
     recoveries = int(rec_file.read_text()) if rec_file.exists() else 0
     job = read_job(a.file)
     height = job.height
+    tall_file = frames / "tall-to" if jid else None  # no id, no telling whose answer a kept one is
+    tall = None  # read from layer 1 on: nothing optional holds up the watch for a fault before it
     since, sent, stall, misses, last = None, None, (None, time.monotonic()), 0, 0
     while True:
         try:
@@ -822,13 +895,19 @@ def next_(a: argparse.Namespace) -> int:
                     sent = pct
                     print(f"  taper  Z {st['gcode_move']['gcode_position'][2]:.1f} of {height:.1f}: speed {pct}%", flush=True)
         dur = float(ps.get("print_duration") or 0)
-        c = checkpoint_due(layer, done, dur - at, int(st["virtual_sdcard"].get("layer_count") or 0), every=frame_every(job.est_s))
+        if tall is None and layer >= 1:
+            tall = tall_kept(job, tall_file)
+        c = checkpoint_due(layer, done, dur - at, int(st["virtual_sdcard"].get("layer_count") or 0), every=frame_every(job.est_s),
+                           tall=bool(tall) and st["gcode_move"]["gcode_position"][2] <= tall)
         if c is not None:
             out = frames / f"layer-{c:04d}.jpg"
             if frame(argparse.Namespace(layer=c, out=str(out))) == 0:
                 at_file.write_text(str(dur))
-                print(f"watch CHECKPOINT layer {c} of {st['virtual_sdcard'].get('layer_count', '?')}: {out}")
+                print(f"watch CHECKPOINT layer {c} of {st['virtual_sdcard'].get('layer_count', '?')}: {out}", flush=True)
                 a.last_frame = (c, out, int(st["virtual_sdcard"].get("layer_count") or 0))
+                changed = "" if done else reshaped(a.file)  # after the job's first frame, once
+                if changed:
+                    print(f"  footing  {changed}", flush=True)
                 return 0
         time.sleep(a.poll)
 
