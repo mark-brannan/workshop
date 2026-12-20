@@ -6,7 +6,8 @@
     shop printer stop k2      one printer, by name
     shop stop status          one line per printer: its own word on its state
     shop stop reset           the user's: clear the pulled mark so jobs may start again
-    shop stop pause           pause a running print, resumable; exit 0 only once the printer says paused
+    shop stop pause           pause a running print, resumable; exit 0 only once the printer says paused.
+                              Ends every ``shop watch`` on this box first (a watcher reads paused as a fault): start it again after the resume
 
 No questions, no preflight. A pull always stops something: a name no printer has stops every printer.
 Pulling twice does no harm. The watchers end first, so no fault recovery restarts a job. A stopped
@@ -28,6 +29,7 @@ import os
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -131,23 +133,26 @@ def pause_k2() -> int:
     if state != "printing":
         print(f"pause k2 NOT PAUSED: nothing printing (printer says {state})")
         return 1
-    key, sent, error = k2_key(), False, None
+    if end_watchers():  # a watcher reads paused as a fault; start it again after the resume
+        print("pause k2: shop watch ended on this box; start it again after resuming")
+    key, maybe, error = k2_key(), False, None
     for base, k in ((K2_DIRECT, None), (K2_PROXY, key)):
         if base == K2_PROXY and not key:
             continue
-        for _ in range(2):
-            try:
-                http(base, "/printer/print/pause", post=True, key=k)
-                sent = True
-                break
-            except Exception as e:  # noqa: BLE001
-                error = f"{type(e).__name__}: {e}"
-                print(f"pause k2: {base} failed: {error}", file=sys.stderr)
-        if sent:
+        try:
+            http(base, "/printer/print/pause", post=True, key=k)
+            maybe = True
+        except urllib.error.HTTPError as e:  # the printer answered and said no
+            error = f"{type(e).__name__}: {e}"
+        except Exception as e:  # noqa: BLE001
+            error = f"{type(e).__name__}: {e}"
+            # Moonraker answers only after the pause macro ends, and drops replies now and then: a timeout or a
+            # dropped connection may have taken the pause, so it is not sent again. A refused connection did not.
+            maybe = not isinstance(getattr(e, "reason", e), ConnectionRefusedError)
+        if error:
+            print(f"pause k2: {base} failed: {error}", file=sys.stderr)
+        if maybe:
             break
-    if not sent:
-        print(f"pause k2 NOT PAUSED: the printer refused or did not take the pause ({error})")
-        return 1
     for i in range(PAUSE_POLLS):
         if i:
             time.sleep(1)
@@ -155,6 +160,11 @@ def pause_k2() -> int:
         if state == "paused":
             print("pause k2 paused")
             return 0
+        if not maybe and i:
+            break
+    if not maybe:
+        print(f"pause k2 NOT PAUSED: the printer refused or did not take the pause ({error})")
+        return 1
     print(f"pause k2 NOT PAUSED: pause sent, but the printer still says {state or 'nothing'}")
     return 1
 

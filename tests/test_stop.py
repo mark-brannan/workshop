@@ -137,6 +137,7 @@ def test_shop_watch_refuses_to_start_while_the_mark_stands(rig, monkeypatch, tmp
 # --- pause: against a mock Moonraker on this machine's loopback, never the printer ---
 
 import json  # noqa: E402
+import time  # noqa: E402
 import shutil  # noqa: E402
 import socket  # noqa: E402
 import threading  # noqa: E402
@@ -164,19 +165,23 @@ class Moonraker(BaseHTTPRequestHandler):
             return self.reply(400, {"error": {"message": "Must be printing"}})
         if self.server.obeys:
             self.server.state = "paused"
+        if self.server.stall:
+            time.sleep(self.server.stall)  # the pause macro runs before Moonraker replies
         self.reply(200, {"result": "ok"})
 
 
 @pytest.fixture
 def moon(monkeypatch):
     srv = HTTPServer(("127.0.0.1", 0), Moonraker)
-    srv.state, srv.refuse, srv.obeys, srv.log = "printing", False, True, []
+    srv.state, srv.refuse, srv.obeys, srv.stall, srv.log = "printing", False, True, 0, []
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_port}"
     monkeypatch.setattr(stop, "K2_DIRECT", base)
     monkeypatch.setattr(stop, "K2_PROXY", "http://127.0.0.1:1")  # no key, so never tried; and never the real proxy
     monkeypatch.setattr(stop, "k2_key", lambda: None)
     monkeypatch.setattr(stop.time, "sleep", lambda s: None)
+    srv.watchers_ended = []
+    monkeypatch.setattr(stop, "end_watchers", lambda: srv.watchers_ended.append(1) or True)  # never pkill on a test
     assert stop.K2_DIRECT.startswith("http://127.0.0.1:") and stop.K2_HOST not in stop.K2_DIRECT  # never the real printer
     yield srv
     srv.shutdown()
@@ -262,3 +267,24 @@ def test_the_cord_refuses_an_unknown_verb_with_64(cord_path):
     bin, calls = cord_path
     r = subprocess.run(["/bin/sh", str(ROOT / "scripts/workshop-andon"), "resume"], env={"PATH": str(bin)}, capture_output=True, text=True, timeout=30)
     assert r.returncode == 64 and not calls.exists()
+
+
+def test_pause_that_outlasts_the_timeout_is_not_resent_and_still_exits_0(moon, monkeypatch, capsys):
+    moon.stall = 1.0
+    monkeypatch.setattr(stop, "TIMEOUT", 0.2)
+    assert stop.main(["pause"]) == 0
+    assert posts(moon) == ["/printer/print/pause"]
+    assert capsys.readouterr().out.strip().splitlines()[-1] == "pause k2 paused"
+
+
+def test_pause_ends_the_watchers_first_and_says_to_start_them_again(moon, capsys):
+    assert stop.main(["pause"]) == 0 and moon.watchers_ended == [1]
+    assert "start it again" in capsys.readouterr().out
+
+
+def test_pause_with_nothing_to_pause_leaves_the_watchers_alone(moon):
+    moon.state = "paused"
+    stop.main(["pause"])
+    moon.state = "standby"
+    stop.main(["pause"])
+    assert moon.watchers_ended == []
