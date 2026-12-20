@@ -105,3 +105,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t062432z
 - Alarm box concepts A and B share one board compartment, so they differ only in where the buzzer sits. Undo: draw the compartments apart in concepts.py ([#44](https://github.com/mark-brannan/workshop/pull/44))
+
+### 20261220t062533z
+- A change to shared code tests six OpenSCAD projects (esp32-freenove-mount, imu-tray, k2-chain-cover, k2-clip-in-filament-buffer-side-mount, k2-plus-y, rudder-sensor-pedestal) plus every project with no OpenSCAD in it. Undo: change REPRESENTATIVE in scripts/ci_projects.py ([#43](https://github.com/mark-brannan/workshop/pull/43))
