@@ -1,22 +1,35 @@
-# Cost per push, measured locally on 2026-11-03: 54 s cold uv install, 14 s tests.
-# Budget about 2 minutes per push on a cold cache. One concurrent job, no matrix.
+# One job, no matrix. Cost per push, measured on 2026-12-20 for a change to shared code: 2 min 23 s.
+# Every project (weekly, or on dispatch): about 13 minutes, estimated from that run, never measured.
 name: build
 
 on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
+  schedule:
+    - cron: "23 9 * * 1" # every project, weekly
+  workflow_dispatch: # every project
 
+permissions:
+  contents: read
+
+# A run covers only what its own push changed, so a later push to main must not cancel or replace it.
 concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
+  group: build-${{ github.event_name }}-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # A commit of BelfrySCAD/BOSL2; OpenSCAD's own pin and checksum are in scripts/install-openscad-linux.
+  BOSL2_COMMIT: e3d33174a6c971cccd78fd3d7913c18387b89a43
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && 5 || 20 }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # a pull request's merge commit and its first parent, the base
       # symphony is public: its checkout lets the tests fail on a dead Related: link into it.
       - uses: actions/checkout@v7
         with:
@@ -27,21 +40,85 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync
-      # VTK renders off-screen through a virtual X server; the runner has no
-      # EGL or OSMesa, and without a display the render segfaults.
-      - run: sudo apt-get install -y -q xvfb libgl1 libxrender1
-      - run: xvfb-run -a uv run pytest -q
+      - name: Pick the projects
+        id: pick
         env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -o pipefail
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) args=(--base HEAD^1) ;;
+            push) if git fetch -q --depth=1 origin "$BEFORE"; then args=(--base "$BEFORE"); else args=(--shared); fi ;;
+            *) args=(--all) ;;
+          esac
+          uv run python scripts/ci_projects.py "${args[@]}" | tee -a "$GITHUB_OUTPUT"
+      # VTK and OpenSCAD render off-screen through a virtual X server; the runner
+      # has no display, and without one the render segfaults. `shop views` needs montage.
+      - run: sudo apt-get install -y -q xvfb libgl1 libegl1 libopengl0 libxrender1 imagemagick
+      - uses: actions/cache/restore@v6
+        id: openscad
+        with:
+          path: |
+            ~/.local/opt/openscad
+            ~/.local/bin/openscad
+            ~/.local/share/OpenSCAD/libraries
+          key: openscad-${{ runner.os }}-${{ hashFiles('scripts/install-openscad-linux') }}-${{ env.BOSL2_COMMIT }}
+      - name: Install OpenSCAD and BOSL2
+        if: steps.openscad.outputs.cache-hit != 'true'
+        run: |
+          scripts/install-openscad-linux
+          cd ~/.local/share/OpenSCAD/libraries/BOSL2
+          git fetch -q --depth=1 origin "$BOSL2_COMMIT"
+          git checkout -q "$BOSL2_COMMIT"
+      - uses: actions/cache/save@v6
+        if: steps.openscad.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.local/opt/openscad
+            ~/.local/bin/openscad
+            ~/.local/share/OpenSCAD/libraries
+          key: ${{ steps.openscad.outputs.cache-primary-key }}
+      # Without a working openscad the .scad tests would skip and the run still pass.
+      - name: OpenSCAD runs
+        run: |
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/openscad" --version
+      - name: Test
+        env:
+          PROJECTS: ${{ steps.pick.outputs.projects }}
           SYMPHONY_DIR: .symphony
-      # shop.build runs every model.py and model.scad; .scad is skipped (not
-      # failed) where openscad.exe is absent, which is every runner for now.
-      - name: Build every model
-        run: xvfb-run -a uv run python -m shop.build
+        run: |
+          read -ra projects <<<"$PROJECTS"
+          xvfb-run -a uv run pytest -q -rs --durations=25 tests "${projects[@]}"
+      - name: Build
+        if: ${{ !cancelled() && steps.pick.outcome == 'success' }}
+        env:
+          PROJECTS: ${{ steps.pick.outputs.projects }}
+          PLATES: ${{ steps.pick.outputs.plates }}
+        run: |
+          read -ra projects <<<"$PROJECTS"
+          read -ra plates <<<"$PLATES"
+          touch "$RUNNER_TEMP/build-start"
+          rc=0
+          for p in "${projects[@]}"; do
+            if [ -e "$p/model.scad" ] || [ -e "$p/model.py" ]; then
+              SECONDS=0
+              xvfb-run -a uv run python -m shop.build "$p" || rc=1
+              echo "-- $p: ${SECONDS} s"
+            fi
+          done
+          if [ "${#plates[@]}" -gt 0 ]; then xvfb-run -a uv run python -m shop.plate "${plates[@]}" || rc=1; fi
+          mkdir "$RUNNER_TEMP/out"
+          find projects plates -path '*/out/*' -type f -newer "$RUNNER_TEMP/build-start" -exec cp --parents -t "$RUNNER_TEMP/out" {} +
+          exit "$rc"
+      # Only what this run built, never the committed copies.
       - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && (steps.pick.outputs.projects != '' || steps.pick.outputs.plates != '') }}
         with:
           name: out
-          path: projects/*/out/**
-          if-no-files-found: error
+          path: ${{ runner.temp }}/out
+          # a plate whose parts have not changed writes nothing
+          if-no-files-found: ${{ steps.pick.outputs.projects != '' && 'error' || 'ignore' }}
 
   # Refuses to call an empty PR green.
   nonempty:

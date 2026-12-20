@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import re
 import subprocess
+import time
 import zipfile
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from io import BytesIO
 from pathlib import Path
 
@@ -22,6 +23,9 @@ MESH = re.compile(r"<mesh>.*?</mesh>", re.S)
 VERTEX = re.compile(r'<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"')
 TRIANGLE = re.compile(r'<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"')
 WALK = 40  # commits searched back for the last shape change
+GIT_S = 10  # seconds one git call may take; a walk of all WALK commits over the largest 3MF here took 3.0 s (2026-12-19)
+KEPT = ("projects/*/out", "plates/out")  # where a sliced 3MF is kept
+WITH_SLICE = timedelta(minutes=10)  # a shape committed this soon after the slice may be the sliced one: at most 3.9 min for the plates kept here, 9 h and up for rebuilds
 
 
 def sliced_at(header: str) -> datetime | None:
@@ -31,7 +35,7 @@ def sliced_at(header: str) -> datetime | None:
 
 def model_for(gcode: str, root: Path) -> Path | None:
     """The 3MF whose stem the gcode name starts with (Orca names a slice ``<stem>_<material>_<time>``); the longest wins."""
-    hits = [p for p in root.glob("projects/*/out/*.3mf")
+    hits = [p for out in KEPT for p in root.glob(f"{out}/*.3mf")
             if gcode == p.stem + ".gcode" or gcode.startswith(p.stem + "_")]
     return max(hits, key=lambda p: len(p.stem), default=None)
 
@@ -82,23 +86,28 @@ class Change:
     what: str  # "<sha> <subject>" or "uncommitted edit"
 
 
-def _git(root: Path, *args: str) -> str:
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout
+def _git(root: Path, *args: str, until: float) -> bytes:
+    left = min(GIT_S, until - time.monotonic())
+    if left <= 0:
+        raise subprocess.TimeoutExpired(["git", *args], 0)
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=True, timeout=left).stdout
 
 
-def last_change(path: Path, root: Path) -> Change | None:
-    """When the 3MF last changed shape: the working copy against origin/main's history (HEAD's when there is none)."""
+def last_change(path: Path, root: Path, until: float = float("inf")) -> Change | None:
+    """When the 3MF last changed shape: the working copy against origin/main's history (HEAD's when there is none).
+
+    ``until`` (``time.monotonic``) bounds all its git calls together: past it, ``subprocess.TimeoutExpired``."""
     rel = path.relative_to(root).as_posix()
     try:
-        ref = "origin/main" if _git(root, "rev-parse", "--verify", "-q", "origin/main").strip() else "HEAD"
+        ref = "origin/main" if _git(root, "rev-parse", "--verify", "-q", "origin/main", until=until).strip() else "HEAD"
     except subprocess.CalledProcessError:
         ref = "HEAD"
-    log = [ln.split(" ", 2) for ln in _git(root, "log", f"-{WALK}", "--format=%H %ct %s", ref, "--", rel).splitlines()]
+    log = [ln.split(" ", 2) for ln in _git(root, "log", f"-{WALK}", "--format=%H %ct %s", ref, "--", rel, until=until).decode().splitlines()]
     if not log:
         return Change(datetime.fromtimestamp(path.stat().st_mtime), "uncommitted edit") if path.exists() else None
 
     def at(sha: str) -> Shape:
-        return shape(subprocess.run(["git", "-C", str(root), "show", f"{sha}:{rel}"], capture_output=True, check=True).stdout)
+        return shape(_git(root, "show", f"{sha}:{rel}", until=until))
 
     now = at(log[0][0])
     if path.exists() and not shape(path.read_bytes()).same(now):
@@ -117,13 +126,16 @@ def verdict(gcode: str, header: str, root: Path) -> tuple[str, str]:
     sliced = sliced_at(header)
     model = model_for(gcode, root)
     if model is None:
-        return "note", "gcode age unchecked: no projects/*/out/*.3mf matches its name"
+        return "note", f"gcode age unchecked: no 3MF in {' or '.join(KEPT)} matches its name"
     if sliced is None:
         return "WARN", f"gcode age unknown: no slicer header line; check it was sliced from {model.relative_to(root)}"
     change = last_change(model, root)
     if change is None:
         return "note", f"gcode age unchecked: {model.relative_to(root)} has no history"
     s, c = f"{sliced:%Y-%m-%d %H:%M}", f"{change.when:%Y-%m-%d %H:%M}"
+    plate = model.is_relative_to(root / "plates")  # sliced, then committed with its slice; a project's model is committed first
+    if plate and timedelta(0) < change.when - sliced <= WITH_SLICE:
+        return "ok", f"gcode sliced {s}, with the model's last shape change {c}"
     if change.when > sliced:
         return "WARN", (f"STALE GCODE: sliced {s}, but {model.relative_to(root)} changed shape after it, "
                         f"{c} ({change.what[:70]}). This file prints the old part. Re-slice in Orca and send it before starting")
