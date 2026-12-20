@@ -114,3 +114,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t090411z
 - the changed-shape note runs at a job's first frame only, so a footing that reads late gets its frames but no note Undo: revert PR 46 ([#46](https://github.com/mark-brannan/workshop/pull/46))
+
+### 20261220t120850z
+- shared slicer profiles are JSON text in profiles/, not 3MFs asa-cf keeps the heater-fan box's strength settings whole Undo: revert the PR, or edit profiles/*.json ([#48](https://github.com/mark-brannan/workshop/pull/48))
