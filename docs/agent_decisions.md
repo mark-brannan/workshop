@@ -93,3 +93,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t060435z
 - replaces the earlier line that preflight skips plates: its stale g-code check now covers plates/out, with a one hour allowance for plates only Undo: revert PR 40 ([#40](https://github.com/mark-brannan/workshop/pull/40))
+
+### 20261220t061248z
+- A push to main is narrowed to the changed projects, like a pull request, and is never cancelled by a later push. Undo: change the push case in build.yml to --all ([#43](https://github.com/mark-brannan/workshop/pull/43))
