@@ -514,6 +514,7 @@ EVERY_LAYERS = 5  # least layer gap between checkpoint frames once layers 2 and 
 FRAME_SHARE = 0.05  # and at most this share of the job's estimated time: 3 frames in a 22 min job left a 15 min gap in which the part failed (2026-12-03)
 TALL_LAYERS = 10  # most layers between checkpoint frames while a part over the tip ratio (footing.RATIO) is printing
 SAME_HEIGHT = 0.25  # mm the kept 3MF and the job may differ in height, about a layer; more, and the 3MF was rebuilt since the slice
+WITH_SLICE = dt.timedelta(hours=1)  # a shape committed this soon after the slice is the sliced one: of the slices kept here, 0 to 4 min for those, 9 h and up for rebuilds
 AFTER_MIN = 10  # minutes the watch goes on looking for a fault after the job ends: on 2026-12-03 a key559 shutdown came 5.5 min after watch DONE and sat ten hours unseen
 DROPPED_SHARE = 0.97  # filament used under this share of the slicer's plan is named as part of the job not printed
 WATCHED_KEEP = 10  # job ends kept in print-status.md's watched-jobs section, newest first
@@ -549,6 +550,19 @@ def checkpoint_due(layer: int, done: set[int], elapsed: float = 0.0, count: int 
     return latest if latest is not None and latest > last else None
 
 
+def reshaped(name: str, model: Path) -> str:
+    """Words for a kept 3MF that changed shape well after the job was sliced, '' when it did not or nobody can say."""
+    try:
+        sliced = gcodeage.sliced_at(on_printer(f"head -c 400 {shlex.quote(GCODES + '/' + name)}", timeout=30))
+        change = gcodeage.last_change(model, ROOT)
+    except Exception:  # noqa: BLE001: a note that can't be made never costs a tall part its frames
+        return ""
+    if sliced is None or change is None or change.when - sliced <= WITH_SLICE:
+        return ""
+    return (f"{model.name} changed shape {change.when:%Y-%m-%d %H:%M}, after this job was sliced {sliced:%Y-%m-%d %H:%M}: "
+            "the part printing may stand on another foot than the one read here")
+
+
 def tall_to(job: Job, say: bool = True) -> float:
     """The height up to which a part over the tip ratio is printing, 0 when the job has none or its footing can't be read.
 
@@ -578,6 +592,9 @@ def tall_to(job: Job, say: bool = True) -> float:
             stands = f"ratio {ratio:.2f}" if foot >= footing.LINE else "on an edge or at points, no ratio"
             print(f"  footing  {name}: {height:.1f} mm tall, mean foot {foot:.1f} mm, {stands} (limit {footing.RATIO})"
                   + (f"; a frame about every {TALL_LAYERS} layers up to its top" if tips else ""), flush=True)
+        changed = reshaped(job.file, model) if say else ""
+        if changed:
+            print(f"  footing  {changed}", flush=True)
         return max((p[2] for p in over), default=0.0)
     except Exception as e:  # noqa: BLE001: a running print is watched as usual whatever the 3MF holds
         if say:

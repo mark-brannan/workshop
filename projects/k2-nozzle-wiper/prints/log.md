@@ -36,7 +36,7 @@
 ## 2026-12-07, k2-nozzle-wiper_bare-print, ASA, ~29 min, failed
 ![final frame](2026-12-07_k2-nozzle-wiper_bare-print.jpg)
 - Plate: the bare mount on its Y 0 end (20 tall) and the S on its back, each in a modelled 6 mm two-layer brim round its shadow's hull, 0.1 off the part, Orca brim off (a4cf20d). Epoxy plate, spool, vents closed; the chamber 48 C after two hours' hold; 4.21 g sliced.
-- Footing, bare-mount: height 20.0 mm; mean foot 6.5 mm; ratio 3.1; brim a modelled ring round the shadow's hull, 6 mm, two layers, 0.1 off the part; outline contact hull corners only, 21% (the slice guard's reading of that plate's kept 3MF); outcome failed, which part let go first unread.
+- Footing, bare-mount: height 20.0 mm; mean foot 6.5 mm; ratio 3.1; brim a modelled ring round the shadow's hull, 6 mm, two layers, 0.1 off the part; outline contact hull corners only, 21% (the slice guard run on the 3MF at a4cf20d, [PR 22](https://github.com/mark-brannan/workshop/pull/22)); outcome failed, which part let go first unread.
 - Frames at layers 2 and 10: both brims flat, both parts rising clean. The watch's next checkpoint came back DONE at layer 98, so no frame between 10 and 98.
 - Final frame: spaghetti over most of the bed; one flat brim outline left at the back right (agent's reading, pencil). Which part let go first, and when, is unread: the printer's timelapse would say.
 - Agent's guess, pencil: the mount, 20 tall on a 6.5 mean foot, held by a brim that touched it only at its hull's corners (deck top, shelf end, foot, tail), came loose and was dragged.
