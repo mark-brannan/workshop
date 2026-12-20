@@ -75,3 +75,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261210t134008z
 - Allowed ssh probes to the K2 are an exact list of read-only commands, not a wildcard; kill and restart denied by first word Undo: revert ([#35](https://github.com/mark-brannan/workshop/pull/35))
+
+### 20261220t053954z
+- extra frames follow the tip ratio alone, so a fully brimmed part over 2.5 gets them too a kept 3MF more than 0.25 mm off the job's height is treated as rebuilt since the slice and not used breakaway fins and props are judged like any other object on the bed old print log entries stay as they are; only the a4cf20d entry gets a Footing line Undo: revert PR 40 ([#40](https://github.com/mark-brannan/workshop/pull/40))
