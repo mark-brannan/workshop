@@ -654,7 +654,7 @@ def watch_a_job_end(monkeypatch, tmp_path, fault_at=None, after_min=10, judged=N
 
     def fetch(objs):
         calls[0] += 1
-        if calls[0] <= 2:  # running_file, then the last layer printing
+        if calls[0] <= 3:  # running_file, then the last layer printing, before and after the footing is read
             return end_state("printing", 120)
         if other():
             st = end_state("printing", 1, z=0.3)
@@ -1030,6 +1030,21 @@ def test_a_fault_before_layer_1_waits_for_no_footing(monkeypatch, tmp_path, caps
     monkeypatch.setattr(pw, "reshaped", lambda name: read.append("git") or "")
     assert pw.next_(watch_args()) == 1
     assert "watch FAULT at layer 0: key836" in capsys.readouterr().out and read == []
+
+
+def test_a_fault_during_the_footing_read_is_seen_before_the_frame(monkeypatch, tmp_path, capsys):
+    pw = fake_printer(monkeypatch, tmp_path, "printing", "part.gcode")  # at layer 3: the layer 2 frame is due
+    st = pw.fetch(["x"])
+
+    def slow_read(job):
+        st["webhooks"]["state_message"] = "key836"
+        return 0.0
+
+    monkeypatch.setattr(pw, "tall_to", slow_read)
+    monkeypatch.setattr(pw.time, "sleep", lambda s: pytest.fail("waited a poll first"))
+    monkeypatch.setattr(pw, "frame", lambda a: pytest.fail("took the frame first"))
+    assert pw.next_(watch_args()) == 1
+    assert "watch FAULT at layer 3: key836" in capsys.readouterr().out
 
 
 def test_the_reshaped_note_comes_after_the_first_frame_and_once(monkeypatch, tmp_path, capsys):

@@ -918,6 +918,7 @@ def next_(a: argparse.Namespace) -> int:
         dur = float(ps.get("print_duration") or 0)
         if not read and layer >= 1:
             tall, read = tall_kept(job, tall_file), True
+            continue  # it can take 11 s, the libraries' first load (2026-12-20): look for a fault again before the frame
         c = checkpoint_due(layer, done, dur - at, int(st["virtual_sdcard"].get("layer_count") or 0), every=frame_every(job.est_s),
                            tall=bool(tall) and st["gcode_move"]["gcode_position"][2] <= tall)
         if c is not None:
