@@ -102,3 +102,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t061257z
 - The build times out at 5 minutes per push and 20 for every project; the 20 rests on an estimate. Undo: change timeout-minutes in build.yml ([#43](https://github.com/mark-brannan/workshop/pull/43))
+
+### 20261220t062432z
+- Alarm box concepts A and B share one board compartment, so they differ only in where the buzzer sits. Undo: draw the compartments apart in concepts.py ([#44](https://github.com/mark-brannan/workshop/pull/44))
