@@ -1,5 +1,6 @@
 #!/bin/sh
 # workshop-andon -- the workshop's one cord for `andon pull` (~/.claude/bin/andon), which runs it as
+#   workshop-andon pause    pause a running print; exit 0 only once the printer says paused (or already was)
 #   workshop-andon stop     stop everything in the shop (shop stop); exit 0 only when all of it confirmed
 #   workshop-andon status   one line: the printer's state
 # What the shop stops is the shop's business, in src/shop/stop.py; this file is only the contract.
@@ -7,7 +8,8 @@
 unset K2PLUS_URL K2PLUS_API_KEY  # the cord always reaches the real printer, and the key goes nowhere else
 cd "$(dirname "$(readlink -f "$0")")/.." || exit 1
 case "$1" in
-  stop) exec uv run --frozen shop stop ;;
-  status) uv run --frozen shop printer | head -n 1 ;;
-  *) echo "usage: workshop-andon stop|status" >&2; exit 64 ;;
+  pause) exec python3 src/shop/stop.py pause ;;
+  stop) exec python3 src/shop/stop.py ;;
+  status) python3 src/shop/stop.py status | head -n 1 ;;  # not `uv run`: uv is not on PATH over non-interactive ssh
+  *) echo "usage: workshop-andon pause|stop|status" >&2; exit 64 ;;
 esac

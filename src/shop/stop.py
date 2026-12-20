@@ -6,6 +6,7 @@
     shop printer stop k2      one printer, by name
     shop stop status          one line per printer: its own word on its state
     shop stop reset           the user's: clear the pulled mark so jobs may start again
+    shop stop pause           pause a running print, resumable; exit 0 only once the printer says paused
 
 No questions, no preflight. A pull always stops something: a name no printer has stops every printer.
 Pulling twice does no harm. The watchers end first, so no fault recovery restarts a job. A stopped
@@ -36,6 +37,7 @@ POWER_OFF = "Power switch on the back."
 WATCHERS = r"shop watch( |$)"  # what a running watcher's command line holds
 MARK = Path.home() / ".local/state/shop/stopped"
 TIMEOUT = 3
+PAUSE_POLLS = 8  # one second apart, after the pause is sent, for the printer to say paused
 BUDGET = 40  # seconds for one printer, sends and confirmation; whatever pulls the cord for everything gives it 45
 
 K2_HOST = "192.168.0.190"
@@ -101,6 +103,60 @@ def k2_state() -> str | None:
             except Exception:  # noqa: BLE001
                 time.sleep(0.5)
     return None
+
+
+def k2_print_state() -> str | None:
+    """The print job's state in Moonraker's word (printing, paused, standby, ...); None when no path answers."""
+    key = k2_key()
+    for base, k in ((K2_DIRECT, None), (K2_PROXY, key)):
+        if base == K2_PROXY and not key:
+            continue
+        for _ in range(2):
+            try:
+                return http(base, "/printer/objects/query?print_stats", key=k)["status"]["print_stats"].get("state")
+            except Exception:  # noqa: BLE001
+                time.sleep(0.5)
+    return None
+
+
+def pause_k2() -> int:
+    """Pause the K2's print and confirm it by the printer's word. 0 only when it says paused (or already did)."""
+    state = k2_print_state()
+    if state == "paused":
+        print("pause k2 already paused")
+        return 0
+    if state is None:
+        print("pause k2 NOT PAUSED: the printer does not answer, so nothing was sent")
+        return 1
+    if state != "printing":
+        print(f"pause k2 NOT PAUSED: nothing printing (printer says {state})")
+        return 1
+    key, sent, error = k2_key(), False, None
+    for base, k in ((K2_DIRECT, None), (K2_PROXY, key)):
+        if base == K2_PROXY and not key:
+            continue
+        for _ in range(2):
+            try:
+                http(base, "/printer/print/pause", post=True, key=k)
+                sent = True
+                break
+            except Exception as e:  # noqa: BLE001
+                error = f"{type(e).__name__}: {e}"
+                print(f"pause k2: {base} failed: {error}", file=sys.stderr)
+        if sent:
+            break
+    if not sent:
+        print(f"pause k2 NOT PAUSED: the printer refused or did not take the pause ({error})")
+        return 1
+    for i in range(PAUSE_POLLS):
+        if i:
+            time.sleep(1)
+        state = k2_print_state()
+        if state == "paused":
+            print("pause k2 paused")
+            return 0
+    print(f"pause k2 NOT PAUSED: pause sent, but the printer still says {state or 'nothing'}")
+    return 1
 
 
 def stop_k2() -> str:
@@ -197,6 +253,8 @@ def main(argv: list[str]) -> int:
             print(f"{name}  {state() or 'no answer'}")
         print(f"cord  {'pulled ' + pulled() if pulled() else 'not pulled'}")
         return 0
+    if verb == "pause":
+        return pause_k2()
     if verb == "reset":
         was = pulled()
         MARK.unlink(missing_ok=True)

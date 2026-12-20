@@ -132,3 +132,133 @@ def test_shop_watch_refuses_to_start_while_the_mark_stands(rig, monkeypatch, tmp
     assert pw.andon_pulled("start") is True and "shop stop reset" in capsys.readouterr().out
     stop.main(["reset"])
     assert pw.andon_pulled("start") is False
+
+
+# --- pause: against a mock Moonraker on this machine's loopback, never the printer ---
+
+import json  # noqa: E402
+import shutil  # noqa: E402
+import socket  # noqa: E402
+import threading  # noqa: E402
+from http.server import BaseHTTPRequestHandler, HTTPServer  # noqa: E402
+
+
+class Moonraker(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def reply(self, code, body):
+        data = json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        self.server.log.append(("GET", self.path))
+        self.reply(200, {"result": {"status": {"print_stats": {"state": self.server.state}}}})
+
+    def do_POST(self):
+        self.server.log.append(("POST", self.path))
+        if self.server.refuse:
+            return self.reply(400, {"error": {"message": "Must be printing"}})
+        if self.server.obeys:
+            self.server.state = "paused"
+        self.reply(200, {"result": "ok"})
+
+
+@pytest.fixture
+def moon(monkeypatch):
+    srv = HTTPServer(("127.0.0.1", 0), Moonraker)
+    srv.state, srv.refuse, srv.obeys, srv.log = "printing", False, True, []
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_port}"
+    monkeypatch.setattr(stop, "K2_DIRECT", base)
+    monkeypatch.setattr(stop, "K2_PROXY", "http://127.0.0.1:1")  # no key, so never tried; and never the real proxy
+    monkeypatch.setattr(stop, "k2_key", lambda: None)
+    monkeypatch.setattr(stop.time, "sleep", lambda s: None)
+    assert stop.K2_DIRECT.startswith("http://127.0.0.1:") and stop.K2_HOST not in stop.K2_DIRECT  # never the real printer
+    yield srv
+    srv.shutdown()
+    srv.server_close()
+
+
+def posts(srv):
+    return [p for m, p in srv.log if m == "POST"]
+
+
+def test_pause_sends_the_pause_and_exits_0_once_the_printer_says_paused(moon, capsys):
+    assert stop.main(["pause"]) == 0
+    assert posts(moon) == ["/printer/print/pause"] and moon.state == "paused"
+    assert capsys.readouterr().out.strip().splitlines()[-1] == "pause k2 paused"
+
+
+def test_pause_of_a_paused_print_sends_nothing_and_exits_0(moon, capsys):
+    moon.state = "paused"
+    assert stop.main(["pause"]) == 0 and posts(moon) == []
+    assert "already paused" in capsys.readouterr().out
+
+
+def test_pause_with_nothing_printing_sends_nothing_and_says_so(moon, capsys):
+    moon.state = "standby"
+    assert stop.main(["pause"]) == 1 and posts(moon) == []
+    assert "nothing printing" in capsys.readouterr().out
+
+
+def test_pause_that_never_reaches_paused_exits_non_zero_and_says_so(moon, capsys):
+    moon.obeys = False
+    assert stop.main(["pause"]) == 1 and posts(moon)
+    assert "NOT PAUSED" in capsys.readouterr().out.strip().splitlines()[-1]
+
+
+def test_pause_the_printer_refuses_exits_non_zero_and_says_so(moon, capsys):
+    moon.refuse = True
+    assert stop.main(["pause"]) == 1
+    assert "refused" in capsys.readouterr().out
+
+
+def test_pause_of_an_unreachable_printer_exits_non_zero_and_says_so(moon, monkeypatch, capsys):
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    dead = f"http://127.0.0.1:{s.getsockname()[1]}"
+    s.close()
+    monkeypatch.setattr(stop, "K2_DIRECT", dead)
+    assert stop.main(["pause"]) == 1
+    assert "does not answer" in capsys.readouterr().out and moon.log == []
+
+
+def test_pause_leaves_no_pulled_mark(moon, monkeypatch, tmp_path):
+    monkeypatch.setattr(stop, "MARK", tmp_path / "stopped")
+    stop.main(["pause"])
+    assert stop.pulled() is None
+
+
+# --- the cord: a plain python3 call, with uv absent from PATH ---
+
+
+@pytest.fixture
+def cord_path(tmp_path):
+    """A PATH holding only sh's own tools and a recording python3 stand-in: no uv, and nothing reaches a printer."""
+    bin = tmp_path / "bin"
+    bin.mkdir()
+    for tool in ("readlink", "dirname", "head"):
+        (bin / tool).symlink_to(shutil.which(tool))
+    py = bin / "python3"
+    py.write_text(f'#!/bin/sh\necho "$@" >> {tmp_path}/calls\n[ "$2" = status ] && echo "k2  ready"\nexit 0\n')
+    py.chmod(0o755)
+    assert shutil.which("uv", path=str(bin)) is None
+    return bin, tmp_path / "calls"
+
+
+@pytest.mark.parametrize("verb,args", [("pause", "src/shop/stop.py pause"), ("stop", "src/shop/stop.py"), ("status", "src/shop/stop.py status")])
+def test_the_cord_calls_stop_py_with_python3_and_needs_no_uv(cord_path, verb, args):
+    bin, calls = cord_path
+    r = subprocess.run(["/bin/sh", str(ROOT / "scripts/workshop-andon"), verb], env={"PATH": str(bin)}, capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    assert calls.read_text().strip() == args
+
+
+def test_the_cord_refuses_an_unknown_verb_with_64(cord_path):
+    bin, calls = cord_path
+    r = subprocess.run(["/bin/sh", str(ROOT / "scripts/workshop-andon"), "resume"], env={"PATH": str(bin)}, capture_output=True, text=True, timeout=30)
+    assert r.returncode == 64 and not calls.exists()
