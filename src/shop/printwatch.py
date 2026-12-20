@@ -514,7 +514,6 @@ EVERY_LAYERS = 5  # least layer gap between checkpoint frames once layers 2 and 
 FRAME_SHARE = 0.05  # and at most this share of the job's estimated time: 3 frames in a 22 min job left a 15 min gap in which the part failed (2026-12-03)
 TALL_LAYERS = 10  # most layers between checkpoint frames while a part over the tip ratio (footing.RATIO) is printing
 SAME_HEIGHT = 0.25  # mm the kept 3MF and the job may differ in height, about a layer; more, and the 3MF was rebuilt since the slice
-WITH_SLICE = dt.timedelta(hours=1)  # a shape committed this soon after the slice is the sliced one: of the slices kept here, 0 to 4 min for those, 9 h and up for rebuilds
 AFTER_MIN = 10  # minutes the watch goes on looking for a fault after the job ends: on 2026-12-03 a key559 shutdown came 5.5 min after watch DONE and sat ten hours unseen
 DROPPED_SHARE = 0.97  # filament used under this share of the slicer's plan is named as part of the job not printed
 WATCHED_KEEP = 10  # job ends kept in print-status.md's watched-jobs section, newest first
@@ -550,29 +549,32 @@ def checkpoint_due(layer: int, done: set[int], elapsed: float = 0.0, count: int 
     return latest if latest is not None and latest > last else None
 
 
-def reshaped(name: str, model: Path) -> str:
+def reshaped(name: str) -> str:
     """Words for a kept 3MF that changed shape well after the job was sliced, '' when it did not or nobody can say."""
     try:
+        model = gcodeage.model_for(name, ROOT)
+        if model is None:
+            return ""
         sliced = gcodeage.sliced_at(on_printer(f"head -c 400 {shlex.quote(GCODES + '/' + name)}", timeout=30))
         change = gcodeage.last_change(model, ROOT)
     except Exception:  # noqa: BLE001: a note that can't be made never costs a tall part its frames
         return ""
-    if sliced is None or change is None or change.when - sliced <= WITH_SLICE:
+    if sliced is None or change is None or change.when - sliced <= gcodeage.WITH_SLICE:
         return ""
     return (f"{model.name} changed shape {change.when:%Y-%m-%d %H:%M}, after this job was sliced {sliced:%Y-%m-%d %H:%M}: "
-            "the part printing may stand on another foot than the one read here")
+            "the part printing may stand on another foot than that 3MF's")
 
 
-def tall_to(job: Job, say: bool = True) -> float:
+def tall_to(job: Job) -> float:
     """The height up to which a part over the tip ratio is printing, 0 when the job has none or its footing can't be read.
 
     The parts come from the kept 3MF the job was sliced from, judged as the slice guard judges them (``footing``).
-    With ``say``, prints the numbers the print log wants: each part over the ratio, else the one nearest it.
+    Prints the numbers the print log wants: each part over the ratio, else the one nearest it.
     Whatever goes wrong here is one printed line, never the end of the watch."""
     try:
         from . import footing, threemf  # shapely and trimesh: only a watch pays for them
 
-        model = gcodeage.model_for(job.file, ROOT, ("projects/*/out", "plates/out"))
+        model = gcodeage.model_for(job.file, ROOT)
         if model is None:
             raise Refused("no kept 3MF matches its name")
         placed = [(o, *(float(v) for v in o.mesh.bounds[:, 2])) for o in threemf.objects(model)]
@@ -588,18 +590,27 @@ def tall_to(job: Job, say: bool = True) -> float:
         if not parts:
             raise Refused(f"nothing in {model.name} starts at the bed")
         over = [p for p in parts if p[0]]
-        for tips, ratio, height, foot, name in (over or [max(parts)]) if say else []:
+        for tips, ratio, height, foot, name in over or [max(parts)]:
             stands = f"ratio {ratio:.2f}" if foot >= footing.LINE else "on an edge or at points, no ratio"
             print(f"  footing  {name}: {height:.1f} mm tall, mean foot {foot:.1f} mm, {stands} (limit {footing.RATIO})"
                   + (f"; a frame about every {TALL_LAYERS} layers up to its top" if tips else ""), flush=True)
-        changed = reshaped(job.file, model) if say else ""
-        if changed:
-            print(f"  footing  {changed}", flush=True)
         return max((p[2] for p in over), default=0.0)
     except Exception as e:  # noqa: BLE001: a running print is watched as usual whatever the 3MF holds
-        if say:
-            print(f"  footing  not read: {e}; frames as usual", flush=True)
+        print(f"  footing  not read: {e}; frames as usual", flush=True)
         return 0.0
+
+
+def tall_kept(job: Job, kept: Path | None) -> float:
+    """``tall_to``, worked out once a job and kept in ``kept``: a 3MF rebuilt during the print changes nothing.
+
+    None, or a file that can't be read, works it out again, which says its result."""
+    try:
+        return float(kept.read_text())
+    except (AttributeError, OSError, ValueError):
+        tall = tall_to(job)
+        if kept:
+            kept.write_text(str(tall))
+        return tall
 
 
 def taper_pct(z: float, height: float, start: float = 60, end: int = 70) -> int:
@@ -672,7 +683,7 @@ def fresh_frames(frames: Path, jid: str) -> None:
     marker = frames / "job"
     if not jid or (marker.exists() and marker.read_text() == jid):
         return
-    for f in [*frames.glob("layer-*.jpg"), frames / "last-duration", frames / "final.jpg"]:
+    for f in [*frames.glob("layer-*.jpg"), frames / "last-duration", frames / "tall-to", frames / "final.jpg"]:
         f.unlink(missing_ok=True)
     marker.write_text(jid)
 
@@ -812,7 +823,8 @@ def next_(a: argparse.Namespace) -> int:
     print(f"watching {a.file}")
     frames = Path(a.frames or Path.home() / ".local/state/print-watch" / Path(a.file).stem)
     frames.mkdir(parents=True, exist_ok=True)
-    fresh_frames(frames, job_id())
+    jid = job_id()
+    fresh_frames(frames, jid)
     done = {int(f.stem.split("-")[1]) for f in frames.glob("layer-*.jpg")}
     rec_file = frames / "recoveries"
     at_file = frames / "last-duration"  # print_duration at the last checkpoint frame
@@ -820,7 +832,8 @@ def next_(a: argparse.Namespace) -> int:
     recoveries = int(rec_file.read_text()) if rec_file.exists() else 0
     job = read_job(a.file)
     height = job.height
-    tall = tall_to(job, say=not done)  # once a job, at its first frame
+    tall_file = frames / "tall-to" if jid else None  # no id, no telling whose answer a kept one is
+    tall = None  # read from layer 1 on: nothing optional holds up the watch for a fault before it
     since, sent, stall, misses, last = None, None, (None, time.monotonic()), 0, 0
     while True:
         try:
@@ -882,14 +895,19 @@ def next_(a: argparse.Namespace) -> int:
                     sent = pct
                     print(f"  taper  Z {st['gcode_move']['gcode_position'][2]:.1f} of {height:.1f}: speed {pct}%", flush=True)
         dur = float(ps.get("print_duration") or 0)
+        if tall is None and layer >= 1:
+            tall = tall_kept(job, tall_file)
         c = checkpoint_due(layer, done, dur - at, int(st["virtual_sdcard"].get("layer_count") or 0), every=frame_every(job.est_s),
-                           tall=tall > 0 and st["gcode_move"]["gcode_position"][2] <= tall)
+                           tall=bool(tall) and st["gcode_move"]["gcode_position"][2] <= tall)
         if c is not None:
             out = frames / f"layer-{c:04d}.jpg"
             if frame(argparse.Namespace(layer=c, out=str(out))) == 0:
                 at_file.write_text(str(dur))
-                print(f"watch CHECKPOINT layer {c} of {st['virtual_sdcard'].get('layer_count', '?')}: {out}")
+                print(f"watch CHECKPOINT layer {c} of {st['virtual_sdcard'].get('layer_count', '?')}: {out}", flush=True)
                 a.last_frame = (c, out, int(st["virtual_sdcard"].get("layer_count") or 0))
+                changed = "" if done else reshaped(a.file)  # after the job's first frame, once
+                if changed:
+                    print(f"  footing  {changed}", flush=True)
                 return 0
         time.sleep(a.poll)
 
