@@ -15,6 +15,7 @@ from __future__ import annotations
 import sys
 import zipfile
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
@@ -196,6 +197,42 @@ def lay_out(entries: list[tuple[Path, tuple[float, float] | None]]) -> list[Plac
     return bodies
 
 
+SAME = 0.005  # mm: well over what rounding and a new triangulation move a surface (under 0.0005), a tenth of the finest fit step (0.05)
+
+
+def same_solid(a: trimesh.Trimesh, b: trimesh.Trimesh, tol: float = SAME) -> bool:
+    """The two meshes bound the same solid, however each is cut into triangles.
+
+    Bounds, volume and body count first, being cheap; a moved hole can leave all three equal, so then each surface is
+    held against the other. Corners alone would miss that hole, its corners lying on the faces it goes through, so
+    the middle of every triangle and edge is held too.
+    """
+    import pyvista as pv
+
+    from .scad import bodies
+
+    if not len(a.faces) or not len(b.faces) or np.abs(a.bounds - b.bounds).max() > tol:
+        return False
+    if abs(a.volume - b.volume) > tol * max(a.area, b.area) or len(bodies(a)) != len(bodies(b)):
+        return False
+
+    def strays(m: trimesh.Trimesh, other: trimesh.Trimesh) -> bool:
+        t = m.triangles
+        points = np.vstack([m.vertices, t.mean(axis=1), *((t[:, i] + t[:, i - 1]) / 2 for i in range(3))])
+        # zero-area triangles add no surface; a signed distance (vtkImplicitPolyDataDistance) crashes on them
+        surface = pv.PolyData.from_regular_faces(other.vertices, other.faces[other.area_faces > 0])
+        _, nearest = surface.find_closest_cell(points, return_closest_point=True)
+        return not (np.linalg.norm(nearest - points, axis=1) <= tol).all()
+
+    return not strays(a, b) and not strays(b, a)
+
+
+def unchanged(stl: Path, merged: bytes) -> bool:
+    """The plate's STL on disk holds the same solid as the fresh one."""
+    old = stl.read_bytes()
+    return old == merged or same_solid(*(trimesh.load(BytesIO(d), file_type="stl", force="mesh") for d in (old, merged)))
+
+
 def build(plate: Path) -> Path:
     from .render import render_png
 
@@ -207,7 +244,7 @@ def build(plate: Path) -> Path:
     out.mkdir(exist_ok=True)
     tmf, stl = out / f"{plate.stem}.3mf", out / f"{plate.stem}.stl"
     merged = trimesh.util.concatenate([p.mesh for p in placed]).export(file_type="stl")
-    if tmf.exists() and stl.exists() and stl.read_bytes() == merged:   # its parts have not changed: slicer settings and all stay
+    if tmf.exists() and stl.exists() and unchanged(stl, merged):   # its parts have not changed: slicer settings and all stay
         print(f"{plate.name}: parts unchanged, {tmf.relative_to(ROOT)} kept")
         return tmf
     prior, before = slicer3mf.read_prior(tmf), slicer3mf.read_existing(tmf)
