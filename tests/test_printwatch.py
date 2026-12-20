@@ -179,6 +179,124 @@ def test_start_refuses_when_the_screen_holds_cfs_on(monkeypatch):
     assert rc == 1 and not any("print/start" in s for s in sent)
 
 
+HOT, TEN_MIN = 90.0, 600  # seconds, one sample each: about what the printer keeps
+BED_OFF_AT_300 = [HOT] * 300 + [80.0] * 30 + [HOT] * 270
+CHAMBER_OPENED = [49.5] * 300 + [44.0] * 30 + [49.5] * 270
+
+
+def soak_run(monkeypatch, beds, chambers, live=None, targets=(90.0, 50.0), job=None, bed_min=15.0, store=None):
+    """Minutes `shop watch soak` waited, its exit code and the gcode it sent, on a stubbed printer that then stays hot."""
+    import argparse
+
+    from shop import printwatch as pw
+
+    now, sent, on = [0.0], [], list(targets)
+
+    def fetch(objs):
+        b, c = (live or (lambda t: (HOT, 49.5)))(now[0])
+        return {**state(bed=(b, on[0]), chamber=(c, on[1])), "gcode_macro _HEAT_HOLD_VARS": {"hold_min": 120}}
+
+    def gcode(s):
+        sent.append(s)
+        on[:] = [float(w.split("=")[1]) for w in s.split()[1:]]
+
+    def api(path, body=None, timeout=10):
+        assert path == "/server/temperature_store"
+        if store is not None:
+            return store()
+        return {"heater_bed": {"temperatures": beds, "targets": [targets[0]] * len(beds)},
+                "heater_generic chamber_heater": {"temperatures": chambers, "targets": [targets[1]] * len(chambers)},
+                "temperature_sensor chamber_temp": {"temperatures": chambers}}
+
+    monkeypatch.setattr(pw, "andon_pulled", lambda verb: False)
+    monkeypatch.setattr(pw, "fetch", fetch)
+    monkeypatch.setattr(pw, "gcode", gcode)
+    monkeypatch.setattr(pw, "api", api)
+    monkeypatch.setattr(pw, "read_job", lambda name: job or Job(name, "ASA", 90.0, 20.0))
+    monkeypatch.setattr(pw.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(pw.time, "sleep", lambda s: now.__setitem__(0, now[0] + s))
+    rc = pw.soak(argparse.Namespace(file="box.gcode", bed=None, chamber=None, plate="epoxy", over_rating=False, bed_min=bed_min, poll=30))
+    return now[0] / 60, rc, sent
+
+
+@pytest.mark.parametrize("kept", [540, TEN_MIN, 1200])
+def test_a_printer_hot_for_long_enough_passes_at_the_first_look(monkeypatch, kept):
+    assert soak_run(monkeypatch, [HOT] * kept, [49.5] * kept) == (0.5, 0, [])
+
+
+def test_a_second_short_of_the_least_history_waits(monkeypatch):
+    assert soak_run(monkeypatch, [HOT] * 539, [49.5] * 539)[0] >= 6
+
+
+@pytest.mark.parametrize(("beds", "chambers", "least"), [
+    ([60.0] * 590 + [HOT] * 10, [49.5] * TEN_MIN, 14),  # the bed hot only just now
+    ([HOT] * TEN_MIN, [40.0] * 590 + [49.5] * 10, 5),  # the chamber hot only just now: the bed's 10 min are credited
+    (BED_OFF_AT_300, [49.5] * TEN_MIN, 10),  # the bed cooled in between
+    ([HOT] * TEN_MIN, CHAMBER_OPENED, 5),  # the chamber cooled in between
+    ([], [], 15),  # no history
+    ([HOT] * 400, [49.5] * 400, 8),  # too little of it: Moonraker restarted
+    ([HOT] * TEN_MIN, [49.5] * 400, 5),
+    ([60.0] * 480 + [HOT] * 720, [49.5] * 1200, 3),  # 20 min of history, hot for the last 12: the 15 min stand
+    ([HOT] * 1200, [40.0] * 480 + [49.5] * 720, 0.5),  # the bed's own 15 min are proven, as today
+])
+def test_any_doubt_about_the_heat_waits_out_the_soak(monkeypatch, beds, chambers, least):
+    waited, rc, sent = soak_run(monkeypatch, beds, chambers)
+    assert waited >= least and rc == 0 and sent == []
+
+
+def unreachable():
+    raise TimeoutError("timed out")
+
+
+@pytest.mark.parametrize("store", [unreachable, dict, lambda: {"heater_bed": {"temperatures": [None] * 600, "targets": [90.0] * 600}}])
+def test_a_failed_history_read_is_the_full_soak(monkeypatch, capsys, store):
+    assert soak_run(monkeypatch, [], [], store=store) == (15.5, 0, [])
+    assert "no usable temperature history" in capsys.readouterr().out
+
+
+def test_a_history_without_the_chamber_sensor_never_passes_at_once(monkeypatch):
+    store = lambda: {"heater_bed": {"temperatures": [HOT] * TEN_MIN, "targets": [90.0] * TEN_MIN}}  # noqa: E731
+    waited, rc, _ = soak_run(monkeypatch, [], [], store=store)
+    assert waited >= 5 and rc == 0
+
+
+def test_a_hotter_material_soaks_in_full_at_its_own_temperatures(monkeypatch):
+    waited, rc, sent = soak_run(monkeypatch, [HOT] * TEN_MIN, [49.5] * TEN_MIN, job=Job("a.gcode", "ABS", 100.0, 20.0),
+                                live=lambda t: (90.0 if t < 600 else 100.0, 49.5))
+    assert waited >= 25 and rc == 0 and sent == ["HEAT_HOLD BED=100 CHAMBER=50"]
+
+
+def test_a_bed_held_for_a_hotter_job_does_not_pass_at_once(monkeypatch):
+    waited, _, sent = soak_run(monkeypatch, [100.0] * TEN_MIN, [49.5] * TEN_MIN, targets=(100.0, 50.0), live=lambda t: (100.0, 49.5))
+    assert waited >= 5 and sent == []
+
+
+def test_after_petg_an_asa_job_soaks_in_full(monkeypatch):
+    waited, rc, sent = soak_run(monkeypatch, [70.0] * TEN_MIN, [33.0] * TEN_MIN, targets=(70.0, 0.0),
+                                live=lambda t: (70.0 if t < 600 else 90.0, 33.0 if t < 2400 else 49.5))
+    assert waited >= 40 and rc == 0 and sent == ["HEAT_HOLD BED=90 CHAMBER=50"]
+
+
+def test_a_cold_start_soaks_in_full(monkeypatch):
+    waited, rc, sent = soak_run(monkeypatch, [19.0] * TEN_MIN, [15.0] * TEN_MIN, targets=(0.0, 0.0),
+                                live=lambda t: (19.0 if t < 1800 else 90.0, 15.0 if t < 4400 else 49.5))
+    assert waited >= 4400 / 60 and rc == 0 and sent == ["HEAT_HOLD BED=90 CHAMBER=50"]
+
+
+def test_a_restart_just_after_a_cancel_turns_the_heat_back_on_and_passes(monkeypatch):
+    assert soak_run(monkeypatch, [HOT] * TEN_MIN, [49.5] * TEN_MIN, targets=(0.0, 0.0)) == (0.5, 0, ["HEAT_HOLD BED=90 CHAMBER=50"])
+
+
+def test_a_bed_that_dips_at_the_first_look_soaks_in_full(monkeypatch):
+    waited, rc, _ = soak_run(monkeypatch, [HOT] * TEN_MIN, [49.5] * TEN_MIN, live=lambda t: (85.0 if t < 60 else 90.0, 49.5))
+    assert waited >= 15 and rc == 0
+
+
+def test_a_longer_hold_asked_for_is_waited_out(monkeypatch):
+    waited, rc, _ = soak_run(monkeypatch, [HOT] * TEN_MIN, [49.5] * TEN_MIN, bed_min=30.0)
+    assert waited >= 20 and rc == 0
+
+
 def test_soak_refuses_a_bed_over_the_plate_rating(monkeypatch):
     import argparse
 
