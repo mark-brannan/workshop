@@ -84,3 +84,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t054017z
 - a plate without slicer settings is also left alone when its solid is the same Undo: revert the PR ([#41](https://github.com/mark-brannan/workshop/pull/41))
+
+### 20261220t055245z
+- a 3MF shape committed within an hour of the slice is taken as the sliced one; later, the watch says so and the frames still follow the 3MF preflight's stale g-code check still skips plates/out Undo: revert PR 40 ([#40](https://github.com/mark-brannan/workshop/pull/40))
