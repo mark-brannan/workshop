@@ -108,3 +108,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t062533z
 - A change to shared code tests six OpenSCAD projects (esp32-freenove-mount, imu-tray, k2-chain-cover, k2-clip-in-filament-buffer-side-mount, k2-plus-y, rudder-sensor-pedestal) plus every project with no OpenSCAD in it. Undo: change REPRESENTATIVE in scripts/ci_projects.py ([#43](https://github.com/mark-brannan/workshop/pull/43))
+
+### 20261220t085237z
+- the changed-shape note gets 10 s in all, ssh and git together a plate committed within 10 minutes of its slice counts as the sliced one, down from an hour Undo: revert PR 46 ([#46](https://github.com/mark-brannan/workshop/pull/46))
