@@ -7,7 +7,8 @@
     shop stop status          one line per printer: its own word on its state
     shop stop reset           the user's: clear the pulled mark so jobs may start again
     shop stop pause           pause a running print, resumable; exit 0 only once the printer says paused.
-                              Ends every ``shop watch`` on this box first (a watcher reads paused as a fault): start it again after the resume
+                              Once the printer says paused, ends every ``shop watch`` on this box (a watcher reads paused as a fault):
+                              start it again after the resume. On any other exit the watchers keep running
 
 No questions, no preflight. A pull always stops something: a name no printer has stops every printer.
 Pulling twice does no harm. The watchers end first, so no fault recovery restarts a job. A stopped
@@ -133,8 +134,6 @@ def pause_k2() -> int:
     if state != "printing":
         print(f"pause k2 NOT PAUSED: nothing printing (printer says {state})")
         return 1
-    if end_watchers():  # a watcher reads paused as a fault; start it again after the resume
-        print("pause k2: shop watch ended on this box; start it again after resuming")
     key, maybe, error = k2_key(), False, None
     for base, k in ((K2_DIRECT, None), (K2_PROXY, key)):
         if base == K2_PROXY and not key:
@@ -158,14 +157,16 @@ def pause_k2() -> int:
             time.sleep(1)
         state = k2_print_state()
         if state == "paused":
-            print("pause k2 paused")
+            if end_watchers():  # only now: a watcher reads paused as a fault and ends itself, so end them with the print
+                print("pause k2: shop watch ended on this box; start it again after resuming")
+            print("pause k2 paused")  # the last line is the whole result
             return 0
         if not maybe and i:
             break
     if not maybe:
         print(f"pause k2 NOT PAUSED: the printer refused or did not take the pause ({error})")
         return 1
-    print(f"pause k2 NOT PAUSED: pause sent, but the printer still says {state or 'nothing'}")
+    print(f"pause k2 NOT PAUSED: pause sent, but the printer still says {state or 'nothing'}. A shop watch may still be running and will end itself if the pause takes")
     return 1
 
 

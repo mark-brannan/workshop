@@ -277,9 +277,27 @@ def test_pause_that_outlasts_the_timeout_is_not_resent_and_still_exits_0(moon, m
     assert capsys.readouterr().out.strip().splitlines()[-1] == "pause k2 paused"
 
 
-def test_pause_ends_the_watchers_first_and_says_to_start_them_again(moon, capsys):
-    assert stop.main(["pause"]) == 0 and moon.watchers_ended == [1]
+def test_pause_ends_the_watchers_once_after_the_printer_says_paused(moon, monkeypatch, capsys):
+    seen = []
+    monkeypatch.setattr(stop, "end_watchers", lambda: seen.append(moon.state) or True)
+    assert stop.main(["pause"]) == 0 and seen == ["paused"]
     assert "start it again" in capsys.readouterr().out
+
+
+def test_pause_that_fails_leaves_the_watchers_running(moon, monkeypatch, capsys):
+    moon.refuse = True
+    assert stop.main(["pause"]) == 1
+    moon.refuse, moon.obeys = False, False
+    assert stop.main(["pause"]) == 1
+    out = capsys.readouterr().out
+    assert "may still be running" in out and "start it again" not in out
+    # unreachable after the first state read: the state answers once, then the printer is gone
+    answers = iter(["printing"])
+    monkeypatch.setattr(stop, "k2_print_state", lambda: next(answers, None))
+    dead = "http://127.0.0.1:1"
+    monkeypatch.setattr(stop, "K2_DIRECT", dead)
+    assert stop.main(["pause"]) == 1
+    assert moon.watchers_ended == []
 
 
 def test_pause_with_nothing_to_pause_leaves_the_watchers_alone(moon):
