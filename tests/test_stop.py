@@ -160,7 +160,7 @@ class Moonraker(BaseHTTPRequestHandler):
 
     def do_GET(self):
         self.server.log.append(("GET", self.path))
-        self.reply(200, {"result": {"status": {"print_stats": {"state": self.server.state}}}})
+        self.reply(200, {"result": {"status": {"print_stats": {"state": self.server.state}, "webhooks": {"state": "ready"}}}})
 
     def do_POST(self):
         self.server.log.append(("POST", self.path))
@@ -299,7 +299,7 @@ def test_pause_that_fails_leaves_the_watchers_running(moon, monkeypatch, capsys)
     assert "may still be running" in out and "start it again" not in out and "after 10 s" in out and "took the pause" in out
     # unreachable after the first state read: the state answers once, then the printer is gone
     answers = iter(["printing"])
-    monkeypatch.setattr(stop, "k2_print_state", lambda until=None: next(answers, None))
+    monkeypatch.setattr(stop, "k2_print_state", lambda until=None, routes=None: next(answers, None))
     dead = "http://127.0.0.1:1"
     monkeypatch.setattr(stop, "K2_DIRECT", dead)
     assert stop.main(["pause"]) == 1
@@ -360,7 +360,7 @@ def test_pause_never_runs_past_its_one_deadline(moon, monkeypatch, capsys):
     assert clock[0] - began <= stop.PAUSE_BUDGET + 0.001 < 45
     assert max(c for c in calls if c) <= stop.PAUSE_TIMEOUT
     assert moon.watchers_ended == []
-    assert "NOT PAUSED" in capsys.readouterr().out.strip().splitlines()[-1]
+    assert "NOT CONFIRMED" in capsys.readouterr().out.strip().splitlines()[-1]
 
 
 def test_status_gives_a_hung_printer_only_its_short_budget(monkeypatch, capsys):
@@ -401,8 +401,80 @@ def test_a_pause_taken_but_unconfirmed_and_one_that_never_answered_are_told_apar
     taken = capsys.readouterr().out.strip().splitlines()[-1]
     assert "took the pause but still says printing" in taken and "after 10 s" in taken
     answers = iter(["printing"])
-    monkeypatch.setattr(stop, "k2_print_state", lambda until=None: next(answers, None))
+    monkeypatch.setattr(stop, "k2_print_state", lambda until=None, routes=None: next(answers, None))
     assert stop.main(["pause"]) == 1
     silent = capsys.readouterr().out.strip().splitlines()[-1]
-    assert "stopped answering" in silent and "unknown" in silent and silent != taken
+    assert "NOT CONFIRMED" in silent and "stopped answering" in silent and "NOT PAUSED" not in silent and silent != taken
     assert moon.watchers_ended == []
+
+
+@pytest.fixture
+def hung_direct(moon, monkeypatch):
+    """The direct route hangs on every call, reads and sends; the proxy is a second mock that works. Fake clock."""
+    proxy = HTTPServer(("127.0.0.1", 0), Moonraker)
+    proxy.state, proxy.refuse, proxy.obeys, proxy.stall, proxy.log = "printing", False, True, 0, []
+    threading.Thread(target=proxy.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{proxy.server_port}"
+    monkeypatch.setattr(stop, "K2_PROXY", base)
+    monkeypatch.setattr(stop, "k2_key", lambda: "test-key")
+    real, clock = stop.http, [0.0]
+    asked = []
+    monkeypatch.setattr(stop.time, "monotonic", lambda: REAL_MONOTONIC() + clock[0])
+    monkeypatch.setattr(stop.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+
+    def http(b, path, post=False, key=None, timeout=None):
+        asked.append(b)
+        if b == stop.K2_DIRECT:
+            clock[0] += timeout  # the direct route burns its whole timeout
+            raise stop.urllib.error.URLError(TimeoutError("timed out"))
+        return real(b, path, post=post, key=key, timeout=timeout)
+
+    monkeypatch.setattr(stop, "http", http)
+    yield proxy, asked, clock
+    proxy.shutdown()
+    proxy.server_close()
+
+
+def test_a_hung_direct_route_still_lets_pause_confirm_by_the_proxy(hung_direct, capsys):
+    proxy, asked, clock = hung_direct
+    assert stop.main(["pause"]) == 0
+    assert posts(proxy) == ["/printer/print/pause"] and proxy.state == "paused"
+    assert asked.count(stop.K2_DIRECT) <= 2 and clock[0] <= 2 * stop.PAUSE_TIMEOUT + 0.001  # hung once or twice, not once per call
+
+
+def test_a_hung_direct_route_still_lets_status_answer_by_the_proxy(hung_direct, capsys):
+    proxy, asked, clock = hung_direct
+    assert stop.main(["status"]) == 0
+    assert capsys.readouterr().out.splitlines()[0] == "k2  ready"
+
+
+def test_a_reply_that_trickles_in_is_cut_off_at_the_request_limit(monkeypatch):
+    """A socket timeout bounds each wait, not the request: a reply dribbled out byte by byte must still end in time."""
+    from http.server import ThreadingHTTPServer
+
+    class Dribble(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Length", "1000")
+            self.end_headers()
+            try:
+                for _ in range(100):
+                    self.wfile.write(b" ")
+                    self.wfile.flush()
+                    REAL_SLEEP(0.05)
+            except OSError:
+                pass
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), Dribble)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_port}"
+    assert base.startswith("http://127.0.0.1:")
+    began = REAL_MONOTONIC()
+    with pytest.raises(TimeoutError):
+        stop.http_within(base, "/x", timeout=0.3)
+    assert REAL_MONOTONIC() - began < 0.3 + stop.GRACE + 0.3
+    srv.shutdown()
+    srv.server_close()
