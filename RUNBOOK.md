@@ -131,7 +131,7 @@ shop slice asa projects/<slug>/out/<slug>_scad.3mf projects/<slug>/out [--bed "T
 
 | Name | Settings |
 |---|---|
-| `asa` | 0.20 layers, 6 walls, 20% infill, full 5 mm brim; the 2026-12-10 wire spool holder's |
+| `asa` | 0.20 layers, 6 walls, 20% infill, full 5 mm brim; the 2026-12-10 wire spool holder's, but the part fan at the shop's cap of 30, where that print ran at 80 |
 | `asa-cf` | 0.24 layers, 5 walls, 40% infill, full 10 mm brim; from one print only, the 2026-11-29 heater-fan box |
 | `<saved.3mf>` | that project's own |
 

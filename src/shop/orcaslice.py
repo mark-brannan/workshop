@@ -40,7 +40,7 @@ from . import bridges, footing, ledger, orcacheck
 
 PROFILES = Path(__file__).resolve().parents[2] / "profiles"
 PROFILE_HELP = {
-    "asa": "ASA, from the 2026-12-10 wire spool holder",
+    "asa": "ASA, from the 2026-12-10 wire spool holder, but the part fan at the shop's cap of 30; that print ran at 80",
     "asa-cf": "ASA-CF, from one print only, the 2026-11-29 heater-fan box",
 }
 
