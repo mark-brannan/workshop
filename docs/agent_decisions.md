@@ -81,3 +81,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t054011z
 - two plates count as the same solid when surfaces agree within 0.005 mm Undo: change the SAME constant in src/shop/plate.py ([#41](https://github.com/mark-brannan/workshop/pull/41))
+
+### 20261220t054017z
+- a plate without slicer settings is also left alone when its solid is the same Undo: revert the PR ([#41](https://github.com/mark-brannan/workshop/pull/41))
