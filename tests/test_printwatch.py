@@ -219,8 +219,13 @@ def soak_run(monkeypatch, beds, chambers, live=None, targets=(90.0, 50.0), job=N
     return now[0] / 60, rc, sent
 
 
-def test_a_printer_hot_for_long_enough_passes_at_the_first_look(monkeypatch):
-    assert soak_run(monkeypatch, [HOT] * TEN_MIN, [49.5] * TEN_MIN) == (0.5, 0, [])
+@pytest.mark.parametrize("kept", [540, TEN_MIN, 1200])
+def test_a_printer_hot_for_long_enough_passes_at_the_first_look(monkeypatch, kept):
+    assert soak_run(monkeypatch, [HOT] * kept, [49.5] * kept) == (0.5, 0, [])
+
+
+def test_a_second_short_of_the_least_history_waits(monkeypatch):
+    assert soak_run(monkeypatch, [HOT] * 539, [49.5] * 539)[0] >= 6
 
 
 @pytest.mark.parametrize(("beds", "chambers", "least"), [
@@ -231,6 +236,8 @@ def test_a_printer_hot_for_long_enough_passes_at_the_first_look(monkeypatch):
     ([], [], 15),  # no history
     ([HOT] * 400, [49.5] * 400, 8),  # too little of it: Moonraker restarted
     ([HOT] * TEN_MIN, [49.5] * 400, 5),
+    ([60.0] * 480 + [HOT] * 720, [49.5] * 1200, 3),  # 20 min of history, hot for the last 12: the 15 min stand
+    ([HOT] * 1200, [40.0] * 480 + [49.5] * 720, 0.5),  # the bed's own 15 min are proven, as today
 ])
 def test_any_doubt_about_the_heat_waits_out_the_soak(monkeypatch, beds, chambers, least):
     waited, rc, sent = soak_run(monkeypatch, beds, chambers)

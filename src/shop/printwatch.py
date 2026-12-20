@@ -22,7 +22,7 @@ bed is, and writes all of it in plain words to print-status.md, so no one starts
 Exit 0 frame ready, 3 job ended, 1 fault for the user (one after the end too). It never cancels a print.
 Preflight reads only, unless ``--fix`` sends the fixes it names. Soak sends one ``HEAT_HOLD``
 and never another, so the macro's own off-timer bounds an unattended soak. Where the printer's own history shows
-bed and chamber hot for the last HOT_MIN minutes, soak passes at its first look. Exit 0 pass, 1 fail.
+bed and chamber hot for the last BED_MIN minutes, or for all it holds down to HOT_MIN, soak passes at its first look. Exit 0 pass, 1 fail.
 Why each check exists: projects/k2-plus-mods/printer-notes.md.
 """
 
@@ -69,7 +69,7 @@ MACROS = ("HEAT_HOLD", "BED_VIEW")
 DEFAULT_CHAMBER = 50  # a high-temp file that names no chamber temperature
 MAX_CHAMBER = 50  # the skill's ceiling; above it needs the user's word
 BED_MIN = 15  # minutes the bed holds target before a soak passes
-HOT_MIN = 9  # pencil: minutes of bed and chamber both hot that count as soaked; the printer keeps about 10 of history
+HOT_MIN = 9  # pencil: least minutes of history, bed and chamber both hot, that count as soaked; how much the printer keeps is unmeasured
 OBJECTS = [
     "webhooks",
     "print_stats",
@@ -170,11 +170,11 @@ class Soak:
         if n:
             self.since = -n * step_s
 
-    def already_hot(self, beds: list[float], chambers: list[float], step_s: float = 1.0) -> bool:
-        """Both were hot for every one of the last HOT_MIN minutes: one hot reading says nothing of the plate and frame.
-        A short history is a no."""
-        n = int(HOT_MIN * 60 / step_s)
-        return (min(len(beds), len(chambers)) >= n
+    def already_hot(self, beds: list[float], chambers: list[float]) -> bool:
+        """Both hot in every reading of the last BED_MIN minutes, or of all the history where it holds less, never under
+        HOT_MIN: one hot reading says nothing of the plate and frame. Counts one reading a second, as ``seed`` does."""
+        n = min(len(beds), len(chambers), BED_MIN * 60)
+        return (n >= HOT_MIN * 60
                 and all(abs(b - self.bed) <= self.band for b in beds[-n:])
                 and all(c >= self.chamber - self.chamber_band for c in chambers[-n:]))
 
@@ -498,7 +498,7 @@ def soak(a: argparse.Namespace) -> int:
         gcode(f"HEAT_HOLD BED={bed:.0f} CHAMBER={chamber:.0f}")
     if hot:  # credit the bed's wait only: the look below still wants heaters on, bed in band and chamber warm
         s.since = -a.bed_min * 60
-        print(f"soak  already hot: bed and chamber held for the last {HOT_MIN} min; passes at the first look that still reads hot", flush=True)
+        print("soak  already hot: bed and chamber hot all through the history read; passes at the first look that still reads hot", flush=True)
     t0, last = time.monotonic(), -1
     while True:
         time.sleep(a.poll)

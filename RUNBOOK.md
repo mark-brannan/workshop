@@ -173,8 +173,7 @@ The order the printer notes earned the hard way
 2. **Soak.** To the file's own chamber temperature (the slicer's chamber
    setting; 50 °C if an ASA or ABS file names none; PETG and PLA skip it). Passes once the chamber is within 1 °C of
    it and the bed has held target 15 min. Passes in under a minute when the
-   printer's history shows bed and chamber both hot for the last 9 min; ~45 min
-   from cold. Refuses a bed over the plate's rating unless `--over-rating`.
+   printer's history shows bed and chamber hot all along; ~45 min from cold. Refuses a bed over the plate's rating unless `--over-rating`.
    ```
    shop watch soak box.gcode --plate epoxy
    ```
