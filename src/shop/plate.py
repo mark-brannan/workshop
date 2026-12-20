@@ -218,7 +218,7 @@ def same_solid(a: trimesh.Trimesh, b: trimesh.Trimesh, tol: float = SAME) -> boo
 
     def strays(m: trimesh.Trimesh, other: trimesh.Trimesh) -> bool:
         t = m.triangles
-        points = np.vstack([m.vertices, t.mean(axis=1), *((t[:, i] + t[:, i - 1]) / 2 for i in range(3))])
+        points = np.vstack([m.vertices, t.mean(axis=1), m.vertices[m.edges_unique].mean(axis=1)])
         # zero-area triangles add no surface; a signed distance (vtkImplicitPolyDataDistance) crashes on them
         surface = pv.PolyData.from_regular_faces(other.vertices, other.faces[other.area_faces > 0])
         _, nearest = surface.find_closest_cell(points, return_closest_point=True)
@@ -230,7 +230,16 @@ def same_solid(a: trimesh.Trimesh, b: trimesh.Trimesh, tol: float = SAME) -> boo
 def unchanged(stl: Path, merged: bytes) -> bool:
     """The plate's STL on disk holds the same solid as the fresh one."""
     old = stl.read_bytes()
-    return old == merged or same_solid(*(trimesh.load(BytesIO(d), file_type="stl", force="mesh") for d in (old, merged)))
+    if old == merged:
+        return True
+    try:
+        a, b = (trimesh.load(BytesIO(d), file_type="stl", force="mesh") for d in (old, merged))
+    except Exception:   # a truncated or LFS-pointer STL on disk: rebuild, as a byte mismatch always did
+        return False
+    if not same_solid(a, b):
+        return False
+    stl.write_bytes(merged)   # so the next build short-circuits on bytes; the 3MF is untouched
+    return True
 
 
 def build(plate: Path) -> Path:
