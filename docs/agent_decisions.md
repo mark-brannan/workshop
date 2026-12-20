@@ -96,3 +96,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t061248z
 - A push to main is narrowed to the changed projects, like a pull request, and is never cancelled by a later push. Undo: change the push case in build.yml to --all ([#43](https://github.com/mark-brannan/workshop/pull/43))
+
+### 20261220t061253z
+- CI pins BOSL2 to one commit; the install script still follows its tip on a box. Undo: drop BOSL2_COMMIT from build.yml ([#43](https://github.com/mark-brannan/workshop/pull/43))
