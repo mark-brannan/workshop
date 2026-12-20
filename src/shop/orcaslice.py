@@ -72,7 +72,12 @@ def cap_fan(settings: dict) -> list[str]:
 
 def settings_source(arg: str) -> Path:
     """A shared profile's file for its name, else ``arg`` as a path; raises ValueError when it is neither."""
-    path = PROFILES / f"{arg}.json" if arg in PROFILE_HELP else Path(arg)
+    if arg in PROFILE_HELP:
+        path = PROFILES / f"{arg}.json"
+        if not path.is_file():
+            raise ValueError(f"{arg}: shared profile file missing, looked for {path}")
+        return path
+    path = Path(arg)
     if not path.is_file():
         raise ValueError(f"{arg}: no such file, and not a shared profile ({', '.join(PROFILE_HELP)})")
     return path
