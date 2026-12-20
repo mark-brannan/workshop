@@ -152,7 +152,9 @@ def k2_query(what: str, field: str, until: float | None = None, per: float | Non
                     time.sleep(0.5)
         return None
     routes = routes or Routes()
-    for _ in range(2):
+    for i in range(2):
+        if i:
+            time.sleep(max(0, min(0.5, until - time.monotonic())))  # a refused or dropped call fails at once: give it a moment
         for route in routes.order():
             left = until - time.monotonic()
             if left <= 0:

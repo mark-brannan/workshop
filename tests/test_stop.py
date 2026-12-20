@@ -478,3 +478,17 @@ def test_a_reply_that_trickles_in_is_cut_off_at_the_request_limit(monkeypatch):
     assert REAL_MONOTONIC() - began < 0.3 + stop.GRACE + 0.3
     srv.shutdown()
     srv.server_close()
+
+
+def test_connections_refused_at_first_then_answered_still_end_in_a_pause(moon, monkeypatch, capsys):
+    real, start = stop.http, stop.time.monotonic()
+
+    def http(base, path, post=False, key=None, timeout=None):
+        if stop.time.monotonic() - start < 0.4:  # a brief spell of refused connections, which fail at once
+            raise stop.urllib.error.URLError(ConnectionRefusedError("refused"))
+        return real(base, path, post=post, key=key, timeout=timeout)
+
+    monkeypatch.setattr(stop, "http", http)
+    assert stop.main(["pause"]) == 0
+    assert posts(moon) == ["/printer/print/pause"]
+    assert capsys.readouterr().out.strip().splitlines()[-1].startswith("pause k2 paused")
