@@ -276,7 +276,7 @@ def test_the_cord_refuses_an_unknown_verb_with_64(cord_path):
 
 def test_pause_that_outlasts_the_timeout_is_not_resent_and_still_exits_0(moon, monkeypatch, capsys):
     moon.stall = 1.0
-    monkeypatch.setattr(stop, "TIMEOUT", 0.2)
+    monkeypatch.setattr(stop, "PAUSE_TIMEOUT", 0.2)
     assert stop.main(["pause"]) == 0
     assert posts(moon) == ["/printer/print/pause"]
     assert capsys.readouterr().out.strip().splitlines()[-1].startswith("pause k2 paused")
@@ -296,7 +296,7 @@ def test_pause_that_fails_leaves_the_watchers_running(moon, monkeypatch, capsys)
     moon.refuse, moon.obeys = False, False
     assert stop.main(["pause"]) == 1
     out = capsys.readouterr().out
-    assert "may still be running" in out and "start it again" not in out and "after 35 s" in out
+    assert "may still be running" in out and "start it again" not in out and "after 10 s" in out and "took the pause" in out
     # unreachable after the first state read: the state answers once, then the printer is gone
     answers = iter(["printing"])
     monkeypatch.setattr(stop, "k2_print_state", lambda until=None: next(answers, None))
@@ -348,7 +348,7 @@ def test_pause_never_runs_past_its_one_deadline(moon, monkeypatch, capsys):
 
     def http(base, path, post=False, key=None, timeout=None):
         calls.append(timeout)
-        clock[0] += timeout or stop.TIMEOUT  # each call burns its whole timeout
+        clock[0] += timeout or stop.PAUSE_TIMEOUT  # each call burns its whole timeout
         if "print_stats" in path and len(calls) == 1:
             return {"status": {"print_stats": {"state": "printing"}}}
         raise TimeoutError("timed out")
@@ -358,7 +358,7 @@ def test_pause_never_runs_past_its_one_deadline(moon, monkeypatch, capsys):
     began = clock[0]
     assert stop.main(["pause"]) == 1
     assert clock[0] - began <= stop.PAUSE_BUDGET + 0.001 < 45
-    assert max(c for c in calls if c) <= stop.TIMEOUT
+    assert max(c for c in calls if c) <= stop.PAUSE_TIMEOUT
     assert moon.watchers_ended == []
     assert "NOT PAUSED" in capsys.readouterr().out.strip().splitlines()[-1]
 
@@ -370,9 +370,39 @@ def test_status_gives_a_hung_printer_only_its_short_budget(monkeypatch, capsys):
     monkeypatch.setattr(stop, "k2_key", lambda: "test-key")
 
     def http(base, path, post=False, key=None, timeout=None):
-        clock[0] += timeout or stop.TIMEOUT
+        clock[0] += timeout or stop.PAUSE_TIMEOUT
         raise TimeoutError("timed out")
 
     monkeypatch.setattr(stop, "http", http)
     assert stop.main(["status"]) == 0
     assert clock[0] <= stop.STATUS_BUDGET + 0.001 and "no answer" in capsys.readouterr().out
+
+
+def test_pause_then_status_against_a_printer_that_never_answers_fit_the_hard_stop_window(monkeypatch, capsys):
+    """What andon waits on before a hard stop: the pause, then the status. Together under 13 s, on a fake clock."""
+    clock = [0.0]
+    monkeypatch.setattr(stop.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(stop.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    monkeypatch.setattr(stop, "k2_key", lambda: "test-key")
+
+    def http(base, path, post=False, key=None, timeout=None):
+        clock[0] += timeout or stop.TIMEOUT
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(stop, "http", http)
+    assert stop.main(["pause"]) == 1 and stop.main(["status"]) == 0
+    assert clock[0] <= stop.PAUSE_BUDGET + stop.STATUS_BUDGET + 0.001 <= 13.001
+    assert (stop.PAUSE_BUDGET, stop.STATUS_BUDGET) == (10, 3)
+
+
+def test_a_pause_taken_but_unconfirmed_and_one_that_never_answered_are_told_apart(moon, monkeypatch, capsys):
+    moon.obeys = False
+    assert stop.main(["pause"]) == 1
+    taken = capsys.readouterr().out.strip().splitlines()[-1]
+    assert "took the pause but still says printing" in taken and "after 10 s" in taken
+    answers = iter(["printing"])
+    monkeypatch.setattr(stop, "k2_print_state", lambda until=None: next(answers, None))
+    assert stop.main(["pause"]) == 1
+    silent = capsys.readouterr().out.strip().splitlines()[-1]
+    assert "stopped answering" in silent and "unknown" in silent and silent != taken
+    assert moon.watchers_ended == []

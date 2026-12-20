@@ -7,8 +7,8 @@
     shop stop status          one line per printer: its own word on its state
     shop stop reset           the user's: clear the pulled mark so jobs may start again
     shop stop pause           pause a running print, resumable; exit 0 only once the printer says paused.
-                              Gives up after 35 s in all (andon allows a cord 45). Once the printer says paused, ends every
-                              ``shop watch`` on this box (a watcher reads paused as a fault): start it again after the resume.
+                              Gives up after 10 s in all (``status`` 3 s), so a hard stop that follows starts within about 13 s.
+                              Once the printer says paused, ends every ``shop watch`` on this box (a watcher reads paused as a fault): start it again after the resume.
                               On any other exit the watchers keep running
 
 No questions, no preflight. A pull always stops something: a name no printer has stops every printer.
@@ -41,8 +41,9 @@ POWER_OFF = "Power switch on the back."
 WATCHERS = r"shop watch( |$)"  # what a running watcher's command line holds
 MARK = Path.home() / ".local/state/shop/stopped"
 TIMEOUT = 3
-PAUSE_BUDGET = 35  # seconds for the whole pause verb; andon gives a cord 45, and the hard stop waits on it
-STATUS_BUDGET = 6  # seconds for a status answer, which andon asks for right after the pause
+PAUSE_BUDGET = 10  # seconds for the whole pause verb; andon runs it, then status, before a hard stop, so these two are the delay
+STATUS_BUDGET = 3  # seconds for a status answer, which andon asks for right after the pause
+PAUSE_TIMEOUT = 2  # seconds for one request of either, so a dead direct route still leaves time for the proxy
 BUDGET = 40  # seconds for one printer, sends and confirmation; whatever pulls the cord for everything gives it 45
 
 K2_HOST = "192.168.0.190"
@@ -96,7 +97,7 @@ def k2_paths() -> Iterator[tuple[str, Callable[[], object]]]:
     yield "ssh", ssh_stop
 
 
-def k2_query(what: str, field: str, until: float | None = None) -> str | None:
+def k2_query(what: str, field: str, until: float | None = None, per: float | None = None) -> str | None:
     """One field of one Moonraker object, by any path that answers, each tried twice; None when none does.
     With ``until`` (a ``time.monotonic()`` deadline) no try starts after it and none runs past it."""
     key = k2_key()
@@ -108,7 +109,7 @@ def k2_query(what: str, field: str, until: float | None = None) -> str | None:
             if left is not None and left <= 0:
                 return None
             try:
-                return http(base, f"/printer/objects/query?{what}", key=k, timeout=None if left is None else min(TIMEOUT, left))["status"][what].get(field)
+                return http(base, f"/printer/objects/query?{what}", key=k, timeout=None if left is None else min(per or TIMEOUT, left))["status"][what].get(field)
             except Exception:  # noqa: BLE001
                 time.sleep(0.5 if until is None else max(0, min(0.5, until - time.monotonic())))
     return None
@@ -116,19 +117,19 @@ def k2_query(what: str, field: str, until: float | None = None) -> str | None:
 
 def k2_state(budget: float | None = None) -> str | None:
     """Klipper's state in the printer's own word, by any path that answers; None when none does."""
-    return k2_query("webhooks", "state", None if budget is None else time.monotonic() + budget)
+    return k2_query("webhooks", "state", None if budget is None else time.monotonic() + budget, PAUSE_TIMEOUT if budget else None)
 
 
 def k2_print_state(until: float | None = None) -> str | None:
     """The print job's state in Moonraker's word (printing, paused, standby, ...); None when no path answers."""
-    return k2_query("print_stats", "state", until)
+    return k2_query("print_stats", "state", until, PAUSE_TIMEOUT if until else None)
 
 
 def pause_k2() -> int:
     """Pause the K2's print and confirm it by the printer's word. 0 only when it says paused (or already did).
 
     The whole verb has one deadline, ``PAUSE_BUDGET`` seconds, so it says its own result before ``andon`` gives up on a
-    cord (45 s): every request is clamped to what is left, and the last poll starts before it.
+    cord (45 s) and the hard stop does not wait long on it: every request is clamped to what is left, and the last poll starts before it.
     """
     until = time.monotonic() + PAUSE_BUDGET
     state = k2_print_state(until)
@@ -150,7 +151,7 @@ def pause_k2() -> int:
             error = "out of time"
             break
         try:
-            http(base, "/printer/print/pause", post=True, key=k, timeout=min(TIMEOUT, left))
+            http(base, "/printer/print/pause", post=True, key=k, timeout=min(PAUSE_TIMEOUT, left))
             maybe, error = True, None
         except urllib.error.HTTPError as e:  # the printer answered and said no
             error = f"{type(e).__name__}: {e}"
@@ -176,7 +177,11 @@ def pause_k2() -> int:
     if not maybe:
         print(f"pause k2 NOT PAUSED: the printer refused or did not take the pause ({error})")
         return 1
-    print(f"pause k2 NOT PAUSED: pause sent, but the printer still says {state or 'nothing'} after {PAUSE_BUDGET:.0f} s. A shop watch may still be running and will end itself if the pause takes")
+    took = "took the pause" if error is None else "may have taken the pause"
+    if state is None:
+        print(f"pause k2 NOT PAUSED: the printer {took} but stopped answering, so whether it is paused is unknown after {PAUSE_BUDGET:.0f} s. A shop watch may still be running")
+    else:
+        print(f"pause k2 NOT PAUSED: the printer {took} but still says {state} after {PAUSE_BUDGET:.0f} s. A shop watch may still be running and will end itself if the pause takes")
     return 1
 
 
