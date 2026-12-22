@@ -155,7 +155,7 @@ Source: [`ribbon-wiring.drawio`](ribbon-wiring.drawio). The ribbon is 20-way rai
 Every joint is a 2.54 mm Dupont crimp plug, no solder, so any module pulls out and swaps.
 
 - **Pin 1 first.** The IDC's ▼ mark is pin 1; the map assumes brown is on it. Check: the second red wire (12) beeps to power/N2K pin 1 (GND). If it does not, the IDC is the other way round and every signal moves.
-- **Colours repeat every 10.** The pins are picked so no module has two wires of one colour; among the wires in use only brown repeats, 1 (+3V3) and 11 (GPIO 35). Black (20) is +3V3, not ground. Flag each end with its pin number before it is crimped.
+- **Colours repeat every 10.** No module has two of one colour; brown is used twice (1, 11), and black (20) is +3V3, not ground. Flag each end with its pin number before it is crimped.
 - **Two splits, in bought parts.** Pin 1 (+3V3) and pin 7 (CLK) each feed both TM1637s through a Dupont Y jumper, one in, two female out. The hours display takes its ground from pin 16, so ground needs no split.
 - **Spares** (2, 4, 6, 9, 10, 12, 13, 15, 17, 18) are crimped and parked in one 2×5 housing, so no bare end touches anything: 13 and 15 are strapping pins, and IO12 pulled high at boot stops the board booting.
 - **The 10 k pull-up on GPIO 35.** Most LM393 modules carry their own 10 k on DO, which holds the pin while the module is plugged in (agent's reading, not checked on this module): measure DO to VCC on the bare module. With the module unplugged, a dummy plug holds it: a 10 k with one lead crimped into each of two male contacts, in a 1×3 male housing on VCC and DO.
