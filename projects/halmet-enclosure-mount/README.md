@@ -119,7 +119,7 @@ The tier overhangs the HALMET's right edge by 2 mm, so the HALMET comes off with
 ## Wiring
 
 Pin numbers are from `HALMET.kicad_pcb` (hatlabs/HALMET-hardware) pad nets, read 2026-11-17.
-GPIO picks avoid the strapping pins (5, 12, 15) and GPIO 33, which symphony-halmet drives as a test pulse. The hours display's DIO is on GPIO 13 (the JTAG TCK pin, header pin 17), which gives up hardware JTAG debugging; GPIO 14 (pin 19) stays free as an output.
+GPIO picks avoid the strapping pins (5, 12, 15) and GPIO 33, which symphony-halmet drives as a test pulse. The hours display's DIO is on GPIO 14 (the JTAG TMS pin, header pin 19), which gives up hardware JTAG debugging; GPIO 13 (pin 17) stays free as an output.
 
 | From | HALMET connector, pin | Net |
 |---|---|---|
@@ -135,11 +135,11 @@ GPIO picks avoid the strapping pins (5, 12, 15) and GPIO 33, which symphony-halm
 | TM1637 GND, hours display | GPIO 2x10, 16 | GND |
 | TM1637 CLK, both displays | GPIO 2x10, 7 | GPIO 16 |
 | TM1637 DIO, RPM display | GPIO 2x10, 5 | GPIO 17 |
-| TM1637 DIO, hours display | GPIO 2x10, 17 | GPIO 13 |
+| TM1637 DIO, hours display | GPIO 2x10, 19 | GPIO 14 |
 | LM393 VCC | GPIO 2x10, 20 | 3V3 |
-| LM393 GND | GPIO 2x10, 18 | GND |
-| LM393 DO | GPIO 2x10, 10 | GPIO 34, input only, no internal pull-up |
-| 10 k pull-up | GPIO 2x10, 10 to 20 | GPIO 34 to 3V3, so an unplugged module reads no flame |
+| LM393 GND | GPIO 2x10, 14 | GND |
+| LM393 DO | GPIO 2x10, 11 | GPIO 35, input only, no internal pull-up |
+| 10 k pull-up | GPIO 2x10, 11 to 20 | GPIO 35 to 3V3, so an unplugged module reads no flame |
 | Piezo trigger, out to the engine-room pod | GPIO 2x10, 8, to X1 at the gland | GPIO 32 |
 
 The 1-Wire header order is G, V, D; the one-wire bus board's terminals are G, D, V, so the cable between them crosses V and D.
@@ -155,10 +155,10 @@ Source: [`ribbon-wiring.drawio`](ribbon-wiring.drawio). The ribbon is 20-way rai
 Every joint is a 2.54 mm Dupont crimp plug, no solder, so any module pulls out and swaps.
 
 - **Pin 1 first.** The IDC's ▼ mark is pin 1; the map assumes brown is on it. Check: the second red wire (12) beeps to power/N2K pin 1 (GND). If it does not, the IDC is the other way round and every signal moves.
-- **Colours repeat every 10**, and pins 20 (+3V3) and 10 (GPIO 34) are both black. Flag each end with its pin number before it is crimped.
+- **Colours repeat every 10.** No module has two of one colour; brown is used twice (1, 11), and black (20) is +3V3, not ground. Flag each end with its pin number before it is crimped.
 - **Two splits, in bought parts.** Pin 1 (+3V3) and pin 7 (CLK) each feed both TM1637s through a Dupont Y jumper, one in, two female out. The hours display takes its ground from pin 16, so ground needs no split.
-- **Spares** (2, 4, 6, 9, 11, 12, 13, 14, 15, 19) are crimped and parked in one 2×5 housing, so no bare end touches anything: 13 and 15 are strapping pins, and IO12 pulled high at boot stops the board booting.
-- **The 10 k pull-up on GPIO 34.** Most LM393 modules carry their own 10 k on DO, which holds the pin while the module is plugged in (agent's reading, not checked on this module): measure DO to VCC on the bare module. With the module unplugged, a dummy plug holds it: a 10 k with one lead crimped into each of two male contacts, in a 1×3 male housing on VCC and DO.
+- **Spares** (2, 4, 6, 9, 10, 12, 13, 15, 17, 18) are crimped and parked in one 2×5 housing, so no bare end touches anything: 13 and 15 are strapping pins, and IO12 pulled high at boot stops the board booting.
+- **The 10 k pull-up on GPIO 35.** Most LM393 modules carry their own 10 k on DO, which holds the pin while the module is plugged in (agent's reading, not checked on this module): measure DO to VCC on the bare module. With the module unplugged, a dummy plug holds it: a 10 k with one lead crimped into each of two male contacts, in a 1×3 male housing on VCC and DO.
 - **I2C**: J702 is a female 1×4 socket on the board (1 GND, 2 3V3, 3 SCL, 4 SDA). A 1×4 male plug goes in; a 4-wire splitter feeds a 1×4 female onto the OLED and a 1×4 female to the gland for an external I2C run. Read the OLED's pin order off its board; some put VCC before GND.
 
 Bench list: 2.54 mm Dupont female crimp contacts for 28 AWG (and a few male, for the Y inputs and the dummy plug); housings: twelve 1-pin, one 1×3, one 2×5, one 1×4 male, two 1×4 female; two Dupont Y jumpers; the 4-wire I2C splitter; a Dupont crimper (SN-28B class); pin-number flags.
