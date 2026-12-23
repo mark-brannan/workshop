@@ -42,25 +42,28 @@ bar2 = bar1 - s_t - s_gap;     // top of the middle bar
 base_top = bar2 - s_t - s_gap; // the S's foot: the hook band's top
 
 // The brush side's 45° rail: the brush cartridge's, as model.scad draws it (rail2d, bt_rail, bt_pass, bt_hook_top), the proven shape,
-// never resized (owner, 2026-12-07). u: out from a plate's face. The holder slides on along Y, no end stop; its lip under the
-// lean takes the wipe's pull off the face, the plate's face its push toward it, the shelf the nozzle's push down.
+// never resized (owner, 2026-12-07), but leaning the other way since 2026-12-22 (owner: "flip the lower cleat"): away from the plate, as
+// the upper cleat's bevel. u: out from a plate's face. As the brush rolls clockwise about the upper cleat the holder's foot swings
+// toward the plate; its lip under the lean, outside the rail, is pushed away from the plate, against the roll.
 rail_w = 3.0;          // model.scad rail_w
 rail_h = 2.0;          // model.scad rail_h
+bear_slip = 0.05;      // on the faces that stop the brush rolling down: the holder's back on the plate, the upper cleat's top, the low rail's underside. "I want no play" (owner, 2026-12-22): too tight is sanded, too loose is a reprint. Pencil
+module behind45(p, s, d) let (n = s * [1, -1] / sqrt(2), t = [40, 40], q = p + d * n) polygon([q - t, q + t, q + t - 80 * n, q - t - 80 * n]);   // the side of the 45° line through p, d past it; s 1: past it is out and down, -1: in and up
 rail_clear = 0.1;      // slip on every face; 0.2 (model.scad's) with the cleat's 0.2 let the brush sag ~1.6 at its far end (owner, 2026-12-22: "Build it"). Pencil
 seat_h = 2.5;          // the shelf, model.scad seat_h
 reach = 9.8;           // the shelf out from the face, model.scad bt_reach
-ru = 5.9;              // the rail's middle at its foot, out from the face, model.scad bt_ru
+ru = 3.9;              // the rail's middle at its foot, out from the face (bt_ru is 5.9): 2.3 of holder inside the rail, a lip 2.3 to 4.3 thick outside it
 band_h = 2 * rail_clear + rail_h + 2.0;   // the hook band: 2.0 over the groove's roof, as model.scad bt_hook_top
 x_face = x_in - wall_t;              // the inner plate's chute face, X -6
 function ux(pts, face = x_face, s = -1) = [for (p = pts) [face + s * p[0], p[1]]];   // (u, Z) to (X, Z): u out from a plate's face, s the way out in X
 module xz(y0, y1) translate([0, y1, 0]) rotate([90, 0, 0]) linear_extrude(y1 - y0) children();   // an (X, Z) profile run along Y, y0 to y1
 module rail2d(z, face = x_face, s = -1) let (n = rail_w / 2) offset(r = 0.3) offset(delta = -0.3)
-    polygon(ux(face = face, s = s, pts = [[ru - n, z - 1], [ru + n, z - 1], [ru + n, z], [ru + n - rail_h, z + rail_h], [ru - n - rail_h, z + rail_h], [ru - n, z]]));   // leans toward the face; its foot buried in the shelf
+    polygon(ux(face = face, s = s, pts = [[ru - n, z - 1], [ru + n, z - 1], [ru + n, z], [ru + n + rail_h, z + rail_h], [ru - n + rail_h, z + rail_h], [ru - n, z]]));   // leans away from the face; its foot buried in the shelf
 module shelf2d(z, face = x_face, s = -1, h = seat_h) polygon(ux(face = face, s = s, pts = [[-wall_t, z - h], [reach, z - h], [reach, z], [-wall_t, z]]));   // under the plate too: one foot, no faces shared
 module pass2d(z, face = x_face, s = -1) union() {   // the shelf and rail with their slip: the band slides over both
     offset(delta = rail_clear) polygon(ux(face = face, s = s, pts = [[-1, z - seat_h - 1], [reach, z - seat_h - 1], [reach, z], [-1, z]]));
-    offset(r = rail_clear) rail2d(z, face, s);
-    polygon(ux(face = face, s = s, pts = [[ru - rail_w / 2 - rail_clear, z - 2], [ru + rail_w / 2 + rail_clear, z - 2], [ru + rail_w / 2 + rail_clear, z], [ru - rail_w / 2 - rail_clear, z]]));
+    intersection() { offset(r = rail_clear) rail2d(z, face, s); behind45([face + ru + rail_w / 2, z], 1, bear_slip); }   // the brush side only: s 1
+    polygon(ux(face = face, s = s, pts = [[ru - rail_w / 2 - rail_clear, z - 2], [ru + rail_w / 2 + bear_slip, z - 2], [ru + rail_w / 2 + bear_slip, z], [ru - rail_w / 2 - rail_clear, z]]));
 }
 module band_rect2d(z, face = x_face, s = -1, u0 = rail_clear) polygon(ux(face = face, s = s, pts = [[u0, z + rail_clear], [reach, z + rail_clear], [reach, z + band_h], [u0, z + band_h]]));   // the face to the shelf's edge, band_h tall
 
@@ -161,7 +164,7 @@ b_cleat_foot = 1.0;            // the brush holder's flat at the root: thickens 
 cleat_foot = 0.5;              // a flat at the underside's root on the face, so it meets the plate on a face, never an edge
 cleat_pts = [[x_out, cleat_root], [x_out + b_cleat_foot, cleat_root], [x_out + b_cleat_d, cleat_root + b_cleat_d - b_cleat_foot], [x_out + b_cleat_d, cleat_top], [x_out, cleat_top - b_cleat_d]];
 module cleat2d() polygon(cleat_pts);   // on the face, none of it inside the plate
-module cleat_way2d() offset(delta = cleat_slip) polygon(cleat_pts);   // the strip's pocket in the holder, the full length: it slides on along Y
+module cleat_way2d() intersection() { offset(delta = cleat_slip) polygon(cleat_pts); behind45([x_out + b_cleat_d, cleat_top], -1, bear_slip); }   // the strip's pocket in the holder, the full length: it slides on along Y
 
 // The spring side, option C (owner, 2026-12-13: "do it", for "similarity in fitment of the parts" with the brush holder):
 // main's C (model.scad spring_c) on the bare. The S's foot a plate hung on the brush holder's cleat, turned to the inner plate's
@@ -186,15 +189,16 @@ module hi2d(d = hi_d) let (n = hi_neck / 2, t = n + d * tan(tail_a))   // (X, Z)
 // One void, the head's slot, the lips' chamfers and the bristles' way, cuts both; the cleat's pocket cuts the end plate.
 edge_r = 0.8;                  // every convex corner of both profiles; concave corners square, so the head seats on its slot's corners
 front_t = 3.2;                 // the wall in front of the cleat's pocket, which takes the brush's whole pull; was 1.2 (owner, 2026-12-22: "it was weak")
-end_t = b_cleat_d + cleat_slip - rail_clear + front_t;   // the end plate, out from xn: the pocket and that wall
-// The screw heads "stick out too much" (owner, 2026-12-15): one groove across the end plate's back, open at both Y ends, over the
-// heads' whole travel. The holder goes on only by sliding along Y (the two cleats lean opposite ways), so a pocket closed at its
+end_t = b_cleat_d + cleat_slip - bear_slip + front_t;   // the end plate, out from xn: the pocket and that wall
+// The screw heads "stick out too much" (owner, 2026-12-15): one groove across the end plate's back, open at its back Y end, over the
+// heads' whole travel. A pocket closed at both
 // sides stopped it on a proud head (owner, 2026-12-22: "ok"). It runs up into the cleat's pocket: no sliver between the two.
 // Pencil: a stock button head (ISO 7380 M3, 5.7 across, 1.65 tall) on the face, the worst case.
 head_proud = 1.65;            // how far a head may stand off the plate's face
 head_pocket_d = 5.7 + 2 * 0.4;  // tall: the head and 0.4 above and below
 groove_x = x_out + head_proud + 0.2;                                  // its floor
 groove_top = cleat_root - b_cleat_foot + groove_x - x_out + 0.05;     // where its floor meets the pocket's underside
+groove_y0 = screws_y[0] - head_pocket_d / 2;                          // closed at the front: the first 1.95 bears on the plate its whole height (owner, 2026-12-22, of the material removed: "too aggressive"); it goes on from the front only. That end also stands under the upper cleat's flat foot, so the holder cannot climb out along the two leans
 module groove2d() let (z0 = pill_z[0] - head_pocket_d / 2) polygon([[x_out - 1, z0], [groove_x, z0], [groove_x, groove_top], [x_out - 1, groove_top]]);
 module round2d(r = edge_r) offset(r = r, $fn = 32) offset(delta = -r) children();   // rounds convex corners only
 module holder_void2d() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, zt = head_z + head_slot[1], c = lip_chamfer) {
@@ -208,7 +212,7 @@ module cradle2d() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, zf =
 }
 module end2d() round2d() difference() { translate([0, head_z - base_t]) square([len, brace_top - head_z + base_t]); holder_void2d(); }
 module yz(x0, x1) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children();   // a (Y, Z) profile run along X, x0 to x1
-module brush_holder() let (xn = x_out + rail_clear) {
+module brush_holder() let (xn = x_out + bear_slip) {
     assert(brace, "the holder is drawn for the high grip");
     difference() {
         union() {
@@ -217,7 +221,7 @@ module brush_holder() let (xn = x_out + rail_clear) {
         }
         xz(-1, len + 1) if (joint == "cleat") cleat_way2d(); else offset(delta = hi_slip) hi2d();   // the pocket and its way on
         if (low_hook) xz(-1, len + 1) pass2d(b_seat, x_out, 1);                                     // the low shelf and rail with their slip, open along Y
-        xz(-1, len + 1) groove2d();                                                                 // the screw heads' way, open along Y
+        xz(groove_y0, len + 1) groove2d();                                                          // the screw heads' way, open at the back
     }
 }
 module brush_standin() let (y = brush_y) {   // the brush, its head's end on the plate's face

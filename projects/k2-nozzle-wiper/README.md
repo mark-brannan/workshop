@@ -178,6 +178,15 @@ The brush side made stouter (owner, 2026-12-22: "the brush part wasn't working o
 - Plate `k2-wiper-bare`, sliced 2026-12-22 with the 2026-12-13 print's settings: the mount, the holder and the S, ASA 9.82 g, 52m06s (the slicer's estimate; the 2026-12-13 plate's 46m07s printed in 33 min).
 - 0.1 slip may be tight in ASA: sand the cleats' faces, never force the holder on. Too loose: it sags as before.
 
+The lower cleat flipped (owner, 2026-12-22: "flip the lower cleat and build it. I want no play"). It leans away from the plate, as the upper one does. Rolling clockwise about the upper cleat swings the holder's foot toward the plate; the old lean pushed the foot the same way, the new one pushes it back. Its middle at the foot is 3.9 out, was 5.9, so the lip outside it is 2.3 to 4.3 thick. All pencil, not printed.
+
+- Slip is 0.05 on the faces that stop the brush rolling down: the holder's back on the plate, the upper cleat's top, the lower one's underside. 0.1 on the rest, so the weight lands on the upper cleat before the shelf. The fit to match: the lower cleat alone, drawn at 0.2, printed as "a good slip/transition fit with a small amount of friction" (owner, 2026-12-22). Tight: sand those two slopes, never force it. Too tight is sanded, too loose is a reprint.
+- Clockwise play, calculated on the section, rigid: 0.5°, was 1.4°. Fall at the brush's far end: 0.15 under its weight, was 0.4.
+- The groove for the screw heads stops 1.95 short of the front, so that end bears on the plate its whole height (owner, 2026-12-22, of the material removed: "a little too much, too aggressive"). The holder goes on from the front only. The solid end also stands under the upper cleat's foot, which stops it climbing out along the two leans.
+- In print, the flat over the lower cleat's way (print Z 19.3) stands on the fin at 19.1 out, moved from 18.8, under its free edge.
+- Plate `k2-wiper-bare`, sliced 2026-12-22 with the last print's settings: ASA 9.90 g, 52m11s (the slicer's estimate).
+- Entries round this one that say the two cleats lean opposite ways, or that the groove is open at both ends, describe the holder before this.
+
 The screw heads "stick out too much" (owner, 2026-12-15): the holder's end plate has a pocket in its back over each head, the slot's whole travel, up into the cleat's pocket, 1.85 deep and 6.5 across: room for a stock M3 button head (1.65 tall, 5.7 across) standing on the face. Replaced by the groove above. Pencil; how far the heads really stand out is not measured. A head proud of the face at the top of its slot still meets the mount's own cleat strip, and the brush head's end still butts the heads.
 
 Agent's statics, not tested: a 45° cleat holds by gravity and friction. A push on the bristles' far half would roll the holder off a frictionless one; at ASA's friction (about 0.3) it holds with about twice the margin it needs.
@@ -189,12 +198,12 @@ In print, the cleat hook's head (print Z 31.86, flat over its notch) stands on o
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
-| Holder on the French cleat | slip, seated by the load: the brush's weight and the nozzle's push slide the tongue down the 45° bevel toward the plate, so no play is left that way; the foot pushes on the plate | 0.1 every face, pencil (0.2 until 2026-12-22) | tight: sand the bevel. Loose: it sags, ~1.6 at the brush's far end with 0.2 |
+| Holder on the French cleat | slip, seated by the load: the brush's weight and the nozzle's push slide the tongue down the 45° bevel toward the plate, so no play is left that way; the foot pushes on the plate | 0.05 on the bevel and the back, 0.1 elsewhere, pencil (0.2 until 2026-12-22) | tight: sand the bevel. Loose: it sags, ~1.6 at the brush's far end with 0.2 |
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
 | Brush head in the holder | friction at the head's top long edges, as `model.scad`'s cradle | slot 10.7 x 7.5, pencil | loose: a shim. Tight: shave the chamfers |
-| Holder on the screw plate's rail | slip; its lip under the lean takes the wipe's pull off the plate | 0.1 every face, pencil (0.2 until 2026-12-22) | tight: sand the lean. Loose: it rocks; friction and the nozzle's push hold it |
+| Holder on the screw plate's rail | slip; its lip under the lean stops the foot swinging toward the plate | 0.05 under the lean, 0.1 elsewhere, pencil (0.2 until 2026-12-22) | tight: sand the lean. Loose: it rocks; friction and the nozzle's push hold it |
 | Bristle tips | 2.0 over the crown with the 7.0 head | head 7.0 to 7.4 + bristles 14 (owner, both ~) | a 7.4 head: 2.4. Still on the hotend body: trim the bristles |
 | Room under the screw plate | the shelf's foot at Z -21.8, 9.8 out from the plate | pencil: `model.scad`'s foot at -18.5 was confirmed | the foot is 0.2 lower than the -18.5 confirmed 2026-12-04 (model Z -18.7, datum -21.8; measured): nothing to the fit unless the chute's outside meets that 0.2, then a reprint with the shelf shallower (pencil) |
 
