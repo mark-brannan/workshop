@@ -91,13 +91,13 @@ module s_spring() let (x0 = tube_x - s_depth / 2, ly = s_y[1] - s_y[0]) {
         translate([x0, base_bottom]) square([s_depth, base_h + 0.01]);
         offset(delta = tail_slip) tail2d();
     }
-    for (y = [s_y[0], tube_y[1]]) translate([0, y, 0]) difference() {                                // ears, trimmed flat on the S's back
+    for (y = [s_y[0], tube_y[1]]) translate([0, y, 0]) difference() {                                // ears, trimmed flat on the S's back and its front, the bed face
         hull() {
             translate([tube_x, 0, tube_z]) rotate([-90, 0, 0]) cylinder(d = ear_d, h = ear_t, $fn = 64);
             translate([x0, 0, bar1 - 0.01]) cube([s_depth, ear_t, 0.01]);
         }
         translate([tube_x, -1, tube_z]) rotate([-90, 0, 0]) cylinder(d = ear_hole, h = ear_t + 2, $fn = 32);
-        translate([s_back, -1, tube_z - ear_d]) cube([5, ear_t + 2, 2 * ear_d]);
+        for (x = [s_back, x0 - 5]) translate([x, -1, tube_z - ear_d]) cube([5, ear_t + 2, 2 * ear_d]);   // 1.0 left beside the M2 on each side
     }
 }
 

@@ -5,6 +5,7 @@ out/seated.png    the same, seated on the chute stand-in (grey; the inserts bras
 out/k2-nozzle-wiper_3d.html  rotatable, the project's one view: the bare mount (part-bare.scad, the current design), tube and
                              brush on the chute stand-in; the S's dovetail and the brush holder's dovetails and the cartridge wiper (model.scad) as "before" tabs
 out/k2-nozzle-wiper_bare-print_3d.html  rotatable: the bare plate as it prints
+out/k2-nozzle-wiper_s-print_3d.html  rotatable: the tube holder alone, as it prints
 """
 
 import tempfile
@@ -103,4 +104,8 @@ if __name__ == "__main__":
                scad_body("brims and fins", pp, ['breakaway_fins="only"'], "#e0a050")]
     print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_bare-print_3d.html", "S, bare mount and brush holder as they print", printed,
                                     note="as printed · the bed is Z 0", views={"holder end on": ((75, 10, 15), (75, -80, 15))}, start="holder end on")))
+    sp = HERE / "part-s-print.scad"
+    print("   " + str(write_viewer(HERE / "out" / "k2-nozzle-wiper_s-print_3d.html", "tube holder alone as it prints",
+                                    [scad_body("tube holder", sp, ['breakaway_fins="off"'], "#e0a050"), scad_body("brim", sp, ['breakaway_fins="only"'], "#7d858f")],
+                                    note="as printed · the bed is Z 0", views={"socket end on": ((-56, 10, 2), (-56, -40, 14))}, start="socket end on")))
     osc.cleanup()

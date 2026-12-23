@@ -86,7 +86,7 @@ Mount and tube position are pencil, from the published mesh (`ref_k2_filament_wi
 | Front jaw's top edge | published; stands 1.3 above the slot's closed end, 3.7 under the tube's top | on the wipe line between tube and brush | nothing: the nozzle clears it |
 | Room past the lip | "there is depth" (owner) | channel floor 14.4 below the slot's closed end; the channel ends 27.8 back from the lip's front face, the uncut brush 48; room back along the wipe unmeasured | under 48: cut the head, the easy cut. Under 28: a reprint with a shorter channel |
 
-The bare mount's tube ears (`part-bare.scad`) are trimmed flat on the S's back, X -7.5, 1.0 left beside the M2, so they
+The bare mount's tube ears (`part-bare.scad`) are trimmed flat on the S's back, X -7.5, and its front, X -11.5 (2026-12-23), 1.0 left beside the M2 on each side, so they
 stand 1.5 off the inner plate's face; the 0.15 rub accepted earlier (owner, 2026-12-07) is gone.
 
 ### The bare mount's S on a flared-tail dovetail (2026-12-07)
@@ -96,7 +96,7 @@ stand 1.5 off the inner plate's face; the 0.15 rub accepted earlier (owner, 2026
 Option A (owner, 2026-12-07: "Let's go with A for now"): the inner plate is a backwards L. Its foot runs chute-ward to X -7.5,
 Z -12.25 to -21.56, and ends in a flared tail 2.0 deep: neck 3.0 at the foot, tip 5.31, flanks 30° off X. The S's base,
 X -11.5 to -7.5 and the same 9.31 tall, holds the socket. The S slides on along Y, no end stop. Limbs, base and ears all end
-on X -7.5, so the S prints flat on its back.
+on X -7.5 and on X -11.5, so the S lies flat on either face; it prints on its front, the socket up.
 
 The current S again since 2026-12-22 (owner: the cleat on "the ptfe tube holder" "was bad", where "the earlier dovetail did" work). In section, on the models: the cleat's S lifts straight off, only gravity and friction holding it; the dovetail's comes off only along Y. No print of a cleat S is on record, and the dovetail S overlaps the 2026-12-13 cleat mount by 196 mm3, so it cannot seat there: a mount and its S are printed together, on one plate.
 
@@ -116,21 +116,21 @@ No gauge of this joint exists yet; the rail gauge proves only the brush side now
 
 ### The bare mount's print poses (2026-12-07)
 
-![the S on its back, the mount on its end](out/k2-nozzle-wiper_bare-print_pv_views.png)
+![the S on its front, the mount on its end](out/k2-nozzle-wiper_bare-print_pv_views.png)
 
 `part-bare-print.scad`, `out/k2-nozzle-wiper_bare-print.3mf`: both turned, no props, each in a modelled brim (6 out, two layers, 0.1 off the part) round the hull of its shadow on the bed, so it spans the S's folds and the mount's slot over the chute wall instead of filling them; Orca's brim off. ASA, 0.20 Strength: 4.21 g, 29 min.
 
 | Part | Pose | Why |
 |---|---|---|
 | Mount | on its Y 0 end, 20 tall | every profile (tail, rail, shelf, deck) is flat in each layer, and the joints' necks don't cross layers |
-| S | on its back, X -7.5 | flat, as the owner asked; the clamp face is the bed face |
+| S | on its front, X -11.5, the socket open upward (owner, 2026-12-23: printed on its back, "the dovetail overhanging did not come out too nice") | the socket's floor is solid layers and its flanks lean in 30° off vertical; the ears' fronts are cut flat for it. The clamp face is now the top face |
 | Brush holder | turned 45° about Y, X toward Z, on the edge where its back meets its floor, sunk 0.3 for a 0.6 flat (2026-12-08, agent's pose after the 2026-12-06 confidence plate's tilted cartridge, which stood on its fins and finished) | every square face lies at exactly 45° and the cleat pocket's 45° faces stand vertical: nothing steeper than 45°, no bridge. Layers cross the cleat's neck on the diagonal ("useful for strength", 2026-12-03) |
 
 | Overhang | Rung | Held by |
 |---|---|---|
 | Mount: the screw slots' roofs, 5.1 flat across a 2.0 plate (the tap pilots' 1.1) | 1 | bare; a rough roof, filed if the screw drags |
 | Mount: tipping, 20 tall on a 6.5 mean foot | 3 | the modelled brim; it grips the deck's top, the shelf's end, the foot and the tail |
-| S: the socket's floor, 5.7 across, 2.2 up, clear of the tail's tip by 0.2 | 1 | bare; a sag that meets the tip is sanded |
+| S: the M2 holes' roofs, 2.05 round | 1 | bare |
 
 Since 2026-12-08 the plate holds the mount and the brush holder; the S is off it, unchanged since its print. `plates/k2-wiper-bare.plate`: ASA, 0.20 Strength, the settings of the 2026-12-08 print, 6.88 g, 41 min 30 s, no Orca warnings. Layers: [out/bare-print-slice.png](out/bare-print-slice.png).
 
@@ -143,7 +143,9 @@ Since 2026-12-08 the plate holds the mount and the brush holder; the S is off it
 
 Fins and sheet 0.61 cm3 (measured, the mesh); the holder 3.37 cm3. Ribs nub the cradle's underside and the back's outer face: file flush where the back meets the plate.
 
-The S's socket mouth is on the bed: elephant's foot narrows the neck's 0.2 slip, so Orca's compensation stays on.
+The tube holder alone, `part-s-print.scad`, plate `k2-wiper-tube-holder` (2026-12-23): the same pose and brim, ASA 1.33 g, 16m17s (the slicer's estimate), for a mount with the dovetail (the 2026-12-13 mount has the cleat instead and does not take it). The mount and its tail are unchanged. The whole plate `k2-wiper-bare` with the turned S: ASA 9.11 g, 47m58s. Neither printed.
+
+The S's socket mouth is on top, off the bed: elephant's foot no longer reaches the neck's slip.
 
 ### The bare mount's brush holder (2026-12-07)
 
@@ -644,6 +646,7 @@ Not on it: the spring cartridge. Its lip still starts from an edge on a 1.0 fin 
 ## Files
 
 - `out/k2-nozzle-wiper_scad.3mf`: three objects: `nozzle-wiper`, `brush-cartridge`, `spring-cartridge` (the flat spring, on its back).
+- `out/k2-nozzle-wiper_s-print.3mf`: the bare mount's tube holder alone, from `part-s-print.scad`; sliced as `plates/out/k2-wiper-tube-holder.gcode`.
 - `out/k2-nozzle-wiper_spring.3mf`: the flat spring alone, from `part-spring.scad`.
 - `out/k2-nozzle-wiper_spring-ab.3mf`: the turned springs, `lean` and `up`, from `part-spring-ab.scad`.
 - `out/k2-nozzle-wiper_gauge-dovetail.3mf`: the rail gauge: `rail-slice-upright`, `hook-slice`, `rail-slice-tilted`, `hook-props`, `rail-props`. Prints first.

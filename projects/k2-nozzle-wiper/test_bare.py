@@ -60,7 +60,7 @@ def test_s_spring_holds_the_tube_at_the_spec_between_its_ears(sprung):
     assert (round(y0, 2), round(y1, 2)) == (0.2, 20.2)
     assert round(z1, 2) == round(1.7 - 2.0 + 6.7 / 2, 2)  # ear tops over the crown
     ears = sprung.slice_plane([0, 0, -0.3], [0, 0, 1])
-    assert round(ears.bounds[0][0], 2) == round(-9.5 - 6.7 / 2, 2)   # the ears, centred on the tube's axis
+    assert round(ears.bounds[0][0], 2) == -11.5          # the ears, trimmed flat on the S's front
     bay = sprung.slice_plane([-7.5, 0, 0], [-1, 0, 0]).slice_plane([0, 2.3, 0], [0, 1, 0]).slice_plane([0, 18.1, 0], [0, -1, 0])
     assert bay.bounds[1][2] < -0.3 - 2.0 - 1.0           # nothing in the bay under a 1.0 drop of the tube
 
@@ -104,8 +104,9 @@ def test_the_tail_flares_so_the_s_cannot_pull_off_chute_ward(dt_mount):
     assert round(_z_span(dt_mount, -9.45), 1) == 5.3     # the tip
 
 
-def test_option_a_s_stands_wholly_on_its_back_plane(dt_sprung):
-    assert round(dt_sprung.bounds[1][0], 2) == -7.5       # limbs, base and trimmed ears all end on X -7.5: it prints flat
+def test_option_a_s_is_flat_front_and_back(dt_sprung):
+    assert round(dt_sprung.bounds[1][0], 2) == -7.5       # limbs, base and trimmed ears all end on X -7.5, the clamp face
+    assert round(dt_sprung.bounds[0][0], 2) == -11.5      # and on X -11.5, the bed face
     base = dt_sprung.slice_plane([0, 0, BASE_TOP - 0.1], [0, 0, -1])
     assert round(base.bounds[0][0], 2) == -11.5        # nothing chute-ward of the base
 
@@ -296,13 +297,32 @@ def print_plate(tmp_path_factory):
 
 def test_the_print_poses_are_the_parts_turned_each_on_the_bed(print_plate, mount, holder, dt_sprung):
     (s, m, h), _ = print_plate
-    assert round(s.volume, 1) == round(dt_sprung.volume, 1) and round(s.bounds[0][2], 2) == 0          # the S, on its back
+    assert round(s.volume, 1) == round(dt_sprung.volume, 1) and round(s.bounds[0][2], 2) == 0          # the S, on its front
     assert round(m.volume, 1) == round(mount.volume, 1)                                                # turns only, nothing lost
     hook_fin = 0.45 * (31.04 - 29.12) * (5.9 + 5.9)                                                               # the in-part fin under the hook's edge (owner, 2026-12-12)
     assert 0 < holder.volume + hook_fin - h.volume < 0.6 * 0.3 / 2 * 20 + 0.1                          # but the 0.3 sunk under the bed edge
     assert round(m.bounds[0][2], 2) == 0 and round(m.bounds[1][2], 2) == 20.0                          # the mount on its end, 20 tall
     assert round(h.bounds[0][2], 2) == 0 and 31 < h.bounds[1][2] < 32.5                                # the holder turned 45°, 32 tall
     assert h.bounds[0][0] - m.bounds[1][0] > 35                                                        # apart by more than the taller
+
+
+def test_the_s_prints_with_its_socket_open_upward(print_plate):
+    """Owner, 2026-12-23: the dovetail "facing up on the print"; the socket's roof no longer bridges over the bed."""
+    s = print_plate[0][0]
+    from shapely.geometry import Polygon
+    area = lambda z: reduce(lambda p, q: p.symmetric_difference(q),
+                            [Polygon(d[:, :2]) for d in s.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1]).discrete]).area
+    assert round(s.bounds[1][2], 2) == 4.0
+    assert area(0.1) > area(3.9) + 50                     # whole at the bed, the socket's mouth at the top
+    down = (s.face_normals[:, 2] < -0.75) & (s.triangles_center[:, 2] > 0.01)
+    assert s.area_faces[down].sum() < 8                   # only the round roofs of the two M2 holes, 6.4; the socket's roof was 114
+
+
+def test_the_tube_holder_alone_prints_as_on_the_bare_plate(tmp_path, print_plate):
+    out = tmp_path / "s.stl"
+    subprocess.run(["openscad", "-q", "--backend=manifold", "-D", 'breakaway_fins="off"', "-o", str(out), str(HERE / "part-s-print.scad")], check=True)
+    alone, s = trimesh.load(out), print_plate[0][0]
+    assert len(alone.split()) == 1 and np.allclose(alone.bounds, s.bounds) and round(alone.volume, 2) == round(s.volume, 2)
 
 
 def test_the_holder_stands_on_its_fins_over_one_sheet(tmp_path, print_plate):

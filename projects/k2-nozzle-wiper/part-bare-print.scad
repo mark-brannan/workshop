@@ -1,6 +1,6 @@
 // The bare mount, its S and its brush holder as they print: the three that fit each other, on one plate. The mount on its Y 0
 // end: every profile (deck, plates, the S's tail, the brush side's shelf and rail) lies flat in the layers. The S
-// (spring_joint="dovetail") on its back. Turns only.
+// (spring_joint="dovetail") on its front, the dovetail's socket open upward (owner, 2026-12-23). Turns only.
 // Each stands in a modelled brim, two layers, fused to the part (best-practices.md, Brims), Orca's brim off. The S's runs round
 // the hull of its first layer, spanning its folds' mouths; the mount's hugs its whole first layer but for the slot over the
 // chute wall (mount_brim below). The brims are drawn as breakaway_fins so the build keeps them objects of their own.
@@ -16,7 +16,7 @@ fuse = 0.1;        // the brim's lines overlap the part's by this, after compens
 gap = 2 * brim_w + 4;   // between the two footprints: the brims stay 4 apart
 
 module mount_pose() rotate([90, 0, 0]) mount();                                                  // datum Y up, -Z out along print Y
-module s_pose() translate([-21.56 - 9.5 - gap, 0, -7.5]) rotate([0, 90, 0]) s_spring();          // datum -X up: its back on the bed
+module s_pose() translate([-21.56 - 9.5 - gap, 20.4, 11.5]) rotate([0, 0, 180]) rotate([0, -90, 0]) s_spring();   // datum +X up: its front, X -11.5, on the bed
 
 module layer_cut(i) projection(cut = true) translate([0, 0, -(i + 0.5) * brim_l]) children();   // the part's outline in layer i
 module layer_hole(i) offset(delta = -fuse - (i == 0 ? 2 * efc : 0)) children();                 // layer 1 overlaps by efc twice more
