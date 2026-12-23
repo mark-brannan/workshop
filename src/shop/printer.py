@@ -13,7 +13,7 @@ from pathlib import Path
 
 from . import stop
 
-URL = os.environ.get("K2PLUS_URL", "http://192.168.0.190:4408")
+URL = os.environ.get("K2PLUS_URL", "http://192.168.0.185:4408")
 KEY_FILE = Path.home() / ".config/secrets/k2plus_api_key.env"
 OBJECTS = [
     "webhooks",

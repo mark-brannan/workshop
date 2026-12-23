@@ -43,7 +43,7 @@ class Camera:
 
 
 CAMERAS = (
-    Camera("k2", "main", "k2-still:root@192.168.0.190", live="http://192.168.0.190:4408/camera.html", pose="k2",
+    Camera("k2", "main", "k2-still:root@192.168.0.185", live="http://192.168.0.185:4408/camera.html", pose="k2",
            top=((10.2, 360), (20.4, 465), (121.8, 615)),  # the plate's back edge by bed Z, measured 2026-12-04
            ignore=((1240, 520, 1450, 710), (1690, 590, 1920, 860))),  # the chamber-wall fans
 )

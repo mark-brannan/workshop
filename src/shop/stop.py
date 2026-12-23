@@ -48,7 +48,7 @@ PAUSE_TIMEOUT = 2  # seconds for one request of either; the paths alternate, so 
 GRACE = 0.25  # seconds a request may run past its timeout before it is abandoned, for a reply that trickles in
 BUDGET = 40  # seconds for one printer, sends and confirmation; whatever pulls the cord for everything gives it 45
 
-K2_HOST = "192.168.0.190"
+K2_HOST = "192.168.0.185"
 K2_DIRECT = f"http://{K2_HOST}:7125"  # Moonraker; drops a call now and then, so every path is tried twice
 K2_PROXY = f"http://{K2_HOST}:4408"  # the web proxy, which wants the key
 K2_SSH = f"root@{K2_HOST}"

@@ -57,7 +57,7 @@ This covers the printer, not the design. Where the user said they want to see or
 - **CLEAR, UNSURE or no frame:** no question. Start, and send the frame with
   the start line.
 - **NOT CLEAR:** the evidence that earns a question. Send the frame, say what
-  is on the bed and where, the bare link `http://192.168.0.190:4408/camera.html`,
+  is on the bed and where, the bare link `http://192.168.0.185:4408/camera.html`,
   and one dialog (AskUserQuestion): is the bed clear? Their yes lets you pass
   `--bed-confirmed`; the job starts on it.
 - **Vents and plate:** never asked. Defaults are closed for ASA/ABS, open
@@ -97,10 +97,10 @@ look needs a fresh yes.
 Act, then tell. The print is unattended; a question waits while the mess grows.
 
 - One object failed, the rest good: drop it. Names from
-  `curl -s 'http://192.168.0.190:4408/printer/objects/query?exclude_object'`, then
-  `curl -s -X POST 'http://192.168.0.190:4408/printer/gcode/script?script=EXCLUDE_OBJECT%20NAME=<name>'`.
+  `curl -s 'http://192.168.0.185:4408/printer/objects/query?exclude_object'`, then
+  `curl -s -X POST 'http://192.168.0.185:4408/printer/gcode/script?script=EXCLUDE_OBJECT%20NAME=<name>'`.
 - Nothing good left, or filament balling at the nozzle: cancel,
-  `curl -s -X POST http://192.168.0.190:4408/printer/print/cancel`.
+  `curl -s -X POST http://192.168.0.185:4408/printer/print/cancel`.
 - The user says stop, in any words, or the printer may be hurting itself: `andon pull`,
   alone in its own call, before anything else. It halts everything until the user resets it.
 - Then send the frame and say what you did.
@@ -111,7 +111,7 @@ Its message is a lead, not a verdict. Look at the printer yourself before
 you tell the user anything, in one call:
 
 ```bash
-curl -s -m 5 -o /dev/null -w '%{http_code} %{time_total}s\n' http://192.168.0.190:4408/printer/info
+curl -s -m 5 -o /dev/null -w '%{http_code} %{time_total}s\n' http://192.168.0.185:4408/printer/info
 ```
 
 - Answers fast: the printer is up. A timeout or 504 was the web front end

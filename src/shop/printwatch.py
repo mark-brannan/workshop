@@ -53,7 +53,7 @@ SAFE_Z = 10.0
 HIGH_TEMP = ("ASA", "ABS")
 HOLD_BED = 90  # END_PRINT holds the bed and chamber hot after a job at this bed target or above (printer-notes.md, heat hold)
 PLATES = {"frosted": 120, "smooth": 120, "pattern": 80, "epoxy": None}  # rated bed C; printer notes, Build plates
-SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "root@192.168.0.190"]
+SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "root@192.168.0.185"]
 CONFIG = "/mnt/UDISK/printer_data/config"
 GCODES = "/mnt/UDISK/printer_data/gcodes"
 # A firmware update resets these; each marker is a string the patched file holds (printer notes, Stalls).
