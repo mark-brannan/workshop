@@ -14,7 +14,7 @@ BASE = scad_body("base", M, ['part="base"'], "#b9a8e0")
 LID = scad_body("lid", M, ['part="lid_placed"'], "#7fb7a4")
 BOARD = scad_body("stand-in: board and screw blocks", M, ['part="board"'], "#2f8f55")
 CABLES = scad_body("stand-in: cables", M, ['part="cables"'], STANDIN)
-write_viewer(HERE / "out" / "one-wire-bus-case_3d.html", "one-wire bus case: MASTER leaves the side marked M",
+write_viewer(HERE / "out" / "one-wire-bus-case_3d.html", "one-wire bus case: MASTER is the side with one cable",
              [BASE, LID, BOARD, CABLES])
 
 # out/one-wire-bus-case_assembled.png: lid off, and lid lifted

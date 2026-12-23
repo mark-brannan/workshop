@@ -48,8 +48,8 @@ def test_bounds_and_volume(mesh):
     tongue = P["port_d"] / 2 - P["tongue_gap"]
     assert np.allclose(base.extents, [OUT_W, OUT_W, SPLIT + tongue], atol=0.05)
     assert np.allclose(lid.extents, [OUT_W, OUT_W, CASE_H - SPLIT], atol=0.05)
-    assert 7_000 < base.volume < 13_000
-    assert 9_000 < lid.volume < 16_000
+    assert 4_000 < base.volume < 7_500
+    assert 5_000 < lid.volume < 9_000
 
 
 def test_drawn_round_the_board_that_was_ordered():
@@ -101,10 +101,16 @@ def test_screws_line_up(mesh):
 
 def test_the_screws_named_do_not_bottom_out():
     board_hole = P["floor_t"] + P["standoff"] - P["skin"]
-    assert 3 < 6 - P["board_t"] < board_hole                                  # M3 x 6
-    lid_hole = SPLIT - P["skin"]
-    for n in (8, 10):
-        assert 3.5 < n - P["seat_t"] and n - P["seat_t"] + 1 < lid_hole        # a pan head sits up to 1 lower in the cone
+    assert 4 < 6 - P["board_t"] < board_hole                                  # M3 x 6
+    drop = (P["well_d"] - 5.5) / 2                                            # a pan head sinks this far into the cone
+    assert 3.5 < 6 - P["seat_t"] and 6 - P["seat_t"] + drop < SPLIT - P["skin"]
+
+
+def test_nothing_thicker_than_2():                                            # owner, 2026-12-22
+    for k in ("wall", "floor_t", "seat_t", "pier", "deck_t", "web", "well_wall"):
+        assert P[k] <= 2, k
+    assert P["boss_r"] - P["pilot_d"] / 2 <= 2
+    assert "text(" not in SRC                                                 # no letters
 
 
 def test_seven_staples_open_and_seven_ports(mesh):

@@ -28,32 +28,32 @@ cable_d = 3.5;        // owner, caliper (approx)
 port_d = 4.3;         // hole for the cable once the lid is on
 tie_w = 3.6;          // tunnel along the cable: a 2.5 mm tie, loose
 tie_h = 3;            // tunnel height at the crown of its arch
-deck_w = 4;           // staple across the cable
-deck_t = 1.5;         // plastic over the crown
-pier = 1.4;           // pier each side of the tunnel
-flare = 0.6;          // tunnel mouths and staple edges eased where the tie bends
+deck_w = 3;           // staple across the cable
+deck_t = 1.2;         // plastic over the crown
+pier = 1.2;           // pier each side of the tunnel
+flare = 0.3;          // tunnel mouths and staple edges eased where the tie bends
 
 /* [Case] */
 fan = 8;              // board edge to the staples: room for the three conductors
-wall = 2;
-floor_t = 2;
+wall = 1.2;
+floor_t = 1.2;
 standoff = 4;         // board above the floor; pins and solder poke through, about 3
-top_gap = 2;          // over the blocks
+top_gap = 1;          // over the blocks
 corner_r = 4;
 lid_edge = 1;         // 45 degree edge round the lid's top
 
-/* [Screws: M3 machine screws, straight into the plastic. Board 2 x M3x6, lid 2 x M3x10 (8 also works)] */
+/* [Screws: M3 machine screws, straight into the plastic. All four are M3x6] */
 pilot_d = 2.6;
 clear_d = 3.5;
 boss_r = 2.6;         // 1.3 of plastic round the pilot
-skin = 0.8;           // floor left under a pilot hole
+skin = 0.4;           // floor left under a pilot hole
 lid_screw = 22.6;     // lid screws, out from the centre both ways
-seat_t = 4;           // lid plastic a screw holds down
+seat_t = 2;           // lid plastic a screw holds down
 well_d = 7;           // driver and head go down this from the lid's top
 well_wall = 1.2;      // the tube round the well; the lid's own walls close its outer side
-web = 1.6;            // ties a tray boss to the corner
+web = 1.2;            // ties a tray boss to the corner
 tongue_gap = 0.25;    // round the tongue that closes the spare notch
-tongue_in = 0.2;      // tongue set back from both wall faces
+tongue_in = 0.1;      // tongue set back from both wall faces
 column_gap = 0.2;     // lid column stops short of the tray's boss, so the rims meet first
 
 /* [Hidden] */
@@ -121,11 +121,6 @@ module base() {
         ports() notch(port_d);
         for (s=diag) translate([each lid_screw*s, skin]) cylinder(d=pilot_d, h=split_z);
         for (h=holes) translate([each h, skin]) cylinder(d=pilot_d, h=board_z);
-        // board letters sit under the blocks once built: G on the left, V on the right, from outside
-        ports() for (t=[[-1,"G"],[1,"V"]]) translate([t[0]*2.54, -board_w/2 - fan/2 - 0.5, floor_t - 0.4])
-            linear_extrude(1) text(t[1], size=3.2, font="Liberation Sans:style=Bold", halign="center", valign="center");
-        side(3) translate([port_x[1], -out_w/2 + 0.5, 3.2]) rotate([90,0,0])
-            linear_extrude(1) text("M", size=4, font="Liberation Sans:style=Bold", halign="center", valign="center");
     }
 }
 
