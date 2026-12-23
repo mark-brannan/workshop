@@ -134,7 +134,9 @@ brush_y = len / 2;             // the head centred on the mount
 x_out = wall_t;                // the screw plate's outer face
 head_z = tube_z + tube_d / 2 + tips_over_tube - bristles[2] - brush_head[2];   // -17.3 (measured on the built brush): the head's underside, on the rail's top
 b_seat = head_z - rail_h;      // the brush shelf's top
-chan = 30;                     // the cradle from the plate's face: the head's far 10 stands past it (owner, 2026-12-08: "probably doesn't need to extend the full" head). Pencil
+chan = 25;                     // the cradle from the plate's face, was 30: the head's far 14 stands past it (owner, 2026-12-22: "let's do B"). Pencil
+function holder_end() = x_out + chan;   // for the print plate, which reads this file by `use`
+brace_x = 7;                   // the walls beside the bristles stand full height this far from the plate's face, then slope 45° down to the lip's top (owner, 2026-12-22: "Half (or less) of the top that covers bristles"). Pencil
 cradle_top = head_z + head_slot[1] + lip_t;
 // The high grip (owner, 2026-12-08: the brush "still sagging a little low"; "a dovetail similar to the spring, but then put
 // that dove tail a higher point", the cradle "up alongside the bristles a little further to hold them in and brace itself").
@@ -210,13 +212,16 @@ module cradle2d() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, zf =
              [y0 + yb, brace_top], [y0 + yb, cradle_top], [y0 - yo, zs]]);   // the walls, each stepping in at 45° to the brace beside the bristles
     holder_void2d();
 }
+module brace_cut2d() let (x = x_out + brace_x, h = brace_top - cradle_top, xe = x_out + chan + 1)   // off the bristle walls: past brace_x, above a 45° slope and then the lip
+    polygon([[x - 1, brace_top + 1], [x + h, cradle_top], [xe, cradle_top], [xe, brace_top + 1]]);
 module end2d() round2d() difference() { translate([0, head_z - base_t]) square([len, brace_top - head_z + base_t]); holder_void2d(); }
 module yz(x0, x1) translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0) children();   // a (Y, Z) profile run along X, x0 to x1
 module brush_holder() let (xn = x_out) {
     assert(brace, "the holder is drawn for the high grip");
     difference() {
         union() {
-            yz(xn, x_out + chan) cradle2d(); yz(xn, xn + end_t) end2d();
+            difference() { yz(xn, x_out + chan) cradle2d(); if (brace) xz(-1, len + 1) brace_cut2d(); }
+            yz(xn, xn + end_t) end2d();
             translate([xn, brush_y - head_slot[0] / 2 - 0.5, head_z - base_t]) cube([brush_off, head_slot[0] + 1, cleat_top - b_cleat_d - 0.01 - head_z + base_t]);   // the wall between the plate and the brush's end, up to the cleat's underside
             if (low_hook) difference() { xz(0, len) round2d() band_rect2d(b_seat, x_out, 1, u0 = end_t / 2); yz(xn - 1, x_out + chan + 1) holder_void2d(); }   // the hook band at the foot, the mount's length, grown from inside the end plate
         }

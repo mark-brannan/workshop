@@ -136,9 +136,18 @@ def brush(tmp_path_factory):
 def test_the_brush_holder_is_one_closed_body_off_the_screw_plate(holder):
     assert holder.is_watertight and len(holder.split()) == 1
     (x0, y0, _), (x1, y1, _) = holder.bounds
-    assert (round(x0, 2), round(x1, 2)) == (2.0, 32.0)   # on the plate's outer face; the cradle 30 from it
+    assert (round(x0, 2), round(x1, 2)) == (2.0, 27.0)   # on the plate's outer face; the cradle 25 from it
     assert (round(y0, 2), round(y1, 2)) == (0.0, 20.0)   # the block over the head's near end, the mount's length
-    assert 3000 < holder.volume < 4500
+    assert 2900 < holder.volume < 3400
+
+
+def test_the_bristle_walls_slope_down_to_a_lip_that_runs_the_whole_length(holder):
+    """Owner, 2026-12-22: "Half (or less) of the top that covers bristles", but "keep more of the lower level that has the lip"."""
+    def height(x):   # each wall's top at x, over the head's shoulder
+        loops = holder.section(plane_origin=[x, 0, 0], plane_normal=[1, 0, 0]).discrete
+        return [max(z for d in loops for y, z in d[:, 1:] if (y < 10) == left) for left in (True, False)]
+    for x, top in ((8.5, 1.1), (13.0, -2.9), (18.5, -7.8), (26.5, -7.8)):
+        assert all(abs(h - top) < 0.05 for h in height(x)), x
 
 
 def test_the_brush_head_stands_off_the_plate_with_its_tips_2_over_the_crown(brush):
@@ -292,7 +301,7 @@ def test_the_print_poses_are_the_parts_turned_each_on_the_bed(print_plate, mount
     hook_fin = 0.45 * (31.04 - 29.12) * (5.9 + 5.9)                                                               # the in-part fin under the hook's edge (owner, 2026-12-12)
     assert 0 < holder.volume + hook_fin - h.volume < 0.6 * 0.3 / 2 * 20 + 0.1                          # but the 0.3 sunk under the bed edge
     assert round(m.bounds[0][2], 2) == 0 and round(m.bounds[1][2], 2) == 20.0                          # the mount on its end, 20 tall
-    assert round(h.bounds[0][2], 2) == 0 and 34 < h.bounds[1][2] < 36                                  # the holder turned 45°, 35 tall
+    assert round(h.bounds[0][2], 2) == 0 and 31 < h.bounds[1][2] < 32.5                                # the holder turned 45°, 32 tall
     assert h.bounds[0][0] - m.bounds[1][0] > 35                                                        # apart by more than the taller
 
 
@@ -301,7 +310,7 @@ def test_the_holder_stands_on_its_fins_over_one_sheet(tmp_path, print_plate):
     (_, _, h), props = print_plate
     fins = max(props, key=lambda b: b.bounds[0][0])
     assert len(props) == 3                                                            # the S's brim, the mount's and one fins object, nothing on the bed for the hook
-    assert 19.1 < fins.bounds[1][2] < 19.3                                            # the tallest fin's ribs reach the flat over the low rail's way, 19.22; none climbs to the hook
+    assert 15.5 < fins.bounds[1][2] < 15.8                                            # the tallest fin's ribs reach the flat over the low rail's way, 15.68; none climbs to the hook
     com = h.center_mass[0]
     foot = h.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1]).bounds
     assert fins.bounds[0][0] < foot[0][0] - 4 and fins.bounds[1][0] > com + 5                           # props both sides, past the centre of mass
@@ -335,16 +344,16 @@ def test_the_mounts_end_on_the_bed_is_its_whole_profile(print_plate, mount):
 
 
 def test_the_hook_head_stands_on_one_line_fin_inside_the_holder(print_plate):
-    """Owner, 2026-12-12: a fin one line thick from the groove's floor to a layer under the head's flat (Z 31.24)."""
+    """Owner, 2026-12-12: a fin one line thick from the groove's floor to a layer under the head's flat (Z 27.70)."""
     (_, _, h), _ = print_plate
     for y in (3.0, 17.0):
         cut = h.section(plane_origin=[0, y, 0], plane_normal=[0, 1, 0]).to_2D(to_2D=[[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1]])[0]
         from shapely.geometry import LineString
-        across = LineString([(63.1, 30.0), (66.9, 30.0)])          # across the notch floor, mid-height
+        across = LineString([(66.6, 26.5), (70.4, 26.5)])          # across the notch floor, mid-height
         hits = [p for p in cut.polygons_full if p.intersects(across)]
         inside = sum(p.intersection(across).length for p in hits)
         assert 0.4 < inside < 0.5                                   # the fin's one line, and nothing else in the notch
-        gap = LineString([(64.4, 31.05), (64.4, 31.23)])             # the layer between its top and the head
+        gap = LineString([(67.93, 27.52), (67.93, 27.69)])             # the layer between its top and the head
         assert not any(p.intersects(gap) for p in cut.polygons_full)
 
 

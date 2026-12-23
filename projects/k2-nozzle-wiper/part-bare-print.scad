@@ -38,24 +38,26 @@ module mount_brim() for (i = [0, 1]) translate([0, 0, i * brim_l]) linear_extrud
 // it stood on its fins and finished). Turned 45° about Y, Z toward X (owner, 2026-12-12: the other lean; the 2026-12-08 lean,
 // X toward Z, left the cleat's hook a floating cantilever, "worse than printing an unsupported flat roof"): every square face
 // lies at 45°, the cleat hook rises from the holder's back, and the notch under it prints a short flat roof, bare. It stands on
-// the edge where its floor meets its far end (installed X 32, Z -19.3), flat Y 3.45 to 16.55, sunk 0.3 for a 0.6 flat.
+// the edge where its floor meets its far end (installed X 27, Z -19.3), flat Y 3.45 to 16.55, sunk 0.3 for a 0.6 flat.
 // Turns only, never a mirror.
-hold_dx = 75;                  // the holder's bed edge along print X: the parts stand more than the taller one's 35 apart
+k = (32 - holder_end()) / sqrt(2);   // the holder shorter than its first 30 by this, seen at 45°: what hangs from its plate end stands this much lower and nearer the bed edge
+hold_dx = 75;                  // the holder's bed edge along print X: the parts stand more than the taller one's 32 apart
 sink = 0.3;                    // model.scad tilt_sink
 fin_t = 1.6;                   // model.scad tilt_fin_t: four lines (the 1.0 footless fin of 2026-12-05 left the bed)
 fin_top = [0.6, 1.5];          // narrows to 0.6 over its last 1.5
 fin_gap = 0.2;                 // a layer, the fin's top to the underside
 rib = [0.6, 0.5];              // across the fin, along Y; one layer, filling the gap
 sheet = [5, 0.4];              // the fins' brim: this far round them, two layers (owner, 2026-12-06: fins stand on a full brim)
-// Out from the bed edge (- under the cradle's floor, the side it leans to; + under its far end). Centre of mass 5.6 out, 17.3 up
-// (measured, the mesh), on a part 35 tall: the fins at -5 and -10 reach just short of it and past it, the one at 4 under the far
+// Out from the bed edge (- under the cradle's floor, the side it leans to; + under its far end). The outs and heights below are
+// the 30-long holder's, moved by k. Centre of mass 5.6 out, 17.3 up
+// (measured, the mesh), on a part 35 tall: the fins at -5 and -15 stand short of it and past it, the one at 4 under the far
 // end makes the stance 14, the tip rule's 35 / 2.5. Agent's numbers, pencil.
-fins = [[-5, 3.45, 16.55, [3.75, 6.5, 10, 13.5, 16.25]], [-10, 3.45, 16.55, [3.75, 6.5, 10, 13.5, 16.25]],
+fins = [[-5, 3.45, 16.55, [3.75, 6.5, 10, 13.5, 16.25]],
         [4, 3.0, 17.0, [3.3, 6.5, 10, 13.5, 16.7]],
-        [-19.1, 0.3, 19.7, [1.3, 2.5, 4, 5.5, 7, 8.5, 10, 11.5, 13, 14.5, 16, 17.5, 18.7], 19.216],   // under the free edge (s -19.47) of the flat over the low rail's way, print Z 19.216 (computed from part-bare.scad's numbers, 2026-12-22); ribs 1.5 apart
-        [-15, 0.3, 19.7, [1.3, 3.0, 6.5, 10, 13.5, 17.0, 18.7]]];   // under the hook band's far end (installed X 11.8, s -14.3), its wings past the cradle's walls otherwise start in mid-air   // [s, y0, y1, rib Y, the underside's Z where it is not the 45° floor]; the underside is flat Y 3.3 to 16.7 under the floor, 2.65 to 17.35 under the far end (measured)
+        [-19.1 + k, 0.3, 19.7, [1.3, 2.5, 4, 5.5, 7, 8.5, 10, 11.5, 13, 14.5, 16, 17.5, 18.7], 19.216 - k],   // under the free edge (s -19.47) of the flat over the low rail's way, print Z 19.216 (computed from part-bare.scad's numbers, 2026-12-22); ribs 1.5 apart
+        [-15 + k, 0.3, 19.7, [1.3, 3.0, 6.5, 10, 13.5, 17.0, 18.7]]];   // under the hook band's far end (installed X 11.8, s -14.3), its wings past the cradle's walls otherwise start in mid-air   // [s, y0, y1, rib Y, the underside's Z where it is not the 45° floor]; the underside is flat Y 3.3 to 16.7 under the floor, 2.65 to 17.35 under the far end (measured)
 module holder_pose() translate([hold_dx, 0, 0]) intersection() {
-    translate([-(32 - 19.3) / sqrt(2), 0, (32 + 19.3) / sqrt(2) - sink]) rotate([0, 45, 0]) brush_holder();
+    translate([-(holder_end() - 19.3) / sqrt(2), 0, (holder_end() + 19.3) / sqrt(2) - sink]) rotate([0, 45, 0]) brush_holder();
     translate([-100, -100, 0]) cube(200);
 }
 module holder_fin(s, y0, y1, ribs, under) let (xc = hold_dx + s, top = (is_undef(under) ? abs(s) - fin_top[0] / 2 - sink : under) - fin_gap) {
@@ -69,21 +71,21 @@ module holder_fin(s, y0, y1, ribs, under) let (xc = hold_dx + s, top = (is_undef
         translate([0, 0, 0.3]) holder_pose();
     }
 }
-// The cleat's hook head overhangs flat, print Z 31.24, its free edge at X 64.11, over the cleat slot's lower face, flat too, Z
+// Heights here are the 30-long holder's too, moved by k. The cleat's hook head overhangs flat, print Z 31.24, its free edge at X 64.11, over the cleat slot's lower face, flat too, Z
 // 29.12, X 61.99 to 66.23 (computed from part-bare.scad's numbers, 2026-12-22), either side of the bristles' cut. One fin a
 // line thick stands on that flat under the edge and stops a layer short of the head (owner, 2026-12-12: "a simple fin, one line
 // thick probably, to protect the hanging edge. It goes inside the part, from flat layer to hanging layer"). It is fused to the
 // flat, so it is the holder's own object in the print, cut off there with a knife: by the owner's word a departure from
 // AGENTS.md's "a support stays apart".
-hook_fin = [64.15, 64.60];                // print X: a line (0.45), under the edge
-hook_fin_z = [29.12, 31.24];              // the slot's lower face, the head's flat underside
+hook_fin = [64.15 + k, 64.60 + k];                // print X: a line (0.45), under the edge
+hook_fin_z = [29.12 - k, 31.24 - k];              // the slot's lower face, the head's flat underside
 hook_fin_ys = [[0.05, 5.95], [14.05, 19.95]]; // the head either side of the bristles' cut, all but a hair at its ends
 module hook_fin() for (ys = hook_fin_ys)
     translate([hook_fin[0], ys[0], hook_fin_z[0] - 0.1]) cube([hook_fin[1] - hook_fin[0], ys[1] - ys[0], hook_fin_z[1] - fin_gap - hook_fin_z[0] + 0.1]);
 module holder_fins() {
     for (f = fins) holder_fin(f[0], f[1], f[2], f[3], f[4]);
     linear_extrude(sheet[1]) difference() {
-        offset(r = sheet[0]) translate([hold_dx - 19.1 - fin_t / 2, 0]) square([23.1 + fin_t, 20]);
+        offset(r = sheet[0]) translate([hold_dx - 19.1 + k - fin_t / 2, 0]) square([23.1 - k + fin_t, 20]);
         offset(delta = 0.1) projection(cut = true) translate([0, 0, -sheet[1] + 0.001]) holder_pose();
     }
 }

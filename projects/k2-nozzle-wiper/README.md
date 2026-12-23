@@ -187,6 +187,22 @@ The lower cleat flipped (owner, 2026-12-22: "flip the lower cleat and build it. 
 - Plate `k2-wiper-bare`, sliced 2026-12-22 with the last print's settings: ASA 9.90 g, 52m11s (the slicer's estimate).
 - Entries round this one that say the two cleats lean opposite ways, or that the groove is open at both ends, describe the holder before this.
 
+The holder shorter, its bristle walls cut back (owner, 2026-12-22: "reducing the size of the brush holder to reduce material use"; "Half (or less) of the top that covers bristles, but probably keep more of the lower level that has the lip over the head of the brush"; "let's do B"). All pencil, not printed.
+
+![today's holder, A, and B, the one built](out/bare-holder-shorter.png)
+
+| | Before | Now |
+|---|---|---|
+| Lower level (floor, side walls, lip), out from the plate | 30 | 25 |
+| Walls beside the bristles | full height for all 30 | full height to 7, then 45° down to the lip at 15.9 |
+| Weight (calculated, the mesh) | 4.3 g | 3.2 g |
+| Sag at the bristles' far end, from the head's 0.1 to 0.5 slack in its slot alone (calculated) | 0.1 to 0.6 | 0.15 to 0.7 |
+| Load on the lips (calculated) | 1 | 1.2 times |
+
+- Cleats, screw-head recesses and the block over the head's near end are unchanged.
+- In print it stands 32 tall, was 35, on four fins, was five: the tall ones follow the cleat end down 3.5, and the one 10 out is gone, the hook band's fin now 11.5 out in its place. Print heights and fin places in the entries below are the longer holder's.
+- Plate `k2-wiper-bare`, sliced 2026-12-22 with the last print's settings: ASA 9.13 g, 48m09s (the slicer's estimate; was 10.60 g, 52m24s). Read layer by layer: no layer of the holder starts in mid-air.
+
 The upper cleat a parallelogram, uncut, and more holder over it (owner, 2026-12-22: "it should be like the bottom cleat with parallel faces on top and bottom"; "TIGHT FIT"; "I want the yellow part (potentially) to be reinforced"; "Build it"). All pencil, not printed.
 
 ![section through the built parts: the mount, the brush holder, the screw heads](out/bare-profile.png)
