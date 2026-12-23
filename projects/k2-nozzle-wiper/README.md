@@ -187,6 +187,26 @@ The lower cleat flipped (owner, 2026-12-22: "flip the lower cleat and build it. 
 - Plate `k2-wiper-bare`, sliced 2026-12-22 with the last print's settings: ASA 9.90 g, 52m11s (the slicer's estimate).
 - Entries round this one that say the two cleats lean opposite ways, or that the groove is open at both ends, describe the holder before this.
 
+Round M3 heads and a deep upper cleat (owner, 2026-12-22: "I want to have rounded M3 heads in the model and design around adding a small clearance for those rounded heads"; "I want a strong cleat, even if it means doing something different with the screws"). All pencil, not printed.
+
+![sections at three places along the mount: before above, redrawn below](out/bare-round-heads-section.png)
+
+| | Before | Now |
+|---|---|---|
+| Screw head in the model | countersunk, flush | round: 5.7 across, 1.65 tall, on the plate's flat face, no countersink |
+| The upper cleat's root, 0.06 off the plate | 1.5 its whole length | 4.9 clear of the screws, 3.1 beside one, 2.3 over one |
+| Its resistance to bending there, both strips (section modulus, calculated 0.4 off the plate) | 6.4 mm3 | 21.1 mm3 |
+| The corner between its bevel and the plate | sharp | 0.4 fillet, and at its foot |
+| The brush head's end | on the plate | 1.9 off it, on a stop in the holder, 0.25 over the round heads |
+
+- An arch in the cleat, 0.4 clear round the head and open outward over the slot's whole travel, lets a head go straight in and turn before the holder slides on. The slots are where they were.
+- The bristles start 1.9 farther from the tube. The lower cleat's lean, the 0.05 on the bearing faces and the holder's solid front end are unchanged.
+- The holder's pocket is deeper to match; the wall in front of it is still 3.2.
+- In print, the fin inside the pocket is 3.4 tall, was 2.1, under the same flat.
+- The holes' height is still a guess (near Z -9.2, 0.35 below the slots' top): a hole higher than -8.85 seats the mount lower than drawn.
+- `plates/out/k2-wiper-bare.gcode` is the design before this. Don't print it.
+- Entries round this one that say the heads are flush, or that the brush head's end touches the plate, describe the mount before this.
+
 The screw heads "stick out too much" (owner, 2026-12-15): the holder's end plate has a pocket in its back over each head, the slot's whole travel, up into the cleat's pocket, 1.85 deep and 6.5 across: room for a stock M3 button head (1.65 tall, 5.7 across) standing on the face. Replaced by the groove above. Pencil; how far the heads really stand out is not measured. A head proud of the face at the top of its slot still meets the mount's own cleat strip, and the brush head's end still butts the heads.
 
 Agent's statics, not tested: a 45° cleat holds by gravity and friction. A push on the bristles' far half would roll the holder off a frictionless one; at ASA's friction (about 0.3) it holds with about twice the margin it needs.
@@ -199,6 +219,7 @@ In print, the cleat hook's head (print Z 31.86, flat over its notch) stands on o
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
 | Holder on the French cleat | slip, seated by the load: the brush's weight and the nozzle's push slide the tongue down the 45° bevel toward the plate, so no play is left that way; the foot pushes on the plate | 0.05 on the bevel and the back, 0.1 elsewhere, pencil (0.2 until 2026-12-22) | tight: sand the bevel. Loose: it sags, ~1.6 at the brush's far end with 0.2 |
+| Round M3 heads under the holder and the brush | clear | 0.4 round, 0.2 over, pencil: the ISO 7380 size, the owner's screws not measured | a taller head stops the holder sliding on: file the head's groove, or a reprint |
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|

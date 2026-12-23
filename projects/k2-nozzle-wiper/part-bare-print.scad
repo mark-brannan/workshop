@@ -69,14 +69,14 @@ module holder_fin(s, y0, y1, ribs, under) let (xc = hold_dx + s, top = (is_undef
         translate([0, 0, 0.3]) holder_pose();
     }
 }
-// The cleat's hook head overhangs flat, print Z 31.71, its free edge at X 64.78, over the screw heads' groove (its floor there a
-// 45° slope, Z 29.37 at X 64.86; computed from part-bare.scad's numbers, 2026-12-22), either side of the bristles' cut. One fin a
+// The cleat's hook head overhangs flat, print Z 31.76, its free edge at X 65.35, over the floor of the cleat's pocket (a 45°
+// slope, Z 28.14 at X 65.40; measured on the mesh, 2026-12-22), either side of the bristles' cut. One fin a
 // line thick stands on that slope under the edge and stops a layer short of the head (owner, 2026-12-12: "a simple fin, one line
 // thick probably, to protect the hanging edge. It goes inside the part, from flat layer to hanging layer"). It is fused to the
 // slope, so it is the holder's own object in the print, cut off there with a knife: by the owner's word a departure from
 // AGENTS.md's "a support stays apart".
-hook_fin = [64.86, 65.31];                // print X: a line (0.45), under the edge
-hook_fin_z = [29.37, 31.71];              // the slope's low side, the head's flat underside
+hook_fin = [65.40, 65.85];                // print X: a line (0.45), under the edge
+hook_fin_z = [28.14, 31.76];              // the slope's low side, the head's flat underside
 hook_fin_ys = [[0.05, 5.95], [14.05, 19.95]]; // the head either side of the bristles' cut, all but a hair at its ends
 module hook_fin() for (ys = hook_fin_ys)
     translate([hook_fin[0], ys[0], hook_fin_z[0] - 0.1]) cube([hook_fin[1] - hook_fin[0], ys[1] - ys[0], hook_fin_z[1] - fin_gap - hook_fin_z[0] + 0.1]);

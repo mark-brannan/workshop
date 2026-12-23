@@ -84,7 +84,7 @@ if __name__ == "__main__":
         return Scene(name, [
             scad_body("bare mount", HERE / "part-bare.scad", ['piece="mount"', j, sj], color="#b9a8e0"),
             scad_body("S spring", HERE / "part-bare.scad", ['piece="spring"', sj], "#e0a050"),
-            # the head's end against the screw plate's outer face, X 2.0: the M3 heads sit flush in their countersinks
+            # round heads on the plate's flat face, at their slots' top ends
             scad_body("M3 heads", HERE / "part-bare.scad", ["screw_heads=true"], "#c0c4c8"),
             scad_body("brush holder", HERE / "part-bare.scad", ['piece="brush"', j], "#7ec8a0"),
             tube, scad_body("brush", HERE / "part-bare.scad", ['piece="brush_standin"'], "#b08d3c"), chute],

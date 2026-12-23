@@ -48,10 +48,10 @@ def test_two_screw_pills_through_the_outer_plate(bare):
     assert len(s.discrete) == 3          # the plate's outline and two pills
 
 
-def test_the_slots_are_countersunk_so_an_m3_head_sits_flush(bare):
+def test_a_round_head_has_a_flat_seat_round_its_slot(bare):
     s = bare.section(plane_origin=[1.99, 0, 0], plane_normal=[1, 0, 0])
     pills = sorted(s.discrete, key=lambda d: (d[:, 1].max() - d[:, 1].min()))[:2]
-    assert all(d[:, 1].max() - d[:, 1].min() >= 6.0 for d in pills)   # an M3 countersunk head, 6.0, fits in at the face
+    assert all(round(d[:, 1].max() - d[:, 1].min(), 1) == 3.8 for d in pills)   # the slot is as narrow at the face as inside
 
 
 def test_s_spring_holds_the_tube_at_the_spec_between_its_ears(sprung):
@@ -141,9 +141,9 @@ def test_the_brush_holder_is_one_closed_body_off_the_screw_plate(holder):
     assert 3000 < holder.volume < 4500
 
 
-def test_the_brush_head_touches_the_screw_plate_with_its_tips_2_over_the_crown(brush):
+def test_the_brush_head_stands_off_the_plate_with_its_tips_2_over_the_crown(brush):
     (x0, _, _), (_, _, z1) = brush.bounds
-    assert round(x0, 2) == 2.0                            # the plate's outer face; the M3 heads flush in their countersinks
+    assert round(x0, 2) == 3.9                            # the round heads' 1.65 and 0.25 over them
     assert round(z1 - 1.7, 2) == 2.0                      # over the tube's crown at the Spec: clear of the hotend body
 
 
@@ -151,6 +151,7 @@ def test_the_brush_head_touches_the_screw_plate_with_its_tips_2_over_the_crown(b
     ("", False),                         # seated: on its floor and the rail's top, clear on every other face
     ("translate([0, 0, -0.3])", True),   # down: the floor
     ("translate([0, 0.2, 0])", True),    # across: a cradle wall (0.1 a side)
+    ("translate([-0.1, 0, 0])", True),   # toward the plate: the stop, before the screws' heads
     ("translate([0, 0, 0.6])", True),    # lifted: the lips' chamfers
     ("translate([0, 0, 0.6]) translate([0, 0, 50])", False),   # out the top, clear (control)
 ])
@@ -203,7 +204,7 @@ def test_the_holder_hangs_on_two_cleats_top_and_bottom(mount):
     assert round(rail[1][2], 2) == -17.3                                # its top: the head's underside
     strips = mount.section(plane_origin=[3.9, 2, 0], plane_normal=[1, 0, 0]).discrete   # 1.9 out: the top strip, and the shelf and rail
     top = max(strips, key=lambda d: d[:, 2].max())
-    assert top[:, 2].min() > -5.6 and len(strips) == 3                  # the strip near the deck, cut over the bristles, and the rail at the foot
+    assert top[:, 2].min() > -8.1 and len(strips) == 3                  # the strip near the deck, cut over the bristles, and the rail at the foot
 
 
 @pytest.mark.parametrize("move, engaged", [
@@ -232,17 +233,31 @@ def _yz(m, x):
 
 
 @pytest.mark.parametrize("y", [5.2, 15.2])
-def test_a_driver_reaches_each_screw_head_through_the_cleat(mount, y):
-    from shapely.geometry import Point
-    for x in (2.05, 3.0, 3.95):                                          # out from the head, flush at the slot's top end
-        assert _yz(mount, x).intersection(Point(y, -7.05).buffer(1.5)).area < 0.01   # a Ø3 shank's way
+def test_a_round_head_goes_straight_in_to_its_seat_under_the_cleat(mount, y):
+    from shapely.geometry import LineString
+    for x in (2.05, 3.0, 4.95):                                          # out from the plate, past the cleat's edge
+        assert _yz(mount, x).intersection(LineString([(y, -12.15), (y, -8.85)]).buffer(5.7 / 2 + 0.35)).area < 0.01   # a 5.7 head and its slip, the slot's whole travel
+
+
+@pytest.fixture(scope="module")
+def heads(tmp_path_factory):
+    return _build(tmp_path_factory, "screw_heads=true")
+
+
+def test_the_round_heads_clear_the_mount_the_holder_and_the_brush(tmp_path, heads, mount, holder, brush):
+    from shop.testing import seated_overlap
+    assert round(heads.bounds[0][0], 2) == 2.0 and round(heads.bounds[1][0], 2) == 3.65
+    for part in (mount, holder, brush):
+        for dz in (0, -3.3):                                             # the slot's top end and its bottom end
+            assert seated_overlap(tmp_path, part, heads, f"translate([0, 0, {dz}])") < 0.001
 
 
 def test_the_cleat_stands_on_the_plate_its_whole_length(mount):
     from shapely.geometry import box
-    for y0, y1 in ((0.1, 5.4), (14.6, 19.9)):
-        root = box(y0, -5.55, y1, -4.1)
-        assert _yz(mount, 1.95).intersection(root).area > 0.99 * root.area   # the countersinks used to run up behind it
+    for y0, y1, z in ((0.1, 5.4, -5.55), (14.6, 19.9, -5.55), (0.1, 1.9, -7.9), (18.5, 19.9, -7.9)):   # over the heads' arches, and beside them
+        root = box(y0, z, y1, -3.5)
+        for x in (1.95, 2.1):
+            assert _yz(mount, x).intersection(root).area > 0.99 * root.area
 
 
 def test_the_cleat_is_cut_over_the_bristles(mount):
@@ -273,7 +288,7 @@ def test_the_print_poses_are_the_parts_turned_each_on_the_bed(print_plate, mount
     (s, m, h), _ = print_plate
     assert round(s.volume, 1) == round(dt_sprung.volume, 1) and round(s.bounds[0][2], 2) == 0          # the S, on its back
     assert round(m.volume, 1) == round(mount.volume, 1)                                                # turns only, nothing lost
-    hook_fin = 0.45 * (31.51 - (29.37 + 0.225)) * (5.9 + 5.9)                                                               # the in-part fin under the hook's edge (owner, 2026-12-12)
+    hook_fin = 0.45 * (31.56 - (28.14 + 0.225)) * (5.9 + 5.9)                                                               # the in-part fin under the hook's edge (owner, 2026-12-12)
     assert 0 < holder.volume + hook_fin - h.volume < 0.6 * 0.3 / 2 * 20 + 0.1                          # but the 0.3 sunk under the bed edge
     assert round(m.bounds[0][2], 2) == 0 and round(m.bounds[1][2], 2) == 20.0                          # the mount on its end, 20 tall
     assert round(h.bounds[0][2], 2) == 0 and 34 < h.bounds[1][2] < 36                                  # the holder turned 45°, 35 tall
@@ -319,7 +334,7 @@ def test_the_mounts_end_on_the_bed_is_its_whole_profile(print_plate, mount):
 
 
 def test_the_hook_head_stands_on_one_line_fin_inside_the_holder(print_plate):
-    """Owner, 2026-12-12: a fin one line thick from the groove's floor to a layer under the head's flat (Z 31.71)."""
+    """Owner, 2026-12-12: a fin one line thick from the groove's floor to a layer under the head's flat (Z 31.76)."""
     (_, _, h), _ = print_plate
     for y in (3.0, 17.0):
         cut = h.section(plane_origin=[0, y, 0], plane_normal=[0, 1, 0]).to_2D(to_2D=[[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1]])[0]
@@ -328,7 +343,7 @@ def test_the_hook_head_stands_on_one_line_fin_inside_the_holder(print_plate):
         hits = [p for p in cut.polygons_full if p.intersects(across)]
         inside = sum(p.intersection(across).length for p in hits)
         assert 0.4 < inside < 0.5                                   # the fin's one line, and nothing else in the notch
-        gap = LineString([(65.1, 31.52), (65.1, 31.70)])             # the layer between its top and the head
+        gap = LineString([(65.6, 31.57), (65.6, 31.75)])             # the layer between its top and the head
         assert not any(p.intersects(gap) for p in cut.polygons_full)
 
 
@@ -371,7 +386,7 @@ def test_the_holder_slides_on_from_the_front_over_proud_button_heads(tmp_path, h
 
 def test_the_front_end_bears_on_the_plate_its_whole_height(holder):
     from shapely.geometry import box
-    face = box(0.1, -18, 1.8, -6)
+    face = box(0.1, -18, 1.8, -8.6)
     assert _yz(holder, 2.2).intersection(face).area > 0.99 * face.area
 
 
@@ -383,5 +398,5 @@ def test_the_brush_side_is_stout_where_it_takes_the_pull(mount, holder):
         return reduce(lambda p, q: p.symmetric_difference(q), [Polygon(d[:, [0, 2]]) for d in loops]).intersection(LineString(line))
     wall = xz(holder, [(5.0, -2.5), (12, -2.5)])                 # in front of the cleat: was 1.2
     roof = xz(holder, [(4.9, -1.4), (4.9, 2)])                    # over the cleat's outer edge
-    root = xz(mount, [(2.02, -6.5), (2.02, -2.5)])                # the mount's cleat where it leaves the plate: was 1.05
-    assert wall.length > 3.1 and roof.length > 1.5 and root.length > 1.4
+    root = xz(mount, [(2.1, -8.5), (2.1, -2.5)])                  # the mount's cleat where it leaves the plate, 2.0 clear of the end: was 1.45
+    assert wall.length > 3.1 and roof.length > 1.5 and root.length > 4
