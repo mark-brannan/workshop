@@ -21,7 +21,14 @@
       "Bash(ssh root@192.168.0.190 reboot:*)",
       "Bash(ssh root@192.168.0.190 poweroff:*)",
       "Bash(ssh root@192.168.0.190 /etc/init.d/*)",
-      "Bash(ssh root@192.168.0.190 service:*)"
+      "Bash(ssh root@192.168.0.190 service:*)",
+      "Bash(ssh root@192.168.0.185 kill:*)",
+      "Bash(ssh root@192.168.0.185 killall:*)",
+      "Bash(ssh root@192.168.0.185 pkill:*)",
+      "Bash(ssh root@192.168.0.185 reboot:*)",
+      "Bash(ssh root@192.168.0.185 poweroff:*)",
+      "Bash(ssh root@192.168.0.185 /etc/init.d/*)",
+      "Bash(ssh root@192.168.0.185 service:*)"
     ]
   },
   "hooks": {
