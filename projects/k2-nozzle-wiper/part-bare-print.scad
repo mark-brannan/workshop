@@ -7,6 +7,7 @@
 // parts: bare-mount-brim, s-spring-brim, brush-holder-fins, bare-mount, brush-holder, s-spring
 use <part-bare.scad>
 
+part = "all";             // [all, mount-holder] mount-holder leaves the S off (part-bare-print-mount-holder.scad)
 breakaway_fins = "on";   // [on, off, only] the brims
 brim_w = 6;        // out from each footprint's hull (generous: ASA, and the mount 20 tall on a 6.5 mean foot)
 brim_l = 0.2;      // a layer; the brim is two
@@ -90,5 +91,5 @@ module holder_fins() {
     }
 }
 
-if (breakaway_fins != "only") { s_pose(); mount_pose(); holder_pose(); hook_fin(); }
-if (breakaway_fins != "off") { brim() s_pose(); mount_brim(); holder_fins(); }
+if (breakaway_fins != "only") { if (part == "all") s_pose(); mount_pose(); holder_pose(); hook_fin(); }
+if (breakaway_fins != "off") { if (part == "all") brim() s_pose(); mount_brim(); holder_fins(); }
