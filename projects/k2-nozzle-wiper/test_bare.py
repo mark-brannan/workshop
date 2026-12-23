@@ -143,7 +143,7 @@ def test_the_brush_holder_is_one_closed_body_off_the_screw_plate(holder):
 
 def test_the_brush_head_stands_off_the_plate_with_its_tips_2_over_the_crown(brush):
     (x0, _, _), (_, _, z1) = brush.bounds
-    assert round(x0, 2) == 3.9                            # the round heads' 1.65 and 0.25 over them
+    assert round(x0, 2) == 4.65                           # the recesses' 1.85 and 0.8 of wall behind them
     assert round(z1 - 1.7, 2) == 2.0                      # over the tube's crown at the Spec: clear of the hotend body
 
 
@@ -248,8 +248,7 @@ def test_the_round_heads_clear_the_mount_the_holder_and_the_brush(tmp_path, head
     from shop.testing import seated_overlap
     assert round(heads.bounds[0][0], 2) == 2.0 and round(heads.bounds[1][0], 2) == 3.65
     for part in (mount, holder, brush):
-        for dz in (0, -3.3):                                             # the slot's top end and its bottom end
-            assert seated_overlap(tmp_path, part, heads, f"translate([0, 0, {dz}])") < 0.001
+        assert seated_overlap(tmp_path, part, heads, "") < 0.001
 
 
 def test_the_cleat_stands_on_the_plate_its_whole_length(mount):
@@ -366,28 +365,16 @@ def test_the_s_hangs_on_its_cleat_and_shelf(tmp_path, cl_mount, sprung, move, en
     assert (seated_overlap(tmp_path, cl_mount, sprung, move) > 0.001) == engaged
 
 
-def _slides_on_past(tmp_path, holder, proud, way):
-    """The two screw heads, swept the whole slide along Y, cut with the holder: the mm3 in the way."""
-    (tmp_path / "holder.stl").write_bytes(holder.export(file_type="stl"))
-    out = tmp_path / "hit.stl"
-    (tmp_path / "hit.scad").write_text(f"""intersection() {{ import("holder.stl");
-        for (y = [5.2, 15.2], z = [-12.15, -8.6]) hull() for (t = [0, {way * 25}])
-            translate([2, y + t, z]) rotate([0, 90, 0]) cylinder(d = 5.7, h = {proud}, $fn = 40); }}
-        translate([100, 0, 0]) cube(1);""")
-    subprocess.run(["openscad", "-q", "--backend=manifold", "-o", str(out), str(tmp_path / "hit.scad")], check=True)
-    return trimesh.load(out).volume - 1
-
-
-def test_the_holder_slides_on_from_the_front_over_proud_button_heads(tmp_path, holder):
-    assert _slides_on_past(tmp_path, holder, 1.65, 1) < 0.01
-    assert _slides_on_past(tmp_path, holder, 2.2, 1) > 1          # control: a head past the groove's depth is met
-    assert _slides_on_past(tmp_path, holder, 1.65, -1) > 1        # the front end is solid
-
-
-def test_the_front_end_bears_on_the_plate_its_whole_height(holder):
-    from shapely.geometry import box
-    face = box(0.1, -18, 1.8, -8.6)
-    assert _yz(holder, 2.2).intersection(face).area > 0.99 * face.area
+def test_the_holders_face_is_flat_on_the_plate_but_for_two_small_recesses(holder):
+    """Owner, 2026-12-22: "FLATTEN The front face"; "only a very very small rounded recess for the screw heads"."""
+    from shapely.geometry import Point, box
+    from shapely.ops import unary_union
+    face = box(0.9, -18.3, 19.1, -9.05)                                  # below the upper cleat's pocket and its fillet, inside the rounded corners
+    recess = unary_union([Point(y, -9.2).buffer(5.7 / 2 + 0.25) for y in (5.2, 15.2)])
+    cut = face.difference(_yz(holder, 2.06))
+    assert cut.difference(recess).area < 0.01                            # nothing else is cut
+    assert cut.area > 10                                                 # and the recesses are there
+    assert _yz(holder, 3.95).intersection(face).area > 0.999 * face.area   # none deeper than the head and its slip
 
 
 def test_the_brush_side_is_stout_where_it_takes_the_pull(mount, holder):
