@@ -187,6 +187,15 @@ The lower cleat flipped (owner, 2026-12-22: "flip the lower cleat and build it. 
 - Plate `k2-wiper-bare`, sliced 2026-12-22 with the last print's settings: ASA 9.90 g, 52m11s (the slicer's estimate).
 - Entries round this one that say the two cleats lean opposite ways, or that the groove is open at both ends, describe the holder before this.
 
+The holder's back flat (owner, 2026-12-22: "FLATTEN The front face of the ... brush holder"; "round out only a very very small rounded recess for the screw heads"). It lies on the plate its whole width, from the upper cleat's pocket down to its foot; the channel for the heads is gone. All pencil, not printed.
+
+![the holder alone, on the mount, and its flat face](out/bare-holder-flat-face.png)
+
+- One recess a head: the head's own dome and 0.2 round it, 1.85 deep, at Z -9.2, where the holes are guessed. A head more than 0.2 above or below that meets the holder.
+- The brush's end stands 2.65 off the plate, was 1.9: 0.8 of wall behind the recesses.
+- Open: the holder goes on sideways, and a closed recess cannot slide past a head standing 1.65 off the plate. As drawn it seats on the heads but cannot get there with the screws in. Heads sunk in the mount would settle it.
+- Where the entry below gives the channel, the stop or 1.9, this one replaces it.
+
 Round M3 heads and a deep upper cleat (owner, 2026-12-22: "I want to have rounded M3 heads in the model and design around adding a small clearance for those rounded heads"; "I want a strong cleat, even if it means doing something different with the screws"). All pencil, not printed.
 
 ![sections at three places along the mount: before above, redrawn below](out/bare-round-heads-section.png)

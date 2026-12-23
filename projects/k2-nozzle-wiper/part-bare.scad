@@ -104,12 +104,13 @@ module s_spring() let (x0 = tube_x - s_depth / 2, ly = s_y[1] - s_y[0]) {
 
 // The mount's screws are round-headed M3 (owner, 2026-12-22: "I want to have rounded M3 heads in the model and design around adding
 // a small clearance"). They bear on the plate's flat face; what stands near them makes way: an arch in the upper cleat over each
-// head, the groove in the holder's back, and the brush's end, held off the plate by a stop in the holder.
+// head, the recesses in the holder's back, and the brush's end, held off the plate by a stop in the holder.
 btn_d = 5.7;                   // ISO 7380 M3 button head, pencil
 btn_h = 1.65;                  // its height, pencil
 btn_side = 0.4;                // clear round a head, pencil
 btn_over = 0.2;                // clear over it, pencil
-brush_off = btn_h + btn_over + 0.05;   // the brush head's end from the plate's face, a hair past the groove's floor
+brush_off = btn_h + btn_over + 0.8;    // the brush head's end from the plate's face: 0.8 of wall left behind the recesses
+screw_z = -9.2;                // the screws' axes with the mount at its drawn height, a guess (README)
 module button() rotate([0, 90, 0]) intersection() {   // on its flat seat, the dome outward
     cylinder(d = btn_d, h = btn_h, $fn = 64);
     let (R = (btn_d * btn_d / 4 + btn_h * btn_h) / (2 * btn_h)) translate([0, 0, btn_h - R]) sphere(r = R, $fn = 96);
@@ -211,15 +212,9 @@ module hi2d(d = hi_d) let (n = hi_neck / 2, t = n + d * tan(tail_a))   // (X, Z)
 edge_r = 0.8;                  // every convex corner of both profiles; concave corners square, so the head seats on its slot's corners
 front_t = 3.2;                 // the wall in front of the cleat's pocket, which takes the brush's whole pull; was 1.2 (owner, 2026-12-22: "it was weak")
 end_t = b_cleat_d + cleat_slip - bear_slip + front_t;   // the end plate, out from xn: the pocket and that wall
-// The screw heads "stick out too much" (owner, 2026-12-15): one groove across the end plate's back, open at its back Y end, over the
-// heads' whole travel. A pocket closed at both
-// sides stopped it on a proud head (owner, 2026-12-22: "ok"). It runs up into the cleat's pocket: no sliver between the two.
-// Pencil: a stock button head (ISO 7380 M3, 5.7 across, 1.65 tall) on the face, the worst case.
-head_pocket_d = btn_d + 2 * btn_side;
-groove_x = x_out + btn_h + btn_over;                                  // its floor
-groove_top = cleat_root - b_cleat_foot + groove_x - x_out + 0.05;     // where its floor meets the pocket's underside
-groove_y0 = screws_y[0] - head_pocket_d / 2;                          // closed at the front: the first 1.95 bears on the plate its whole height (owner, 2026-12-22, of the material removed: "too aggressive"); it goes on from the front only. That end also stands under the upper cleat's flat foot, so the holder cannot climb out along the two leans
-module groove2d() let (z0 = pill_z[0] - head_pocket_d / 2) polygon([[x_out - 1, z0], [groove_x, z0], [groove_x, groove_top], [x_out - 1, groove_top]]);
+// The holder's back is flat on the plate, corner to corner (owner, 2026-12-22: "FLATTEN The front face"; "round out only a very very
+// small rounded recess for the screw heads"): one recess a head, the head's own dome and its slip, at the screws' height.
+module head_recess() translate([x_out, 0, screw_z]) minkowski() { button(); sphere(r = btn_over, $fn = 24); }   // both convex
 module round2d(r = edge_r) offset(r = r, $fn = 32) offset(delta = -r) children();   // rounds convex corners only
 module holder_void2d() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, zt = head_z + head_slot[1], c = lip_chamfer) {
     polygon([[y0, head_z], [y1, head_z], [y1, zt - c], [y1 - c, zt], [y1 - lip_in, zt], [y1 - lip_in, brace_top + 1],
@@ -237,12 +232,12 @@ module brush_holder() let (xn = x_out + bear_slip) {
     difference() {
         union() {
             yz(xn, x_out + chan) cradle2d(); yz(xn, xn + end_t) end2d();
-            translate([xn, brush_y - head_slot[0] / 2 - 0.5, head_z - base_t]) cube([brush_off - bear_slip, head_slot[0] + 1, pill_z[0] - head_pocket_d / 2 - head_z + base_t + 0.5]);   // the brush's stop; the groove cuts its top off, below the screw heads' way
+            translate([xn, brush_y - head_slot[0] / 2 - 0.5, head_z - base_t]) cube([brush_off - bear_slip, head_slot[0] + 1, cleat_root - 0.05 - head_z + base_t]);   // the wall between the plate and the brush's end, up into the cleat's pocket
             if (low_hook) difference() { xz(0, len) round2d() band_rect2d(b_seat, x_out, 1, u0 = rail_clear + end_t / 2); yz(xn - 1, x_out + chan + 1) holder_void2d(); }   // the hook band at the foot, the mount's length, grown from inside the end plate
         }
         xz(-1, len + 1) if (joint == "cleat") cleat_way2d(); else offset(delta = hi_slip) hi2d();   // the pocket and its way on
         if (low_hook) xz(-1, len + 1) pass2d(b_seat, x_out, 1);                                     // the low shelf and rail with their slip, open along Y
-        xz(groove_y0, len + 1) groove2d();                                                          // the screw heads' way, open at the back
+        for (y = screws_y) translate([0, y, 0]) head_recess();
     }
 }
 module brush_standin() let (y = brush_y) {   // the brush, its head's end on the holder's stop
@@ -287,7 +282,7 @@ module mount() union() { difference() {
 }
 module tube() color("#f2f2f2") translate([tube_x, tube_y[0], tube_z]) rotate([-90, 0, 0]) cylinder(d = tube_d, h = tube_y[1] - tube_y[0], $fn = 64);
 
-if (screw_heads) for (y = screws_y) translate([x_out, y, pill_z[1]]) button();
+if (screw_heads) for (y = screws_y) translate([x_out, y, screw_z]) button();
 else {
     if (piece == "brush_standin") brush_standin();
     if (piece == "both" || piece == "mount") color("#b9a8e0") mount();
