@@ -19,7 +19,7 @@ def bare(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def sprung(tmp_path_factory):
-    return _build(tmp_path_factory, 'piece="spring"')
+    return _build(tmp_path_factory, 'piece="spring"', 'spring_joint="cleat"')   # the S on the 2026-12-13 cleat, kept as an option
 
 
 def _build(tmp_path_factory, *defines):
@@ -71,13 +71,18 @@ def mount(tmp_path_factory):
 
 
 @pytest.fixture(scope="module")
-def dt_mount(tmp_path_factory):   # option A, the S on its flared tail, kept as spring_joint="dovetail"
-    return _build(tmp_path_factory, 'piece="mount"', 'spring_joint="dovetail"')
+def dt_mount(mount):   # option A, the S on its flared tail: the default again (owner, 2026-12-22)
+    return mount
+
+
+@pytest.fixture(scope="module")
+def cl_mount(tmp_path_factory):   # the S's cleat and shelf
+    return _build(tmp_path_factory, 'piece="mount"', 'spring_joint="cleat"')
 
 
 @pytest.fixture(scope="module")
 def dt_sprung(tmp_path_factory):
-    return _build(tmp_path_factory, 'piece="spring"', 'spring_joint="dovetail"')
+    return _build(tmp_path_factory, 'piece="spring"')
 
 
 BASE_TOP = 1.7 - 2.0 - 6.7 / 2 - 2 * (1.8 + 2.5)    # -12.25: the S's base and the L's foot, from here down 9.31
@@ -131,7 +136,7 @@ def brush(tmp_path_factory):
 def test_the_brush_holder_is_one_closed_body_off_the_screw_plate(holder):
     assert holder.is_watertight and len(holder.split()) == 1
     (x0, y0, _), (x1, y1, _) = holder.bounds
-    assert (round(x0, 2), round(x1, 2)) == (2.2, 32.0)   # 0.2 off the plate's outer face; the cradle 30 from it
+    assert (round(x0, 2), round(x1, 2)) == (2.1, 32.0)   # 0.1 off the plate's outer face; the cradle 30 from it
     assert (round(y0, 2), round(y1, 2)) == (0.0, 20.0)   # the block over the head's near end, the mount's length
     assert 3000 < holder.volume < 4500
 
@@ -160,7 +165,7 @@ def test_the_brush_head_sits_in_its_cradle(tmp_path, holder, brush, move, engage
     ("translate([-0.5, 0, 0])", True),   # toward the plate: its face
     ("translate([0, 0, -0.5])", True),   # the nozzle's push down: the bevel
     ("translate([0.4, 0, -0.4])", True), # rolled out and down: the bevel
-    ("translate([3, 0, 3])", False),     # up and out along the bevel, its way off
+    ("translate([1, 0, 1])", True),      # up and out along the bevel: the rail, leaning the other way, holds it
     ("translate([0, 25, 0])", False),    # slid off along Y
 ])
 def test_the_brush_holder_hangs_on_the_cleat(tmp_path, mount, holder, move, engaged):
@@ -172,7 +177,7 @@ def test_the_screw_plate_turns_out_under_the_cradle_level_with_the_chute_side(mo
     assert round(mount.bounds[0][2], 2) == -21.56                       # one bottom plane, both sides
     shelf = mount.section(plane_origin=[11, 10, 0], plane_normal=[1, 0, 0]).bounds   # 9 out from the face, past the rail
     band = holder.section(plane_origin=[11, 2, 0], plane_normal=[1, 0, 0]).bounds    # the hook band over it
-    assert round(shelf[1][2], 2) == round(band[0][2] - 0.2, 2)          # the shelf's top 0.2 under the band
+    assert round(shelf[1][2], 2) == round(band[0][2] - 0.1, 2)          # the shelf's top 0.1 under the band
 
 
 def test_the_holder_hangs_on_two_cleats_top_and_bottom(mount):
@@ -181,7 +186,7 @@ def test_the_holder_hangs_on_two_cleats_top_and_bottom(mount):
     assert round(rail[1][2], 2) == -17.3                                # its top: the head's underside
     strips = mount.section(plane_origin=[3.9, 2, 0], plane_normal=[1, 0, 0]).discrete   # 1.9 out: the top strip, and the shelf and rail
     top = max(strips, key=lambda d: d[:, 2].max())
-    assert top[:, 2].min() > -5.2 and len(strips) == 3                  # the strip near the deck, cut over the bristles, and the rail at the foot
+    assert top[:, 2].min() > -5.6 and len(strips) == 3                  # the strip near the deck, cut over the bristles, and the rail at the foot
 
 
 @pytest.mark.parametrize("move, engaged", [
@@ -195,10 +200,11 @@ def test_the_hook_band_catches_the_rail(tmp_path, mount, holder, move, engaged):
 
 def _yz(m, x):
     """The mesh's section at one X, as (Y, Z) polygons."""
-    from shapely.geometry import LineString
-    from shapely.ops import polygonize, unary_union
-    segs = trimesh.intersections.mesh_plane(m, [1, 0, 0], [x, 0, 0])
-    return unary_union(list(polygonize([LineString([(a[1], a[2]), (b[1], b[2])]) for a, b in segs])))
+    from shapely.geometry import Polygon
+    loops = m.section(plane_origin=[x, 0, 0], plane_normal=[1, 0, 0]).discrete
+    out = reduce(lambda p, q: p.symmetric_difference(q), [Polygon(d[:, [1, 2]]) for d in loops])
+    assert out.area > 1      # an empty section would pass every "nothing in the way" test below
+    return out
 
 
 @pytest.mark.parametrize("y", [5.2, 15.2])
@@ -206,6 +212,13 @@ def test_a_driver_reaches_each_screw_head_through_the_cleat(mount, y):
     from shapely.geometry import Point
     for x in (2.05, 3.0, 3.95):                                          # out from the head, flush at the slot's top end
         assert _yz(mount, x).intersection(Point(y, -7.05).buffer(1.5)).area < 0.01   # a Ø3 shank's way
+
+
+def test_the_cleat_stands_on_the_plate_its_whole_length(mount):
+    from shapely.geometry import box
+    for y0, y1 in ((0.1, 5.4), (14.6, 19.9)):
+        root = box(y0, -5.55, y1, -4.1)
+        assert _yz(mount, 1.95).intersection(root).area > 0.99 * root.area   # the countersinks used to run up behind it
 
 
 def test_the_cleat_is_cut_over_the_bristles(mount):
@@ -228,14 +241,15 @@ def print_plate(tmp_path_factory):
         out = d / f"print-{v}.stl"
         subprocess.run(["openscad", "-q", "--backend=manifold", "-D", f'breakaway_fins="{v}"', "-o", str(out),
                         str(HERE / "part-bare-print.scad")], check=True)
-        halves.append(sorted(trimesh.load(out).split(), key=lambda b: b.bounds[0][0]))   # left to right: the mount, the holder
+        halves.append(sorted(trimesh.load(out).split(), key=lambda b: b.bounds[0][0]))   # left to right: the S, the mount, the holder
     return halves
 
 
-def test_the_print_poses_are_the_parts_turned_each_on_the_bed(print_plate, mount, holder):
-    (m, h), _ = print_plate
+def test_the_print_poses_are_the_parts_turned_each_on_the_bed(print_plate, mount, holder, dt_sprung):
+    (s, m, h), _ = print_plate
+    assert round(s.volume, 1) == round(dt_sprung.volume, 1) and round(s.bounds[0][2], 2) == 0          # the S, on its back
     assert round(m.volume, 1) == round(mount.volume, 1)                                                # turns only, nothing lost
-    hook_fin = 0.45 * 1.29 * (5.9 + 5.9)                                                               # the in-part fin under the hook's edge (owner, 2026-12-12)
+    hook_fin = 0.45 * (31.56 - (29.37 + 0.225)) * (5.9 + 5.9)                                                               # the in-part fin under the hook's edge (owner, 2026-12-12)
     assert 0 < holder.volume + hook_fin - h.volume < 0.6 * 0.3 / 2 * 20 + 0.1                          # but the 0.3 sunk under the bed edge
     assert round(m.bounds[0][2], 2) == 0 and round(m.bounds[1][2], 2) == 20.0                          # the mount on its end, 20 tall
     assert round(h.bounds[0][2], 2) == 0 and 34 < h.bounds[1][2] < 36                                  # the holder turned 45°, 35 tall
@@ -244,9 +258,9 @@ def test_the_print_poses_are_the_parts_turned_each_on_the_bed(print_plate, mount
 
 def test_the_holder_stands_on_its_fins_over_one_sheet(tmp_path, print_plate):
     from shop.testing import seated_overlap
-    (_, h), props = print_plate
+    (_, _, h), props = print_plate
     fins = max(props, key=lambda b: b.bounds[0][0])
-    assert len(props) == 2                                                            # the mount's brim and one fins object, nothing on the bed for the hook
+    assert len(props) == 3                                                            # the S's brim, the mount's and one fins object, nothing on the bed for the hook
     assert fins.bounds[1][2] < 19                                                     # the tallest fin, 18.8: none climbs to the hook (Z 32.57)
     com = h.center_mass[0]
     foot = h.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1]).bounds
@@ -257,8 +271,8 @@ def test_the_holder_stands_on_its_fins_over_one_sheet(tmp_path, print_plate):
 
 
 def test_the_mount_stands_in_its_own_brim_fused_to_it(print_plate):
-    (p, _), props = print_plate
-    b = min(props, key=lambda q: q.bounds[0][0])
+    (_, p, _), props = print_plate
+    b = sorted(props, key=lambda q: q.bounds[0][0])[1]
     assert round(b.bounds[1][2], 2) == 0.4                                                             # two layers
     foot = p.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1]).bounds
     assert (b.bounds[0][:2] < foot[0][:2] - 5.9).all() and (b.bounds[1][:2] > foot[1][:2] + 5.9).all()   # 6 out from the foot
@@ -274,15 +288,15 @@ def test_the_mount_stands_in_its_own_brim_fused_to_it(print_plate):
 
 
 def test_the_mounts_end_on_the_bed_is_its_whole_profile(print_plate, mount):
-    m = print_plate[0][0]
+    m = print_plate[0][1]
     foot = m.section(plane_origin=[0, 0, 0.1], plane_normal=[0, 0, 1])
     profile = mount.section(plane_origin=[0, 0.1, 0], plane_normal=[0, 1, 0])
     assert abs(foot.to_planar()[0].area - profile.to_planar()[0].area) < 1.0   # every layer is the profile: nothing starts in mid-air
 
 
 def test_the_hook_head_stands_on_one_line_fin_inside_the_holder(print_plate):
-    """Owner, 2026-12-12: a fin one line thick from the notch floor (Z 30.37) to a layer under the head's flat (Z 31.86)."""
-    (_, h), _ = print_plate
+    """Owner, 2026-12-12: a fin one line thick from the groove's floor to a layer under the head's flat (Z 31.76)."""
+    (_, _, h), _ = print_plate
     for y in (3.0, 17.0):
         cut = h.section(plane_origin=[0, y, 0], plane_normal=[0, 1, 0]).to_2D(to_2D=[[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1]])[0]
         from shapely.geometry import LineString
@@ -290,7 +304,7 @@ def test_the_hook_head_stands_on_one_line_fin_inside_the_holder(print_plate):
         hits = [p for p in cut.polygons_full if p.intersects(across)]
         inside = sum(p.intersection(across).length for p in hits)
         assert 0.4 < inside < 0.5                                   # the fin's one line, and nothing else in the notch
-        gap = LineString([(65.3, 31.67), (65.3, 31.85)])             # the layer between its top and the head
+        gap = LineString([(65.1, 31.57), (65.1, 31.75)])             # the layer between its top and the head
         assert not any(p.intersects(gap) for p in cut.polygons_full)
 
 
@@ -308,6 +322,36 @@ def test_the_s_is_one_closed_body_where_option_a_put_it(sprung, dt_sprung):
     ("translate([0.5, 0, 0])", True),     # toward the plate
     ("translate([0, 25, 0])", False),     # slid off along Y, its one way off
 ])
-def test_the_s_hangs_on_its_cleat_and_shelf(tmp_path, mount, sprung, move, engaged):
+def test_the_s_hangs_on_its_cleat_and_shelf(tmp_path, cl_mount, sprung, move, engaged):
     from shop.testing import seated_overlap
-    assert (seated_overlap(tmp_path, mount, sprung, move) > 0.001) == engaged
+    assert (seated_overlap(tmp_path, cl_mount, sprung, move) > 0.001) == engaged
+
+
+def _slides_on_past(tmp_path, holder, proud, way):
+    """The two screw heads, swept the whole slide along Y, cut with the holder: the mm3 in the way."""
+    (tmp_path / "holder.stl").write_bytes(holder.export(file_type="stl"))
+    out = tmp_path / "hit.stl"
+    (tmp_path / "hit.scad").write_text(f"""intersection() {{ import("holder.stl");
+        for (y = [5.2, 15.2], z = [-12.15, -8.6]) hull() for (t = [0, {way * 25}])
+            translate([2, y + t, z]) rotate([0, 90, 0]) cylinder(d = 5.7, h = {proud}, $fn = 40); }}
+        translate([100, 0, 0]) cube(1);""")
+    subprocess.run(["openscad", "-q", "--backend=manifold", "-o", str(out), str(tmp_path / "hit.scad")], check=True)
+    return trimesh.load(out).volume - 1
+
+
+@pytest.mark.parametrize("way", [1, -1])
+def test_the_holder_slides_on_over_proud_button_heads(tmp_path, holder, way):
+    assert _slides_on_past(tmp_path, holder, 1.65, way) < 0.01
+    assert _slides_on_past(tmp_path, holder, 2.2, way) > 1        # control: a head past the groove's depth is met
+
+
+def test_the_brush_side_is_stout_where_it_takes_the_pull(mount, holder):
+    from shapely.geometry import LineString, Polygon
+
+    def xz(m, line):   # the length of a line, in (X, Z) at Y 2, that lies in the part
+        loops = m.section(plane_origin=[0, 2.0, 0], plane_normal=[0, 1, 0]).discrete
+        return reduce(lambda p, q: p.symmetric_difference(q), [Polygon(d[:, [0, 2]]) for d in loops]).intersection(LineString(line))
+    wall = xz(holder, [(5.0, -2.5), (12, -2.5)])                 # in front of the cleat: was 1.2
+    roof = xz(holder, [(4.9, -1.4), (4.9, 2)])                    # over the cleat's outer edge
+    root = xz(mount, [(2.02, -6.5), (2.02, -2.5)])                # the mount's cleat where it leaves the plate: was 1.05
+    assert wall.length > 3.1 and roof.length > 1.5 and root.length > 1.4

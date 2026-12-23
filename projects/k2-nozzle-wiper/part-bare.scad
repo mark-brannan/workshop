@@ -15,7 +15,7 @@ recess_floor = -3.1;   // the cut-out floor; the deck now stands 1.1 over it
 len = 20;              // along the wall, Y 0 to 20, inside the 20.4 recess
 plate_bottom = -16;    // 2.0 under the screw pills' lower ends
 screws_y = [5.2, 15.2];        // the current mount's screw slots, as built (datum frame)
-pill_z = [-12.15, -7.05];      // pill centres: 5.0 of travel
+pill_z = [-12.15, -8.85];      // pill centres: 3.3 of travel. The top was -7.05: its countersink ran up behind the brush holder's cleat and left the strip off the plate mid-length (2026-12-22); no head could seat there, under the cleat
 screw_slot_w = 3.8;            // through the outer plate
 screw_tap_w = 2.8;             // blind pilot into the inner plate
 tap_wall = 0.9;                // left at the inner plate's chute face
@@ -23,6 +23,7 @@ tap_wall = 0.9;                // left at the inner plate's chute face
 x_in = -slot_w;                // the inner plate's wall-side face
 deck_top = 0;                  // level with the chute's main edge (owner, 2026-12-07)
 deck_r = 2.0;                  // the deck's chute-side top edge rounded (owner, 2026-12-07)
+deck_fillet = 0.8;             // the slot's inside corners under the deck, above the wall's top (1.1 of room): the inner plate "broke off" at the "thin/weak joint near the top deck" (owner). Pencil
 
 // S spring, pencil: sized off photos/bambu-spring-tube-face.png with its tube taken as our 16 bay
 tube_x = -9.5;                 // the tube's axis at the Spec (crown X -9.5, Z 1.7)
@@ -45,7 +46,7 @@ base_top = bar2 - s_t - s_gap; // the S's foot: the hook band's top
 // lean takes the wipe's pull off the face, the plate's face its push toward it, the shelf the nozzle's push down.
 rail_w = 3.0;          // model.scad rail_w
 rail_h = 2.0;          // model.scad rail_h
-rail_clear = 0.2;      // model.scad rail_clear: slip on every face
+rail_clear = 0.1;      // slip on every face; 0.2 (model.scad's) with the cleat's 0.2 let the brush sag ~1.6 at its far end (owner, 2026-12-22: "Build it"). Pencil
 seat_h = 2.5;          // the shelf, model.scad seat_h
 reach = 9.8;           // the shelf out from the face, model.scad bt_reach
 ru = 5.9;              // the rail's middle at its foot, out from the face, model.scad bt_ru
@@ -150,29 +151,32 @@ bristle_x0 = x_out + (brush_head[0] - bristles[0]) / 2 - head_trim;   // where t
 joint = "cleat";               // [cleat, dovetail] the holder's high grip: the 45° French cleat, or the three short tenons before it
 cleat_d = 2.0;                 // the S's cleat: the bevel's depth out from the plate, the tongue's bite (the tenons' hi_d)
 b_cleat_d = 3.0;               // the brush holder's: 2.0 "didn't hold", "not enough overlapping surface on the upper cleats" (owner, 2026-12-15). Pencil
-cleat_root = -5.15;            // the underside's root on the plate: clear of a driver's way to each screw head at its slot's top (-7.05 + 3.6 / 2), so no bore cuts the strip
-cleat_slip = 0.2;              // every face, as the tenons'
+cleat_root = -5.55;            // the underside's root on the plate: just over the countersinks' tops (-8.85 + 3.2 = -5.65), so it stands on the plate its whole length and clears a driver; at -5.15 the 3.0 cleat was 1.05 thick at its root, now 1.45
+cleat_slip = 0.1;              // the brush holder's, every face; was 0.2 (owner, 2026-12-22). Pencil
+s_cleat_slip = 0.2;            // the S's cleat, as drawn 2026-12-13
+s_strip_h = 4.05;              // its strip's height, the same
 cleat_top = -1.1;              // the bevel's outer edge; the holder's neck over it 1.5 to brace_top
 bristle_gap = bristles[1] + 1.0;   // the strip cut away over the bristles, centred on the brush, 0.5 each side
+b_cleat_foot = 1.0;            // the brush holder's flat at the root: thickens its strip outward
 cleat_foot = 0.5;              // a flat at the underside's root on the face, so it meets the plate on a face, never an edge
-cleat_pts = [[x_out, cleat_root], [x_out + cleat_foot, cleat_root], [x_out + b_cleat_d, cleat_root + b_cleat_d - cleat_foot], [x_out + b_cleat_d, cleat_top], [x_out, cleat_top - b_cleat_d]];
+cleat_pts = [[x_out, cleat_root], [x_out + b_cleat_foot, cleat_root], [x_out + b_cleat_d, cleat_root + b_cleat_d - b_cleat_foot], [x_out + b_cleat_d, cleat_top], [x_out, cleat_top - b_cleat_d]];
 module cleat2d() polygon(cleat_pts);   // on the face, none of it inside the plate
 module cleat_way2d() offset(delta = cleat_slip) polygon(cleat_pts);   // the strip's pocket in the holder, the full length: it slides on along Y
 
 // The spring side, option C (owner, 2026-12-13: "do it", for "similarity in fitment of the parts" with the brush holder):
 // main's C (model.scad spring_c) on the bare. The S's foot a plate hung on the brush holder's cleat, turned to the inner plate's
 // chute face, standing on a shelf across the mount's foot; it slides on along Y. The S where option A has it. All pencil.
-spring_joint = "cleat";        // [cleat, dovetail] the S on a cleat and shelf, or on option A's flared tail
+spring_joint = "dovetail";     // [cleat, dovetail] the S on option A's flared tail (owner, 2026-12-22: the cleat "was bad"; nothing held it down, it lifted off), or on a cleat and shelf
 s_cl_top = base_top - 1.5;     // the cleat's outer top edge: the foot plate's neck over it 1.5, as model.scad c_top
-s_cl_root = s_cl_top - (cleat_top - cleat_root);   // the brush holder's strip, the same 4.05
+s_cl_root = s_cl_top - s_strip_h;
 s_foot_bot = s_cl_root - 1.0;  // the foot plate's underside, 1.0 under the pocket
-s_shelf_top = s_foot_bot - cleat_slip;
+s_shelf_top = s_foot_bot - s_cleat_slip;
 s_shelf_t = 2.0;               // at its outer edge, its underside 45° back to the plate
 s_front = tube_x - s_depth / 2;   // -11.5: the S's front face, the foot's and the shelf's edge
 s_cl_pts = ux([[0, s_cl_root], [cleat_foot, s_cl_root], [cleat_d, s_cl_root + cleat_d - cleat_foot], [cleat_d, s_cl_top], [0, s_cl_top - cleat_d]]);
 module s_cleat2d() polygon(s_cl_pts);   // on the inner plate's chute face, none of it inside the plate
 module s_shelf2d() let (e = x_face - s_front, zo = s_shelf_top - s_shelf_t) polygon(ux([[-wall_t, base_bottom], [max(0, e - (zo - base_bottom)), base_bottom], [e, zo], [e, s_shelf_top], [-wall_t, s_shelf_top]]));
-module s_foot2d() difference() { translate([s_front, s_foot_bot]) square([x_face - cleat_slip - s_front, base_top + 0.01 - s_foot_bot]); offset(delta = cleat_slip) s_cleat2d(); }
+module s_foot2d() difference() { translate([s_front, s_foot_bot]) square([x_face - s_cleat_slip - s_front, base_top + 0.01 - s_foot_bot]); offset(delta = s_cleat_slip) s_cleat2d(); }
 
 module hi2d(d = hi_d) let (n = hi_neck / 2, t = n + d * tan(tail_a))   // (X, Z), from inside the plate to the tip, wider at the tip
     polygon([[x_out - 1, hi_z - n], [x_out, hi_z - n], [x_out + d, hi_z - t], [x_out + d, hi_z + t], [x_out, hi_z + n], [x_out - 1, hi_z + n]]);
@@ -181,12 +185,17 @@ module hi2d(d = hi_d) let (n = hi_neck / 2, t = n + d * tan(tail_a))   // (X, Z)
 // ends square: the cradle's (Y, Z) section run out along X, and the end plate's run the plate's 3.2 against the screw plate.
 // One void, the head's slot, the lips' chamfers and the bristles' way, cuts both; the cleat's pocket cuts the end plate.
 edge_r = 0.8;                  // every convex corner of both profiles; concave corners square, so the head seats on its slot's corners
-end_t = b_cleat_d + 1.2;       // the end plate, out from xn: the cleat's pocket and 1.0 in front of it
-// The screw heads "stick out too much" (owner, 2026-12-15): a pocket in the end plate's back over each head, "just below the
-// cleats", the slot's whole travel, so a proud head never pushes the holder off the plate. Pencil: a stock button head
-// (ISO 7380 M3, 5.7 across, 1.65 tall) on the face, the worst case.
+front_t = 3.2;                 // the wall in front of the cleat's pocket, which takes the brush's whole pull; was 1.2 (owner, 2026-12-22: "it was weak")
+end_t = b_cleat_d + cleat_slip - rail_clear + front_t;   // the end plate, out from xn: the pocket and that wall
+// The screw heads "stick out too much" (owner, 2026-12-15): one groove across the end plate's back, open at both Y ends, over the
+// heads' whole travel. The holder goes on only by sliding along Y (the two cleats lean opposite ways), so a pocket closed at its
+// sides stopped it on a proud head (owner, 2026-12-22: "ok"). It runs up into the cleat's pocket: no sliver between the two.
+// Pencil: a stock button head (ISO 7380 M3, 5.7 across, 1.65 tall) on the face, the worst case.
 head_proud = 1.65;            // how far a head may stand off the plate's face
-head_pocket_d = 5.7 + 2 * 0.4;  // across: the head and 0.4 each side
+head_pocket_d = 5.7 + 2 * 0.4;  // tall: the head and 0.4 above and below
+groove_x = x_out + head_proud + 0.2;                                  // its floor
+groove_top = cleat_root - b_cleat_foot + groove_x - x_out + 0.05;     // where its floor meets the pocket's underside
+module groove2d() let (z0 = pill_z[0] - head_pocket_d / 2) polygon([[x_out - 1, z0], [groove_x, z0], [groove_x, groove_top], [x_out - 1, groove_top]]);
 module round2d(r = edge_r) offset(r = r, $fn = 32) offset(delta = -r) children();   // rounds convex corners only
 module holder_void2d() let (w = head_slot[0], y0 = brush_y - w / 2, y1 = y0 + w, zt = head_z + head_slot[1], c = lip_chamfer) {
     polygon([[y0, head_z], [y1, head_z], [y1, zt - c], [y1 - c, zt], [y1 - lip_in, zt], [y1 - lip_in, brace_top + 1],
@@ -208,7 +217,7 @@ module brush_holder() let (xn = x_out + rail_clear) {
         }
         xz(-1, len + 1) if (joint == "cleat") cleat_way2d(); else offset(delta = hi_slip) hi2d();   // the pocket and its way on
         if (low_hook) xz(-1, len + 1) pass2d(b_seat, x_out, 1);                                     // the low shelf and rail with their slip, open along Y
-        for (y = screws_y) translate([0, y, 0]) hull() for (z = pill_z) translate([x_out - 1, 0, z]) rotate([0, 90, 0]) cylinder(d = head_pocket_d, h = 1 + head_proud + cleat_slip, $fn = 40);   // the heads' pockets
+        xz(-1, len + 1) groove2d();                                                                 // the screw heads' way, open along Y
     }
 }
 module brush_standin() let (y = brush_y) {   // the brush, its head's end on the plate's face
@@ -232,6 +241,10 @@ module mount() union() { difference() {
         let (zb = brush && brace && shelf ? head_z - base_t - 1 : outer_bottom) translate([0, 0, zb]) cube([wall_t, len, deck_top - zb]);   // outer plate, screw side; below the shelf's top, the shelf is the plate
         translate([x_face, 0, inner_bottom]) cube([wall_t, len, deck_top - inner_bottom]);               // inner plate, chute side
         translate([x_face, 0, deck_top - wall_t]) cube([wall_t - x_face, len, wall_t]);                  // deck, top at the main edge
+        xz(0, len) for (c = [[x_in, 1], [0, -1]]) translate([c[0], deck_top - wall_t]) difference() {   // the inside corners' fillets
+            polygon([[-0.5 * c[1], 0.5], [deck_fillet * c[1], 0.5], [deck_fillet * c[1], 0], [0, -deck_fillet], [-0.5 * c[1], -deck_fillet]]);
+            translate([deck_fillet * c[1], -deck_fillet]) circle(r = deck_fillet, $fn = 48);
+        }
         if (spring && spring_joint == "cleat") xz(0, len) { s_shelf2d(); s_cleat2d(); }              // the S's shelf and its cleat
         else if (spring) xz(0, len) { translate([s_back, base_bottom]) square([x_in - s_back, base_h]); tail2d(); }   // the L's foot, under the plate too, and its dovetail
         if (brush && low_hook) xz(0, len) { shelf2d(b_seat, x_out, 1, h = b_seat - base_bottom); rail2d(b_seat, x_out, 1); }   // its foot level with the chute side's (owner, 2026-12-08)                   // and at the screw plate's, facing out

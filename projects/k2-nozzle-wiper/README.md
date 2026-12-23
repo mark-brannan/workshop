@@ -98,10 +98,11 @@ Z -12.25 to -21.56, and ends in a flared tail 2.0 deep: neck 3.0 at the foot, ti
 X -11.5 to -7.5 and the same 9.31 tall, holds the socket. The S slides on along Y, no end stop. Limbs, base and ears all end
 on X -7.5, so the S prints flat on its back.
 
-Since 2026-12-13 the S hangs on a cleat instead (owner: "do it", for "similarity in fitment of the parts"): main's C on the bare,
+The current S again since 2026-12-22 (owner: the cleat on "the ptfe tube holder" "was bad", where "the earlier dovetail did" work). In section, on the models: the cleat's S lifts straight off, only gravity and friction holding it; the dovetail's comes off only along Y. No print of a cleat S is on record, and the dovetail S overlaps the 2026-12-13 cleat mount by 196 mm3, so it cannot seat there: a mount and its S are printed together, on one plate.
+
+From 2026-12-13 to 2026-12-22 the S hung on a cleat (owner: "do it", for "similarity in fitment of the parts"), kept as `spring_joint = "cleat"`: main's C on the bare,
 the brush holder's cleat on the inner plate's chute face, the S's foot hung on it over a shelf, the S where A had it. It slides on
-along Y. A stays as `spring_joint = "dovetail"`, the 3D view's "S on its dovetail (before)" tab. The S's print pose is open:
-its foot now reaches past its back to the plate, so it no longer lies flat on its back. All pencil; not printed.
+along Y. Its foot reaches past its back to the plate, so it does not lie flat on its back and has no print pose. The 3D view's "S on a cleat (before)" tab.
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
@@ -158,7 +159,26 @@ The high grip (owner, 2026-12-08: installed, the brush "still sagging a little l
 
 The French cleat (owner, 2026-12-08: "strong cleats/dovetails and minimizing brush distance from the chute"; covering the screws acceptable). In place of the three short tenons, one strip the mount's full 20 on the screw plate's outer face, Z -5.1 to -1.1: 2.0 at its root, its top a 45° bevel rising 3.0 out to its outer edge (2.0 until 2026-12-15, when the printed holder "didn't hold and it droops down worse than before": "not enough overlapping surface on the upper cleats", owner). The holder's block over the head's near end hangs on it, the brush where it was: a tongue in the pocket between the bevel and the plate, a 1.5 neck over the strip, a 1.4 front down past it. It goes on and off diagonally, up and out along the bevel; it no longer slides along Y. The strip's underside stays over a driver on the M3 heads at their slots' top ends (a Ø3 shank clears it by 0.45); a head goes in with the mount raised 1.3 or more in its slots. `joint = "dovetail"` draws the tenons, the second tab of the 3D view.
 
-The screw heads "stick out too much" (owner, 2026-12-15): the holder's end plate has a pocket in its back over each head, the slot's whole travel, up into the cleat's pocket, 1.85 deep and 6.5 across: room for a stock M3 button head (1.65 tall, 5.7 across) standing on the face. Pencil; how far the heads really stand out is not measured. A head proud of the face at the top of its slot still meets the mount's own cleat strip, and the brush head's end still butts the heads.
+The brush side made stouter (owner, 2026-12-22: "the brush part wasn't working or holding well either (and something broke at one point because it was weak)"; "Build it"). All pencil, from the models, not printed:
+
+| | Printed 2026-12-13 | Drawn 2026-12-15, never sliced | 2026-12-22 |
+|---|---|---|---|
+| Top cleat's overlap | 2.0 | 3.0 | 3.0 |
+| Wall in front of the cleat, which takes the brush's whole pull | 1.2 | 1.2 | 3.2 |
+| The mount's cleat at its root | 2.05 | 1.05 | 1.45, and a 1.0 flat under it |
+| Slip per face, both cleats | 0.2 | 0.2 | 0.1 |
+| Sag the slip allows at the brush's far end, ~36 out | 1.7 | 1.6 | 0.8 |
+| Screw heads | none allowed proud | pockets closed at the sides | a groove open at both Y ends |
+| The slot's inside corners under the deck | square | square | 0.8 fillets |
+
+- The two cleats lean opposite ways, so the holder comes off along Y only. "Up and out along both", in the entries round this one, is wrong.
+- The screw slots' top end is lower, centre Z -8.85 (was -7.05): 3.3 of travel, was 5.1. The countersinks ran up behind the cleat, so mid-length the strip did not touch the plate, and no head could seat up there under it anyway. With the mount at its drawn height the holes are guessed near -9.2 (6.1 ± 0.7 below the recess floor, the agent's reading), so check the head seats.
+- The groove: 1.85 deep over the heads' whole travel, room for a stock M3 button head (1.65 tall, 5.7 across). A proud head at the top of its slot still meets the mount's own cleat, and the brush head's end still butts the heads.
+- The fillets are where the inner plate "broke off due to a thin/weak joint near the top \"deck\"" (owner, of an earlier print); the plate and deck are still 2.0 thick. They hang above the chute wall's top, in the 1.1 between it and the deck (a photo read).
+- Plate `k2-wiper-bare`, sliced 2026-12-22 with the 2026-12-13 print's settings: the mount, the holder and the S, ASA 9.82 g, 52m06s (the slicer's estimate; the 2026-12-13 plate's 46m07s printed in 33 min).
+- 0.1 slip may be tight in ASA: sand the cleats' faces, never force the holder on. Too loose: it sags as before.
+
+The screw heads "stick out too much" (owner, 2026-12-15): the holder's end plate has a pocket in its back over each head, the slot's whole travel, up into the cleat's pocket, 1.85 deep and 6.5 across: room for a stock M3 button head (1.65 tall, 5.7 across) standing on the face. Replaced by the groove above. Pencil; how far the heads really stand out is not measured. A head proud of the face at the top of its slot still meets the mount's own cleat strip, and the brush head's end still butts the heads.
 
 Agent's statics, not tested: a 45° cleat holds by gravity and friction. A push on the bristles' far half would roll the holder off a frictionless one; at ASA's friction (about 0.3) it holds with about twice the margin it needs.
 
@@ -169,12 +189,12 @@ In print, the cleat hook's head (print Z 31.86, flat over its notch) stands on o
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
-| Holder on the French cleat | slip, seated by the load: the brush's weight and the nozzle's push slide the tongue down the 45° bevel toward the plate, so no play is left that way; the foot pushes on the plate | 0.2 every face, pencil | tight: sand the bevel. Loose: it sits 0.3 lower, no sag |
+| Holder on the French cleat | slip, seated by the load: the brush's weight and the nozzle's push slide the tongue down the 45° bevel toward the plate, so no play is left that way; the foot pushes on the plate | 0.1 every face, pencil (0.2 until 2026-12-22) | tight: sand the bevel. Loose: it sags, ~1.6 at the brush's far end with 0.2 |
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
 | Brush head in the holder | friction at the head's top long edges, as `model.scad`'s cradle | slot 10.7 x 7.5, pencil | loose: a shim. Tight: shave the chamfers |
-| Holder on the screw plate's rail | slip; its lip under the lean takes the wipe's pull off the plate | 0.2 every face, the brush rail's, pencil | tight: sand the lean. Loose: it rocks; friction and the nozzle's push hold it |
+| Holder on the screw plate's rail | slip; its lip under the lean takes the wipe's pull off the plate | 0.1 every face, pencil (0.2 until 2026-12-22) | tight: sand the lean. Loose: it rocks; friction and the nozzle's push hold it |
 | Bristle tips | 2.0 over the crown with the 7.0 head | head 7.0 to 7.4 + bristles 14 (owner, both ~) | a 7.4 head: 2.4. Still on the hotend body: trim the bristles |
 | Room under the screw plate | the shelf's foot at Z -21.8, 9.8 out from the plate | pencil: `model.scad`'s foot at -18.5 was confirmed | the foot is 0.2 lower than the -18.5 confirmed 2026-12-04 (model Z -18.7, datum -21.8; measured): nothing to the fit unless the chute's outside meets that 0.2, then a reprint with the shelf shallower (pencil) |
 

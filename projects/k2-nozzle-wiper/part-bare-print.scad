@@ -1,9 +1,10 @@
-// The bare mount and its S as they print, no props. The mount on its Y 0 end: every profile (deck, plates, the S's shelf and
-// cleat, the brush side's shelf and rail) lies flat in the layers. s_pose is option A's S (spring_joint="dovetail"). Turns only.
+// The bare mount, its S and its brush holder as they print: the three that fit each other, on one plate. The mount on its Y 0
+// end: every profile (deck, plates, the S's tail, the brush side's shelf and rail) lies flat in the layers. The S
+// (spring_joint="dovetail") on its back. Turns only.
 // Each stands in a modelled brim, two layers, fused to the part (best-practices.md, Brims), Orca's brim off. The S's runs round
 // the hull of its first layer, spanning its folds' mouths; the mount's hugs its whole first layer but for the slot over the
 // chute wall (mount_brim below). The brims are drawn as breakaway_fins so the build keeps them objects of their own.
-// parts: bare-mount-brim, brush-holder-fins, bare-mount, brush-holder
+// parts: bare-mount-brim, s-spring-brim, brush-holder-fins, bare-mount, brush-holder, s-spring
 use <part-bare.scad>
 
 breakaway_fins = "on";   // [on, off, only] the brims
@@ -39,7 +40,6 @@ module mount_brim() for (i = [0, 1]) translate([0, 0, i * brim_l]) linear_extrud
 // lies at 45°, the cleat hook rises from the holder's back, and the notch under it prints a short flat roof, bare. It stands on
 // the edge where its floor meets its far end (installed X 32, Z -19.3), flat Y 3.45 to 16.55, sunk 0.3 for a 0.6 flat.
 // Turns only, never a mirror.
-// The S is not on this plate: it has not changed since the 2026-12-08 print, which is installed.
 hold_dx = 75;                  // the holder's bed edge along print X: the parts stand more than the taller one's 35 apart
 sink = 0.3;                    // model.scad tilt_sink
 fin_t = 1.6;                   // model.scad tilt_fin_t: four lines (the 1.0 footless fin of 2026-12-05 left the bed)
@@ -69,14 +69,14 @@ module holder_fin(s, y0, y1, ribs) let (xc = hold_dx + s, top = abs(s) - fin_top
         translate([0, 0, 0.3]) holder_pose();
     }
 }
-// The cleat's hook head overhangs its notch flat, print Z 31.86, its free edge at X 65.02, over the notch floor (Z 30.37, X
-// 64.06 to 67.76; measured on the mesh, 2026-12-15, with the 3.0 cleat), either side of the bristles' cut. One fin a line thick stands on the floor under
-// that edge and stops a layer short of the head (owner, 2026-12-12: "a simple fin, one line thick probably, to protect the
-// hanging edge. It goes inside the part, from flat layer to hanging layer"; the earlier stub's posts to the bed, "stupid",
-// are gone). It is fused to the floor, so it is the holder's own object in the print, cut off there with a knife: by the
-// owner's word a departure from AGENTS.md's "a support stays apart".
-hook_fin = [65.1, 65.55];                 // print X: a line (0.45), under the edge, wholly on the floor
-hook_fin_z = [30.37, 31.86];              // the notch floor, the head's flat underside
+// The cleat's hook head overhangs flat, print Z 31.76, its free edge at X 64.78, over the screw heads' groove (its floor there a
+// 45° slope, Z 29.37 at X 64.86; computed from part-bare.scad's numbers, 2026-12-22), either side of the bristles' cut. One fin a
+// line thick stands on that slope under the edge and stops a layer short of the head (owner, 2026-12-12: "a simple fin, one line
+// thick probably, to protect the hanging edge. It goes inside the part, from flat layer to hanging layer"). It is fused to the
+// slope, so it is the holder's own object in the print, cut off there with a knife: by the owner's word a departure from
+// AGENTS.md's "a support stays apart".
+hook_fin = [64.86, 65.31];                // print X: a line (0.45), under the edge
+hook_fin_z = [29.37, 31.76];              // the slope's low side, the head's flat underside
 hook_fin_ys = [[0.05, 5.95], [14.05, 19.95]]; // the head either side of the bristles' cut, all but a hair at its ends
 module hook_fin() for (ys = hook_fin_ys)
     translate([hook_fin[0], ys[0], hook_fin_z[0] - 0.1]) cube([hook_fin[1] - hook_fin[0], ys[1] - ys[0], hook_fin_z[1] - fin_gap - hook_fin_z[0] + 0.1]);
@@ -88,5 +88,5 @@ module holder_fins() {
     }
 }
 
-if (breakaway_fins != "only") { mount_pose(); holder_pose(); hook_fin(); }
-if (breakaway_fins != "off") { mount_brim(); holder_fins(); }
+if (breakaway_fins != "only") { s_pose(); mount_pose(); holder_pose(); hook_fin(); }
+if (breakaway_fins != "off") { brim() s_pose(); mount_brim(); holder_fins(); }
