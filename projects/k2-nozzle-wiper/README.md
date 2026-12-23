@@ -187,13 +187,29 @@ The lower cleat flipped (owner, 2026-12-22: "flip the lower cleat and build it. 
 - Plate `k2-wiper-bare`, sliced 2026-12-22 with the last print's settings: ASA 9.90 g, 52m11s (the slicer's estimate).
 - Entries round this one that say the two cleats lean opposite ways, or that the groove is open at both ends, describe the holder before this.
 
+The upper cleat a parallelogram, uncut, and more holder over it (owner, 2026-12-22: "it should be like the bottom cleat with parallel faces on top and bottom"; "TIGHT FIT"; "I want the yellow part (potentially) to be reinforced"; "Build it"). All pencil, not printed.
+
+![section through the built parts: the mount, the brush holder, the screw heads](out/bare-profile.png)
+
+| | Before | Now |
+|---|---|---|
+| Holder over the cleat's point | 1.5 | 2.8: its top 0.5 higher, Z 1.1, the cleat 0.6 lower |
+| Its resistance to bending there (thickness squared, calculated) | 1 | 3.4 times |
+| The upper cleat's underside | 45°, then a flat 1.0 out from the plate | one 45° face, parallel to its top, sharp at the plate |
+| The upper cleat at its root on the plate | 4.9, cut by an arch over each head and over the bristles | 3.0 (Z -4.7 to -7.7), uncut its whole length |
+| Gap in both cleats' slots, at the holder's back and floor | 0.05 and 0.1 | none, by design |
+| Bristles start, out from the plate | 2.65 | 3.05, just past the cleat |
+
+- Both cleats' faces lean the same way, so the holder goes on and off along them, down and in at 45°. That way its recesses pass heads standing 1.65 proud with the screws in (tested on the meshes). Sideways, the heads stop it.
+- Nothing but weight and friction stops it lifting off up and out along the leans; the solid front end that did is gone with the flat it stood under. The wipe pushes down and along, not that way.
+- No gap means the printed faces interfere by what the print adds: sand the slopes until it seats, never force it.
+- Where the entries below give 0.05, 0.1, an arch, a fillet, or a holder that comes off sideways only, this one replaces them.
+
 The holder's back flat (owner, 2026-12-22: "FLATTEN The front face of the ... brush holder"; "round out only a very very small rounded recess for the screw heads"). It lies on the plate its whole width, from the upper cleat's pocket down to its foot; the channel for the heads is gone. All pencil, not printed.
 
 ![the holder alone, on the mount, and its flat face](out/bare-holder-flat-face.png)
 
 - One recess a head: the head's own dome and 0.2 round it, 1.85 deep, at Z -9.2, where the holes are guessed. A head more than 0.2 above or below that meets the holder.
-- The brush's end stands 2.65 off the plate, was 1.9: 0.8 of wall behind the recesses.
-- Open: the holder goes on sideways, and a closed recess cannot slide past a head standing 1.65 off the plate. As drawn it seats on the heads but cannot get there with the screws in. Heads sunk in the mount would settle it.
 - Where the entry below gives the channel, the stop or 1.9, this one replaces it.
 
 Round M3 heads and a deep upper cleat (owner, 2026-12-22: "I want to have rounded M3 heads in the model and design around adding a small clearance for those rounded heads"; "I want a strong cleat, even if it means doing something different with the screws"). All pencil, not printed.
@@ -227,13 +243,13 @@ In print, the cleat hook's head (print Z 31.86, flat over its notch) stands on o
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
-| Holder on the French cleat | slip, seated by the load: the brush's weight and the nozzle's push slide the tongue down the 45° bevel toward the plate, so no play is left that way; the foot pushes on the plate | 0.05 on the bevel and the back, 0.1 elsewhere, pencil (0.2 until 2026-12-22) | tight: sand the bevel. Loose: it sags, ~1.6 at the brush's far end with 0.2 |
-| Round M3 heads under the holder and the brush | clear | 0.4 round, 0.2 over, pencil: the ISO 7380 size, the owner's screws not measured | a taller head stops the holder sliding on: file the head's groove, or a reprint |
+| Holder on the French cleat | interference, by design (owner, 2026-12-22: "TIGHT FIT"); the brush's weight and the nozzle's push slide the tongue down the 45° bevel toward the plate | 0 on every face, pencil | tight: sand the slopes. Loose: it sags, ~1.6 at the brush's far end with 0.2 |
+| Round M3 heads under the holder and the brush | clear of the holder and the brush; the upper cleat makes no way for them (owner, 2026-12-22) | 0.2 all round, pencil: the ISO 7380 size, the owner's screws not measured | a taller head, or one off Z -9.2 by more than 0.2, stops the holder seating: file its recess, or a reprint |
 
 | Pair | Fit | Number | If it is off |
 |---|---|---|---|
 | Brush head in the holder | friction at the head's top long edges, as `model.scad`'s cradle | slot 10.7 x 7.5, pencil | loose: a shim. Tight: shave the chamfers |
-| Holder on the screw plate's rail | slip; its lip under the lean stops the foot swinging toward the plate | 0.05 under the lean, 0.1 elsewhere, pencil (0.2 until 2026-12-22) | tight: sand the lean. Loose: it rocks; friction and the nozzle's push hold it |
+| Holder on the screw plate's rail | interference, by design, as the upper cleat; its lip under the lean stops the foot swinging toward the plate | 0 on every face, pencil | tight: sand the lean. Loose: it rocks; friction and the nozzle's push hold it |
 | Bristle tips | 2.0 over the crown with the 7.0 head | head 7.0 to 7.4 + bristles 14 (owner, both ~) | a 7.4 head: 2.4. Still on the hotend body: trim the bristles |
 | Room under the screw plate | the shelf's foot at Z -21.8, 9.8 out from the plate | pencil: `model.scad`'s foot at -18.5 was confirmed | the foot is 0.2 lower than the -18.5 confirmed 2026-12-04 (model Z -18.7, datum -21.8; measured): nothing to the fit unless the chute's outside meets that 0.2, then a reprint with the shelf shallower (pencil) |
 

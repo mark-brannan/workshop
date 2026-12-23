@@ -52,7 +52,7 @@ sheet = [5, 0.4];              // the fins' brim: this far round them, two layer
 // end makes the stance 14, the tip rule's 35 / 2.5. Agent's numbers, pencil.
 fins = [[-5, 3.45, 16.55, [3.75, 6.5, 10, 13.5, 16.25]], [-10, 3.45, 16.55, [3.75, 6.5, 10, 13.5, 16.25]],
         [4, 3.0, 17.0, [3.3, 6.5, 10, 13.5, 16.7]],
-        [-19.1, 0.3, 19.7, [1.3, 2.5, 4, 5.5, 7, 8.5, 10, 11.5, 13, 14.5, 16, 17.5, 18.7], 19.316],   // under the free edge (s -19.47) of the flat over the low rail's way, print Z 19.316 (computed from part-bare.scad's numbers, 2026-12-22); ribs 1.5 apart
+        [-19.1, 0.3, 19.7, [1.3, 2.5, 4, 5.5, 7, 8.5, 10, 11.5, 13, 14.5, 16, 17.5, 18.7], 19.216],   // under the free edge (s -19.47) of the flat over the low rail's way, print Z 19.216 (computed from part-bare.scad's numbers, 2026-12-22); ribs 1.5 apart
         [-15, 0.3, 19.7, [1.3, 3.0, 6.5, 10, 13.5, 17.0, 18.7]]];   // under the hook band's far end (installed X 11.8, s -14.3), its wings past the cradle's walls otherwise start in mid-air   // [s, y0, y1, rib Y, the underside's Z where it is not the 45° floor]; the underside is flat Y 3.3 to 16.7 under the floor, 2.65 to 17.35 under the far end (measured)
 module holder_pose() translate([hold_dx, 0, 0]) intersection() {
     translate([-(32 - 19.3) / sqrt(2), 0, (32 + 19.3) / sqrt(2) - sink]) rotate([0, 45, 0]) brush_holder();
@@ -69,14 +69,14 @@ module holder_fin(s, y0, y1, ribs, under) let (xc = hold_dx + s, top = (is_undef
         translate([0, 0, 0.3]) holder_pose();
     }
 }
-// The cleat's hook head overhangs flat, print Z 31.76, its free edge at X 65.35, over the floor of the cleat's pocket (a 45°
-// slope, Z 28.14 at X 65.40; measured on the mesh, 2026-12-22), either side of the bristles' cut. One fin a
-// line thick stands on that slope under the edge and stops a layer short of the head (owner, 2026-12-12: "a simple fin, one line
+// The cleat's hook head overhangs flat, print Z 31.24, its free edge at X 64.11, over the cleat slot's lower face, flat too, Z
+// 29.12, X 61.99 to 66.23 (computed from part-bare.scad's numbers, 2026-12-22), either side of the bristles' cut. One fin a
+// line thick stands on that flat under the edge and stops a layer short of the head (owner, 2026-12-12: "a simple fin, one line
 // thick probably, to protect the hanging edge. It goes inside the part, from flat layer to hanging layer"). It is fused to the
-// slope, so it is the holder's own object in the print, cut off there with a knife: by the owner's word a departure from
+// flat, so it is the holder's own object in the print, cut off there with a knife: by the owner's word a departure from
 // AGENTS.md's "a support stays apart".
-hook_fin = [65.40, 65.85];                // print X: a line (0.45), under the edge
-hook_fin_z = [28.14, 31.76];              // the slope's low side, the head's flat underside
+hook_fin = [64.15, 64.60];                // print X: a line (0.45), under the edge
+hook_fin_z = [29.12, 31.24];              // the slot's lower face, the head's flat underside
 hook_fin_ys = [[0.05, 5.95], [14.05, 19.95]]; // the head either side of the bristles' cut, all but a hair at its ends
 module hook_fin() for (ys = hook_fin_ys)
     translate([hook_fin[0], ys[0], hook_fin_z[0] - 0.1]) cube([hook_fin[1] - hook_fin[0], ys[1] - ys[0], hook_fin_z[1] - fin_gap - hook_fin_z[0] + 0.1]);
