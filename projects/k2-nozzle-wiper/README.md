@@ -203,6 +203,7 @@ The upper cleat a parallelogram, uncut, and more holder over it (owner, 2026-12-
 - Both cleats' faces lean the same way, so the holder goes on and off along them, down and in at 45°. That way its recesses pass heads standing 1.65 proud with the screws in (tested on the meshes). Sideways, the heads stop it.
 - Nothing but weight and friction stops it lifting off up and out along the leans; the solid front end that did is gone with the flat it stood under. The wipe pushes down and along, not that way.
 - No gap means the printed faces interfere by what the print adds: sand the slopes until it seats, never force it.
+- Plate `k2-wiper-bare`, sliced 2026-12-22 with the last print's settings: ASA 10.60 g, 52m24s (the slicer's estimate). Read layer by layer: no layer of the holder starts in mid-air. Not printed.
 - Where the entries below give 0.05, 0.1, an arch, a fillet, or a holder that comes off sideways only, this one replaces them.
 
 The holder's back flat (owner, 2026-12-22: "FLATTEN The front face of the ... brush holder"; "round out only a very very small rounded recess for the screw heads"). It lies on the plate its whole width, from the upper cleat's pocket down to its foot; the channel for the heads is gone. All pencil, not printed.
@@ -229,7 +230,6 @@ Round M3 heads and a deep upper cleat (owner, 2026-12-22: "I want to have rounde
 - The holder's pocket is deeper to match; the wall in front of it is still 3.2.
 - In print, the fin inside the pocket is 3.4 tall, was 2.1, under the same flat.
 - The holes' height is still a guess (near Z -9.2, 0.35 below the slots' top): a hole higher than -8.85 seats the mount lower than drawn.
-- `plates/out/k2-wiper-bare.gcode` is the design before this. Don't print it.
 - Entries round this one that say the heads are flush, or that the brush head's end touches the plate, describe the mount before this.
 
 The screw heads "stick out too much" (owner, 2026-12-15): the holder's end plate has a pocket in its back over each head, the slot's whole travel, up into the cleat's pocket, 1.85 deep and 6.5 across: room for a stock M3 button head (1.65 tall, 5.7 across) standing on the face. Replaced by the groove above. Pencil; how far the heads really stand out is not measured. A head proud of the face at the top of its slot still meets the mount's own cleat strip, and the brush head's end still butts the heads.
