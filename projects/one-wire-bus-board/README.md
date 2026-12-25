@@ -19,6 +19,8 @@ clear of a 7 mm washer. The same pin grid works on a 2.54 mm perfboard.
 
 Ordering, prices and OSH Park's rules: [oshpark.md](oshpark.md).
 
+Ordered: three boards from OSH Park, order q8whdAJm, $4.45, paid 2026-11-16, shipped 2026-12-01, in hand (confirmed 2026-12-22).
+
 ## Guessed, not measured
 
 | Value | Now | Why |

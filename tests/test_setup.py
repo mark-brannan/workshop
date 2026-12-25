@@ -4,6 +4,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 BASICS = ("awk", "uname", "dirname", "sh")
 
@@ -57,3 +59,23 @@ def test_gui_only_orcaslicer_is_still_missing(tmp_path):
     r = _run(_box(tmp_path, cmds, FULL))
     assert r.returncode == 1
     assert "OrcaSlicer" in r.stderr, r.stderr
+
+
+@pytest.mark.parametrize("has_port", [True, False], ids=["macports", "homebrew"])
+def test_mac_hints_name_the_package_manager_present(tmp_path, has_port):
+    env = _box(tmp_path, [], "")
+    (tmp_path / "bin" / "uname").unlink()
+    (tmp_path / "bin" / "uname").write_text("#!/bin/sh\necho Darwin\n")
+    (tmp_path / "bin" / "uname").chmod(0o755)
+    env["MACPORTS_PREFIX"] = str(tmp_path / "opt")
+    if has_port:
+        port = tmp_path / "opt" / "bin" / "port"
+        port.parent.mkdir(parents=True)
+        port.write_text("#!/bin/sh\nexit 0\n")
+        port.chmod(0o755)
+    r = _run(env)
+    pm, node, magick = (
+        ("sudo port install", "nodejs22", "ImageMagick") if has_port else ("brew install", "node", "imagemagick")
+    )
+    for hint in (f"{pm} {node};", f"{pm} ffmpeg", f"{pm} {magick})", f"{pm} kicad"):
+        assert hint in r.stderr, (hint, r.stderr)
