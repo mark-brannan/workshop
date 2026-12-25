@@ -519,14 +519,26 @@ def test_next_reprint_is_told_by_its_print_clock_when_the_job_id_cannot(monkeypa
     monkeypatch.setattr(pw.time, "sleep", lambda s: (_ for _ in ()).throw(AssertionError("no checkpoint framed")))
     assert pw.next_(watch_args()) == 0
     assert "CHECKPOINT layer 10 of 35" in capsys.readouterr().out
+    st["print_stats"]["info"]["current_layer"] = 16  # still no right id: the frames stay
+    st["print_stats"]["print_duration"] = 360.0
+    (frames / "layer-0010.jpg").write_bytes(b"")  # the faked frame() writes none
+    assert pw.next_(watch_args()) == 0
+    assert "CHECKPOINT layer 15 of 35" in capsys.readouterr().out
     # the next call gets this job's id: its own frames stay
     monkeypatch.setattr(pw, "api", lambda path, body=None, timeout=5: {"gcode_store": [], "jobs": [{"job_id": "0002"}]})
-    (frames / "layer-0010.jpg").write_bytes(b"")  # the faked frame() writes none
     st["print_stats"]["info"]["current_layer"] = 21
     st["print_stats"]["print_duration"] = 420.0
     assert pw.next_(watch_args()) == 0
     assert "CHECKPOINT layer 20 of 35" in capsys.readouterr().out
     assert (frames / "layer-0010.jpg").exists()
+
+
+def test_fresh_frames_forgets_frames_no_job_id_was_recorded_for(tmp_path):
+    from shop.printwatch import fresh_frames
+
+    (tmp_path / "layer-0002.jpg").write_bytes(b"")
+    fresh_frames(tmp_path, "7")
+    assert not (tmp_path / "layer-0002.jpg").exists()
 
 
 def test_fresh_frames_keeps_the_same_jobs_checkpoints(tmp_path):
