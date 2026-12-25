@@ -725,7 +725,8 @@ def fresh_frames(frames: Path, jid: str) -> None:
     marker = frames / "job"
     if not jid or (marker.exists() and marker.read_text() == jid):
         return
-    forget_frames(frames)
+    if marker.exists():
+        forget_frames(frames)
     marker.write_text(jid)
 
 
@@ -943,6 +944,7 @@ def next_(a: argparse.Namespace) -> int:
         dur = float(ps.get("print_duration") or 0)
         if dur < at:  # a job's print clock only runs forward: these are an earlier job's frames, whatever id came back
             forget_frames(frames)
+            (frames / "job").unlink(missing_ok=True)  # the next id the printer gives is this job's
             done, at = set(), 0.0
         if not read and layer >= 1:
             tall, read = tall_kept(job, tall_file), True
