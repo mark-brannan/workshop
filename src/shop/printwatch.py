@@ -725,9 +725,13 @@ def fresh_frames(frames: Path, jid: str) -> None:
     marker = frames / "job"
     if not jid or (marker.exists() and marker.read_text() == jid):
         return
+    forget_frames(frames)
+    marker.write_text(jid)
+
+
+def forget_frames(frames: Path) -> None:
     for f in [*frames.glob("layer-*.jpg"), frames / "last-duration", frames / "tall-to", frames / "final.jpg"]:
         f.unlink(missing_ok=True)
-    marker.write_text(jid)
 
 
 END_OBJECTS = ["webhooks", "print_stats", "toolhead", "exclude_object"]
@@ -937,6 +941,9 @@ def next_(a: argparse.Namespace) -> int:
                     sent = pct
                     print(f"  taper  Z {st['gcode_move']['gcode_position'][2]:.1f} of {height:.1f}: speed {pct}%", flush=True)
         dur = float(ps.get("print_duration") or 0)
+        if dur < at:  # a job's print clock only runs forward: these are an earlier job's frames, whatever id came back
+            forget_frames(frames)
+            done, at = set(), 0.0
         if not read and layer >= 1:
             tall, read = tall_kept(job, tall_file), True
             continue  # it can take 11 s, the libraries' first load (2026-12-20): look for a fault again before the frame
