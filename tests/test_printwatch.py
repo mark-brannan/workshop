@@ -501,6 +501,46 @@ def test_next_reprint_of_the_same_file_gets_its_own_checkpoints(monkeypatch, tmp
     assert (frames / "job").read_text() == "0002"
 
 
+@pytest.mark.parametrize("jobs", [[], [{"job_id": "0001"}]], ids=["no id", "the last job's id"])
+def test_next_reprint_is_told_by_its_print_clock_when_the_job_id_cannot(monkeypatch, tmp_path, capsys, jobs):
+    pw = fake_printer(monkeypatch, tmp_path, "printing", "lid.gcode")
+    st = pw.fetch(["x"])
+    st["print_stats"]["info"]["current_layer"] = 13
+    st["print_stats"]["print_duration"] = 300.0
+    st["virtual_sdcard"]["layer_count"] = 35
+    monkeypatch.setattr(pw, "api", lambda path, body=None, timeout=5: {"gcode_store": [], "jobs": jobs})
+    monkeypatch.setattr(pw, "frame", lambda a: 0)
+    frames = tmp_path / ".local/state/print-watch/lid"
+    frames.mkdir(parents=True)
+    for name in ("layer-0002.jpg", "layer-0030.jpg"):
+        (frames / name).write_bytes(b"")
+    (frames / "last-duration").write_text("1400.0")  # the last job's, at layer 30
+    (frames / "job").write_text("0001")
+    monkeypatch.setattr(pw.time, "sleep", lambda s: (_ for _ in ()).throw(AssertionError("no checkpoint framed")))
+    assert pw.next_(watch_args()) == 0
+    assert "CHECKPOINT layer 10 of 35" in capsys.readouterr().out
+    st["print_stats"]["info"]["current_layer"] = 16  # still no right id: the frames stay
+    st["print_stats"]["print_duration"] = 360.0
+    (frames / "layer-0010.jpg").write_bytes(b"")  # the faked frame() writes none
+    assert pw.next_(watch_args()) == 0
+    assert "CHECKPOINT layer 15 of 35" in capsys.readouterr().out
+    # the next call gets this job's id: its own frames stay
+    monkeypatch.setattr(pw, "api", lambda path, body=None, timeout=5: {"gcode_store": [], "jobs": [{"job_id": "0002"}]})
+    st["print_stats"]["info"]["current_layer"] = 21
+    st["print_stats"]["print_duration"] = 420.0
+    assert pw.next_(watch_args()) == 0
+    assert "CHECKPOINT layer 20 of 35" in capsys.readouterr().out
+    assert (frames / "layer-0010.jpg").exists()
+
+
+def test_fresh_frames_forgets_frames_no_job_id_was_recorded_for(tmp_path):
+    from shop.printwatch import fresh_frames
+
+    (tmp_path / "layer-0002.jpg").write_bytes(b"")
+    fresh_frames(tmp_path, "7")
+    assert not (tmp_path / "layer-0002.jpg").exists()
+
+
 def test_fresh_frames_keeps_the_same_jobs_checkpoints(tmp_path):
     from shop.printwatch import fresh_frames
 
