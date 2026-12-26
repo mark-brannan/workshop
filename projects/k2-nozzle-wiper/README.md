@@ -173,7 +173,7 @@ The brush side made stouter (owner, 2026-12-22: "the brush part wasn't working o
 | Screw heads | none allowed proud | pockets closed at the sides | a groove open at both Y ends |
 | The slot's inside corners under the deck | square | square | 0.8 fillets |
 
-- On this holder, the one before the lower cleat was flipped, the two cleats lean opposite ways, so it comes off along Y only. Today's comes off up and out along both leans.
+- On this holder, the one before the lower cleat was flipped, the two cleats lean opposite ways, so it comes off along Y only: "up and out along both", in the 2026-12-12 entry below, is wrong. Today's holder does come off up and out along both leans.
 - The screw slots' top end is lower, centre Z -8.85 (was -7.05): 3.3 of travel, was 5.1. The countersinks ran up behind the cleat, so mid-length the strip did not touch the plate, and no head could seat up there under it anyway. With the mount at its drawn height the holes are guessed near -9.2 (6.1 ± 0.7 below the recess floor, the agent's reading), so check the head seats.
 - The groove: 1.85 deep over the heads' whole travel, room for a stock M3 button head (1.65 tall, 5.7 across). A proud head at the top of its slot still meets the mount's own cleat, and the brush head's end still butts the heads.
 - The fillets are where the inner plate "broke off due to a thin/weak joint near the top \"deck\"" (owner, of an earlier print); the plate and deck are still 2.0 thick. They hang above the chute wall's top, in the 1.1 between it and the deck (a photo read).
@@ -252,7 +252,7 @@ Round M3 heads and a deep upper cleat (owner, 2026-12-22: "I want to have rounde
 
 The screw heads "stick out too much" (owner, 2026-12-15): the holder's end plate has a pocket in its back over each head, the slot's whole travel, up into the cleat's pocket, 1.85 deep and 6.5 across: room for a stock M3 button head (1.65 tall, 5.7 across) standing on the face. Replaced by the groove above. Pencil; how far the heads really stand out is not measured. A head proud of the face at the top of its slot still meets the mount's own cleat strip, and the brush head's end still butts the heads.
 
-Agent's statics, not tested: a 45° cleat holds by gravity and friction. A push on the bristles' far half would roll the holder off a frictionless one; at ASA's friction (about 0.3) it holds with about twice the margin it needs.
+Agent's statics on the single-cleat holder of 2026-12-08 (a rigid 2D calculation, weight ignored, not a test): a 45° cleat holds by gravity and friction. A downward push on the bristles' far half would roll that holder off a frictionless one; at ASA's sliding friction (0.55, pencil) it holds with about twice the friction it needs for a push at the far end. Today's lower cleat stops the roll by its shape.
 
 Two cleats, top and bottom (owner, 2026-12-12: "It should have two"; of a leg in a pocket, a heel behind an upturned L and the 2026-12-07 low hook, the owner chose the low hook). The flat shelf under the cradle gives way to the 2026-12-07 shelf and 45° rail at the screw plate's foot, its foot level with the chute side's (Z -21.56), the rail's top the head's underside (Z -17.3); the holder carries the hook band again, the mount's full 20, its lip under the rail's lean. The rail's lean is parallel to the top cleat's bevel, so the holder still comes off up and out along both, or slides off along Y. Mount 2775 mm3, holder 3413 mm3. Pencil, not printed.
 
