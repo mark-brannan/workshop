@@ -3,8 +3,8 @@
 What the README says by hand, from the same models:
 - the brush holder "goes on and off along" both cleats' leans, up and out at 45°; "Sideways, the heads stop it";
 - the S on its dovetail "comes off only along Y", with "0.4 of play" chute-ward;
-- the S on the cleat option "lifts straight off, only gravity and friction holding it". The check finds straight up
-  blocked, and the way off up and chute-ward, along the cleat's 45° (test_the_s_on_the_cleat_...).
+- the S on the cleat option "comes off up and chute-ward at 45°, or slides off along Y, only gravity and friction
+  holding it (straight up stops after 0.2)" (test_the_s_on_the_cleat_...).
 """
 import shutil
 import subprocess

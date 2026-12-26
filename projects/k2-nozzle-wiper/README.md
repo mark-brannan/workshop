@@ -98,7 +98,7 @@ Z -12.25 to -21.56, and ends in a flared tail 2.0 deep: neck 3.0 at the foot, ti
 X -11.5 to -7.5 and the same 9.31 tall, holds the socket. The S slides on along Y, no end stop. Limbs, base and ears all end
 on X -7.5 and on X -11.5, so the S lies flat on either face; it prints on its front, the socket up.
 
-The current S again since 2026-12-22 (owner: the cleat on "the ptfe tube holder" "was bad", where "the earlier dovetail did" work). In section, on the models: the cleat's S lifts straight off, only gravity and friction holding it; the dovetail's comes off only along Y. No print of a cleat S is on record, and the dovetail S overlaps the 2026-12-13 cleat mount by 196 mm3, so it cannot seat there: a mount and its S are printed together, on one plate.
+The current S again since 2026-12-22 (owner: the cleat on "the ptfe tube holder" "was bad", where "the earlier dovetail did" work). In section, on the models: the cleat's S comes off up and chute-ward at 45°, or slides off along Y, only gravity and friction holding it (straight up stops after 0.2); the dovetail's comes off only along Y. No print of a cleat S is on record, and the dovetail S overlaps the 2026-12-13 cleat mount by 196 mm3, so it cannot seat there: a mount and its S are printed together, on one plate.
 
 From 2026-12-13 to 2026-12-22 the S hung on a cleat (owner: "do it", for "similarity in fitment of the parts"), kept as `spring_joint = "cleat"`: main's C on the bare,
 the brush holder's cleat on the inner plate's chute face, the S's foot hung on it over a shelf, the S where A had it. It slides on
@@ -173,7 +173,7 @@ The brush side made stouter (owner, 2026-12-22: "the brush part wasn't working o
 | Screw heads | none allowed proud | pockets closed at the sides | a groove open at both Y ends |
 | The slot's inside corners under the deck | square | square | 0.8 fillets |
 
-- The two cleats lean opposite ways, so the holder comes off along Y only. "Up and out along both", in the entries round this one, is wrong.
+- On this holder, the one before the lower cleat was flipped, the two cleats lean opposite ways, so it comes off along Y only. Today's comes off up and out along both leans.
 - The screw slots' top end is lower, centre Z -8.85 (was -7.05): 3.3 of travel, was 5.1. The countersinks ran up behind the cleat, so mid-length the strip did not touch the plate, and no head could seat up there under it anyway. With the mount at its drawn height the holes are guessed near -9.2 (6.1 ± 0.7 below the recess floor, the agent's reading), so check the head seats.
 - The groove: 1.85 deep over the heads' whole travel, room for a stock M3 button head (1.65 tall, 5.7 across). A proud head at the top of its slot still meets the mount's own cleat, and the brush head's end still butts the heads.
 - The fillets are where the inner plate "broke off due to a thin/weak joint near the top \"deck\"" (owner, of an earlier print); the plate and deck are still 2.0 thick. They hang above the chute wall's top, in the 1.1 between it and the deck (a photo read).
