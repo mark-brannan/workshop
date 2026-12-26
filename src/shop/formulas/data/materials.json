@@ -267,7 +267,7 @@
      "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
      "https://tribology.rs/journals/2024/2024-1/9-1546.pdf"
     ],
-    "note": "no ASA on ASA figure found. Printed ASA sliding on steel: 0.40-0.52, mean 0.46; times 1.2 for on itself, the guide's factor for PS and ABS. Sliding only: starting friction in printed PLA and PETG ran 6-30 % higher"
+    "note": "LIMITS: sliding only; for a part starting from rest the worst case is about 0.9 (0.62 x 1.43, borrowed from PLA: dry PLA and PETG started 10-43 % above sliding). Steel in ASA: 0.34-0.52, no 1.2. Fresh parts start near 0.1-0.3 before running in, so 0.40 is no safe low. BASIS: no ASA on ASA figure found. Printed ASA on steel, averages 0.40-0.52, mean 0.46; times 1.2 for on itself (the guide's factor for PS and ABS) is 0.55, top 0.62. Low end 0.40: the lowest average, without the 1.2"
    }
   },
   "ASA-CF": {
@@ -445,7 +445,7 @@
      "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
      "https://tribology.rs/journals/2024/2024-1/9-1546.pdf"
     ],
-    "note": "estimate, no figure for ASA-CF found: printed ASA's, times what carbon fibre did to printed PETG on dry steel (0.62-1.0, mean 0.79)"
+    "note": "LIMITS: sliding only, not running in or starting from rest (ASA's limits apply; worst case from rest about 0.9). BASIS: estimate, no figure for ASA-CF found: printed ASA's, times what carbon fibre did to printed PETG on dry steel (0.62-1.0, mean 0.79)"
    }
   },
   "ABS": {
