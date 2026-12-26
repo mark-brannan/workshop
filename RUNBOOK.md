@@ -70,9 +70,9 @@ been tried in the vise and the two compared.
 with the part seated; print `format_held`. Form closure means geometry alone
 blocks a direction. FREE means only friction, gravity or a spring holds the
 part that way (force closure). Play is slip, not freedom. Include every body
-that stays put, screw heads too: they can change the answer. A service load
-that reads "friction only" is a joint to redraw, or to accept knowingly. Parts
-are taken as rigid, so a snap that bends reads as blocked.
+that stays put, screw heads too: they can change the answer. What to do with a
+service load that reads "friction only" is in AGENTS.md (Measurements and
+fits). Parts are taken as rigid, so a snap that bends reads as blocked.
 `projects/k2-nozzle-wiper/test_held.py` is one to copy.
 
 **Does it move clear?** `shop.travel.check_travel(name, part, {wall: mesh}, Hinge(...) or Slide(...))`
