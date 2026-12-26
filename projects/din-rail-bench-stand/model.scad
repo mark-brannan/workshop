@@ -12,11 +12,15 @@
 // The profile is drawn in 2D with x toward the front of the desk and y up, then extruded bracket_t:
 // print flat, as modelled; view="assembly" stands two brackets up with rails and module envelopes;
 // view="gauge" is one rail holder, thin, to check the rail's fit before the bracket prints.
+//
+// One bracket of the pair can be the inlet bracket instead: the same bracket with a closed box on it for a C14 mains
+// inlet with fuse and switch, in the back post above the back rail, facing back. The box opens at the bracket's outer
+// side, under a screwed lid. part-inlet.scad prints that bracket and its lid; view="inlet-assembly" shows the stand with it.
 
 include <szmalu_top.scad>   // the original's top, used as is
 
 /* [View] */
-view = "part";            // "part" (print), "assembly" or "gauge"
+view = "part";            // "part" (print), "assembly", "gauge", "inlet" (print) or "inlet-assembly"
 
 /* [Frame] */
 a = 60;                   // sloped face, degrees above the desk; modules lean back 90 - a
@@ -43,6 +47,34 @@ mod_h = 60;               // module height, across the rail (guess: the small bo
 mod_d = 45;               // module depth out from the rail base (guess: buck/boost boards, meters)
 back_mod_d = 55;          // the back rail's modules: a small DIN PSU (~55 deep, from memory), terminals, relays (guess)
 rail_len = 300;           // rail length in the assembly view
+
+/* [Power inlet] MEASURE HERE: every size of the inlet and the gland is pencil, no part is chosen; the box follows from these */
+inlet_l = 47;             // cutout, along the rail
+inlet_w = 27.5;           // cutout, up the post
+inlet_screws = 40;        // its two screws, centre to centre, one above and one below the cutout
+inlet_flange_l = 52;      // flange, along the rail
+inlet_flange_w = 50;      // flange, up the post, over its two ears
+inlet_body_d = 30;        // body behind the panel
+inlet_tab_d = 10;         // tabs behind the body
+gland_d = 18.6;           // PG11 cord gland's hole
+gland_nut = 24;           // its nut and head, across the flats
+gland_head_h = 22;        // its head, on the rail side of the box floor
+
+/* [Inlet box] */
+box_floor = 3;            // against the modules' side
+box_y0 = 24;              // underside: 3.5 over the back rail's holder, which must stay free to flex
+box_y2 = 69;              // top, forward of box_x1: 3 under the tier 1 holder
+box_x1 = 34;              // the top steps down from here
+box_x2 = 82;              // front wall; above it the sloped face is the front wall
+inlet_z = 4;              // cutout starts this far up from the print bed, and ends this far under the lid
+gland_x = 65;             // between the back rail's and the flat rail's modules, so the cord meets neither
+gland_y = 44;
+lid_t = 3;
+lid_lip = 3;              // the lid's lip hangs this far into the box
+lid_clr = 0.3;            // lip and tongue, each side
+box_pilot = 2.6;          // M3 self-tapping screws: four in the lid, two in the inlet's ears
+lid_hole = 3.4;
+boss_d = 8;
 
 /* [Gauge] */
 gauge_t = 10;             // gauge print height
@@ -130,6 +162,96 @@ module gauge() linear_extrude(gauge_t) difference() {
     offset(delta = rail_clr) rail2d();
 }
 
+// ---- inlet bracket: the bracket with the box on it; outside the box nothing changes ----
+box_h = inlet_l + 2 * inlet_z;                      // the bracket is this thick at the box, 20 elsewhere
+box_y1 = box_y0 + inlet_flange_w;                   // the box's top, at the post
+inlet_y = (box_y0 + box_y1) / 2;                    // the inlet's centre up the post
+pad = (inlet_flange_w - inlet_w) / 2 - 1.75;        // solid behind each ear, clear of the body
+assert(pad > inlet_screws / 2 - inlet_w / 2 + box_pilot / 2 - 1.75 && inlet_screws / 2 - box_pilot / 2 > inlet_w / 2, "the inlet's screws miss the solid behind its ears");
+assert(inlet_flange_l > inlet_l + 2 && inlet_flange_l < box_h, "the flange must cover the cutout and stop short of the lid");
+assert(inlet_body_d + inlet_tab_d + 5 < gland_x - gland_nut / 2 / cos(30), "the tabs reach the cord gland: move gland_x and box_x2 forward");
+lid_screws = [[5, box_y0 + 4.5], [5, box_y1 - 4.5], [box_x2 - 5, box_y0 + 5], [68.5, box_y2 - 5]];
+
+// the box from the side: the back post is its back wall, the sloped face closes its upper front corner
+module box2d() intersection() {
+    polygon([[0, box_y0], [box_x2, box_y0], [box_x2, box_y2], [box_x1 + box_y1 - box_y2, box_y2], [box_x1, box_y1], [0, box_y1]]);
+    polygon([foot0 + strut / 2 * n, foot0 + strut / 2 * n + face_len * u, [-100, top_y], [-100, 0]]);
+}
+module corners2d() intersection() {   // solid corners: the lid's screws go in their tops, the inlet's across the back two
+    box2d();
+    union() {
+        translate([0, box_y0]) square([10, pad]);
+        translate([0, box_y1 - pad]) square([10, pad]);
+        for (i = [2, 3]) hull() { translate(lid_screws[i]) circle(d = boss_d); translate(lid_screws[i] + [5, i == 2 ? -5 : 5]) circle(d = boss_d); }
+    }
+}
+module cavity2d() offset(r = 1) offset(delta = -1) difference() {
+    offset(r = 2) offset(delta = -strut - 2) box2d();
+    corners2d();
+}
+
+module inlet_bracket() difference() {
+    union() {
+        difference() {
+            bracket();   // its diagonal stops at the box and goes on below it, or it would stand behind the inlet's tabs
+            translate([0, 0, box_floor]) linear_extrude(box_h) cavity2d();
+        }
+        linear_extrude(box_floor) box2d();
+        linear_extrude(box_h) difference() { box2d(); cavity2d(); }
+    }
+    // the cutout is open at the top, so no edge of it hangs; the lid's tongue closes it
+    translate([-1, inlet_y - inlet_w / 2, inlet_z]) cube([strut + 2, inlet_w, box_h]);
+    for (s = [-1, 1]) translate([-1, inlet_y + s * inlet_screws / 2, inlet_z + inlet_l / 2]) rotate([0, 90, 0]) cylinder(d = box_pilot, h = 10);
+    translate([gland_x, gland_y, -1]) cylinder(d = gland_d, h = box_floor + 2);
+    for (c = lid_screws) translate([c[0], c[1], box_h - 12]) cylinder(d = box_pilot, h = 13);
+}
+
+module inlet_lid_placed() difference() {   // on the box, as used
+    union() {
+        translate([0, 0, box_h]) linear_extrude(lid_t) box2d();
+        translate([0, 0, box_h - lid_lip]) linear_extrude(lid_lip + e) difference() {
+            offset(delta = -lid_clr) cavity2d();
+            offset(delta = -lid_clr - 2) cavity2d();
+        }
+        translate([0, inlet_y - inlet_w / 2 + lid_clr, inlet_z + inlet_l]) cube([strut, inlet_w - 2 * lid_clr, box_h - inlet_z - inlet_l + e]);
+    }
+    for (c = lid_screws) translate([c[0], c[1], box_h - 1]) cylinder(d = lid_hole, h = lid_t + 2);
+}
+module inlet_lid() translate([0, 0, box_h + lid_t]) rotate([180, 0, 0]) inlet_lid_placed();   // printed outer face down
+
+module inlet_plate() {   // the lid lies in the corner the sloped face leaves free
+    inlet_bracket();
+    translate([80, 172, 0]) inlet_lid();
+}
+
+// stand-ins, in the bracket's print pose
+module inlet_standin() translate([0, inlet_y, inlet_z + inlet_l / 2]) {
+    difference() {
+        union() {
+            translate([-3, -inlet_w / 2 - 2, -inlet_flange_l / 2]) cube([3, inlet_w + 4, inlet_flange_l]);
+            hull() for (s = [-1, 1]) translate([-3, s * (inlet_flange_w / 2 - 5), 0]) rotate([0, 90, 0]) cylinder(d = 10, h = 3);
+            translate([0, -inlet_w / 2 + 0.2, -inlet_l / 2 + 0.2]) cube([inlet_body_d, inlet_w - 0.4, inlet_l - 0.4]);
+        }
+        translate([-4, -12, -22]) cube([18, 24, 17]);                       // the socket
+        for (s = [-1, 1]) translate([-4, s * inlet_screws / 2, 0]) rotate([0, 90, 0]) cylinder(d = 3.5, h = 8);
+    }
+    for (p = [[-7, -15], [0, -11], [7, -15]]) translate([-1, p[0] - 1, p[1] - 2]) cube([16, 2, 4]);   // pins
+    translate([-4, -11, -3]) cube([2, 22, 8]);                              // fuse drawer
+    for (y = [-8, 0, 8], z = [-14, 14]) translate([inlet_body_d - 1, y - 0.4, z - 3]) cube([inlet_tab_d + 1, 0.8, 6]);   // tabs
+}
+module inlet_switch() translate([0, inlet_y, inlet_z + inlet_l / 2]) translate([-6, -9, 8]) cube([6, 18, 13]);
+module gland_standin() translate([gland_x, gland_y, 0]) rotate(30) difference() {   // a flat toward each module; a corner would reach 0.4 into their space
+    union() {
+        translate([0, 0, -6]) cylinder(d = gland_nut / cos(30), h = 6, $fn = 6);
+        translate([0, 0, -gland_head_h]) cylinder(d1 = 14, d2 = gland_nut - 2, h = gland_head_h - 6);
+        cylinder(d = gland_d - 0.4, h = box_floor + 8);
+        translate([0, 0, box_floor]) cylinder(d = gland_nut / cos(30), h = 5, $fn = 6);
+    }
+    translate([0, 0, -50]) cylinder(d = 8, h = 100);
+}
+
+module cord_standin() translate([gland_x, gland_y, -60]) cylinder(d = 8, h = 60 + box_floor + 15);   // mains flex, pencil
+
 // ---- assembly view only ----
 module ts35(len) rotate([90, 0, 0]) linear_extrude(len, center = true) rail2d();   // base on z = 0, along Y
 module envelope(len, d = mod_d) translate([-mod_h / 2, -len / 2, 7.5]) cube([mod_h, len, d - 7.5]);
@@ -137,13 +259,39 @@ module envelope(len, d = mod_d) translate([-mod_h / 2, -len / 2, 7.5]) cube([mod
 // place children at 2D point c, tilted so local +Z is the outward direction o; rail along Y
 module at_seat(c, o) translate([c[0], 0, c[1]]) rotate([0, 90 - atan2(o[1], o[0]), 0]) children();
 
-module assembly() {
-    span = rail_len - 2 * 15;
-    for (y = [-span / 2 + bracket_t, span / 2]) translate([0, y, 0]) rotate([90, 0, 0]) color("SteelBlue") bracket();
-    for (i = [0 : 3]) at_seat(seats[i][0], seats[i][1]) {
-        color("Silver") ts35(rail_len);
-        color(i == 3 ? "Red" : "Orange", 0.35) envelope(span - 2 * bracket_t, i == 3 ? back_mod_d : mod_d);
+span = rail_len - 2 * 15;
+module left_end() translate([0, -span / 2 + bracket_t, 0]) rotate([90, 0, 0]) children();   // left as seen from the front; the box faces out
+module right_end() translate([0, span / 2, 0]) rotate([90, 0, 0]) children();
+module rails() for (i = [0 : 3]) at_seat(seats[i][0], seats[i][1]) ts35(rail_len);
+module modules(which = [0 : 3]) for (i = which) at_seat(seats[i][0], seats[i][1]) envelope(span - 2 * bracket_t, i == 3 ? back_mod_d : mod_d);
+
+module assembly(inlet = false) {
+    color("SteelBlue") left_end() if (inlet) inlet_bracket(); else bracket();
+    color("SteelBlue") right_end() bracket();
+    if (inlet) left_end() {
+        color("LightSkyBlue") inlet_lid_placed();
+        color("DimGray") { inlet_standin(); gland_standin(); cord_standin(); }
+        color("Red") inlet_switch();
     }
+    color("Silver") rails();
+    color("Red", 0.35) modules([3]);
+    color("Orange", 0.35) modules([0 : 2]);
 }
 
-if (view == "assembly") assembly(); else if (view == "gauge") gauge(); else bracket();
+show = "";                // one body of the assembly, for assembly.py
+if (show == "inlet-bracket") left_end() inlet_bracket();
+else if (show == "lid") left_end() inlet_lid_placed();
+else if (show == "lid-off") left_end() translate([0, 0, 45]) inlet_lid_placed();
+else if (show == "inlet") left_end() inlet_standin();
+else if (show == "switch") left_end() inlet_switch();
+else if (show == "gland") left_end() gland_standin();
+else if (show == "cord") left_end() cord_standin();
+else if (show == "bracket") right_end() bracket();
+else if (show == "rails") rails();
+else if (show == "ac-modules") modules([3]);
+else if (show == "modules") modules([0 : 2]);
+else if (view == "assembly") assembly();
+else if (view == "inlet-assembly") assembly(inlet = true);
+else if (view == "gauge") gauge();
+else if (view == "inlet") inlet_plate();
+else bracket();
