@@ -43,6 +43,18 @@ def test_alternatives_are_tabs_each_with_its_own_views_and_a_shared_stand_in_sto
     assert "near" in d["scenes"][0]["views"] and not d["scenes"][1]["views"]
 
 
+def test_a_body_with_a_joint_carries_its_range_and_opens_see_through_like_any_other(tmp_path):
+    from shop.travel import Hinge, Slide
+
+    box = trimesh.creation.box((10, 10, 10))
+    d = _data(write_viewer(tmp_path / "v.html", "t", [
+        Body("flap", box, joint=Hinge((1, 2, 3), (0, 1, 0), 0, 95)), Body("drawer", box, joint=Slide((1, 0, 0), 0, 30)), Body("wall", box)]).read_text())
+    flap, drawer, wall = d["scenes"][0]["bodies"]
+    assert flap["joint"] == {"name": "hinge", "unit": "°", "lo": 0, "hi": 95, "turns": True, "along": [0, 1, 0], "point": [1, 2, 3]}
+    assert drawer["joint"]["along"] == [1, 0, 0] and not drawer["joint"]["turns"] and drawer["joint"]["hi"] == 30
+    assert "joint" not in wall and flap["ghost"] and drawer["ghost"]
+
+
 def test_plate_view_names_each_body_from_the_parts_line(tmp_path):
     scad = tmp_path / "model.scad"
     scad.write_text("// parts: front, back\n")

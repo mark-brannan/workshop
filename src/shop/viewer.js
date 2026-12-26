@@ -1,6 +1,7 @@
 // The 3D view both pages draw: shop/viewer.html (a file in a browser) and shop/widget.html (inline in the chat).
 // shopView(el, ui, D, THREE, OrbitControls): el holds the canvas and sets its size; ui holds the panel.
-// D: {meshes: [{v, f}], scenes: [{name, note, bodies: [{name, color, ghost, hidden, mesh}], views, start}]}.
+// D: {meshes: [{v, f}], scenes: [{name, note, bodies: [{name, color, ghost, hidden, mesh, joint?}], views, start}]}.
+// joint: {name, unit, lo, hi, turns, along, point}: a slider under the body's row turns it about, or slides it along, `along`.
 // One tab per scene. The camera is the viewer's: switching tabs swaps the model and keeps angle, distance and pan.
 function shopView(el, ui, D, THREE, OrbitControls) {
   const W = () => el.clientWidth || innerWidth, H = () => el.clientHeight || innerHeight;
@@ -70,6 +71,21 @@ function shopView(el, ui, D, THREE, OrbitControls) {
     const up = () => { hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up); at = [ui.offsetLeft, ui.offsetTop]; };
     hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
   });
+  function slider(m, j) {
+    const td = rows.insertRow().insertCell(); td.colSpan = 3;
+    const s = document.createElement('input'), said = document.createElement('span');
+    s.type = 'range'; s.min = j.lo; s.max = j.hi; s.step = (j.hi - j.lo) / 200; s.value = 0; s.title = j.name; said.className = 'c';
+    td.append(s, said);
+    const along = new THREE.Vector3(...j.along).normalize(), point = new THREE.Vector3(...j.point);
+    s.oninput = () => {
+      const v = +s.value;
+      if (j.turns) { m.quaternion.setFromAxisAngle(along, v * Math.PI / 180); m.position.copy(point).sub(point.clone().applyQuaternion(m.quaternion)); }
+      else m.position.copy(along).multiplyScalar(v);
+      said.textContent = ` ${j.name} ${v.toFixed(1)}${j.unit}`;
+    };
+    s.addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) e.stopPropagation(); });  // the arrows move the slider, not the view
+    s.oninput();
+  }
   let scene, mid, meshes = [];
   function show(S, tab) {
     [...tabs.children].forEach(t => t.classList.toggle('on', t === tab));
@@ -92,6 +108,7 @@ function shopView(el, ui, D, THREE, OrbitControls) {
       see.onchange = () => ghost(m, see.checked);
       if (b.ghost) { see.checked = true; ghost(m, true); }
       if (b.hidden) { shown.checked = false; m.visible = false; }
+      if (b.joint) slider(m, b.joint);
     }
     const R = box.getSize(new THREE.Vector3()).length(), c = box.getCenter(new THREE.Vector3());
     scene.add(new THREE.AxesHelper(Math.max(8, R / 8)));

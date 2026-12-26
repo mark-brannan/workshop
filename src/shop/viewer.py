@@ -16,6 +16,10 @@ at its own origin with its own views, never side by side in one scene:
     write_viewer(out, "k2-rear-exhaust", scenes=[Scene("56 deep", [shell, door, panel]),
                                                  Scene("29 deep, brackets", [thin, thin_door, panel])])
 
+A body that moves takes the joint ``shop.travel`` checks it on, and gets a slider through that range:
+
+    Body("flap", flap, joint=Hinge((12, 0, 30), (0, 1, 0), 0, 95))
+
 When ``assembly.py`` has written the file, the build leaves it alone. The file is generated, never
 committed (``.gitignore``): it is redrawn on every build and runs to hundreds of kB.
 """
@@ -47,6 +51,7 @@ class Body:
     ghost: bool = True           # start see-through (ticked): every part, every view. False only where the owner asked
                                  # for that part opaque, marked on its line `# opaque: owner, <date>` (tests/test_viewer.py)
     hidden: bool = False         # start unticked in "shown"
+    joint: object = None         # a shop.travel Hinge or Slide: a slider moves the body through its range; the mesh is drawn seated, at 0
     extra: dict = field(default_factory=dict)
 
 
@@ -78,6 +83,15 @@ def _pack(mesh) -> dict:
     return {"v": base64.b64encode(v.tobytes()).decode(), "f": base64.b64encode(f.tobytes()).decode()}
 
 
+def _joint(j) -> dict:
+    """What viewer.js needs to move a body: {"joint": ...}, or nothing for a body that stays put."""
+    if j is None:
+        return {}
+    turns = hasattr(j, "axis")
+    return {"joint": {"name": j.name, "unit": j.unit, "lo": j.lo, "hi": j.hi, "turns": turns,
+                      "along": list(j.axis if turns else j.direction), "point": list(j.point) if turns else [0, 0, 0]}}
+
+
 def write_viewer(out: Path, title: str, bodies: list[Body] | None = None, *, note: str = "",
                  views: dict | None = None, start: str = "", scenes: list[Scene] | None = None) -> Path:
     """Write the viewer: ``bodies`` (with ``note``, ``views``, ``start``) for one scene, or ``scenes``, one tab
@@ -97,7 +111,7 @@ def write_viewer(out: Path, title: str, bodies: list[Body] | None = None, *, not
         {"name": S.name, "note": S.note, "start": S.start,
          "views": {k: [list(t), list(p)] for k, (t, p) in (S.views or {}).items()},
          "bodies": [{"name": b.name, "color": b.color or PALETTE[i % len(PALETTE)], "ghost": b.ghost, "hidden": b.hidden,
-                     "mesh": mesh(b.mesh)} for i, b in enumerate(S.bodies)]}
+                     "mesh": mesh(b.mesh), **_joint(b.joint)} for i, b in enumerate(S.bodies)]}
         for S in scenes]}
     html = (TEMPLATE.read_text().replace("__TITLE__", title).replace("__VIEWER_JS__", SCRIPT.read_text())
             .replace("__DATA__", json.dumps(data)))
