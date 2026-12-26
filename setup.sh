@@ -16,9 +16,13 @@ export PATH
 command -v uv >/dev/null || { echo "setup.sh: uv not on PATH; install it first: https://docs.astral.sh/uv/" >&2; exit 1; }
 uv tool install --quiet --force --editable "$here"
 
+node_pkg=node magick_pkg=imagemagick
 case "$(uname -s)" in
-  Darwin) sfx=mac;  pm="brew install" ;;
-  Linux)  sfx=linux; pm="sudo apt install" ;;
+  Darwin) sfx=mac;  pm="brew install"
+    if [ -x "${MACPORTS_PREFIX:-/opt/local}/bin/port" ]; then
+      pm="sudo port install" node_pkg=nodejs22 magick_pkg=ImageMagick
+    fi ;;
+  Linux)  sfx=linux; pm="sudo apt install" node_pkg=nodejs ;;
   *)      sfx=;     pm="install" ;;
 esac
 
@@ -50,12 +54,12 @@ need_cmd() { # label, hint, command...
   note "$label" "$hint"
 }
 
-need_cmd node "$pm node$([ "$sfx" = linux ] && echo js); 20.10 or later" node
+need_cmd node "$pm $node_pkg; 20.10 or later" node
 if [ "$sfx" = linux ]; then ensure_cmd openscad OpenSCAD install-openscad-linux; else ensure OpenSCAD "install-openscad-$sfx"; fi
 ensure_cmd orca-slicer OrcaSlicer "install-orcaslicer-$sfx"
 if command -v node >/dev/null 2>&1; then ensure SupportFins install-support-fins; else note SupportFins "needs node first"; fi
 need_cmd ffmpeg "$pm ffmpeg" ffmpeg
-need_cmd "montage (ImageMagick)" "$pm imagemagick" montage
+need_cmd "montage (ImageMagick)" "$pm $magick_pkg" montage
 need_cmd "kicad-cli or docker" "$pm kicad, or docker" kicad-cli docker
 
 shop doctor
