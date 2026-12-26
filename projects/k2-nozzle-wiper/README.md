@@ -98,7 +98,7 @@ Z -12.25 to -21.56, and ends in a flared tail 2.0 deep: neck 3.0 at the foot, ti
 X -11.5 to -7.5 and the same 9.31 tall, holds the socket. The S slides on along Y, no end stop. Limbs, base and ears all end
 on X -7.5 and on X -11.5, so the S lies flat on either face; it prints on its front, the socket up.
 
-The current S again since 2026-12-22 (owner: the cleat on "the ptfe tube holder" "was bad", where "the earlier dovetail did" work). In section, on the models: the cleat's S lifts straight off, only gravity and friction holding it; the dovetail's comes off only along Y. No print of a cleat S is on record, and the dovetail S overlaps the 2026-12-13 cleat mount by 196 mm3, so it cannot seat there: a mount and its S are printed together, on one plate.
+The current S again since 2026-12-22 (owner: the cleat on "the ptfe tube holder" "was bad", where "the earlier dovetail did" work). In section, on the models: the cleat's S comes off up and chute-ward at 45°, or slides off along Y, only gravity and friction holding it (straight up stops after 0.2); the dovetail's comes off only along Y. No print of a cleat S is on record, and the dovetail S overlaps the 2026-12-13 cleat mount by 196 mm3, so it cannot seat there: a mount and its S are printed together, on one plate.
 
 From 2026-12-13 to 2026-12-22 the S hung on a cleat (owner: "do it", for "similarity in fitment of the parts"), kept as `spring_joint = "cleat"`: main's C on the bare,
 the brush holder's cleat on the inner plate's chute face, the S's foot hung on it over a shelf, the S where A had it. It slides on
@@ -173,7 +173,7 @@ The brush side made stouter (owner, 2026-12-22: "the brush part wasn't working o
 | Screw heads | none allowed proud | pockets closed at the sides | a groove open at both Y ends |
 | The slot's inside corners under the deck | square | square | 0.8 fillets |
 
-- The two cleats lean opposite ways, so the holder comes off along Y only. "Up and out along both", in the entries round this one, is wrong.
+- On this holder, the one before the lower cleat was flipped, the two cleats lean opposite ways, so it comes off along Y only: "up and out along both", in the 2026-12-12 entry below, is wrong. Today's holder does come off up and out along both leans.
 - The screw slots' top end is lower, centre Z -8.85 (was -7.05): 3.3 of travel, was 5.1. The countersinks ran up behind the cleat, so mid-length the strip did not touch the plate, and no head could seat up there under it anyway. With the mount at its drawn height the holes are guessed near -9.2 (6.1 ± 0.7 below the recess floor, the agent's reading), so check the head seats.
 - The groove: 1.85 deep over the heads' whole travel, room for a stock M3 button head (1.65 tall, 5.7 across). A proud head at the top of its slot still meets the mount's own cleat, and the brush head's end still butts the heads.
 - The fillets are where the inner plate "broke off due to a thin/weak joint near the top \"deck\"" (owner, of an earlier print); the plate and deck are still 2.0 thick. They hang above the chute wall's top, in the 1.1 between it and the deck (a photo read).
@@ -252,7 +252,7 @@ Round M3 heads and a deep upper cleat (owner, 2026-12-22: "I want to have rounde
 
 The screw heads "stick out too much" (owner, 2026-12-15): the holder's end plate has a pocket in its back over each head, the slot's whole travel, up into the cleat's pocket, 1.85 deep and 6.5 across: room for a stock M3 button head (1.65 tall, 5.7 across) standing on the face. Replaced by the groove above. Pencil; how far the heads really stand out is not measured. A head proud of the face at the top of its slot still meets the mount's own cleat strip, and the brush head's end still butts the heads.
 
-Agent's statics, not tested: a 45° cleat holds by gravity and friction. A push on the bristles' far half would roll the holder off a frictionless one; at ASA's friction (about 0.3) it holds with about twice the margin it needs.
+Agent's statics on the single-cleat holder of 2026-12-08 (a rigid 2D calculation, weight ignored, not a test): a 45° cleat holds by gravity and friction. A downward push on the bristles' far half would roll that holder off a frictionless one; at ASA's sliding friction (0.55, pencil) it holds with about twice the friction it needs for a push at the far end. Today's lower cleat stops the roll by its shape.
 
 Two cleats, top and bottom (owner, 2026-12-12: "It should have two"; of a leg in a pocket, a heel behind an upturned L and the 2026-12-07 low hook, the owner chose the low hook). The flat shelf under the cradle gives way to the 2026-12-07 shelf and 45° rail at the screw plate's foot, its foot level with the chute side's (Z -21.56), the rail's top the head's underside (Z -17.3); the holder carries the hook band again, the mount's full 20, its lip under the rail's lean. The rail's lean is parallel to the top cleat's bevel, so the holder still comes off up and out along both, or slides off along Y. Mount 2775 mm3, holder 3413 mm3. Pencil, not printed.
 

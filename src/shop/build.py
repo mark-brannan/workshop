@@ -17,7 +17,8 @@ last, so its views are redrawn from the meshes just built; then `out/<slug>_3d.h
 not redraw is deleted. Each fresh STL is read by the mesh checks (open mesh,
 footing, flat overhangs, hanging features, thin walls, revision debris, slivers where cuts nearly meet) and their
 warnings printed. Each fresh 3MF that carries saved Orca
-settings is then sliced headless and Orca's warnings printed (``shop.orcacheck``); never a failure.
+settings is then sliced headless and Orca's warnings printed (``shop.orcacheck``); never a failure. A project whose
+tests seat one part on another but never check that it is held gets a one-line note.
 """
 
 from __future__ import annotations
@@ -75,6 +76,7 @@ def build_project(proj: Path) -> int:
         if tmf.stat().st_mtime >= started - 1:
             for w in orcacheck.warnings(tmf):
                 print(f"   WARNING {tmf.name}: {w}")
+    _note_unheld(proj)
     return rc
 
 
@@ -88,6 +90,19 @@ def _mesh_warnings(stl: Path) -> list[str]:
         except Exception as e:  # noqa: BLE001 -- a check never fails the build
             out.append(f"{c.__name__.rpartition('.')[2]} check skipped: {type(e).__name__}: {e}")
     return out
+
+
+def _note_unheld(proj: Path) -> None:
+    """One line where the project's tests call ``seated_overlap`` and none calls ``check_held`` (``shop.held``).
+    Read as text; a test file that cannot be read is passed over."""
+    text = ""
+    for f in proj.glob("test_*.py"):
+        try:
+            text += f.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            pass
+    if "seated_overlap(" in text and "check_held(" not in text:
+        print("   note: tests seat mating parts (seated_overlap) but never call check_held; copy projects/k2-nozzle-wiper/test_held.py")
 
 
 def _default_viewer(proj: Path, name: str, started: float) -> None:

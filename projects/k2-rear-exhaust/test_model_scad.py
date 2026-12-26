@@ -2,14 +2,19 @@
 the door seated in its slot with clearance, shut when in and clear when pulled, and the chute on the
 side the screw ears say."""
 
+import importlib.util
 import shutil
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import pytest
 import trimesh
 from shop.scad import build_scad, find_openscad
+from shop.contact import as_solid
 from shop.testing import ray_hits, seated_overlap
+from shop.travel import check_travel, format_travel
+from shop.viewer import Body
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
@@ -339,6 +344,75 @@ def test_vent_lid_and_its_weights_swing_clear_of_the_shell(tmp_path, built, vent
     """Open, the bar swings toward the panel, over the window in the shell's back."""
     for what in ("lid", "heads"):
         assert seated_overlap(tmp_path, built["shell"], vent[what], _in_use(angle, mate="shell")) < 0.01
+
+
+def _assembly():
+    spec = importlib.util.spec_from_file_location("exhaust_assembly", HERE / "assembly.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def _mounted(mesh, *moves):
+    """A printed mesh carried from its print pose to the assembly's frame: turns about x (degrees) and shifts (x, y, z), in order."""
+    m = mesh.copy()
+    for v in moves:
+        m.apply_transform(trimesh.transformations.translation_matrix(v) if isinstance(v, tuple)
+                          else trimesh.transformations.rotation_matrix(np.radians(v), [1, 0, 0]))
+    return m
+
+
+@pytest.fixture(scope="module")
+def swing(built, vent):
+    """The printed meshes as mounted, right-hand outlet: what swings, and what stays put."""
+    lid = (PX, -LID_Y, -(VENT_Y + 1)), 180
+    return {"moves": {n: _mounted(vent[n], *lid) for n in ("lid", "heads")},
+            "fixed": {"bracket": _mounted(vent["bracket"], (-40, 0, -80), 90, (PX, 0, 0), 90), "shell": _mounted(built["shell"], (0, 0, -D), 180, 90)}}
+
+
+def _meeting_place(t, mesh, fixed, past=0.05):
+    """Where the part and what it meets share volume, `past` degrees beyond the contact: the shared pieces' centres."""
+    both = as_solid("part", mesh).moved(t.joint.at(t.meets.at + past)).body ^ as_solid("fixed", fixed[t.meets.body]).body
+    return np.array([np.reshape(c.bounding_box(), (2, 3)).mean(axis=0) for c in both.decompose() if c.volume() > 1e-4])
+
+
+def test_vent_hinge_is_on_the_printed_lids_cone_points(swing):
+    lid, hinge = swing["moves"]["lid"], _assembly().VENT_HINGE
+    for k in (0, 1):                                             # the cones' tips are the lid's furthest points below its plate
+        low = lid.vertices[lid.vertices[:, 2] < VENT_Y - 0.5]
+        tip = low[np.abs(low[:, 0] - [low[:, 0].min(), low[:, 0].max()][k]) < 1e-3]
+        assert np.allclose((tip.min(axis=0) + tip.max(axis=0))[1:] / 2, hinge.point[1:], atol=0.01)
+
+
+def test_vent_lid_swings_clear_all_the_way_from_shut_to_its_stop(swing):
+    """The whole range, not only every fifth degree: the lid, and its weight screws' heads."""
+    for name, mesh in swing["moves"].items():
+        t = check_travel(f"vent lid's {name}" if name == "heads" else "vent lid", mesh, swing["fixed"], _assembly().VENT_HINGE)
+        print("\n" + format_travel(t))
+        assert t.clear, t.meets
+
+
+def test_vent_lid_first_meets_the_stop_strips_opening_and_the_screw_gussets_shutting(swing):
+    lid, fixed, hinge = swing["moves"]["lid"], swing["fixed"], _assembly().VENT_HINGE
+    opening = check_travel("vent lid, past its stop", lid, fixed, replace(hinge, hi=90))
+    shutting = check_travel("vent lid, past shut", lid, fixed, replace(hinge, axis=(-1, 0, 0), hi=5))   # turned the other way, from shut
+    print("\n" + format_travel(opening) + "\n" + format_travel(shutting))
+    assert opening.meets.body == "bracket" and opening.meets.at == pytest.approx(hinge.hi, abs=0.05)
+    at = _meeting_place(opening, lid, fixed)                     # a strip up each side wall, above the lid's plane
+    assert len(at) == 2 and np.all(np.abs(np.abs(at[:, 0] - PX) - 28.25) < 0.1) and np.all(at[:, 2] > VENT_Y + 8), at
+    assert shutting.meets.body == "bracket" and shutting.meets.at == pytest.approx(0, abs=0.01)
+    at = _meeting_place(shutting, lid, fixed)                    # the gussets' flat tops, in the two panel-side corners
+    assert np.all(np.abs(at[:, 2] - VENT_Y) < 0.1) and np.all(at[:, 1] > -14) and np.all(np.abs(at[:, 0] - PX) > 21), at
+
+
+def test_the_views_vent_lids_carry_the_hinge_that_was_swept(monkeypatch):
+    a, drawn = _assembly(), {}
+    monkeypatch.setattr(a, "scad_body", lambda name, scad, defines=(), color="", ghost=True: Body(name, defines, color, ghost))
+    monkeypatch.setattr(a, "write_viewer", lambda out, title, scenes: drawn.update({s.name: s.bodies for s in scenes}))
+    a.write_3d()
+    joints = {b.name: b.joint for b in next(iter(drawn.values())) if b.joint is not None}
+    assert joints == {"left vent lid (printed)": a.VENT_HINGE, "right vent lid (printed)": a.VENT_HINGE}
+    assert all(b.ghost for bodies in drawn.values() for b in bodies)
 
 
 @pytest.mark.parametrize("angle", [68, 70])

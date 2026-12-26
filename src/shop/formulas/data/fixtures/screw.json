@@ -1,0 +1,51 @@
+{
+ "provenance": [
+  {
+   "url": "https://www.emcoplastics.com/assets/pdf/acetal/General%20Design%20Principles%20for%20Engineering%20Polymers.pdf",
+   "title": "General Design Principles for DuPont Engineering Polymers (H-76838)",
+   "publisher": "E.I. du Pont de Nemours, 2000",
+   "where": "pp. 67-68",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://res.cloudinary.com/engineering-com/image/upload/v1639229518/tips/Designing_With_Plastics_-_Ticona_Brochure_vghwzt.pdf",
+   "title": "Designing With Plastic: The Fundamentals (TDM-1)",
+   "publisher": "Ticona, 2009",
+   "where": "p. 50",
+   "fetched": "2026-12-26"
+  }
+ ],
+ "kinds": {
+  "worked-example": "the source's own numbers",
+  "chart-reading": "a point the source reads off its own chart, or read off it here",
+  "identity": "no worked example in the source: its equation worked by hand"
+ },
+ "fixtures": [
+  {
+   "formula": "screw.strip_out_force",
+   "inputs": {
+    "pitch_diameter": 3,
+    "engagement": 7.5,
+    "tensile_yield": 30
+   },
+   "expected": 1224.3,
+   "tolerance": 0.5,
+   "kind": "identity",
+   "source": "https://www.emcoplastics.com/assets/pdf/acetal/General%20Design%20Principles%20for%20Engineering%20Polymers.pdf",
+   "where": "p. 68, Pull-Out Force"
+  },
+  {
+   "formula": "screw.strip_out_force_half",
+   "inputs": {
+    "diameter": 3,
+    "engagement": 7.5,
+    "shear_strength": 17.32
+   },
+   "expected": 612.1,
+   "tolerance": 0.5,
+   "kind": "identity",
+   "source": "https://res.cloudinary.com/engineering-com/image/upload/v1639229518/tips/Designing_With_Plastics_-_Ticona_Brochure_vghwzt.pdf",
+   "where": "p. 50"
+  }
+ ]
+}

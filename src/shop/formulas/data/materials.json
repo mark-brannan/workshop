@@ -1,0 +1,631 @@
+{
+ "provenance": [
+  {
+   "url": "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
+   "title": "Snap-Fit Joints for Plastics, A Design Guide",
+   "publisher": "Bayer MaterialScience, 2005",
+   "where": "p. 8 Fig. 9; p. 9 Table 1; pp. 11-12 permissible strain; pp. 14-17",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://web.archive.org/web/20151228110126id_/http://web.mit.edu/2.75/resources/random/Snap-Fit%20Design%20Manual.pdf",
+   "title": "Snap-Fit Design Manual",
+   "publisher": "BASF Corporation, 2007",
+   "where": "pp. IV-1 to IV-5",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://prod.stratasys.com/contentassets/6da978b5d061469987285d6d62171061/mds_fdm_asa_0824a.pdf",
+   "title": "FDM ASA Material Data Sheet, 0824a",
+   "publisher": "Stratasys, 2024",
+   "where": "Tables 5 (F900) and 6 (F770), 0.254 mm layers",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://pocc.techpark.uconn.edu/wp-content/uploads/sites/2880/2020/10/MDS_FDM_ABS-M30_0920a.pdf",
+   "title": "FDM ABS-M30 Material Data Sheet, 0920a",
+   "publisher": "Stratasys, 2020",
+   "where": "Table 5",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf",
+   "title": "PolyLite ASA Technical Data Sheet V5.1",
+   "publisher": "Polymaker",
+   "where": "printed specimens, 100 % infill",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://cdn.shopify.com/s/files/1/0151/1735/files/PolyLite_ASA_TDS_V4.1.pdf",
+   "title": "PolyLite ASA Technical Data Sheet V4.1",
+   "publisher": "Polymaker, 2019",
+   "where": "printed specimens, 100 % infill",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://polymaker.com/wp-content/uploads/lana-downloads/TDS_Polymaker_PolyLite-ABS_V5.6_2025-12-30_EN.pdf",
+   "title": "PolyLite ABS Technical Data Sheet V5.6",
+   "publisher": "Polymaker, 2025",
+   "where": "printed specimens, 100 % infill",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://www.lesimprimantes3d.fr/dl/Bambus_ASA-CF_Technical_Data_Sheet.pdf",
+   "title": "Bambu ASA-CF Technical Data Sheet V1.0",
+   "publisher": "Bambu Lab",
+   "where": "printed specimens, 100 % infill, annealed 12 h at 80 C before testing",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://fillamentum.com/wp-content/uploads/2025/01/TDS_ASA-CF10-Carbon_EN_13012025.pdf",
+   "title": "ASA CF10 Carbon Technical Data Sheet, 1/2025",
+   "publisher": "Fillamentum",
+   "where": "typical values; the sheet does not say how the specimens were made",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://dergipark.org.tr/tr/download/article-file/2566677",
+   "title": "Akincioglu and Aslan, tribology of ASA samples printed with different fill rates",
+   "publisher": "Gazi Journal of Engineering Sciences 8(3), 2022",
+   "where": "Table 2 and Fig. 3: printed ASA pins, 0.2 mm layers, on a 60 HRC steel disc, 12 N, 1.26 m/s",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://iopscience.iop.org/article/10.1088/1757-899X/724/1/012022/pdf",
+   "title": "Maries et al., Determining the tribological properties of different 3D printing filaments",
+   "publisher": "IOP Conf. Ser.: Mater. Sci. Eng. 724, 2020",
+   "where": "Table 1, sample 9: printed Z-ASA PRO pins, 0.14 mm layers, on a C45 steel disc",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://tribology.rs/journals/2024/2024-1/9-1546.pdf",
+   "title": "Stoimenov et al., Static and Kinetic Friction of 3D Printed Polymers and Composites",
+   "publisher": "Tribology in Industry 46(1), 2024",
+   "where": "Figs. 9-11: printed PETG and carbon-filled PETG on steel, dry, 30-70 N",
+   "fetched": "2026-12-26"
+  }
+ ],
+ "about": "Plastics as printed. along: pulled in the plane of the layers; across: pulled square to them. confidence pencil: nothing here is measured on this printer.",
+ "materials": {
+  "ASA": {
+   "tensile_modulus_along": {
+    "value": 2140,
+    "range": [
+     1620,
+     2379
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://prod.stratasys.com/contentassets/6da978b5d061469987285d6d62171061/mds_fdm_asa_0824a.pdf",
+     "https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf"
+    ]
+   },
+   "tensile_modulus_across": {
+    "value": 2050,
+    "range": [
+     1850,
+     2050
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://prod.stratasys.com/contentassets/6da978b5d061469987285d6d62171061/mds_fdm_asa_0824a.pdf",
+     "https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf"
+    ]
+   },
+   "tensile_strength_along": {
+    "value": 32.8,
+    "range": [
+     26.9,
+     43.8
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://prod.stratasys.com/contentassets/6da978b5d061469987285d6d62171061/mds_fdm_asa_0824a.pdf",
+     "https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf"
+    ]
+   },
+   "tensile_strength_across": {
+    "value": 28.3,
+    "range": [
+     27.4,
+     35.2
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://prod.stratasys.com/contentassets/6da978b5d061469987285d6d62171061/mds_fdm_asa_0824a.pdf",
+     "https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf",
+     "https://cdn.shopify.com/s/files/1/0151/1735/files/PolyLite_ASA_TDS_V4.1.pdf"
+    ],
+    "note": "35.2 is the F770 table, where upright bars beat flat ones"
+   },
+   "bending_strength_along": {
+    "value": 61.5,
+    "range": [
+     60.6,
+     73.4
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://prod.stratasys.com/contentassets/6da978b5d061469987285d6d62171061/mds_fdm_asa_0824a.pdf",
+     "https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf"
+    ],
+    "note": "stress at 5 % strain; the bars bent without breaking"
+   },
+   "bending_strength_across": {
+    "value": 51.0,
+    "range": [
+     48.2,
+     51.0
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://prod.stratasys.com/contentassets/6da978b5d061469987285d6d62171061/mds_fdm_asa_0824a.pdf"
+    ],
+    "note": "stress at break, upright bars"
+   },
+   "snap_strain_once_along": {
+    "value": 0.0175,
+    "range": [
+     0.0161,
+     0.0175
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://prod.stratasys.com/contentassets/6da978b5d061469987285d6d62171061/mds_fdm_asa_0824a.pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf"
+    ],
+    "note": "70 % of the yield strain, the guide's rule for an amorphous plastic, one brief use"
+   },
+   "snap_strain_once_across": {
+    "value": 0.009,
+    "range": [
+     0.0083,
+     0.021
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://prod.stratasys.com/contentassets/6da978b5d061469987285d6d62171061/mds_fdm_asa_0824a.pdf",
+     "https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf"
+    ],
+    "note": "half the elongation at break, the guide's rule where there is no yield point, one brief use; the high end is 70 % of the F770 table's yield"
+   },
+   "snap_strain_repeated_along": {
+    "value": 0.0105,
+    "range": [
+     0.0097,
+     0.0105
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://prod.stratasys.com/contentassets/6da978b5d061469987285d6d62171061/mds_fdm_asa_0824a.pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf"
+    ],
+    "note": "60 % of the single-use strain, the guide's rule for frequent use"
+   },
+   "snap_strain_repeated_across": {
+    "value": 0.0054,
+    "range": [
+     0.005,
+     0.0126
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://prod.stratasys.com/contentassets/6da978b5d061469987285d6d62171061/mds_fdm_asa_0824a.pdf",
+     "https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf"
+    ],
+    "note": "60 % of the single-use strain, the guide's rule for frequent use"
+   },
+   "bending_strain_at_break_along": {
+    "value": 0.05,
+    "range": [
+     0.05,
+     0.05
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://prod.stratasys.com/contentassets/6da978b5d061469987285d6d62171061/mds_fdm_asa_0824a.pdf"
+    ],
+    "note": "at least: no break at 5 %, where the test stops"
+   },
+   "bending_strain_at_break_across": {
+    "value": 0.0393,
+    "range": [
+     0.037,
+     0.0393
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://prod.stratasys.com/contentassets/6da978b5d061469987285d6d62171061/mds_fdm_asa_0824a.pdf"
+    ],
+    "note": "smooth upright bars"
+   },
+   "friction": {
+    "value": 0.55,
+    "range": [
+     0.4,
+     0.62
+    ],
+    "unit": "-",
+    "confidence": "pencil",
+    "source": [
+     "https://dergipark.org.tr/tr/download/article-file/2566677",
+     "https://iopscience.iop.org/article/10.1088/1757-899X/724/1/012022/pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
+     "https://tribology.rs/journals/2024/2024-1/9-1546.pdf"
+    ],
+    "note": "LIMITS: sliding only; for a part starting from rest the worst case is about 0.9 (0.62 x 1.43, borrowed from PLA: dry PLA and PETG started 10-43 % above sliding). Steel in ASA: 0.34-0.52, no 1.2. Fresh parts start near 0.1-0.3 before running in, so 0.40 is no safe low. BASIS: no ASA on ASA figure found. Printed ASA on steel, averages 0.40-0.52, mean 0.46; times 1.2 for on itself (the guide's factor for PS and ABS) is 0.55, top 0.62. Low end 0.40: the lowest average, without the 1.2"
+   }
+  },
+  "ASA-CF": {
+   "tensile_modulus_along": {
+    "value": 4200,
+    "range": [
+     2800,
+     4470
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://www.lesimprimantes3d.fr/dl/Bambus_ASA-CF_Technical_Data_Sheet.pdf",
+     "https://fillamentum.com/wp-content/uploads/2025/01/TDS_ASA-CF10-Carbon_EN_13012025.pdf"
+    ]
+   },
+   "tensile_modulus_across": {
+    "value": 2290,
+    "range": [
+     2030,
+     2550
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://www.lesimprimantes3d.fr/dl/Bambus_ASA-CF_Technical_Data_Sheet.pdf"
+    ]
+   },
+   "tensile_strength_along": {
+    "value": 34,
+    "range": [
+     31,
+     45
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://www.lesimprimantes3d.fr/dl/Bambus_ASA-CF_Technical_Data_Sheet.pdf",
+     "https://fillamentum.com/wp-content/uploads/2025/01/TDS_ASA-CF10-Carbon_EN_13012025.pdf"
+    ]
+   },
+   "tensile_strength_across": {
+    "value": 30,
+    "range": [
+     26,
+     34
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://www.lesimprimantes3d.fr/dl/Bambus_ASA-CF_Technical_Data_Sheet.pdf"
+    ]
+   },
+   "bending_strength_along": {
+    "value": 72,
+    "range": [
+     67,
+     77
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://www.lesimprimantes3d.fr/dl/Bambus_ASA-CF_Technical_Data_Sheet.pdf"
+    ]
+   },
+   "bending_strength_across": {
+    "value": 33,
+    "range": [
+     30,
+     36
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://www.lesimprimantes3d.fr/dl/Bambus_ASA-CF_Technical_Data_Sheet.pdf"
+    ]
+   },
+   "snap_strain_once_along": {
+    "value": 0.015,
+    "range": [
+     0.0081,
+     0.022
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://www.lesimprimantes3d.fr/dl/Bambus_ASA-CF_Technical_Data_Sheet.pdf",
+     "https://web.archive.org/web/20151228110126id_/http://web.mit.edu/2.75/resources/random/Snap-Fit%20Design%20Manual.pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf"
+    ],
+    "note": "sources disagree: 0.8 % is strength over modulus; 1.5 to 2.2 % is what the guides allow moulded glass-filled grades; half the sheet's 9.6 % elongation would be 4.8 %, higher than any filled grade in either guide, so it is left out"
+   },
+   "snap_strain_once_across": {
+    "value": 0.013,
+    "range": [
+     0.0083,
+     0.022
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://www.lesimprimantes3d.fr/dl/Bambus_ASA-CF_Technical_Data_Sheet.pdf",
+     "https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf"
+    ],
+    "note": "strength over modulus; the low end is plain ASA's, the high end half the sheet's elongation at break"
+   },
+   "snap_strain_repeated_along": {
+    "value": 0.009,
+    "range": [
+     0.0049,
+     0.0132
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://www.lesimprimantes3d.fr/dl/Bambus_ASA-CF_Technical_Data_Sheet.pdf",
+     "https://web.archive.org/web/20151228110126id_/http://web.mit.edu/2.75/resources/random/Snap-Fit%20Design%20Manual.pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf"
+    ],
+    "note": "60 % of the single-use strain, the guide's rule for frequent use"
+   },
+   "snap_strain_repeated_across": {
+    "value": 0.0079,
+    "range": [
+     0.005,
+     0.0132
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://www.lesimprimantes3d.fr/dl/Bambus_ASA-CF_Technical_Data_Sheet.pdf",
+     "https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf"
+    ],
+    "note": "60 % of the single-use strain, the guide's rule for frequent use"
+   },
+   "bending_strain_at_break_along": {
+    "value": 0.0193,
+    "range": [
+     0.0173,
+     0.0213
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://www.lesimprimantes3d.fr/dl/Bambus_ASA-CF_Technical_Data_Sheet.pdf"
+    ],
+    "note": "bending strength over bending modulus, so at least this"
+   },
+   "bending_strain_at_break_across": {
+    "value": 0.0244,
+    "range": [
+     0.0204,
+     0.0293
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://www.lesimprimantes3d.fr/dl/Bambus_ASA-CF_Technical_Data_Sheet.pdf"
+    ],
+    "note": "bending strength over bending modulus, so at least this"
+   },
+   "friction": {
+    "value": 0.44,
+    "range": [
+     0.25,
+     0.62
+    ],
+    "unit": "-",
+    "confidence": "pencil",
+    "source": [
+     "https://dergipark.org.tr/tr/download/article-file/2566677",
+     "https://iopscience.iop.org/article/10.1088/1757-899X/724/1/012022/pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
+     "https://tribology.rs/journals/2024/2024-1/9-1546.pdf"
+    ],
+    "note": "LIMITS: sliding only, not running in or starting from rest (ASA's limits apply; worst case from rest about 0.9). BASIS: estimate, no figure for ASA-CF found: printed ASA's, times what carbon fibre did to printed PETG on dry steel (0.62-1.0, mean 0.79)"
+   }
+  },
+  "ABS": {
+   "tensile_modulus_along": {
+    "value": 2400,
+    "range": [
+     2247,
+     2400
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://pocc.techpark.uconn.edu/wp-content/uploads/sites/2880/2020/10/MDS_FDM_ABS-M30_0920a.pdf",
+     "https://polymaker.com/wp-content/uploads/lana-downloads/TDS_Polymaker_PolyLite-ABS_V5.6_2025-12-30_EN.pdf"
+    ]
+   },
+   "tensile_modulus_across": {
+    "value": 2300,
+    "range": [
+     2081,
+     2300
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://pocc.techpark.uconn.edu/wp-content/uploads/sites/2880/2020/10/MDS_FDM_ABS-M30_0920a.pdf",
+     "https://polymaker.com/wp-content/uploads/lana-downloads/TDS_Polymaker_PolyLite-ABS_V5.6_2025-12-30_EN.pdf"
+    ]
+   },
+   "tensile_strength_along": {
+    "value": 30.8,
+    "range": [
+     30.8,
+     33.4
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://pocc.techpark.uconn.edu/wp-content/uploads/sites/2880/2020/10/MDS_FDM_ABS-M30_0920a.pdf",
+     "https://polymaker.com/wp-content/uploads/lana-downloads/TDS_Polymaker_PolyLite-ABS_V5.6_2025-12-30_EN.pdf"
+    ]
+   },
+   "tensile_strength_across": {
+    "value": 27.5,
+    "range": [
+     26.8,
+     29.7
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://pocc.techpark.uconn.edu/wp-content/uploads/sites/2880/2020/10/MDS_FDM_ABS-M30_0920a.pdf",
+     "https://polymaker.com/wp-content/uploads/lana-downloads/TDS_Polymaker_PolyLite-ABS_V5.6_2025-12-30_EN.pdf"
+    ]
+   },
+   "bending_strength_along": {
+    "value": 58.7,
+    "range": [
+     56.2,
+     58.7
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://pocc.techpark.uconn.edu/wp-content/uploads/sites/2880/2020/10/MDS_FDM_ABS-M30_0920a.pdf",
+     "https://polymaker.com/wp-content/uploads/lana-downloads/TDS_Polymaker_PolyLite-ABS_V5.6_2025-12-30_EN.pdf"
+    ],
+    "note": "stress at 5 % strain; the bars bent without breaking"
+   },
+   "bending_strength_across": {
+    "value": 47.7,
+    "range": [
+     45.5,
+     49.9
+    ],
+    "unit": "MPa",
+    "confidence": "pencil",
+    "source": [
+     "https://pocc.techpark.uconn.edu/wp-content/uploads/sites/2880/2020/10/MDS_FDM_ABS-M30_0920a.pdf"
+    ],
+    "note": "stress at break, upright bars; range is one standard deviation"
+   },
+   "snap_strain_once_along": {
+    "value": 0.0126,
+    "range": [
+     0.0126,
+     0.06
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://pocc.techpark.uconn.edu/wp-content/uploads/sites/2880/2020/10/MDS_FDM_ABS-M30_0920a.pdf",
+     "https://web.archive.org/web/20151228110126id_/http://web.mit.edu/2.75/resources/random/Snap-Fit%20Design%20Manual.pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf"
+    ],
+    "note": "70 % of the yield strain, the guide's rule for an amorphous plastic, one brief use; the high end is the BASF manual's figure for moulded ABS"
+   },
+   "snap_strain_once_across": {
+    "value": 0.009,
+    "range": [
+     0.009,
+     0.0119
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://pocc.techpark.uconn.edu/wp-content/uploads/sites/2880/2020/10/MDS_FDM_ABS-M30_0920a.pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf"
+    ],
+    "note": "half the elongation at break, the guide's rule where there is no yield point, one brief use; the high end is 70 % of the yield strain"
+   },
+   "snap_strain_repeated_along": {
+    "value": 0.0076,
+    "range": [
+     0.0076,
+     0.036
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://pocc.techpark.uconn.edu/wp-content/uploads/sites/2880/2020/10/MDS_FDM_ABS-M30_0920a.pdf",
+     "https://web.archive.org/web/20151228110126id_/http://web.mit.edu/2.75/resources/random/Snap-Fit%20Design%20Manual.pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf"
+    ],
+    "note": "60 % of the single-use strain, the guide's rule for frequent use"
+   },
+   "snap_strain_repeated_across": {
+    "value": 0.0054,
+    "range": [
+     0.0054,
+     0.0071
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://pocc.techpark.uconn.edu/wp-content/uploads/sites/2880/2020/10/MDS_FDM_ABS-M30_0920a.pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf"
+    ],
+    "note": "60 % of the single-use strain, the guide's rule for frequent use"
+   },
+   "bending_strain_at_break_along": {
+    "value": 0.05,
+    "range": [
+     0.05,
+     0.05
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://pocc.techpark.uconn.edu/wp-content/uploads/sites/2880/2020/10/MDS_FDM_ABS-M30_0920a.pdf"
+    ],
+    "note": "at least: no break at 5 %, where the test stops"
+   },
+   "bending_strain_at_break_across": {
+    "value": 0.034,
+    "range": [
+     0.0318,
+     0.0362
+    ],
+    "unit": "fraction",
+    "confidence": "pencil",
+    "source": [
+     "https://pocc.techpark.uconn.edu/wp-content/uploads/sites/2880/2020/10/MDS_FDM_ABS-M30_0920a.pdf"
+    ],
+    "note": "smooth upright bars; range is one standard deviation"
+   },
+   "friction": {
+    "value": 0.55,
+    "range": [
+     0.5,
+     0.78
+    ],
+    "unit": "-",
+    "confidence": "pencil",
+    "source": [
+     "https://web.archive.org/web/20151228110126id_/http://web.mit.edu/2.75/resources/random/Snap-Fit%20Design%20Manual.pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf"
+    ],
+    "note": "0.50-0.60 on itself; 0.50-0.65 on steel, times 1.2 for itself"
+   }
+  }
+ }
+}

@@ -59,6 +59,36 @@ changed, the old one is kept under `out/printed/`.
 A project with a KiCad board (`one-wire-bus-board`) also writes its Gerbers,
 drill file and upload zip on build.
 
+## Check a joint before printing it
+
+Three checks, run from a project's test file on the meshes that get printed.
+Each prints its finding under `uv run pytest -s`; none fails a build because a
+part is weak or loose. Every strength number is pencil until a printed part has
+been tried in the vise and the two compared.
+
+**Which way does it come off?** `shop.held.check_held(name, part, {mate: mesh}, loads={...})`,
+with the part seated; print `format_held`. Form closure means geometry alone
+blocks a direction. FREE means only friction, gravity or a spring holds the
+part that way (force closure). Play is slip, not freedom. Include every body
+that stays put, screw heads too: they can change the answer. What to do with a
+service load that reads "friction only" is in AGENTS.md (Measurements and
+fits). Parts are taken as rigid, so a snap that bends reads as blocked.
+`projects/k2-nozzle-wiper/test_held.py` is one to copy.
+
+**Does it move clear?** `shop.travel.check_travel(name, part, {wall: mesh}, Hinge(...) or Slide(...))`
+sweeps a part through its travel and reports the clear range and the first
+contact. Give the viewer's `Body` the same joint and the 3D view draws a slider
+for it.
+
+**Will this arm hold?** `shop snap <length> <thickness> <width> <flex> [ASA|ASA-CF|ABS]`
+gives the strain at a plain arm's root against the plastic's limit, lying along
+the layers and standing up across them. For a real part,
+`shop.strength.check_arm` cuts the arm's sections from its mesh in its print
+pose, and `check_joint` estimates the pull that opens a dovetail or cleat;
+`projects/k2-clip-in-filament-buffer-side-mount/test_strength.py` is one to
+copy. The formulas and material figures, each with its source, are in
+`src/shop/formulas/`.
+
 ## Breakaway fins
 
 Heuristics for the print stage, not rules; the order of choices is in

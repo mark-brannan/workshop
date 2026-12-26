@@ -388,7 +388,7 @@ def test_the_s_is_one_closed_body_where_option_a_put_it(sprung, dt_sprung):
     ("translate([-0.5, 0, 0])", True),    # the wipe's pull chute-ward: the cleat's bevel catches
     ("translate([0, 0, -0.5])", True),    # the nozzle's push down: the shelf takes it
     ("translate([0.5, 0, 0])", True),     # toward the plate
-    ("translate([0, 25, 0])", False),     # slid off along Y, its one way off
+    ("translate([0, 25, 0])", False),     # slid off along Y; it also leaves up and chute-ward at 45°
 ])
 def test_the_s_hangs_on_its_cleat_and_shelf(tmp_path, cl_mount, sprung, move, engaged):
     from shop.testing import seated_overlap

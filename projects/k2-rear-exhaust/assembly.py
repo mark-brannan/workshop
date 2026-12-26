@@ -15,6 +15,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 from shop.scad import OpenSCAD
+from shop.travel import Hinge
 from shop.viewer import STANDIN, Scene, scad_body, write_viewer
 
 HERE = Path(__file__).parent
@@ -29,6 +30,9 @@ SHOTS = [
     ("Same: door pulled 45", ['part="assembly"', "door_pull=45"], f"-60,-270,-10,{FOOT}", []),
 ]
 SIZE = (1000, 700)
+# the vent lids' cone hinge, in the assembly's frame: the cones' axis across both outlets, 15 in from the front wall's
+# inside and 3.5 under the shut lid; 0 is shut, 65 its stop. The view's slider and the test's sweep both take this one
+VENT_HINGE = Hinge((105, 15 - 50.15, 55 - 3.5), (1, 0, 0), 0, 65)
 BG = (29, 31, 33)
 
 
@@ -175,11 +179,11 @@ def write_3d():
         scad_body("slide door (printed)", model, ['part="door_mounted"'], teal),
         scad_body("left bracket (printed)", model, ['part="bracket_left"'], teal),
         scad_body("right bracket (printed)", model, ['part="bracket_right"'], teal),
-        scad_body("left vent lid (printed)", model, ['part="vent_lid_left"'], sand),
-        scad_body("right vent lid (printed)", model, ['part="vent_lid_right"'], sand),
+        hinged(scad_body("left vent lid (printed)", model, ['part="vent_lid_left"'], sand)),
+        hinged(scad_body("right vent lid (printed)", model, ['part="vent_lid_right"'], sand)),
         scad_body("segment adapter (pencil, not printed)", model, ['part="adapter_mounted"'], teal), *printers],
         views={**around, "adapter, from the side": ((41, -30, -110), (-260, -60, -100)), "adapter, behind": ((41, -30, -110), (120, -330, -60)), "outlet, behind": ((105, -30, 35), (185, -260, -40)), "outlet, panel side": ((105, -20, 35), (160, 200, 20))},
-        note="the default build, as mounted")
+        note="the default build, as mounted; each vent lid's slider opens it, from shut to its stop at 65 degrees")
     vents = Scene("vents open (pencil)", [
         scad_body("left bracket (printed)", model, ['part="bracket_left"'], teal),
         scad_body("right bracket (printed)", model, ['part="bracket_right"'], teal),
@@ -202,6 +206,11 @@ def write_3d():
 def hidden(body):
     body.hidden = True
     return body
+
+
+def hinged(lid):
+    lid.joint = VENT_HINGE
+    return lid
 
 
 def write_vent_hinge_concept():

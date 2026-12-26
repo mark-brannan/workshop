@@ -1,0 +1,202 @@
+{
+ "provenance": [
+  {
+   "url": "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
+   "title": "Snap-Fit Joints for Plastics, A Design Guide",
+   "publisher": "Bayer MaterialScience, 2005",
+   "where": "p. 8 Fig. 9; p. 9 Table 1; pp. 11-12 permissible strain; pp. 14-17",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://web.archive.org/web/20151228110126id_/http://web.mit.edu/2.75/resources/random/Snap-Fit%20Design%20Manual.pdf",
+   "title": "Snap-Fit Design Manual",
+   "publisher": "BASF Corporation, 2007",
+   "where": "pp. IV-1 to IV-5",
+   "fetched": "2026-12-26"
+  }
+ ],
+ "kinds": {
+  "worked-example": "the source's own numbers",
+  "chart-reading": "a point the source reads off its own chart, or read off it here",
+  "identity": "no worked example in the source: its equation worked by hand"
+ },
+ "fixtures": [
+  {
+   "formula": "snap.deflection",
+   "inputs": {
+    "strain": 0.02,
+    "length": 19,
+    "c": 1.64,
+    "taper": "half_thickness"
+   },
+   "expected": 2.4,
+   "tolerance": 0.01,
+   "kind": "worked-example",
+   "source": "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
+   "where": "p. 16, example I a",
+   "note": "the source solves it for the thickness, 3.28 mm"
+  },
+  {
+   "formula": "snap.strain",
+   "inputs": {
+    "deflection": 2.4,
+    "length": 19,
+    "thickness": 3.28,
+    "taper": "half_thickness"
+   },
+   "expected": 0.02,
+   "tolerance": 0.0001,
+   "kind": "worked-example",
+   "source": "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
+   "where": "p. 16, example I a"
+  },
+  {
+   "formula": "snap.deflection_force",
+   "inputs": {
+    "strain": 0.02,
+    "length": 19,
+    "section_modulus": 17.034,
+    "modulus": 1815
+   },
+   "expected": 32.5,
+   "tolerance": 0.1,
+   "kind": "worked-example",
+   "source": "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
+   "where": "p. 16, example I b",
+   "note": "section modulus 9.5 x 3.28^2 / 6"
+  },
+  {
+   "formula": "snap.axial_force",
+   "inputs": {
+    "press": 32.5,
+    "angle": 30,
+    "friction": 0.6
+   },
+   "expected": 58.5,
+   "tolerance": 0.2,
+   "kind": "worked-example",
+   "source": "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
+   "where": "p. 16, example I c"
+  },
+  {
+   "formula": "snap.deflection",
+   "inputs": {
+    "strain": 0.015,
+    "length": 25.4,
+    "c": 2.52,
+    "taper": "half_thickness"
+   },
+   "expected": 2.11,
+   "tolerance": 0.02,
+   "kind": "worked-example",
+   "source": "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
+   "where": "p. 17, example II, alternate solution"
+  },
+  {
+   "formula": "snap.deflection",
+   "inputs": {
+    "strain": 0.025,
+    "length": 15,
+    "c": 1.5,
+    "q": 2.07
+   },
+   "expected": 2.59,
+   "tolerance": 0.005,
+   "kind": "worked-example",
+   "source": "https://web.archive.org/web/20151228110126id_/http://web.mit.edu/2.75/resources/random/Snap-Fit%20Design%20Manual.pdf",
+   "where": "p. IV-5, example 1 a"
+  },
+  {
+   "formula": "snap.deflection_force",
+   "inputs": {
+    "strain": 0.025,
+    "length": 15,
+    "section_modulus": 9,
+    "modulus": 4830
+   },
+   "expected": 72.45,
+   "tolerance": 0.01,
+   "kind": "worked-example",
+   "source": "https://web.archive.org/web/20151228110126id_/http://web.mit.edu/2.75/resources/random/Snap-Fit%20Design%20Manual.pdf",
+   "where": "p. IV-5, example 1 b"
+  },
+  {
+   "formula": "snap.axial_force",
+   "inputs": {
+    "press": 72.45,
+    "angle": 30,
+    "friction": 0.3
+   },
+   "expected": 76.9,
+   "tolerance": 0.05,
+   "kind": "worked-example",
+   "source": "https://web.archive.org/web/20151228110126id_/http://web.mit.edu/2.75/resources/random/Snap-Fit%20Design%20Manual.pdf",
+   "where": "p. IV-5, example 1 b"
+  },
+  {
+   "formula": "snap.strain",
+   "inputs": {
+    "deflection": 0.09,
+    "length": 0.225,
+    "thickness": 0.063,
+    "q": 2.7
+   },
+   "expected": 0.062,
+   "tolerance": 0.0005,
+   "kind": "worked-example",
+   "source": "https://web.archive.org/web/20151228110126id_/http://web.mit.edu/2.75/resources/random/Snap-Fit%20Design%20Manual.pdf",
+   "where": "p. IV-5, example 2",
+   "note": "inches; the ratio has no unit"
+  },
+  {
+   "formula": "snap.q_factor",
+   "inputs": {
+    "base": "end",
+    "ratio": 5
+   },
+   "expected": 2.07,
+   "tolerance": 0.12,
+   "kind": "chart-reading",
+   "source": "https://web.archive.org/web/20151228110126id_/http://web.mit.edu/2.75/resources/random/Snap-Fit%20Design%20Manual.pdf",
+   "where": "p. IV-5, example 1, off Fig. IV-1",
+   "note": "the curve itself reads 1.96"
+  },
+  {
+   "formula": "snap.q_factor",
+   "inputs": {
+    "base": "in_plane",
+    "ratio": 3.57
+   },
+   "expected": 2.7,
+   "tolerance": 0.12,
+   "kind": "chart-reading",
+   "source": "https://web.archive.org/web/20151228110126id_/http://web.mit.edu/2.75/resources/random/Snap-Fit%20Design%20Manual.pdf",
+   "where": "p. IV-5, example 2, off Fig. IV-1",
+   "note": "the curve itself reads 2.60"
+  },
+  {
+   "formula": "snap.fillet_factor",
+   "inputs": {
+    "radius": 0.6,
+    "thickness": 1
+   },
+   "expected": 1.57,
+   "tolerance": 0.05,
+   "kind": "chart-reading",
+   "source": "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
+   "where": "p. 8, Fig. 9"
+  },
+  {
+   "formula": "snap.fillet_factor",
+   "inputs": {
+    "radius": 0.2,
+    "thickness": 1
+   },
+   "expected": 2.29,
+   "tolerance": 0.05,
+   "kind": "chart-reading",
+   "source": "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
+   "where": "p. 8, Fig. 9"
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "provenance": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Hankinson%27s_equation",
+   "title": "Hankinson's equation",
+   "publisher": "Wikipedia, after R. L. Hankinson, 1921",
+   "where": "",
+   "fetched": "2026-12-26"
+  }
+ ],
+ "kinds": {
+  "worked-example": "the source's own numbers",
+  "chart-reading": "a point the source reads off its own chart, or read off it here",
+  "identity": "no worked example in the source: its equation worked by hand"
+ },
+ "fixtures": [
+  {
+   "formula": "layers.at_angle",
+   "inputs": {
+    "along": 40,
+    "across": 20,
+    "angle_from_z": 0
+   },
+   "expected": 20,
+   "tolerance": 1e-09,
+   "kind": "identity",
+   "source": "https://en.wikipedia.org/wiki/Hankinson%27s_equation",
+   "where": "across the grain"
+  },
+  {
+   "formula": "layers.at_angle",
+   "inputs": {
+    "along": 40,
+    "across": 20,
+    "angle_from_z": 90
+   },
+   "expected": 40,
+   "tolerance": 1e-09,
+   "kind": "identity",
+   "source": "https://en.wikipedia.org/wiki/Hankinson%27s_equation",
+   "where": "along the grain"
+  },
+  {
+   "formula": "layers.at_angle",
+   "inputs": {
+    "along": 40,
+    "across": 20,
+    "angle_from_z": 45
+   },
+   "expected": 26.6666667,
+   "tolerance": 1e-06,
+   "kind": "identity",
+   "source": "https://en.wikipedia.org/wiki/Hankinson%27s_equation",
+   "where": "2 x 40 x 20 / 60"
+  }
+ ]
+}

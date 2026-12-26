@@ -543,6 +543,7 @@ RECOVERABLE = ("key22", "key798", "key559", "key852")  # printer notes, Stalls a
 MAX_RECOVERIES = 2
 WATCH_OBJECTS = ["webhooks", "print_stats", "virtual_sdcard", "gcode_move"]
 KEY = re.compile(r"\bkey\d+\b")
+CLOCKED = "clock "  # in a frames folder's job marker, before the earlier job's id
 
 
 def frame_every(est_s: float) -> float:
@@ -723,11 +724,29 @@ def job_id() -> str:
 def fresh_frames(frames: Path, jid: str) -> None:
     """Forget an earlier job's checkpoints in a reused frames folder, or a reprint of the same file gets none."""
     marker = frames / "job"
-    if not jid or (marker.exists() and marker.read_text() == jid):
+    known = marker.read_text() if marker.exists() else None
+    if not jid or known == jid:
         return
+    if known is not None and known.startswith(CLOCKED):  # the print clock already forgot the earlier job's frames
+        if jid == known.removeprefix(CLOCKED):
+            return  # that job's id again: the printer's history has not caught up
+    else:
+        forget_frames(frames)
+    marker.write_text(jid)
+
+
+def forget_by_clock(frames: Path) -> None:
+    """Forget frames the print clock shows are an earlier job's, keeping that job's id so it is not taken for this one's."""
+    forget_frames(frames)
+    marker = frames / "job"
+    known = marker.read_text() if marker.exists() else ""
+    if not known.startswith(CLOCKED):
+        marker.write_text(CLOCKED + known)
+
+
+def forget_frames(frames: Path) -> None:
     for f in [*frames.glob("layer-*.jpg"), frames / "last-duration", frames / "tall-to", frames / "final.jpg"]:
         f.unlink(missing_ok=True)
-    marker.write_text(jid)
 
 
 END_OBJECTS = ["webhooks", "print_stats", "toolhead", "exclude_object"]
@@ -937,6 +956,9 @@ def next_(a: argparse.Namespace) -> int:
                     sent = pct
                     print(f"  taper  Z {st['gcode_move']['gcode_position'][2]:.1f} of {height:.1f}: speed {pct}%", flush=True)
         dur = float(ps.get("print_duration") or 0)
+        if dur < at:  # a job's print clock only runs forward: these are an earlier job's frames, whatever id came back
+            forget_by_clock(frames)
+            done, at = set(), 0.0
         if not read and layer >= 1:
             tall, read = tall_kept(job, tall_file), True
             continue  # it can take 11 s, the libraries' first load (2026-12-20): look for a fault again before the frame
