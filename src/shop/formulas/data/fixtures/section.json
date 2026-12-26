@@ -1,0 +1,161 @@
+{
+ "provenance": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Second_moment_of_area",
+   "title": "Second moment of area",
+   "publisher": "Wikipedia",
+   "where": "Rectangle; Any polygon",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Centroid",
+   "title": "Centroid",
+   "publisher": "Wikipedia",
+   "where": "Of a polygon",
+   "fetched": "2026-12-26"
+  }
+ ],
+ "kinds": {
+  "worked-example": "the source's own numbers",
+  "chart-reading": "a point the source reads off its own chart, or read off it here",
+  "identity": "no worked example in the source: its equation worked by hand"
+ },
+ "fixtures": [
+  {
+   "formula": "section.rectangle",
+   "inputs": {
+    "width": 10,
+    "height": 3
+   },
+   "expected": [
+    30,
+    0,
+    0,
+    22.5,
+    250
+   ],
+   "tolerance": 1e-09,
+   "kind": "identity",
+   "source": "https://en.wikipedia.org/wiki/Second_moment_of_area",
+   "where": "Rectangle: b h^3 / 12"
+  },
+  {
+   "formula": "section.polygon",
+   "inputs": {
+    "points": [
+     [
+      1,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      11,
+      4
+     ],
+     [
+      1,
+      4
+     ]
+    ]
+   },
+   "expected": [
+    30,
+    6,
+    2.5,
+    22.5,
+    250
+   ],
+   "tolerance": 1e-09,
+   "kind": "identity",
+   "source": "https://en.wikipedia.org/wiki/Second_moment_of_area",
+   "where": "Any polygon, against the rectangle moved off the origin"
+  },
+  {
+   "formula": "section.polygon",
+   "inputs": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "expected": [
+    9,
+    1,
+    2,
+    18,
+    4.5
+   ],
+   "tolerance": 1e-09,
+   "kind": "identity",
+   "source": "https://en.wikipedia.org/wiki/Centroid",
+   "where": "Of a polygon: a right triangle, b h^3 / 36, listed clockwise"
+  },
+  {
+   "formula": "section.polygon",
+   "inputs": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      10,
+      10
+     ],
+     [
+      0,
+      10
+     ]
+    ],
+    "holes": [
+     [
+      [
+       2,
+       2
+      ],
+      [
+       8,
+       2
+      ],
+      [
+       8,
+       8
+      ],
+      [
+       2,
+       8
+      ]
+     ]
+    ]
+   },
+   "expected": [
+    64,
+    5,
+    5,
+    725.3333333,
+    725.3333333
+   ],
+   "tolerance": 1e-06,
+   "kind": "identity",
+   "source": "https://en.wikipedia.org/wiki/Second_moment_of_area",
+   "where": "Any polygon: a square tube, (10^4 - 6^4) / 12"
+  }
+ ]
+}
