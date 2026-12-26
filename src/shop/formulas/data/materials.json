@@ -62,6 +62,27 @@
    "publisher": "Fillamentum",
    "where": "typical values; the sheet does not say how the specimens were made",
    "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://dergipark.org.tr/tr/download/article-file/2566677",
+   "title": "Akincioglu and Aslan, tribology of ASA samples printed with different fill rates",
+   "publisher": "Gazi Journal of Engineering Sciences 8(3), 2022",
+   "where": "Table 2 and Fig. 3: printed ASA pins, 0.2 mm layers, on a 60 HRC steel disc, 12 N, 1.26 m/s",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://iopscience.iop.org/article/10.1088/1757-899X/724/1/012022/pdf",
+   "title": "Maries et al., Determining the tribological properties of different 3D printing filaments",
+   "publisher": "IOP Conf. Ser.: Mater. Sci. Eng. 724, 2020",
+   "where": "Table 1, sample 9: printed Z-ASA PRO pins, 0.14 mm layers, on a C45 steel disc",
+   "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://tribology.rs/journals/2024/2024-1/9-1546.pdf",
+   "title": "Stoimenov et al., Static and Kinetic Friction of 3D Printed Polymers and Composites",
+   "publisher": "Tribology in Industry 46(1), 2024",
+   "where": "Figs. 9-11: printed PETG and carbon-filled PETG on steel, dry, 30-70 N",
+   "fetched": "2026-12-26"
   }
  ],
  "about": "Plastics as printed. along: pulled in the plane of the layers; across: pulled square to them. confidence pencil: nothing here is measured on this printer.",
@@ -235,16 +256,18 @@
    "friction": {
     "value": 0.55,
     "range": [
-     0.5,
-     0.78
+     0.4,
+     0.62
     ],
     "unit": "-",
     "confidence": "pencil",
     "source": [
-     "https://web.archive.org/web/20151228110126id_/http://web.mit.edu/2.75/resources/random/Snap-Fit%20Design%20Manual.pdf",
-     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf"
+     "https://dergipark.org.tr/tr/download/article-file/2566677",
+     "https://iopscience.iop.org/article/10.1088/1757-899X/724/1/012022/pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
+     "https://tribology.rs/journals/2024/2024-1/9-1546.pdf"
     ],
-    "note": "no figure for ASA was found: ABS on itself, from two guides (0.50-0.60; 0.50-0.65 on steel, times 1.2)"
+    "note": "no ASA on ASA figure found. Printed ASA sliding on steel: 0.40-0.52, mean 0.46; times 1.2 for on itself, the guide's factor for PS and ABS. Sliding only: starting friction in printed PLA and PETG ran 6-30 % higher"
    }
   },
   "ASA-CF": {
@@ -409,17 +432,20 @@
     "note": "bending strength over bending modulus, so at least this"
    },
    "friction": {
-    "value": 0.4,
+    "value": 0.44,
     "range": [
-     0.3,
-     0.78
+     0.25,
+     0.62
     ],
     "unit": "-",
     "confidence": "pencil",
     "source": [
-     "agent's recollection, unverified"
+     "https://dergipark.org.tr/tr/download/article-file/2566677",
+     "https://iopscience.iop.org/article/10.1088/1757-899X/724/1/012022/pdf",
+     "https://fab.cba.mit.edu/classes/S62.12/people/vernelle.noel/Plastic_Snap_fit_design.pdf",
+     "https://tribology.rs/journals/2024/2024-1/9-1546.pdf"
     ],
-    "note": "no figure found; the high end is plain ABS on itself"
+    "note": "estimate, no figure for ASA-CF found: printed ASA's, times what carbon fibre did to printed PETG on dry steel (0.62-1.0, mean 0.79)"
    }
   },
   "ABS": {
