@@ -1,7 +1,9 @@
 // Fit-check gauge, generated: shop gauge projects/esp32-freenove-mount "base()" 1 8
 // Two horizontal slices of the finished part, re-extruded thin. Rerun the command to change it;
 // a hand-written gauge replaces this file and drops this first line.
+// parts: esp32-freenove-mount-gauge
 use <model.scad>
+$fn = 48;
 
 /* [Gauge] */
 z_plate = 1;   // slice height through the plate: its outline and through-holes
