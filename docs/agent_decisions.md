@@ -138,3 +138,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t224945z
 - shop floating counts plastic within 0.3 mm straight below as holding a piece, so breakaway fins are not false alarms shop build and shop slice warn on a floating island and never refuse; only the shop floating command exits 1 Undo: GAP in src/shop/floating.py ([#60](https://github.com/mark-brannan/workshop/pull/60))
+
+### 20261227t231154z
+- tool-caddy: 14 thin drivers, bores at the driver's diameter plus 0.5, open at the top, drivers drawn narrowed at the clips Undo: f_n and f_bore_play in projects/tool-caddy/model.scad ([#61](https://github.com/mark-brannan/workshop/pull/61))
