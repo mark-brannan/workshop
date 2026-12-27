@@ -1,7 +1,9 @@
 // Fit-check gauge, generated: shop gauge projects/din-rail-psu-mount "mount()" 1.25 6.5
 // Two horizontal slices of the finished part, re-extruded thin. Rerun the command to change it;
 // a hand-written gauge replaces this file and drops this first line.
+// parts: din-rail-psu-mount-gauge
 use <model.scad>
+$fn = 48;
 
 /* [Gauge] */
 z_plate = 1.25;   // slice height through the plate: its outline and through-holes

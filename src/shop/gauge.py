@@ -7,7 +7,7 @@ two horizontal slices of the finished part, re-extruded thin: one through the pl
 at ``z_plate`` (outline and through-holes), one through the walls at ``z_wall`` (what
 the mating object sits against; leave it out for a bare plate). It follows the model,
 so a moved hole moves in the gauge on the next build. The model's top-level ``$fn``,
-``$fa`` and ``$fs`` are copied into it, since ``use`` drops them and the slices would
+``$fa`` and ``$fs``, where set to a number, are copied into it, since ``use`` drops them and the slices would
 come out with OpenSCAD's coarse default facets.
 
 It keeps every feature the slices cross and misses any they do not (a countersink, a
@@ -50,8 +50,21 @@ def _num(x: float) -> str:
 
 
 def _facets(model: str) -> str:
-    """The model's top-level facet settings, one line each, as literal numbers."""
-    return "".join(f"{k} = {v};\n" for k, v in re.findall(r"^(\$f[nas])\s*=\s*([\d.]+)\s*;", model, re.M))
+    """The model's top-level facet settings, one line each, as literal numbers.
+
+    One set by anything else (a variable, an expression) is named on stderr, not copied."""
+    out = ""
+    for line in model.splitlines():
+        code = line.split("//")[0]
+        if code[:1].isspace() or "{" in code or code.startswith("module"):
+            continue  # inside a module or block: not top level
+        for k, v in re.findall(r"(\$f[nas])\s*=\s*([^;=][^;]*);", code):
+            if re.fullmatch(r"[\d.]+", v.strip()):
+                out += f"{k} = {v.strip()};\n"
+            else:
+                print(f"shop gauge: model.scad sets {k} = {v.strip()}, not copied; set it in part-gauge.scad by hand",
+                      file=sys.stderr)
+    return out
 
 
 def write_gauge(proj: Path, call: str, z_plate: float, z_wall: float | None = None, t: float = 1, rise: float = 2) -> Path:

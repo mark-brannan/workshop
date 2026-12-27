@@ -46,6 +46,13 @@ def test_carries_the_models_facets(tmp_path):
     assert "use <model.scad>\n$fn = 48;\n$fs = 0.5;\n\n/* [Gauge] */" in text
 
 
+def test_copies_a_shared_line_and_names_what_it_cannot(tmp_path, capsys):
+    (tmp_path / "model.scad").write_text("R = 19; e = 4; $fn = 96;\n$fa = fa;\n" + MODEL)
+    text = write_gauge(tmp_path, "part", 1.5).read_text()
+    assert "use <model.scad>\n$fn = 96;\n\n" in text
+    assert "$fa = fa, not copied" in capsys.readouterr().err
+
+
 @pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
 @pytest.mark.parametrize("z_wall, top", [(8, 3), (None, 1)])
 def test_gauge_is_thin_and_keeps_the_hole(tmp_path, z_wall, top):
