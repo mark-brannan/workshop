@@ -44,14 +44,19 @@ module calipers() { x0 = wall + a_len + wall; y0 = wall + 31 + 5;
 // Drivers lie at 45 deg, swivel/handle end down at the front, tip up and back. The footboard is a
 // plate square to the drivers (its face at 45 deg the other way); two risers cradle the shafts.
 neck_l = 14;                     // drawn length of a driver's narrow part, enough to clear the riser wall
+// a driver's handle, narrowed to necks[j] where it crosses riser j
+module handle(hd, hlen, risers, necks) { difference() {
+    translate([0,0,-0.5]) cylinder(d=hd, h=hlen+0.5, $fn=32);
+    for (j=[0:1:len(necks)-1]) translate([0,0,risers[j]-neck_l/2]) difference() {
+      cylinder(d=hd+1, h=neck_l, $fn=32);
+      translate([0,0,-1]) cylinder(d=necks[j], h=neck_l+2, $fn=32); } } }
 module angled(n, pitch, L, hd, hlen, sd, risers, cradle_d=0, clip_s=0, necks=[], bores=[]) { hw = foot_w(hd); zo = hw*k + 0.5; yo = hw*k; wd = (n-1)*pitch + hd + 4;
+  assert(len(bores) == len(necks) && (len(bores) == 0 || len(bores) == len(risers)), "one neck and one bore per riser");
   // footboard solid: sloped face on top, down to the base
   translate([-hd/2-2, 0, 0]) rotate([90,0,90]) linear_extrude(wd) polygon([
     [yo-hw*k, zo+hw*k], [yo+hw*k, zo-hw*k], [yo+hw*k, 0], [yo-hw*k, 0]]);
   translate([0, yo, zo]) rotate([-45,0,0]) for (i=[0:n-1]) translate([i*pitch,0,0]) {
-    difference() { translate([0,0,-0.5]) cylinder(d=hd, h=hlen+0.5, $fn=32);
-      for (j=[0:1:len(necks)-1]) translate([0,0,risers[j]-neck_l/2]) difference() { cylinder(d=hd+1, h=neck_l, $fn=32); translate([0,0,-1]) cylinder(d=necks[j], h=neck_l+2, $fn=32); } }
-    cylinder(d=sd, h=L, $fn=16); }
+    handle(hd, hlen, risers, necks); cylinder(d=sd, h=L, $fn=16); }
   // open-topped bores: the wall stops at the driver's axis, and a slot as wide as the bore clears the way up
   for (j=[0:1:len(bores)-1]) let(s = risers[j], b = bores[j]) difference() {
     translate([-hd/2-2, yo+s*k-1.5, 0]) cube([wd, 3, zo+s*k]);

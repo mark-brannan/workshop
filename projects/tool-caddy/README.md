@@ -43,7 +43,7 @@ Drivers lie at 45° in a vertical plane, swivel end down at the front, tip up an
 
 The owner's clip diameters, 5 at 20 mm and 4 at 72 mm, are read as the driver's own diameter at each clip (pencil). Each bore is that plus 0.5 (`f_neck`, `f_bore_play` in `model.scad`): a loose slip fit, open at the top, so a driver lifts straight out and only its weight holds it. The widest handle, 5.2, still passes the 5.5 bore; it does not pass the 4.5 bore, so that riser fits only if the handle is narrower at 72 mm.
 
-At 6 c-c the bores leave a web of 0.5 mm between neighbours at riser 1, about one line width, and 1.5 mm at riser 2. A millimetre of error in either diameter is a reprint of the caddy; a gauge of the two risers comes first. Both riser walls are drawn 3 thick; the stated clip lengths are not drawn.
+At 6 c-c the bores leave a web of 0.5 mm between neighbours at riser 1, about one line width, and 1.5 mm at riser 2. A driver a millimetre thicker than drawn at either riser is a reprint of the caddy; a millimetre thinner only rattles. A gauge of the two risers comes first. Both riser walls are drawn 3 thick; the stated clip lengths are not drawn.
 
 ## Layout (plan view from the user's seat, not to scale)
 
