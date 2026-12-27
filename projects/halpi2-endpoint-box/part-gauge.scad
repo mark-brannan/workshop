@@ -1,7 +1,9 @@
 // Fit-check gauge, generated: shop gauge projects/halpi2-endpoint-box "box()" 1 6
 // Two horizontal slices of the finished part, re-extruded thin. Rerun the command to change it;
 // a hand-written gauge replaces this file and drops this first line.
+// parts: halpi2-endpoint-box-gauge
 use <model.scad>
+$fn = 48;
 
 /* [Gauge] */
 z_plate = 1;   // slice height through the plate: its outline and through-holes
