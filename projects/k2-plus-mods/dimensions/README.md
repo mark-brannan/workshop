@@ -144,6 +144,12 @@ Labelled parts and the fitting steps: [manual.md](manual.md). Creality's spare-p
 ## What a reading on the printer would settle
 
 Listed, not asked for. Each says what a millimetre of error does.
+One page to print, with where the jaws go and a blank for each: [caliper-sheet.pdf](caliper-sheet.pdf), drawn by `caliper_sheet.py`.
+
+[![the five readings, lettered on the panel, with a blank for each](caliper-sheet.png)](caliper-sheet.pdf)
+
+The [exhaust shell](../../k2-rear-exhaust/README.md) is printed (2026-12-17); no record here has it held to the panel yet. It tests the first two rows by
+itself: its screw holes are 3.6 for an M3, so they take heads 50.4 to 51.6 apart. Calipers follow only if it does not fit.
 
 | Reading | Settles | A millimetre off |
 |---|---|---|
