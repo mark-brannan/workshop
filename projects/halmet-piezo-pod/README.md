@@ -6,6 +6,8 @@ Purpose: hold the HALMET's alarm buzzer and the XY-MOS trigger module that switc
 vertical engine-room bulkhead, out of the splash and the worst of the oil and dust. A plain box and a
 snap-on lid; no seal. The flanged buzzer sits inside, stacked over the module; only its round body comes out through the lid, so its leads stay inside.
 
+The louder box drawn to follow it: [`halmet-alarm-box`](../halmet-alarm-box/README.md). The wiring below serves both.
+
 ![box with lid, module and buzzer stand-ins](out/assembly.png)
 
 ![half section on the ear axis: inserts in the wall bosses, M3 screws, buzzer ears, module](out/cutaway.png)
