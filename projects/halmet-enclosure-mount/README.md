@@ -187,7 +187,7 @@ Sized on paper, nothing bought or run. One cable does all four runs: **18 AWG ti
 
 ### The six holes
 
-All 13 mm. A PG7 gland clamps [3 to 6.5 mm](https://shop.hatlabs.fi/products/pg7-cable-gland-pack-of-2); an SP13 plug takes [4 to 6.5 mm](https://shop.hatlabs.fi/products/sp13-connector-2-pin-male-plug).
+All 13 mm, round, drilled by Hat Labs, who sell them as fitting an SP13. The SP13's socket is made for a hole with a flat ([`parts.md`](../../parts.md)), so nothing in a round one stops it turning: hold the socket while its nut is tightened. A PG7 gland clamps [3 to 6.5 mm](https://shop.hatlabs.fi/products/pg7-cable-gland-pack-of-2); an SP13 plug takes [4 to 6.5 mm](https://shop.hatlabs.fi/products/sp13-connector-2-pin-male-plug).
 
 | Hole for | Fitting | Cable |
 |---|---|---|
