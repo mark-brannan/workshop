@@ -123,3 +123,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t215534z
 - K2 rung patches not yet applied live in projects/k2-plus-mods/ladder/, outside apply.sh's reach Undo: move the file into patches/ ([#56](https://github.com/mark-brannan/workshop/pull/56))
+
+### 20261227t215557z
+- SCREWS_TILT_CALCULATE macro refuses during a job, homes when needed and passes its parameters on, unlike upstream's K2 Plus one Undo: use upstream's four-line macro ([#56](https://github.com/mark-brannan/workshop/pull/56))
