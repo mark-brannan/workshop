@@ -120,3 +120,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t124650z
 - shop slice refuses a slice whose part fan cannot be read from the g-code, not only one over the cap Undo: revert the PR ([#50](https://github.com/mark-brannan/workshop/pull/50))
+
+### 20261227t215534z
+- K2 rung patches not yet applied live in projects/k2-plus-mods/ladder/, outside apply.sh's reach Undo: move the file into patches/ ([#56](https://github.com/mark-brannan/workshop/pull/56))
