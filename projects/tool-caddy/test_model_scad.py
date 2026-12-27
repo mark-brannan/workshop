@@ -17,7 +17,10 @@ def test_bounds_and_volume():
 
 @pytest.mark.parametrize("along, driver, bore", [(20, 5, 5.5), (72, 4, 4.5)])
 def test_thin_driver_bores(along, driver, bore):
-    """A line across each riser, just under the drivers' axis, meets 14 bores with a driver loose in each."""
+    """A line across each riser, just under the drivers' axis, meets 14 bores with a driver loose in each.
+
+    Loads: gravity along the driver, blocked by the footboard; sideways, blocked by the trough; lift-out, free by design.
+    """
     m = pv.read(STL)
     k = 0.5**0.5
     y, z = 91 + 9 * k + along * k, 3 + 9 * k + 0.5 + along * k - 0.2
