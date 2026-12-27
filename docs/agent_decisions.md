@@ -147,3 +147,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t232434z
 - chamber-wait logger only reads Moonraker; cold is chamber at or below 30 C, pinned is full bed power 60 s, wait done at 48 C ([#63](https://github.com/mark-brannan/workshop/pull/63))
+
+### 20261227t232442z
+- Alarm trigger fallback: the 2N3904 replaces the XY-MOS module, not drives it, since driving it would invert the signal; R1 and R2 both 1 kOhm Bench check runs at 3.3 V and at 2.5 V; the README had 2.5 V only Undo: change R1/R2 in bench-check.drawio and bench-check.md (no PR, branch main)
