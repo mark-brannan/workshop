@@ -7,7 +7,7 @@ strokes that will be printed and says where. Each layer's strokes are drawn at t
 touch; a joined piece with less than ``HELD`` of its area over the plastic just below is an island. "Just below"
 reaches through ``GAP``, so a piece laid onto a breakaway fin or a slicer support is held. A slope, a bridge or an
 overhang is joined to the piece it grows from, so it is not an island. An island is listed once, at the layer it
-starts in: what is printed on it has it underneath.
+starts in, or where it reaches ``MIN_LENGTH``: what is printed on it has it underneath.
 """
 
 from __future__ import annotations
