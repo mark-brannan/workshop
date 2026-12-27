@@ -129,3 +129,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t220448z
 - HALMET D2 and D3 share one shielded pair, the drain wire as their ground Undo: Belden 9493 through a PG9 gland, hole drilled to 16 ([#58](https://github.com/mark-brannan/workshop/pull/58))
+
+### 20261227t220459z
+- The HALMET external wire table sits in workshop's project README, since the cable's diameter picks the gland; the plan is linked at its last public commit Undo: move the table to symphony and link it ([#58](https://github.com/mark-brannan/workshop/pull/58))
