@@ -17,7 +17,8 @@ last, so its views are redrawn from the meshes just built; then `out/<slug>_3d.h
 not redraw is deleted. Each fresh STL is read by the mesh checks (open mesh,
 footing, flat overhangs, hanging features, thin walls, revision debris, slivers where cuts nearly meet) and their
 warnings printed. Each fresh 3MF that carries saved Orca
-settings is then sliced headless and Orca's warnings printed (``shop.orcacheck``); never a failure. A project whose
+settings is then sliced headless and Orca's warnings printed, with any floating island or long bridge in the
+g-code (``shop.orcacheck``); never a failure. A project whose
 tests seat one part on another but never check that it is held gets a one-line note.
 """
 
