@@ -132,3 +132,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t220459z
 - The HALMET external wire table sits in workshop's project README, since the cable's diameter picks the gland; the plan is linked at its last public commit Undo: move the table to symphony and link it ([#58](https://github.com/mark-brannan/workshop/pull/58))
+
+### 20261227t222935z
+- the friction formula sits in shop.formulas.hinge, not travel.py the README's claim that the lid closes from every angle is corrected in place Undo: move friction_circle to travel.py; restore the README sentence ([#59](https://github.com/mark-brannan/workshop/pull/59))
