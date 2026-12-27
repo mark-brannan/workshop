@@ -47,7 +47,7 @@ Calculated, not yet built. One transistor and two resistors take the module's pl
 | Load on GPIO 32 | about 2.5 mA | (3.3 − 0.8 V) / 1 kΩ |
 | Input that starts to turn it on | about 1.2 V | 0.6 V at the base, halved by R1 and R2 |
 
-Gain (60 at 50 mA, minimum) and base voltage (0.95 V at 50 mA, maximum) are from the [onsemi datasheet](https://www.onsemi.com/pdf/datasheet/pzt3904-d.pdf).
+Gain (60 at 50 mA, minimum) and base voltage (0.95 V at 50 mA, maximum) are from the [onsemi datasheet](https://www.onsemi.com/pdf/datasheet/2n3903-d.pdf).
 If step 2 reads more than 36 mA, the resistors need working out again.
 
 It turns on at a lower voltage than the module's FETs (1.7 V at least). That is why it tolerates more lost voltage, and it has a cost: HALMET ground sitting 1.2 V **above** the pod's would sound the alarm by itself.
