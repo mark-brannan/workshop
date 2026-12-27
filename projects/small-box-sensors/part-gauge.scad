@@ -1,9 +1,7 @@
 // Fit-check gauge, generated: shop gauge projects/small-box-sensors "carrier()" 1
 // Two horizontal slices of the finished part, re-extruded thin. Rerun the command to change it;
 // a hand-written gauge replaces this file and drops this first line.
-// parts: small-box-sensors-gauge
 use <model.scad>
-$fn = 48;
 
 /* [Gauge] */
 z_plate = 1;   // slice height through the plate: its outline and through-holes
