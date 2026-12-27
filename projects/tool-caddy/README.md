@@ -10,7 +10,7 @@ Prototype, not designed. Numbers are owner-stated, not calipered here; zone spac
 |---|---|---|---|---|---|
 | A: precision drivers | very small screwdrivers | open tray, no slots | 85 long x 50 wide, flat and open for now; in front of B | n/a | lying flat |
 | B: hex socket drivers | small hex socket drivers | 7 | 110 tall/long | 15 c-c, all posts the same diameter | handle down, on a post |
-| F: thin metal drivers | thin metal screwdrivers, 120 long | ~14 (fills the width; count to confirm) | handle 87 long x Ø5.2; swivel on one end just under Ø12 | 6 c-c | 45°, swivel at the base, tip up and back; in the front row right of D |
+| F: thin metal drivers | thin metal screwdrivers, 120 long | 14, as drawn (pencil; count to confirm) | handle 87 long x Ø5.2; swivel on one end just under Ø12 | 6 c-c | 45°, swivel at the base, tip up and back; in the front row right of D |
 | E: calipers | cheap digital calipers, 150 mm | 1 | 240 (9.45") x 78 (jaw 3.07"): jaw 45 toward the user and 31 behind the beam, beam ~16 wide; zone ~84 deep | n/a | flat, head left, display up |
 | C: long drivers | assorted screwdrivers | 9, a 3 x 3 grid | ~155 long | 25 c-c both ways | tip down |
 
@@ -37,11 +37,13 @@ Drivers lie at 45° in a vertical plane, swivel end down at the front, tip up an
 | Part | Along driver | Along deck | Height above swivel axis | Bore | Clip length |
 |---|---|---|---|---|---|
 | Footboard | 0 | 0 | face at 45° the other way (square to the drivers), swivels butt against it | n/a | n/a |
-| Riser 1 | 20 | 14.1 | 14.1 | 5 (start; handle is 5.2) | 5, variable |
-| Riser 2 | 72 | 50.9 | 50.9 | 4 | 2 |
+| Riser 1 | 20 | 14.1 | 14.1 | 5.5 | 5, variable |
+| Riser 2 | 72 | 50.9 | 50.9 | 4.5 | 2 |
 | Tip | 120 | 84.9 | 84.9 | | |
 
-Bores at 6 c-c leave a 1 mm web between neighbours (Ø5) and 2 mm (Ø4). The drivers' own numbers (4 and 5 bore against a Ø5.2 handle) are as stated and unreconciled.
+The owner's clip diameters, 5 at 20 mm and 4 at 72 mm, are read as the driver's own diameter at each clip (pencil). Each bore is that plus 0.5 (`f_neck`, `f_bore_play` in `model.scad`): a loose slip fit, open at the top, so a driver lifts straight out and only its weight holds it. The widest handle, 5.2, still passes the 5.5 bore; it does not pass the 4.5 bore, so that riser fits only if the handle is narrower at 72 mm.
+
+At 6 c-c the bores leave a web of 0.5 mm between neighbours at riser 1, about one line width, and 1.5 mm at riser 2. A millimetre of error in either diameter is a reprint of the caddy; a gauge of the two risers comes first. Both riser walls are drawn 3 thick; the stated clip lengths are not drawn.
 
 ## Layout (plan view from the user's seat, not to scale)
 
@@ -55,5 +57,5 @@ Caliper outline traced from the vendor photo (9.45" long, jaw 3.07"); the jaw li
 
 - Caliper jaw side (front vs back of the beam) is my pick from the photo's orientation; a different pose is a turn, not a mirror.
 - F: footprint is ~85 deep from the footboard to the tip's reach, plus the swivel's radius.
-- F: all Ø12 swivels at 6 c-c collide unless they alternate ends or stagger in height. Confirm how they stand, the shaft diameter and how many.
+- F: all Ø12 swivels at 6 c-c collide unless they alternate ends or stagger in height. Confirm how they stand, the driver's diameter at 72 mm and how many.
 - Post and shaft fit allowances (printed holes run undersize; gauge first).
