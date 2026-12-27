@@ -82,7 +82,7 @@ Module calipered; buzzer measured by the owner, partly by eye.
 ![piezo alarm](out/piezo-alarm.png)
 
 Source: [`piezo-alarm.drawio`](piezo-alarm.drawio). GPIO 32 HIGH triggers the XY-MOS dual-MOSFET trigger module (on hand), which switches the buzzer low-side off boat 12 V, as symphony's firmware has it.
-Only GPIO 32 leaves the HALMET, one conductor through a 1-pin pluggable at the gland; nothing is added inside the HALMET box.
+Only GPIO 32 leaves the HALMET, on one conductor of the shielded pair through a PG7, by a 1-pin pluggable at the gland; the spare wire is unused, tied off at the pod end. Nothing is added inside the HALMET box.
 The pod's 12 V comes from a boat 12 V tap near the pod, fused at the tap. The trigger's ground is the module's VIN−, so the trigger current returns through the boat: HALMET GND → power/N2K pin 1 → the negative wire of the [HALMET's own 12 V feed](../halmet-enclosure-mount/README.md#external-wires-and-glands) → boat negative bus → the pod tap's negative → VIN−.
 The HALMET's J201 GND and power/N2K pin 1 are one net, `GND`, in `HALMET.kicad_pcb`.
 The module's input is J1, unpopulated pads at the end opposite the screw terminals (owner photo); a 2-pin header gets soldered there on the bench. R1 to R3 and an LED are on the board, values unread, and J1's pin order is unread. The FETs are D4184: AOS AOD4184A, V<sub>GS(th)</sub> 1.7 / 2.1 / 2.6 V min / typ / max (aosmd.com datasheet).
@@ -92,9 +92,9 @@ HALMET pin numbers are from `HALMET.kicad_pcb` (hatlabs/HALMET-hardware) pad net
 
 | From | To | Net |
 |---|---|---|
-| HALMET GPIO 2x10, 8 | X1, 1-pin at the gland | GPIO 32 |
-| X1 | cable A, 1 conductor, to engine room | GPIO 32 |
-| Cable A | module J1 signal pin | GPIO 32 |
+| HALMET GPIO 2x10, 8 | X1, 1-pin at the PG7 gland | GPIO 32 |
+| X1 | cable A, one conductor of the shielded pair, through the PG7, to engine room | GPIO 32 |
+| Cable A | module J1 signal pin; spare wire unused, tied off at the pod end | GPIO 32 |
 | HALMET power/N2K 4-pin, 2, 1 | the HALMET's 12 V feed, fused at its tap | 12 V, GND |
 | Boat 12 V tap +, fused at the tap | module VIN+ | 12 V |
 | Boat 12 V tap − | module VIN−; J1 GND joins it on the board | boat negative, trigger ground |
