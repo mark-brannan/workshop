@@ -144,3 +144,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t231336z
 - chain cover fins: one-layer gap with ribs, six fins not eight, sliced in ASA, own plate file Undo: set the drop in fin() larger; layer_h=0.24 and shop slice asa-cf; add rows to fins; delete the plate ([#62](https://github.com/mark-brannan/workshop/pull/62))
+
+### 20261227t232434z
+- chamber-wait logger only reads Moonraker; cold is chamber at or below 30 C, pinned is full bed power 60 s, wait done at 48 C ([#63](https://github.com/mark-brannan/workshop/pull/63))
