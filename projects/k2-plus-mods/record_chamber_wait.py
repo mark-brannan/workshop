@@ -12,7 +12,6 @@ with these column names; the wait is the stretch from the first to the last row 
 import csv
 import sys
 import time
-import urllib.error
 
 from shop import printer
 
@@ -39,7 +38,7 @@ def row(status, t):
     ]))
 
 
-def record(path, seconds=3600.0, every=5.0, fetch=printer.fetch, clock=time.monotonic, sleep=time.sleep):
+def record(path, seconds=7200.0, every=5.0, fetch=printer.fetch, clock=time.monotonic, sleep=time.sleep):
     """Poll into ``path``, which must not exist: an earlier run is never overwritten."""
     start, fan_seen, off = clock(), False, 0
     with open(path, "x", newline="") as f:
@@ -49,7 +48,7 @@ def record(path, seconds=3600.0, every=5.0, fetch=printer.fetch, clock=time.mono
             while clock() - start < seconds:
                 try:
                     r = row(fetch(OBJECTS), clock() - start)
-                except (urllib.error.URLError, TimeoutError, KeyError) as e:
+                except (OSError, ValueError, KeyError) as e:
                     print(f"no reading: {e}", file=sys.stderr)
                 else:
                     out.writerow(r)
