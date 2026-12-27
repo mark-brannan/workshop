@@ -54,11 +54,18 @@ def islands(lines: Iterable[str]) -> list[dict]:
         if floor < Z_TOL:                        # on the bed
             continue
         below = shapely.union_all([p for b, p in plastic.items() if floor - GAP - Z_TOL <= b <= floor + Z_TOL])
+        air = []
         for piece in shapely.get_parts(plastic[z]):
+            if piece.intersection(below).area >= HELD * piece.area:
+                continue
             x0, y0, x1, y1 = piece.bounds
             length = max(x1 - x0, y1 - y0)
-            if length >= MIN_LENGTH and piece.intersection(below).area < HELD * piece.area:
+            if length >= MIN_LENGTH:
                 found.append({"z": z, "x": (round(x0, 1), round(x1, 1)), "y": (round(y0, 1), round(y1, 1)), "length": round(length, 1)})
+            else:
+                air.append(piece)                # too short for a line, and it holds nothing: what grows from it is listed
+        if air:
+            plastic[z] = plastic[z].difference(shapely.union_all(air))
     return found
 
 
