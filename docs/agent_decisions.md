@@ -156,3 +156,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t234119z
 - halmet-alarm-box is drawn as concept B, sound out the bottom, inferring the buzzer's sound holes are on its side Undo: holes in the face: concept A of workshop#44, which shares the board compartment ([#65](https://github.com/mark-brannan/workshop/pull/65))
+
+### 20261227t234130z
+- the louder alarm box is its own project, halmet-alarm-box, in build123d, with a three-piece fit gauge; halmet-piezo-pod stays Undo: delete projects/halmet-alarm-box and its link ([#65](https://github.com/mark-brannan/workshop/pull/65))
