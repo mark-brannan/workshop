@@ -12,6 +12,8 @@ import pytest
 import trimesh
 from shop.scad import build_scad, find_openscad
 from shop.contact import as_solid
+from shop.formulas.hinge import friction_circle
+from shop.formulas.materials import material
 from shop.testing import ray_hits, seated_overlap
 from shop.travel import check_travel, format_travel
 from shop.viewer import Body
@@ -482,8 +484,8 @@ def _vent_moments(lid):
 
 def test_vent_lid_weight_closes_it_from_every_angle_bare_and_with_six_screws(vent):
     """Owner, 2026-12-09: "a very low Pa", and "an option to easily adjust". The bar's foot hangs below the cones' axis,
-    so the weight closes the lid at every angle up to its stop, bare or with all six screws in; with the weight above
-    the axis, as the knife's bar was, six screws would carry the open lid over centre."""
+    so the weight pulls the lid shut at every angle up to its stop, bare or with all six screws in,
+    friction aside; with the weight above the axis, as the knife's bar was, six screws would carry the open lid over centre."""
     lid = vent["lid"]
     assert lid.is_watertight
     rows, over = _vent_moments(lid)
@@ -494,6 +496,40 @@ def test_vent_lid_weight_closes_it_from_every_angle_bare_and_with_six_screws(ven
         assert bare > 0.5 and six > 0.5, (a, bare, six)
     assert 6.0 < rows[0][1] < 8.5 and 3.5 < rows[0][2] < 5.5, rows[0]   # to open: bare, and with six screws
     assert over > OPEN + 10
+
+
+BOSS = 2.4               # how far each cone's boss stands out from its side wall
+FROM_REST = 0.9          # ASA on ASA starting to move, worst case (pencil: the note on ASA's friction in materials.json)
+
+
+def _shut_margins(lid, friction):
+    """Per number of screws, per angle open: the weight's closing moment over what friction at the cones can resist.
+    Over 1 it falls shut from rest there. The cones bear where that is worst, at the boss's face, their widest."""
+    y0, z0 = ZFI - PY + LID_Y, 1 - PZ
+    u, w = y0 - lid.center_mass[1], z0 - lid.center_mass[2]
+    su, sw = y0 - HEADS[0][1], z0 - lid.bounds[1][2]
+    end = lid.vertices[np.abs(lid.vertices[:, 0] - lid.vertices[lid.vertices[:, 2] > 2][:, 0].max()) < 1e-3]
+    end = end[end[:, 2] > 2]                                         # a cone's tip: its radius, and how far out it is
+    tip_r, tip_gap = np.ptp(end[:, 1]) / 2, PX - X0 - end[0, 0]
+    r_f = friction_circle(tip_r + BOSS - tip_gap, friction, cone=45)
+    grams, a = 1.07e-3 * lid.volume, np.radians(np.arange(0, OPEN + 1, 5))
+    return {n: (grams * (u * np.cos(a) - w * np.sin(a)) + n * SCREW_G * (su * np.cos(a) - sw * np.sin(a)))
+            / ((grams + n * SCREW_G) * r_f) for n in range(7)}
+
+
+def test_vent_lid_falls_shut_against_its_hinges_friction_with_two_to_four_screws(vent):
+    """From rest at every angle, nothing pushing it. Bare, it can stick near its stop; with five or six screws, near shut.
+    A cone can also roll in its groove before it slips, which helps and is not counted."""
+    asa, shut = material("ASA")["friction"], {}
+    for friction in (asa.low, asa.high, FROM_REST):
+        rows = _shut_margins(vent["lid"], friction)
+        print(f"\nfriction {friction:g}: weight over friction, by degrees open; over 1 falls shut")
+        print("screws | " + " ".join(f"{a:4d}" for a in range(0, OPEN + 1, 5)) + " | least")
+        for n, m in rows.items():
+            print(f"{n:6d} | " + " ".join(f"{x:4.1f}" for x in m) + f" | {m.min():.2f} at {5 * int(m.argmin())}")
+        shut[friction] = {n for n, m in rows.items() if m.min() > 1}
+    assert shut[FROM_REST] == {2, 3, 4}
+    assert shut[asa.high] >= shut[FROM_REST] and shut[asa.low] >= shut[asa.high]
 
 
 def test_vent_lid_weight_pilots_are_blind(vent):

@@ -1,0 +1,43 @@
+{
+ "provenance": [
+  {
+   "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Engineering_Statics%3A_Open_and_Interactive_(Baker_and_Haynes)/09%3A_Friction/9.01%3A_Friction/9.1.06%3A_Journal_Bearings",
+   "title": "Baker and Haynes, Engineering Statics: Open and Interactive, 9.1.6, Journal Bearings",
+   "publisher": "LibreTexts",
+   "where": "the friction circle's radius",
+   "fetched": "2026-12-27"
+  }
+ ],
+ "kinds": {
+  "worked-example": "the source's own numbers",
+  "chart-reading": "a point the source reads off its own chart, or read off it here",
+  "identity": "no worked example in the source: its equation worked by hand"
+ },
+ "fixtures": [
+  {
+   "formula": "hinge.friction_circle",
+   "inputs": {
+    "radius": 10,
+    "friction": 0.75
+   },
+   "expected": 6,
+   "tolerance": 1e-09,
+   "kind": "identity",
+   "source": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Engineering_Statics%3A_Open_and_Interactive_(Baker_and_Haynes)/09%3A_Friction/9.01%3A_Friction/9.1.06%3A_Journal_Bearings",
+   "where": "tan 0.75 is the 3-4-5 triangle: 10 x 3/5"
+  },
+  {
+   "formula": "hinge.friction_circle",
+   "inputs": {
+    "radius": 10,
+    "friction": 0.375,
+    "cone": 60
+   },
+   "expected": 6,
+   "tolerance": 1e-09,
+   "kind": "identity",
+   "source": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Engineering_Statics%3A_Open_and_Interactive_(Baker_and_Haynes)/09%3A_Friction/9.01%3A_Friction/9.1.06%3A_Journal_Bearings",
+   "where": "the same, half the friction on a 60 degree cone, which doubles it (the cone is an assumption, not the source's)"
+  }
+ ]
+}

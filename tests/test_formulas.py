@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from shop.formulas import layers, screw, section, snap
+from shop.formulas import hinge, layers, screw, section, snap
 from shop.formulas.materials import DATA, UNVERIFIED, material, names
 
 FILES = sorted((DATA / "fixtures").glob("*.json"))
@@ -28,7 +28,7 @@ def test_a_formula_gives_its_sources_number(record):
 def test_every_public_formula_has_a_fixture_and_says_where_it_comes_from():
     fixed = {r["formula"] for _, r in RECORDS}
     derived = {"snap.cleat_pull", "snap.locking_friction"}   # the tests below hold these two to axial_force
-    for mod in (snap, section, screw, layers):
+    for mod in (snap, section, screw, layers, hinge):
         for name, fn in inspect.getmembers(mod, inspect.isfunction):
             if name.startswith("_") or fn.__module__ != mod.__name__:
                 continue
