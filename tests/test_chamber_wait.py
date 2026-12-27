@@ -3,7 +3,7 @@
 import importlib.util
 from pathlib import Path
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).parents[1] / "projects/k2-plus-mods"
 spec = importlib.util.spec_from_file_location("record_chamber_wait", HERE / "record_chamber_wait.py")
 logger = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(logger)
