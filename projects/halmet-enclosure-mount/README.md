@@ -191,11 +191,11 @@ All 13 mm. A PG7 gland clamps [3 to 6.5 mm](https://shop.hatlabs.fi/products/pg7
 
 | Hole for | Fitting | Cable |
 |---|---|---|
-| 12 V feed | SP13, 2-pin | the pair, 6.07 |
-| D1 tach | PG7 | the pair, 6.07 |
-| D2 and D3 switches | PG7, one for both | the pair, 6.07 |
+| 12 V feed | SP13, 2-pin | the pair |
+| D1 tach | PG7 | the pair |
+| D2 and D3 switches | PG7, one for both | the pair |
 | DS18B20 chain | SP13, 3-pin (plan) | not sized here |
-| Piezo trigger to the [pod](../halmet-piezo-pod/README.md#wiring) | PG7 | the pair, 6.07, one wire spare; a bare single wire is too thin to seal |
+| Piezo trigger to the [pod](../halmet-piezo-pod/README.md#wiring) | PG7 | the pair, one wire spare; a bare single wire is too thin to seal |
 | Spare: I2C or thermocouple | SP13, 5-pin (plan) | not sized here |
 
 That fills the box: an NMEA 2000 drop would take the spare.
