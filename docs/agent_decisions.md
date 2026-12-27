@@ -135,3 +135,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t222935z
 - the friction formula sits in shop.formulas.hinge, not travel.py the README's claim that the lid closes from every angle is corrected in place Undo: move friction_circle to travel.py; restore the README sentence ([#59](https://github.com/mark-brannan/workshop/pull/59))
+
+### 20261227t224945z
+- shop floating counts plastic within 0.3 mm straight below as holding a piece, so breakaway fins are not false alarms shop build and shop slice warn on a floating island and never refuse; only the shop floating command exits 1 Undo: GAP in src/shop/floating.py ([#60](https://github.com/mark-brannan/workshop/pull/60))
