@@ -13,18 +13,19 @@ Drawing: [`bench-check.drawio`](bench-check.drawio)
 1. Solder the header to J1. **Power off**, find its ground: the J1 pin that beeps to VIN− on the meter. If neither pin beeps, stop; the drawing is wrong about this board.
 2. Buzzer straight across 12 V, with the meter in series on mA. Note the current, and how loud full tone is.
 3. Hook up the left-hand drawing. Set supply 2 to **3.3 V** before connecting it.
-4. Listen, then read the volts from OUT+ to OUT−.
+4. Listen, then read the volts from OUT+ to OUT−. Then put the meter in series with the J1 signal wire and read the mA going in.
 5. Turn supply 2 down to **2.5 V**. Listen and read again.
 6. Disconnect the J1 signal wire. The buzzer must go silent.
 
-| | Tone: full, weak or none | OUT+ to OUT− |
-|---|---|---|
-| Straight across 12 V | | current: ____ mA |
-| 3.3 V on J1 | | ____ V |
-| 2.5 V on J1 | | ____ V |
-| J1 signal off | | ____ V |
+| | Tone: full, weak or none | OUT+ to OUT− | Current |
+|---|---|---|---|
+| Straight across 12 V | | | buzzer: ____ mA |
+| 3.3 V on J1 | | ____ V | into J1: ____ mA |
+| 2.5 V on J1 | | ____ V | |
+| J1 signal off | | ____ V | |
 
 A pass is full tone with 11.8 V or more across the buzzer.
+More than about 10 mA into J1 is a fail even with full tone: a bench supply gives whatever the module asks for, and GPIO 32 may not. The 10 mA is a cautious guess, not an ESP32 datasheet limit.
 
 ## What the result means
 
@@ -32,7 +33,7 @@ A pass is full tone with 11.8 V or more across the buzzer.
 |---|---|---|
 | pass | pass | Keep the module. |
 | pass | fail | It works on the bench, with too little to spare for the boat's ground offset. Use the transistor. |
-| fail | fail | Use the transistor. |
+| fail | either | Use the transistor. |
 
 2.5 V is 3.3 V less the 0.8 V of ground offset allowed for in the [README](README.md#margin).
 If the buzzer stays on in step 6, the module needs a resistor from J1 signal to J1 ground before it is used.
