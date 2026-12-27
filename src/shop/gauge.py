@@ -53,17 +53,28 @@ def _facets(model: str) -> str:
     """The model's top-level facet settings, one line each, as literal numbers.
 
     One set by anything else (a variable, an expression) is named on stderr, not copied."""
+    code = re.sub(r"/\*.*?\*/|//[^\n]*", "", model, flags=re.S)
+    code = re.sub(r"\b(?:include|use)\s*<[^>]*>", ";", code)
+    top, depth = [], 0
+    for ch in code:  # keep what is outside every {} block; a closed block ends its statement
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            top.append(";")
+        elif depth == 0:
+            top.append(ch)
     out = ""
-    for line in model.splitlines():
-        code = line.split("//")[0]
-        if code[:1].isspace() or "{" in code or code.startswith("module"):
-            continue  # inside a module or block: not top level
-        for k, v in re.findall(r"(\$f[nas])\s*=\s*([^;=][^;]*);", code):
-            if re.fullmatch(r"[\d.]+", v.strip()):
-                out += f"{k} = {v.strip()};\n"
-            else:
-                print(f"shop gauge: model.scad sets {k} = {v.strip()}, not copied; set it in part-gauge.scad by hand",
-                      file=sys.stderr)
+    for statement in "".join(top).split(";"):
+        m = re.fullmatch(r"\s*(\$f[nas])\s*=(?!=)(.+?)\s*", statement, re.S)
+        if not m:
+            continue
+        k, v = m[1], m[2].strip()
+        if re.fullmatch(r"[\d.]+", v):
+            out += f"{k} = {v};\n"
+        else:
+            print(f"shop gauge: model.scad sets {k} = {v}, not copied; set it in part-gauge.scad by hand",
+                  file=sys.stderr)
     return out
 
 
