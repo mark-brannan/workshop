@@ -163,6 +163,45 @@ Every joint is a 2.54 mm Dupont crimp plug, no solder, so any module pulls out a
 
 Bench list: 2.54 mm Dupont female crimp contacts for 28 AWG (and a few male, for the Y inputs and the dummy plug); housings: twelve 1-pin, one 1×3, one 2×5, one 1×4 male, two 1×4 female; two Dupont Y jumpers; the 4-wire I2C splitter; a Dupont crimper (SN-28B class); pin-number flags.
 
+## External wires and glands
+
+Sized on paper, nothing bought or run. One cable does all four runs: **18 AWG tinned shielded pair, 105 °C, 6.07 mm over the jacket** ([Belden 9318](https://catalog.belden.com/techdata/EN/9318_techdata.pdf) or its equal).
+
+| Run | Current | Wire, and what it can carry | Return | Drop at 12 V |
+|---|---|---|---|---|
+| 12 V feed ([plan][plan], answer 3: separate 12 V, 3 to 6 ft) | 0.5 A, the board's own fuse; 0.09 A typical | 18 AWG, 5.25 A ([table][amp]); 1 A fuse at the tap | the pair's second wire | 0.33 % over 12 ft there and back |
+| D1 tach ([plan][plan], answer 2) | 1.6 mA at most | 18 AWG, 5.25 A ([table][amp]) | the pair's second wire, to D1 ground | under 0.01 % over 20 ft |
+| D2 oil switch ([plan][plan], answer 1) | 1.6 mA at most | 18 AWG, 5.25 A ([table][amp]) | shared with D3 | under 0.01 % over 20 ft |
+| D3 coolant switch ([plan][plan], answer 1) | 1.6 mA at most | 18 AWG, 5.25 A ([table][amp]) | the shield's 20 AWG drain wire, sleeved, engine block to D3 ground | under 0.01 % over 20 ft |
+
+- **5.25 A** is the table's 10 A for 18 AWG at 75 °C, times 0.75 for an engine space, times 0.7 for two or three wires together. 75 °C is the lowest insulation the table allows in an engine space, so a 105 °C cable has more in hand. [33 CFR 183.425](https://www.law.cornell.edu/cfr/text/33/183.425), Table 5, has the same currents, but also permits 60 °C insulation.
+- **Why 18 AWG for milliamps.** It is the smallest size in the table, and the smallest that federal rule allows inside a jacket. The rule exempts electronics under 1 A, so thinner would be legal here; 18 AWG is chosen for toughness.
+- **1.6 mA** is 32 V, the input's limit, across the 20 k in series with each D input (`HALMET.kicad_pcb`, R1101, R1102, R1104). **0.5 A** is F301, the self-resetting fuse on the power input (same file; [Hat Labs' hardware page](https://docs.hatlabs.fi/halmet/hardware/) gives it and the 90 mA).
+- Sizes and the 1 A fuse are [wire-wright](https://github.com/mark-brannan/wire-wright)'s. The 20 ft is a guess; ten times that changes nothing for D1 to D3.
+- The board's plugs (Phoenix MC 1,5, 3.81 pitch) take [28 to 16 AWG](https://assets.rs-online.com/v1698744433/Datasheets/dc409bf28cc911e405235cae8ba8dba2.pdf), so the boat's 14 AWG duplex does not fit them.
+- **Shield on the feed and D1:** drain wire to ground at the HALMET end only, cut back and sleeved at the other.
+- **Fuse on D1:** the plan asks for one if D1 ever goes to the alternator's W terminal. For the flywheel sender, decide once it is identified.
+
+[plan]: https://github.com/mark-brannan/symphony/blob/13e8eed/intermediate_files/claude_slop/halmet-engine-plan.md
+[amp]: https://github.com/mark-brannan/ampacity/blob/main/data/e11.json
+
+### The six holes
+
+All 13 mm. A PG7 gland clamps [3 to 6.5 mm](https://shop.hatlabs.fi/products/pg7-cable-gland-pack-of-2); an SP13 plug takes [4 to 6.5 mm](https://shop.hatlabs.fi/products/sp13-connector-2-pin-male-plug).
+
+| Hole for | Fitting | Cable |
+|---|---|---|
+| 12 V feed | SP13, 2-pin | the pair, 6.07 |
+| D1 tach | PG7 | the pair, 6.07 |
+| D2 and D3 switches | PG7, one for both | the pair, 6.07 |
+| DS18B20 chain | SP13, 3-pin (plan) | not sized here |
+| Piezo trigger to the [pod](../halmet-piezo-pod/README.md#wiring) | PG7 | the pair, 6.07, one wire spare; a bare single wire is too thin to seal |
+| Spare: I2C or thermocouple | SP13, 5-pin (plan) | not sized here |
+
+That fills the box: an NMEA 2000 drop would take the spare.
+
+A three-wire cable is the obvious pick for D2 and D3, and does not work in a PG7. The tinned 105 °C one ([Belden 9493](https://catalog.belden.com/techdata/EN/9493_techdata.pdf)) is 6.73, over the clamp. The one that fits ([Belden 8770](https://catalog.belden.com/techdata/EN/8770_techdata.pdf), 6.25) is rated 60 °C, which the table does not allow in an engine space. To use 9493, drill that hole to 16 for a [PG9](https://shop.hatlabs.fi/products/pg9-cable-gland-pack-of-2) (4 to 8 mm).
+
 ## Fit check
 
 `out/halmet-enclosure-mount_gauge.3mf` is the same outline as a 1 mm plate with big windows;
