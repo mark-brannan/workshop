@@ -35,12 +35,55 @@ A factory reset is not counted as a cost (owner, 2026-12-01): rung 1 makes it a 
 |---|---|---|---|---|
 | 1 | One command re-applies every change of ours | 18 Nov update wiped the macro edits; done 2026-12-01: `patches/apply.sh` | repo script | — |
 | 2 | Fork brought up to current upstream | the 30 Nov inventory read code a month old | `~/k2-improvements`, the GitHub fork | — |
-| 3 | Screw-turn readout (`SCREWS_TILT_CALCULATE`) | the bed screw test (owner, 28 Nov); 0.45 to 0.84 mm slope | one new Python module, one cfg | remove the include |
+| 3 | Screw-turn readout (`SCREWS_TILT_CALCULATE`); written, not applied: [Rung 3](#rung-3-screw-turns) | the bed screw test (owner, 28 Nov); 0.45 to 0.84 mm slope | one new Python module, one cfg, one include line | reverse the patch |
 | 4 | Mesh saved per bed and chamber temperature | mesh re-probed every start; mesh once taken at 50 °C | our `START_PRINT`, one cfg | remove the include |
 | 5 | Guarded restart | `key798` and "motor parameters are initializing" after a restart, 17, 22 (twice) and 29 Nov | `configfile.py` | copy back from `/rom` |
 | 6 | Safe-XY probe module, fast stop | 22 Nov bed gouge; 16 Nov soak only an emergency stop could end | new Python modules | remove them |
 | 7 | Cartographer mounted, wired and flashed beside the stock probe | V4 AIO owned; fit in the published mount unread | toolhead, USB cable | unplug |
 | 8 | Core stack with our soak in `custom/overrides.cfg`, then the probe switch | 9 x 9 mesh at 42.5 mm spacing on a bed 0.45 mm out; Home Assistant (step 6) | boot path, root home, Moonraker, Fluidd, six Klipper files | factory reset, then rung 1. **Confer first.** |
+
+### Rung 3: screw turns
+
+[`ladder/rung3-screw-turns.patch`](ladder/rung3-screw-turns.patch), **not on the printer**. It adds `SCREWS_TILT_CALCULATE`,
+which probes over the four bed screws and prints the turns each one needs. Run offline on the mesh saved in the 30 Nov snapshot, it prints:
+
+```
+Front Left (base) : x=45.0, y=28.0, z=0.30343
+Front Right : x=307.0, y=28.0, z=0.33259 : adjust CCW 00:02
+Rear Right : x=307.0, y=314.0, z=0.27745 : adjust CW 00:02
+Rear Left : x=45.0, y=314.0, z=0.08307 : adjust CW 00:19
+```
+
+`00:19` is 19/60 of a turn, 0.22 mm. Levelling those four points would take that mesh from 0.49 to about 0.43 mm high to low
+(computed): most of what is left is the bed's own bow, which no screw reaches.
+
+Apply, from this folder, with no job running (the restart turns the heaters off):
+
+```
+ssh root@192.168.0.190 'tar -czf - -C /mnt/UDISK/printer_data config' > ~/k2-backups/$(date +%F-%H%M)-config.tar.gz
+ssh root@192.168.0.190 'cd / && patch -p1 --dry-run' < ladder/rung3-screw-turns.patch   # three files, no FAILED; else stop
+ssh root@192.168.0.190 'cd / && patch -p1' < ladder/rung3-screw-turns.patch
+ssh root@192.168.0.190 /etc/init.d/klipper restart   # wait a minute, then check it is ready
+```
+
+Undo, the same way:
+
+```
+ssh root@192.168.0.190 'cd / && patch -p1 -R && rm mnt/UDISK/printer_data/config/screws_tilt_adjust.cfg usr/share/klipper/klippy/extras/screws_tilt_adjust.py' < ladder/rung3-screw-turns.patch
+ssh root@192.168.0.190 /etc/init.d/klipper restart
+```
+
+Use:
+
+1. Plate clear (nothing in the macro can see a part), nozzle clean, bed at 90 for 10 minutes or more.
+2. `SCREWS_TILT_CALCULATE`. It refuses during a job, homes if it needs to, and ends with the bed 200 mm down. Log the turns below.
+3. Turn one screw as told and run it again. If that screw's number grew, the direction is backwards on this bed: turn the other way.
+4. After the last turn: `BED_MANUAL_CAL` (stock: its comment says Z max must be recalibrated after the bed is adjusted by hand),
+   then `G29 BED_TEMP=90` for a new full mesh. Our `START_PRINT` re-probes only around the part, so the old mesh would stay elsewhere.
+   Both end with the heaters off.
+
+If it stays, it goes in `patches/remote.sh`. Until then a firmware update that deletes the cfg but keeps `printer.cfg`,
+as on 18 Nov, stops Klipper on the missing include; deleting the `[include screws_tilt_adjust.cfg]` line clears it.
 
 ## Access: getting into the printer
 
@@ -125,3 +168,4 @@ Reference only: `macros/start_print` in Rcpilot33/k2-improvements. No full insta
   - Cartographer (V4 AIO named as supported, USB only, no CAN path) needs the whole core stack, replaces six Klipper Python files with no backup, removes `[prtouch_v3]` from `printer.cfg`, and uses a USB bridge binary with no published source. Its back-out is a known-good stock backup or a factory reset. Mesh 50 x 50 (6.7 mm spacing against 42.5 mm today). The published mount (MakerWorld 1174588) is drawn for the V3 right-angle probe; whether the V4 AIO fits it is unread.
   - Field reports (21 GitHub issue threads, 5 Creality forum threads; Reddit not reachable): no unbootable printer found; the breakages reported are on firmware 1.1.2 to 1.1.3 with the archived original repo. The maintainer works nearly alone (385 of 505 commits). No third-party report on 1.1.7.0 or 1.1.8.0. Sources disagree on whether a factory reset deletes `printer_data`.
 - 2026-12-01: rung 1. `apply.sh` now covers all 12 changes: three Python patches, `gcode_macro.cfg` and `sensorless.cfg` as diffs against `/rom/usr/share/klipper/config/F008_CR0CN240319C13`, our two cfg files, the `printer.cfg` includes and bed `check_gain_time`, dropbear key-only, adbd off. Tested on a factory copy in the printer's `/tmp`: check 12 MISSING, apply, check 12 ok, second apply changes nothing, result matches live. Live `--check`: 12 ok. Busybox `patch` places a hunk wherever its context matches, so the 3-line-context macro diff landed in the wrong macro; the macro diff carries 25 lines.
+- 2026-12-27: rung 3 written as `ladder/rung3-screw-turns.patch`, not applied; the printer was off the network. Module and screw positions are upstream's at `3c99a7d` (26 Nov), the newest that touches them; the macro is ours. Checked on copies: busybox `patch` applies it to both 30 Nov snapshots and to one with `wipe_tube_brush.cfg` included, and the undo gives every file back byte for byte. Klipper 0.12's config reader finds two new sections and no change in the 167 others, soak and area mesh included. The macro and module ran against the stock `probe.py` of firmware 1.1.5.5 (upstream's copy) with a stand-in toolhead: idle, unhomed, printing, paused. Not checked: 1.1.8.0's `probe.py`, the screw positions and thread (M4, 0.7 mm) on this bed, and which way a turn moves it.

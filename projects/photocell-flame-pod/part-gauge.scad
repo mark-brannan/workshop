@@ -3,6 +3,7 @@
 // a hand-written gauge replaces this file and drops this first line.
 // parts: photocell-flame-pod-gauge
 use <model.scad>
+$fn = 48;
 
 /* [Gauge] */
 z_plate = 1;   // slice height through the plate: its outline and through-holes
