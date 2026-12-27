@@ -153,3 +153,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t233645z
 - The piezo cable's second wire stays unused; the trigger returns through the HALMET's own 12 V feed Undo: land the second wire on both grounds ([#58](https://github.com/mark-brannan/workshop/pull/58))
+
+### 20261227t234119z
+- halmet-alarm-box is drawn as concept B, sound out the bottom, inferring the buzzer's sound holes are on its side Undo: holes in the face: concept A of workshop#44, which shares the board compartment ([#65](https://github.com/mark-brannan/workshop/pull/65))
