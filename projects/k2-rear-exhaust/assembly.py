@@ -247,7 +247,7 @@ def write_vent_hinge_concept():
             tabs = [("shut", [piece, lid()], cone_used, "the lid level: its long side's chamfered edge on the 45 degree seat round three walls, "
                      "a lip over the tail on the front wall (y 0) and on both side walls, the bosses under its cut-back edges"),
                     ("open at its stop", [piece, lid(65)], cone_used, "65 degrees: the lid's top against a strip on each side wall; "
-                     "the counterweight's foot hangs below the cones' axis, so its weight still closes it"),
+                     "the counterweight's foot hangs below the cones' axis, so its weight still pulls it toward shut"),
                     ("half open", [piece, lid(30)], cone_used, "30 degrees: the tail drops away from its lips, the long side lifts off its seat"),
                     ("going in", [piece, lid(75, 6.57, 10)], cone_used, "tilted 75 degrees, tail down, sliding down its own slope: the tail passes "
                      "panel-side of the side lips, each cone drops down its way in, then the lid is laid back to 65 or less and slid 5.5 toward "

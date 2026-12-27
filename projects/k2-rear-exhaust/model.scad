@@ -315,7 +315,7 @@ module opening(s, y, h, z1 = D + 1, side = gusset, L = gusset) difference() {
 // end toward the front wall, a level run toward the panel and a way in open upward at the run's far end. The long side
 // runs back to the panel-side wall, its chamfered edge over a 45 degree seat round three walls, its underside on the screw
 // gussets' flat tops; the short tail carries the counterweight's bar under it, its foot below the cones' axis, so the lid's weight
-// closes it from every angle up to its stop. Fan pressure lifts the long side and the tail drops, until the lid's top
+// pulls it toward shut from every angle up to its stop. Fan pressure lifts the long side and the tail drops, until the lid's top
 // lands on a strip up each side wall. A lip lies over the tail on the front wall and on both side walls. The lid goes in
 // last, after the bracket's screws: tilted steeper than its stop, tail down, each cone down its way in, then laid back
 // and slid home over a detent. Nothing holds it but the roofs: it comes out the way it went in.

@@ -10,7 +10,7 @@
 //          slope: its tail has to pass panel-side of the lips over it. Shut, the long side's chamfered edge lies on a
 //          45 degree seat round three walls, and a lip lies over the tail on the front wall and both side walls. The
 //          counterweight's foot hangs below the cones' axis: bare or with any number of screws in, the lid's weight
-//          closes it at every angle up to its stop.
+//          pulls it toward shut at every angle up to its stop.
 //   knife: the knife of today's lid, taller, the foot of each end cut back at 45 degrees over a 45 degree ramp at its
 //          wall (notes/saddle-shoulder-options.md, C2), in a V saddle with a cap over the knife's end.
 // The knife stops on a nub under the tail's tip that lands on a ledge on the front wall. Both go in tilted from the
