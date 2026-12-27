@@ -40,6 +40,12 @@ def test_needs_a_model(tmp_path):
         write_gauge(tmp_path, "part", 1.5)
 
 
+def test_carries_the_models_facets(tmp_path):
+    (tmp_path / "model.scad").write_text("$fn = 48;\n$fs = 0.5;  // fine\n" + MODEL)
+    text = write_gauge(tmp_path, "part", 1.5).read_text()
+    assert "use <model.scad>\n$fn = 48;\n$fs = 0.5;\n\n/* [Gauge] */" in text
+
+
 @pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
 @pytest.mark.parametrize("z_wall, top", [(8, 3), (None, 1)])
 def test_gauge_is_thin_and_keeps_the_hole(tmp_path, z_wall, top):
