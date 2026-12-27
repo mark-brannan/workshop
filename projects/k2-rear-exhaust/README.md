@@ -2,7 +2,12 @@
 
 One shell over both rear ports and the purge chute, with a slide door at the chute's foot.
 What was asked, the owner's words and every measurement: [`../k2-plus-mods/rear-exhaust.md`](../k2-plus-mods/rear-exhaust.md).
-Not ready to print: this is the shape drawn to scale for the owner to look at.
+Printed in ASA, as [print-status](../../print-status.md) has it:
+
+- the shell alone, 2026-12-17: the owner saw poor bonding on the layer after the first resume; not yet looked at off the plate;
+- the segment adapter, a second bracket, a vent lid and the chute's door on one plate, 2026-12-18: not yet looked at by the owner.
+
+The test prints before them, and the shell's, are in the [print log](prints/log.md).
 
 ![assembly](out/assembly.png)
 ![foot section](out/foot-section.png)
@@ -34,7 +39,7 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
   top corners (R6, about 0.3 mm short). The cover's lip now stands on the hole's edges, R3 outside (owner, 2026-12-09:
   "match the shape and size of the actual chute opening"); the picture predates it. ![compare](out/compare-1503481.png)
 - Fan opening: covered by the printer's pictures and diagrams, [dimensions](../k2-plus-mods/dimensions/README.md) (owner, 2026-12-16).
-- **Gravity vents: the cone hinge, drawn 2026-12-10, all pencil, nothing printed.** Under Drawn. Open on them:
+- **Gravity vents: the cone hinge, drawn 2026-12-10 in pencil, first printed 2026-12-11 (one lid, on the test plate).** Under Drawn. Open on them:
   - Open at its stop the lid leaves about 47% of the outlet's area, panel side of the lid (from the mesh, in plan). The knife lid left about 59%: the pivot went from 9 to 15 in from the front wall so the bar clears the box's ramped floor.
   - Open at its stop the lid's top edge is 0.4 under the outlet's mouth (from the mesh); nothing stands above the mouth.
   - Screws in the bar make the lid easier to open and harder to hold wide open: six take 11.3 Pa at 65° (table under Drawn). What the fans give there is unknown.
@@ -53,7 +58,7 @@ Not ready to print: this is the shape drawn to scale for the owner to look at.
   and knock the lid out of place through breath from a short distance. Even a very gentle but focused blow through
   pursed lips can flip it up, back and then slipping down into the space between the saddle and the back wall so it
   is 'locked' upright." Otherwise: "seems like it will be functional". The hinge is redrawn for it: the cone hinge,
-  under Drawn. It is pencil and unprinted.
+  under Drawn, first printed 2026-12-11.
 
 ## Drawn
 
@@ -71,7 +76,7 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
 - Magnets: four 6 mm, one each side of each outlet, inside the shell at the panel face (owner, 2026-12-09). Each bracket screw's pad runs on to the panel as a foot, the pocket in its middle, so a magnet pulls on the block its screw bites. Two more, for the door's pull, inside on the pill's floor each side of the basin's mouth, x -5 and 86, each on a 45 degree corbel up the floor wall (owner, 2026-12-09). A seventh the same way under the top wall at x 0, the shell's middle (owner, 2026-12-09).
 
   ![magnet feet, panel side](out/magnet-feet.png)
-- Segment adapter (`part-adapter.scad`; pencil, nothing printed): what hangs below the door, for the purge chute's printed
+- Segment adapter (`part-adapter.scad`; pencil, printed 2026-12-18, not yet looked at by the owner): what hangs below the door, for the purge chute's printed
   segments. The shell is not changed. Owner, 2026-12-17: "the bend is necessary"; the ball "still 'out' and down, not
   straight down"; "the inner wall of that section is parallel to the panel and the outer wall is transitioning out".
   - Sleeve: 2 thick on three sides of the stub, cut back round the door's pull. The stub's end rests on a ledge that
@@ -90,7 +95,7 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
   from its upper edge; the bracket is 1503481's outlet (63 x 48 outside, 1.85 wall, mouth at y 80) on a box with no
   floor over the window. The box's walls pass through the back's 2.4, line on line, inside a 1.2 x 3 lip round the
   window; two M3 flat or pan head self-tappers down the mouth hold it (about M3 x 12: pencil, agent), acetone weld if wanted. Air in: about 2,750 mm² against the outlet's 2,630.
-- Gravity vent, one in each outlet (pencil, nothing printed; owner, 2026-12-09: the balanced lid with a counterweight, "C"; turned round
+- Gravity vent, one in each outlet (pencil; printed, see the top of this page; owner, 2026-12-09: the balanced lid with a counterweight, "C"; turned round
   2026-12-10: "flipping them around so the long end sits against the screw pads to rest", "simple and flat for the bracket
   portion", "a small break away support"). Its hinge is the cone hinge (owner, 2026-12-10: "let's move forward with the
   new hinge concept. I do still want the larger lips on all sides where it is practicable to have lips, and I do still
@@ -254,7 +259,7 @@ None on the bed: every wall, rib, groove, notch and pocket stands upright; the d
 bare (rung 1): the two screw holes' tops, 11.3 mm², small round holes; and a 0.13 mm step round the inside of the waist,
 21.3 mm², under a third of a line. Its foot is the ball's 0.8 rim, so it takes the slicer's full outer brim, 5 mm.
 Sliced with the shell's settings (Generic ASA, 0.20 Strength, High Temp Plate) (owner, 2026-12-18: "Slice it"):
-18.15 g, 1h04, 420 layers; no bridge listed, no slicer warning. Not printed.
+18.15 g, 1h04, 420 layers; no bridge listed, no slicer warning. Printed 2026-12-18 with the bracket, lid and door.
 
 **Chute screws.** One wall each side of the chute, no outer wall (owner, 2026-12-10: the double wall "looks like
 overengineering"; the pad accessible from outside "like a simple wing", no deep counterbore). Each wall curls into the
