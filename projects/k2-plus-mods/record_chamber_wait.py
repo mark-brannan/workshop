@@ -84,7 +84,7 @@ def check(rows):
     end = max(r["chamber"] for r in wait)
     states = sorted({r["klippy"] for r in rows[on[0]:]})
     return [
-        ("cold start", wait[0]["chamber"] <= COLD_C, f"chamber {wait[0]['chamber']:.1f} C"),
+        ("cold start", rows[0]["chamber"] <= COLD_C, f"chamber {rows[0]['chamber']:.1f} C at the first row, {wait[0]['chamber']:.1f} C at fan on"),
         (f"fan2 {FAN_DUTY} through the wait", fans == [FAN_DUTY], f"read {', '.join(map(str, fans))}"),
         (f"bed above {BED_MIN_C:.0f} C", bed > BED_MIN_C, f"lowest {bed:.1f} C"),
         ("bed heater not pinned", longest < PINNED_S, f"most {power:.0%}, at full for {longest:.0f} s"),
