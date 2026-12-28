@@ -54,7 +54,8 @@ The nozzle is on the axis, so it stays in view; the edges of the picture go.
 | Axis height at the nozzle | — | unproven | a millimetre puts the nozzle a millimetre off centre in the picture |
 
 Gauge: `part-gauge.scad`, three rings of the tube's own section, bores 5.6, 5.8 and 6.0, 8 tall. The rings stand
-upright; the tube's print pose is not chosen yet, and a bore printed lying down comes out less round.
+upright; the tube's print pose is not chosen yet (Print poses, below), and a bore printed lying down or leaned comes
+out less round, so the rings get turned to match the mount once its pose is chosen.
 
 ## Before and after a Cartographer: base and camera module (`part-base-module.scad`)
 
@@ -92,14 +93,40 @@ Print notes from `shop build` (print stage not opened, nothing added):
 
 The no-Cartographer mount above stays as it was; a combined tube on the Combo (option c) was not built.
 
+## Print poses of the no-Cartographer mount (2026-12-27; none chosen)
+
+Four ways to stand the same mesh on the bed, at one scale. Orange is OrcaSlicer's own tree support, there to show how
+much each pose needs holding up; the print would get modelled breakaway fins instead. The base and module above
+already have their poses.
+
+![four print poses](out/k2-nozzle-cam-mount_poses.png)
+
+| | Pose | Support | Total, time | Longest flat overhang | On the bed | Tube / plate against the layers |
+|---|---|---|---|---|---|---|
+| A | as used | 3.6 g | 20.7 g, 1h 37m | 19 mm | 62 mm² | 4° / 90°: the plate is weakest |
+| B | on its side | 5.7 g | 22.7 g, 1h 34m | 19 mm | 342 mm² | 0° / 0°: strongest both ways |
+| C | tube upright | 9.7 g | 26.5 g, 2h 13m | 47 mm, under the plate | 86 mm² | 86° / 0°: the tube is weakest, its bore roundest |
+| **D** | **leaned 45°** | **2.8 g** | **19.9 g, 1h 33m** | **none** | **3 mm²** | **49° / 45°: middling both ways** |
+
+Angles: at 0° a part's length lies in the layers; at 90° it runs across them, and a bend pulls layers apart.
+Sliced with the `asa` profile plus tree supports; no pose has been printed.
+
+An agent's pick, not a decision: **D**. It needs the least support, has no flat overhang, and leaves neither the tube
+nor the plate at its weakest. The catch: it touches the bed only at its arm tips, so it cannot print without supports.
+Its fins and their full brim carry the part, and they have to be drawn first. B is the fallback if a leaned part feels
+too risky: the widest foot and the strongest layers, for twice the support.
+
+A sweep of 6,000 directions found one kind of pose with less steep overhang than D: standing on a corner. It took more
+support when sliced (5.8 g).
+
 ## Open risks
 
 - **The toolhead is not modelled.** The tube was checked only against the mount itself.
 - **Y travel.** The tube reaches 37 behind the board plate (to y 61.6), and the head and cable go farther. If
   the plate faces the door, as the author's warning about spacers and door glass suggests, this costs Y travel or
   the glass.
-- **Print pose.** Model first: no pose chosen. A pose on the plate's back face, if the author printed it so, no
-  longer works with the tube standing out of it; `shop build`'s overhang and tipping notes are for the use pose.
+- **Print pose.** Not chosen: Print poses, above, compares four. A pose on the plate's back face, if the author printed
+  it so, no longer works with the tube standing out of it; `shop build`'s overhang and tipping notes are for the use pose.
 - `shop build` reports thin necks of 0.07–0.24: all in the author's mesh, none on the tube.
 
 ## Soft edges, offered (none added)
@@ -112,6 +139,7 @@ The no-Cartographer mount above stays as it was; a combined tube on the Combo (o
 - `out/k2-nozzle-cam-mount_scad.3mf`: one object, `nozzle-cam-mount-nocarto`. 18.24 cm³ (the author's 17.00).
 - `out/k2-nozzle-cam-mount_gauge.3mf`: `gauge-bore-5p6`, `gauge-bore-5p8`, `gauge-bore-6p0`. 0.89 cm³.
 - `out/k2-nozzle-cam-mount_side.png`: the side view above, from `side_view.py` (run after `shop build`).
+- `out/k2-nozzle-cam-mount_poses.png`: the four print poses, from `pose_views.py` (run after `shop build`; needs OrcaSlicer).
 - `out/k2-nozzle-cam-mount_base-module.3mf`: `nozzle-cam-module` 1.87 cm³, `nozzle-cam-base` 12.17 cm³ (the Combo 13.44).
 - `out/k2-nozzle-cam-mount_gauge-seat.3mf`: `gauge-seat-module`, `gauge-seat-base`. 2.20 cm³.
 - `out/k2-nozzle-cam-mount_base-module_assembled.png`: the module on the base, from `assembly.py` (run by `shop build`).
