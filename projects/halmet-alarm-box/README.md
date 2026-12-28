@@ -61,10 +61,11 @@ The buzzer's weight pulls on its inserts the way they went in, a few tens of gra
 
 ## Fit gauge
 
-![the shelf and the hook as they fit, and all three slices as they print](out/halmet-alarm-box_gauge.png)
+![the shelf and the hook as they fit, and all five slices as they print](out/halmet-alarm-box_gauge.png)
 
-Three slices of the model, one object each in `out/halmet-alarm-box_gauge.3mf`: the board's seat with its screw holes; the shelf with the
-buzzer's inserts and the cable holes; the cover's half of the hook. It does not try the cover's screw. 17 cm3 against the box's 32.
+Five slices of the model, one object each in `out/halmet-alarm-box_gauge.3mf`: the board's seat with its screw holes; the shelf with the
+buzzer's inserts and the cable holes; the cover's half of the hook; the end of the post with the cover screw's insert; the cover round its
+screw hole. 18 cm3 against the box's 32. The post's end prints upright here and leans 19° in the box, so its hole may come out rounder than the box's.
 
 ## Print
 

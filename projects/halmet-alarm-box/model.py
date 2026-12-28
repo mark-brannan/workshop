@@ -308,10 +308,14 @@ GAUGE_Y = 12.5                               # the shelf's and the hook's slices
 
 def gauges(b, c):
     """What the full print would otherwise be the first to try, sliced from the two parts as mounted:
-    the board's seat and holes; the shelf with the buzzer's holes, the cable holes and the hook's half; the hook's other half."""
+    the board's seat and holes; the shelf with the buzzer's holes, the cable holes and the hook's half; the hook's other half;
+    the end of the post with its insert hole, stood on its cut; the cover round its screw hole."""
+    post, disc = p.wall + p.gap, 6.5
     return {"gauge-board-seat": (b & block(-12, 12, 1, p.roof_y - 1, -1, RIM_Z + 1), 0.0),
             "gauge-shelf": (b & block(-p.w / 2, p.w / 2, -9, GAUGE_Y, -1, 99), 0.0),
-            "gauge-cover-hook": (c & block(-p.w, p.w, -9, GAUGE_Y, -1, 99), COVER_TURN)}
+            "gauge-cover-hook": (c & block(-p.w, p.w, -9, GAUGE_Y, -1, 99), COVER_TURN),
+            "gauge-post": (b & rod(post_point(post + p.post_l + 2), post_point(post - 1), disc), FRONT_LEAN),
+            "gauge-cover-screw": (c & rod(post_point(p.wall + 0.5), post_point(-1), disc), COVER_TURN)}
 
 
 def mesh(solid, tol=0.01, ang=0.1) -> trimesh.Trimesh:

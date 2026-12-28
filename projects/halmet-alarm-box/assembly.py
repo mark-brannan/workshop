@@ -45,6 +45,10 @@ wires = {n: up(tube(pts, r)) for n, (pts, r, _) in WIRES.items()}
 panel = up(trimesh.creation.box((130, 130, 5), trimesh.transformations.translation_matrix((0, 8, -2.5))))
 
 
+def gauge_colours(names):
+    return {n: GOLD if "cover" in n else ORANGE if n == "gauge-board-seat" else "#e0b37a" for n in names}
+
+
 def view():
     looks = {"front": ((0, -15, 15), (0, -210, 15)), "from below": ((0, -15, 5), (70, -140, -120)), "side": ((0, -15, 15), (220, -15, 15))}
     inside = [Body("base", base, ORANGE), Body("buzzer (stand-in)", buzzer, BUZZER), Body("trigger board (stand-in)", board, BOARD),
@@ -56,7 +60,7 @@ def view():
         Scene("as it prints", [Body("base", b, ORANGE), Body("cover", c, GOLD)], note="base back down, cover front down"),
     ])
     g = M.gauges(BASE_S, COVER_S)
-    col = dict(zip(g, (ORANGE, "#e0b37a", GOLD)))
+    col = gauge_colours(g)
     write_viewer(M.OUT / f"{M.NAME}_gauge_3d.html", "HALMET alarm box: fit gauge", scenes=[
         Scene("shelf and hook, as they fit", [Body(n, up(g[n][0]), col[n]) for n in ("gauge-shelf", "gauge-cover-hook")], looks),
         Scene("as it prints", [Body(s.label, M.mesh(s), col[s.label]) for s in M.row({n: M.printed(s, t) for n, (s, t) in g.items()})]),
@@ -139,13 +143,13 @@ def cover_fit():
 
 def gauge():
     g = M.gauges(BASE_S, COVER_S)
-    col = dict(zip(g, (ORANGE, "#e0b37a", GOLD)))
+    col = gauge_colours(g)
     pl = plotter((1, 2), (1700, 700))
     pl.subplot(0, 0)
     scene(pl, [(up(g[n][0]), col[n]) for n in ("gauge-shelf", "gauge-cover-hook")], (-120, -190, 170), (0, -18, 4), 34, "as they fit: the shelf, and the cover's half of the hook")
     pl.subplot(0, 1)
     plate = [(M.mesh(s), col[s.label]) for s in M.row({n: M.printed(s, t) for n, (s, t) in g.items()})]
-    scene(pl, plate, (40, -200, 230), (76, 15, 8), 66, "as it prints: board seat, shelf, cover's hook")
+    scene(pl, plate, (60, -200, 230), (96, 15, 8), 84, "as it prints: board seat, shelf, cover's hook, post, cover round its screw")
     shot(pl, f"{M.NAME}_gauge.png")
 
 
