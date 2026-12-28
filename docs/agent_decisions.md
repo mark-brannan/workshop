@@ -159,3 +159,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t234130z
 - the louder alarm box is its own project, halmet-alarm-box, in build123d, with a three-piece fit gauge; halmet-piezo-pod stays Undo: delete projects/halmet-alarm-box and its link ([#65](https://github.com/mark-brannan/workshop/pull/65))
+
+### 20261228t000930z
+- nozzle camera poses compared with the slicer's tree supports as a yardstick, and the drawing script kept beside side_view.py Undo: delete pose_views.py; redraw with another support type ([#67](https://github.com/mark-brannan/workshop/pull/67))
