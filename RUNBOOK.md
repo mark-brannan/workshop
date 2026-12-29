@@ -58,7 +58,8 @@ saved from OrcaSlicer keeps its settings across a rebuild; when the mesh
 changed, the old one is kept under `out/printed/`.
 
 A project with a KiCad board (`one-wire-bus-board`) also writes its Gerbers,
-drill file and upload zip on build.
+drill file and upload zip on build. One with a KiCad schematic
+(`masthead-sky-sensor`) stops on any electrical rule violation, then writes its net list and picture.
 
 ## Check a joint before printing it
 
