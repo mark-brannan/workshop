@@ -30,7 +30,7 @@ ROWS = [  # name, where the jaws go, as drawn, the other number, what it changes
     ("1d", "Middle grille's centre to the hole's\nbottom right corner", dist((0, 0), (X1, Y0)),
      f"picture {dist((0, 0), (PX1, PY0)):.1f}", "the same"),
     ("2", "Screw heads beside the hole: there?  yes / no\nLeft edge of one to left edge of the other",
-     50.95, f"picture: no heads,\nnotches {NOTCHES}", "the shell's holes take 50.4\nto 51.6; else a reprint"),
+     "50.95", f"picture: no heads,\nnotches {NOTCHES}", "the shell's holes take 50.4\nto 51.6; else a reprint"),
     ("3a", "Middle grille's holes, across the whole field", FIELD, "others draw 90", "nothing: the shell covers 90"),
     ("3b", "Middle grille's centre to the right one's", PITCH, "104.0; photo 102.0", "a part that screws to a grille"),
     ("4", "Steel sheet, thickness at the hole's edge", None, "none found", "a part that clips to the\nedge; none drawn"),
@@ -114,7 +114,7 @@ def table(ax):
         ax.plot([0, 100], [y + step / 2] * 2, color="#bbbbbb", lw=0.6)
         ax.text(cols[0], y, name, fontsize=10, weight="bold", color=DIM, va="center")
         ax.text(cols[1], y, where, fontsize=8, va="center")
-        ax.text(cols[2], y, "?" if drawn is None else f"{drawn:.1f}", fontsize=9, va="center")
+        ax.text(cols[2], y, "?" if drawn is None else drawn if isinstance(drawn, str) else f"{drawn:.1f}", fontsize=9, va="center")
         ax.text(cols[3], y, other, fontsize=7.5, va="center", color="#444444")
         if name[0] in "12":                  # asked for only if the shell does not fit
             ax.plot([cols[4], cols[4] + 10], [y - step * 0.3] * 2, color=INK, lw=0.9)
