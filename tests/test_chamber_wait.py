@@ -55,3 +55,20 @@ def test_record_replays_a_recording_and_stops_after_the_fan_goes_off(tmp_path):
     assert [r["fan2"] for r in got[-logger.OFF_SAMPLES:]] == [0.0] * logger.OFF_SAMPLES
     assert got[-logger.OFF_SAMPLES - 1]["fan2"] > 0
     assert failed(got) == {"cold start"}
+
+
+def test_record_that_goes_blind_stops_and_does_not_pass_klipper(tmp_path):
+    feed, now = iter(between(S1, 890, 920)), [0.0]
+
+    def fetch(_):
+        r = next(feed, None)
+        if r is None:
+            raise OSError("klippy gone")
+        return status(r)
+
+    out = tmp_path / "wait.csv"
+    logger.record(out, fetch=fetch, clock=lambda: now[0], sleep=lambda s: now.__setitem__(0, now[0] + s))
+    got = logger.load(out)
+    assert got[-1]["klippy"] == "unreadable"
+    assert "klipper stayed ready" in failed(got)
+    assert now[0] < 7200

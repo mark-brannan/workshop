@@ -5,8 +5,10 @@
 
 ``record`` only reads Moonraker; it sends no gcode, so heating the bed and sending the wait's
 three lines are separate acts. Start it first; it ends when the side fan has gone off again,
-on a shutdown, after ``seconds``, or on Ctrl-C, then prints the check. ``check`` reads any CSV
-with these column names; the wait is the stretch from the first to the last row with fan2 on.
+on a shutdown, after about a minute of failed reads, after ``seconds``, or on Ctrl-C, then prints
+the check. A run whose last read failed gets a final ``unreadable`` row, which fails the check.
+``check`` reads any CSV with these column names; the wait is the stretch from the first to the last
+row with fan2 on.
 """
 
 import csv
@@ -26,6 +28,7 @@ BED_MIN_C = 84.0
 PINNED_PWR, PINNED_S = 0.999, 60  # full power for this long is pinned; a single reading is not
 CHAMBER_DONE_C = 48.0  # M191 S50 let go at 48.6 on 2026-12-01
 OFF_SAMPLES = 3
+BLIND_SAMPLES = 12  # failed reads in a row that end the run; fewer is a network blip
 
 
 def row(status, t):
@@ -40,7 +43,7 @@ def row(status, t):
 
 def record(path, seconds=7200.0, every=5.0, fetch=printer.fetch, clock=time.monotonic, sleep=time.sleep):
     """Poll into ``path``, which must not exist: an earlier run is never overwritten."""
-    start, fan_seen, off = clock(), False, 0
+    start, fan_seen, off, misses = clock(), False, 0, 0
     with open(path, "x", newline="") as f:
         out = csv.DictWriter(f, COLS, lineterminator="\n")
         out.writeheader()
@@ -50,7 +53,11 @@ def record(path, seconds=7200.0, every=5.0, fetch=printer.fetch, clock=time.mono
                     r = row(fetch(OBJECTS), clock() - start)
                 except (OSError, ValueError, KeyError) as e:
                     print(f"no reading: {e}", file=sys.stderr)
+                    misses += 1
+                    if misses >= BLIND_SAMPLES:
+                        break
                 else:
+                    misses = 0
                     out.writerow(r)
                     f.flush()
                     fan_seen = fan_seen or r["fan2"] > 0
@@ -60,6 +67,9 @@ def record(path, seconds=7200.0, every=5.0, fetch=printer.fetch, clock=time.mono
                 sleep(every)
         except KeyboardInterrupt:
             pass
+        if misses:  # a shutdown can stop the reads before any row says so
+            out.writerow(dict.fromkeys(COLS, "nan")
+                         | {"t_s": round(clock() - start), "klippy": "unreadable", "job": "unreadable"})
 
 
 def load(path):
