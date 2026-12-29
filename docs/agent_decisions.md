@@ -168,3 +168,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261229t015301z
 - Is home-automation the one home for the desk sensor config? Yes Undo: git revert of the revert commit (no PR, branch main)
+
+### 20261229t020606z
+- spool-dry-box: 'wall size' read as acrylic thickness; box hangs on its own four screws, lift-off door, desiccant loose under the spool Undo: revert or redraw the wall; the sizes are inputs in model.scad ([#70](https://github.com/mark-brannan/workshop/pull/70))
