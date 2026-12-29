@@ -23,7 +23,7 @@ MOUTH, SIDE, FRONT = 47.8, 39.8, 33.2            # 1413532's hopper: front to ba
 INK, DIM, FAINT = "#111111", "#b3261e", "#8a8a8a"
 
 ROWS = [  # name, where the jaws go, as drawn, the other number, what it changes
-    ("1a", "Chute hole, inside, side to side", X1 - X0, "picture 39.7", "wider: a rib of the shell\nstands in the hole"),
+    ("1a", "Chute hole, inside, side to side", X1 - X0, f"picture {PX1 - PX0:.1f}", "wider: a rib of the shell\nstands in the hole"),
     ("1b", "Chute hole, inside, top to bottom", Y1 - Y0, f"picture {PY1 - PY0:.1f}", "the shell's cover: an edge to sand"),
     ("1c", "Middle grille's centre to the hole's\nbottom left corner", dist((0, 0), (X0, Y0)),
      f"picture {dist((0, 0), (PX0, PY0)):.1f}", "with 1a and 1d, where the hole is"),
@@ -32,7 +32,7 @@ ROWS = [  # name, where the jaws go, as drawn, the other number, what it changes
     ("2", "Screw heads beside the hole: there?  yes / no\nLeft edge of one to left edge of the other",
      SCREWS[1][0] - SCREWS[0][0], f"picture: no heads,\nnotches {NOTCHES}", "the shell's holes take 50.4\nto 51.6; else a reprint"),
     ("3a", "Middle grille's holes, across the whole field", FIELD, "others draw 90", "nothing: the shell covers 90"),
-    ("3b", "Middle grille's centre to the right one's", PITCH, "104.0; picture 102.0", "a part that screws to a grille"),
+    ("3b", "Middle grille's centre to the right one's", PITCH, "104.0; photo 102.0", "a part that screws to a grille"),
     ("4", "Steel sheet, thickness at the hole's edge", None, "none found", "a part that clips to the\nedge; none drawn"),
     ("5a", "Chute's mouth in the chamber, front to back", MOUTH, "none found", "a part that hangs in the\nchute; none drawn"),
     ("5b", "Chute's mouth, side to side", SIDE, "none found", "the same"),
