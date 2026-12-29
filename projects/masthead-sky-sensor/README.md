@@ -41,9 +41,9 @@ Worst case from the datasheets, in volts, from −20 to 60 °C:
 
 The last row is the one to try on the first board: read the VEML7700 cold and hot.
 
-Highs have room. The 1.8 V side rises to its rail, 1.76 V at the regulator's 2 % low end (pencil: its datasheet would not download);
-the VEML7700 needs 1.3 V and the AS7341 and TCA9509 need 1.26 V. The 1.7 V in the chip table is the VEML7700's lowest advised
-pull-up supply, not its input level.
+Highs have room. The 1.8 V side rises to its rail, 1.76 V at the regulator's 2 % low end at 25 °C (its temperature drift,
+typically 100 ppm/°C, takes under 10 mV more); the VEML7700 needs 1.3 V and the AS7341 and TCA9509 need 1.26 V. The 1.7 V in
+the chip table is the VEML7700's lowest advised pull-up supply, not its input level.
 
 **Cable connector**, a 6-way pluggable screw terminal (KF2EDGR-3.5-6P; its plug is the 3.5 mm 6-way 15EDGK). Each cat5 pair takes two ways:
 

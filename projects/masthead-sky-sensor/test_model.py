@@ -13,7 +13,8 @@ OUT = Path(__file__).parent / "out"
 SCH = OUT / f"{m.NAME}.kicad_sch"
 
 # Typed from each part's datasheet pin table, by pin number, not read back from model.py.
-# U3, U4 and D3 are from KiCad's library and a search summary: their datasheets would not download.
+# U3, U4 and D3 checked 2026-12-28 against the datasheets LCSC serves for C14289 (HT75xx-1 v2.81), C21659 (XC6206) and
+# C38838 (PESDxL2BT).
 NETS = {
     "VCABLE": "J1.1 D1.2",
     "SDA_CABLE": "J1.3 U1.2 U1.3 R1.2 D3.1",
