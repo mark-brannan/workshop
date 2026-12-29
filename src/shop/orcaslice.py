@@ -15,7 +15,8 @@ resolved; this grafts that project's settings onto the model, slices it, and lea
   region with its Z and x/y extent (``shop.bridges``); one longer than ~10 mm comes back as a warning.
 
 Then the kept 3MF is sliced again as ``shop build`` would (``shop.orcacheck``) and Orca's warnings
-printed. A part taller than ``footing.RATIO`` times its mean foot, with no full brim (Orca's outer
+printed, with any floating island in the g-code (``shop.floating``).
+A part taller than ``footing.RATIO`` times its mean foot, with no full brim (Orca's outer
 brim, or a modelled one hugging its first-layer outline), is refused: exit 1, its g-code deleted,
 unless ``--tip-ok "<the user's words, date>"``. ASA and ABS have their part fan capped at ``FAN_CAP``
 percent, whatever the borrowed project says (best-practices.md, Part fan); the fan is read back from the
