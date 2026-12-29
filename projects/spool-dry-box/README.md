@@ -43,9 +43,9 @@ picture of the cut sheet and nothing is cut from it until the tape numbers below
 |---|---|---|---|
 | Spool across, wide | 202, 68 | the largest [Creality's CFS takes](https://wiki.creality.com/en/sparkx/cfs-lite/filament-compatibility-guide) | nothing up to there; a wider spool does not fit |
 | Spool bore | 52 | one 1 kg ABS spool's listing | 1 mm of height for each 2 mm |
-| Spindle tip from the beam's side | 118 | 613 − 495 in the [manual](../k2-plus-mods/dimensions/manual.md#spool-holder-and-ptfe-joint) | a recut of four panels |
+| Spindle tip from the beam's side | 118 | 613 − 495 in the [manual](../k2-plus-mods/dimensions/manual.md#spool-holder-and-ptfe-joint): reach past the printer's side, taken as reach from the beam (pencil) | a recut of four panels |
 | Spindle axis behind the holder's screw face | 110 | scaled from the manual's plan view, coarse | the screw holes miss the beam |
-| Spindle | 30 across | same figure | nothing: foam closes the hole |
+| Spindle | 30 across | guess; the manual gives no spool-holder dimension | nothing: foam closes the hole |
 | Spindle's tip flange | 45 | guess | the wall does not go on if it is over 50 |
 | Holder's body on the beam's side | 15 thick, 60 tall | guess | longer or shorter spacers |
 | Beam | 40 × 90 | guess | the screw holes miss it |
