@@ -27,7 +27,7 @@ Times and grams are OrcaSlicer's estimate, Generic ASA, 0.20 Strength (2026-12-0
 | Re-routed chain | [MakerWorld 2621446](https://makerworld.com/en/models/2621446) | not started | a longer chain; a bigger job |
 | Nozzle camera | [1268383](https://www.printables.com/model/1268383) | mount remix drawn, gauge first: [k2-nozzle-cam-mount](../k2-nozzle-cam-mount/README.md) | USB endoscope, Pi; M2.6 hardware |
 | Rear exhaust | [rear-exhaust.md](rear-exhaust.md) | test pieces printed 2026-12-08, 12-10, 12-11; shell printed 2026-12-17; adapter-bracket-lid-door plate printed 2026-12-18 (not yet looked at by the owner); cone-hinge test fit "a decent fit" (owner, 2026-12-16) | |
-| Spool dry box | below | not started | photos and the beam's size |
+| Spool dry box | below | [drafted](../spool-dry-box/README.md), clear acrylic, sizes as inputs, mostly guessed; not for cutting yet | the owner's choice of spool count and sheet, then photos and the beam's size |
 
 ## Nozzle wiper
 
@@ -105,8 +105,8 @@ The Y is plumbing only. The screen switches CFS printing back on when idle and a
 - Wanted (owner): a custom-sized clear acrylic box, solvent welded, in place of a food container. The reusable
   desiccant is on hand.
 - Nothing published is for the K2 Plus spool holder. Generic: [cereal-container box, 1261482](https://www.printables.com/model/1261482-upside-down-praki-cereal-container-dry-box-version).
-- Needed before any design: photos of the holder on its beam and of the tube's run with the printer in and out;
-  the beam's width and depth; the free space around the spool.
+- Drafted on guesses: [spool-dry-box](../spool-dry-box/README.md). Still needed before cutting: photos of the holder on
+  its beam and of the tube's run with the printer in and out; the beam's width and depth; the free space around the spool.
 
 ## Runout on spool jobs
 
