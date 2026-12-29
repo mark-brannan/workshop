@@ -11,7 +11,7 @@ The schematic is drawn and passes KiCad's electrical rule check. Next: the board
 
 ![Schematic](out/masthead-sky-sensor.png)
 
-`shop build projects/masthead-sky-sensor` rewrites everything under `out/` from [`model.py`](model.py); open
+`shop build projects/masthead-sky-sensor` rewrites everything under `out/` from [`model.py`](model.py), the net list and picture only where the box has KiCad and pdftoppm; open
 `out/masthead-sky-sensor.kicad_pro` in KiCad 9 to look round. An edit made in KiCad is lost at the next build: change `model.py`.
 [`out/nets.csv`](out/nets.csv) lists every net and its pins, as KiCad reads them.
 

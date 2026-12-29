@@ -126,7 +126,9 @@ def schematic(sch: Path) -> str:
         return done + "; no pdftoppm on this box, picture skipped"
     with tempfile.TemporaryDirectory(dir=sch.parent, prefix="_pdf") as tmp:
         pdf = Path(tmp) / "sch.pdf"
-        subprocess.run([*_runner(sch.parent), "sch", "export", "pdf", "-o", str(pdf), str(sch)], capture_output=True, check=True)
+        r = subprocess.run([*_runner(sch.parent), "sch", "export", "pdf", "-o", str(pdf), str(sch)], capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError(f"kicad-cli sch export pdf\n{r.stdout}{r.stderr}")
         subprocess.run(["pdftoppm", "-r", "150", "-singlefile", "-png", str(pdf), str(sch.with_suffix(""))], check=True)
     return done
 
