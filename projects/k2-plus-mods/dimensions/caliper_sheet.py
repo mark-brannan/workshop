@@ -1,4 +1,4 @@
-"""One printable page: five caliper readings on the K2 Plus's back panel and waste chute, with a blank for each.
+"""One printable page: five caliper readings on the K2 Plus's back panel and waste chute, with a blank for each one asked for.
 
 ``uv run python projects/k2-plus-mods/dimensions/caliper_sheet.py`` writes caliper-sheet.pdf and .png beside this file.
 Every number drawn is pencil, from README.md here. Frame: seen from behind, origin at the middle grille's centre.
@@ -116,7 +116,10 @@ def table(ax):
         ax.text(cols[1], y, where, fontsize=8, va="center")
         ax.text(cols[2], y, "?" if drawn is None else f"{drawn:.1f}", fontsize=9, va="center")
         ax.text(cols[3], y, other, fontsize=7.5, va="center", color="#444444")
-        ax.plot([cols[4], cols[4] + 10], [y - step * 0.3] * 2, color=INK, lw=0.9)
+        if name[0] in "12":                  # asked for only if the shell does not fit
+            ax.plot([cols[4], cols[4] + 10], [y - step * 0.3] * 2, color=INK, lw=0.9)
+        else:
+            ax.text(cols[4], y, "not needed yet", fontsize=7.5, style="italic", va="center", color="#444444")
         ax.text(cols[5], y, changes, fontsize=6.6, va="center", color="#444444")
 
 
