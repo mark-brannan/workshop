@@ -26,10 +26,10 @@ class Params:
     """Values a bench test may change."""
     r_cable: str = "2.2k"     # pull-up on each cable line at this end; the cabin end sets the rest (30 mA a line in all)
     r_local: str = "4.7k"     # 3.3 V bus pull-up: weak, because the P82B96's low rises with the current it sinks
-    r_uv: str = "3.3M 1%"     # AS7331 reference, fixed by its datasheet
 
 
 P = Params()
+R_UV = "3.3M 1%"              # AS7331 reference, fixed by its datasheet
 
 
 # ---------------------------------------------------------------- symbols
@@ -338,7 +338,7 @@ def build() -> Sheet:
     s.part("C", "C10", 81, 69, C100N)
     s.part("C", "C11", 108, 69, C100N)
     s.wire((106, 76), (108, 76), (108, 78))
-    s.part("R", "R5", 108, 80, (P.r_uv, R0603, "C26096", ""))
+    s.part("R", "R5", 108, 80, (R_UV, R0603, "C26096", ""))
     s.nc.append((106, 84))
     s.wire(*[(x, 90) for x in range(90, 103, 2)])
     for x in range(90, 103, 2):

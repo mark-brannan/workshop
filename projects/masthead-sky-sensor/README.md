@@ -27,14 +27,23 @@ The schematic is drawn and passes KiCad's electrical rule check. Next: the board
 The VEML7700 reads a low only under 0.4 V and the AS7341 under 0.54 V, so neither is sure to hear anything from it directly.
 The PCA9306 first picked passes that 0.7 V straight through. The TCA9509 takes it as a low and drives its own, 0.3 V at most.
 
-| Volts, worst case from the datasheets | Low sent | Low needed | Margin |
-|---|---|---|---|
-| P82B96 to AS7331, MLX90632, TCA9509, at −20 °C (interpolated) | 0.90 | 0.96 | 0.06 |
-| TCA9509 to VEML7700 | 0.30 | 0.40 | 0.10 |
-| TCA9509 to AS7341 | 0.30 | 0.54 | 0.24 |
-| VEML7700 answering the TCA9509 | 0.13 (estimated from its 3 mA rating) | 0.11 guaranteed, 0.15 typical | thin |
+Worst case from the datasheets, in volts, from −20 to 60 °C:
 
-The last row is the one to try on the first board: read the VEML7700 cold.
+| A low, sent by | to | Sent | Must be under | Margin |
+|---|---|---|---|---|
+| P82B96, at −20 °C (interpolated) | AS7331, MLX90632, TCA9509 | 0.90 | 0.96 | 0.06 |
+| AS7331 or MLX90632 | P82B96, at 60 °C | 0.40 | 0.53 | 0.13 |
+| TCA9509 | P82B96, at 60 °C | 0.20 | 0.53 | 0.33 |
+| TCA9509 | VEML7700 | 0.30 | 0.40 | 0.10 |
+| TCA9509 | AS7341 | 0.30 | 0.54 | 0.24 |
+| AS7341, 0.4 V at 6 mA scaled to 1 mA | TCA9509 | 0.07 | 0.11 | 0.04 |
+| VEML7700, estimated from its 3 mA rating | TCA9509 | 0.13 | 0.11, typically 0.15 | none guaranteed |
+
+The last row is the one to try on the first board: read the VEML7700 cold and hot.
+
+Highs have room. The 1.8 V side rises to its rail, 1.76 V at the regulator's 2 % low end (pencil: its datasheet would not download);
+the VEML7700 needs 1.3 V and the AS7341 and TCA9509 need 1.26 V. The 1.7 V in the chip table is the VEML7700's lowest advised
+pull-up supply, not its input level.
 
 **Cable connector**, a 6-way pluggable screw terminal (KF2EDGR-3.5-6P; its plug is the 3.5 mm 6-way 15EDGK). Each cat5 pair takes two ways:
 

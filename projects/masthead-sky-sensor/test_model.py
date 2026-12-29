@@ -57,19 +57,33 @@ def test_committed_files_match_model():
         assert (OUT / name).read_text() == text, f"{name}: run shop build projects/{m.NAME}"
 
 
-def test_every_low_is_read_as_low():
-    """Each driver's highest low against the lowest limit of what listens to it. Datasheet volts; 3.3 V rail at its 3.2 V minimum."""
-    rail = 3.2
-    pull_up_ma = (rail - 0.7) / 4.7
-    # P82B96 Sx low: 0.79 V at 0.2 mA, 1.0 V at 3 mA (maximum, 25 C), 1.8 mV higher per degree colder; straight line between
-    sx_low = 0.79 + (1.0 - 0.79) * (pull_up_ma - 0.2) / (3 - 0.2) + 0.0018 * (25 - -20)
-    reads_low = 0.3 * rail                             # AS7331, MLX90632 and the TCA9509's B side
-    print(f"P82B96 low {sx_low:.2f} V, 3.3 V side reads low to {reads_low:.2f} V")
+# Datasheet volts, worst case; the 3.3 V rail at its 3.2 V minimum, the head from -20 to 60 C.
+RAIL, COLD, HOT = 3.2, -20, 60
+VEML_LOW, VEML_HIGH = 0.4, 1.3
+AS7341_LOW, AS7341_HIGH = 0.54, 1.26
+
+
+def test_every_low_sent_is_read_as_low():
+    pull_up_ma = (RAIL - 0.7) / 4.7
     assert m.P.r_local == "4.7k"
-    assert sx_low < reads_low
-    veml_low, as7341_low = 0.4, 0.54
-    assert min(veml_low, as7341_low) < 0.67            # why these two may not sit on the P82B96 side
-    assert 0.3 < min(veml_low, as7341_low)             # TCA9509 A side pulls to 0.3 V at most
+    # P82B96 Sx low: 0.79 V at 0.2 mA, 1.0 V at 3 mA (maximum, 25 C), 1.8 mV higher per degree colder; straight line between
+    sx_low = 0.79 + (1.0 - 0.79) * (pull_up_ma - 0.2) / (3 - 0.2) + 0.0018 * (25 - COLD)
+    assert sx_low < 0.3 * RAIL                         # AS7331, MLX90632 and the TCA9509's B side
+    assert min(VEML_LOW, AS7341_LOW) < 0.67            # why these two may not sit on the P82B96 side
+    assert 0.3 < min(VEML_LOW, AS7341_LOW)             # TCA9509 A side pulls to 0.3 V at most
+
+
+def test_every_low_answered_is_read_as_low():
+    sx_reads_low = 0.6 - 0.002 * (HOT - 25)            # P82B96 Sx threshold: 0.6 V at least at 25 C, 2 mV lower per degree hotter
+    for part, low in {"AS7331": 0.4, "MLX90632": 0.4, "TCA9509 B side": 0.2}.items():
+        assert low < sx_reads_low, part
+    a_side_guaranteed, a_side_typical = 0.110, 0.150   # what the TCA9509 reads as low from a device on its 1 mA source
+    assert 0.4 / 6 < a_side_guaranteed                 # AS7341: 0.4 V at 6 mA
+    assert 0.4 / 3 < a_side_typical                    # VEML7700: estimated, 3 mA at 0.4 V; typical only, so it is bench-checked
+
+
+def test_highs_on_the_1v8_side():
+    assert max(VEML_HIGH, AS7341_HIGH, 0.7 * 1.8) < 1.8 * 0.98
 
 
 def test_cable_line_current():
