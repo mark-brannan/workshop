@@ -30,7 +30,7 @@ ROWS = [  # name, where the jaws go, as drawn, the other number, what it changes
     ("1d", "Middle grille's centre to the hole's\nbottom right corner", dist((0, 0), (X1, Y0)),
      f"picture {dist((0, 0), (PX1, PY0)):.1f}", "the same"),
     ("2", "Screw heads beside the hole: there?  yes / no\nLeft edge of one to left edge of the other",
-     SCREWS[1][0] - SCREWS[0][0], f"picture: no heads,\nnotches {NOTCHES}", "the shell's holes take 50.4\nto 51.6; else a reprint"),
+     50.95, f"picture: no heads,\nnotches {NOTCHES}", "the shell's holes take 50.4\nto 51.6; else a reprint"),
     ("3a", "Middle grille's holes, across the whole field", FIELD, "others draw 90", "nothing: the shell covers 90"),
     ("3b", "Middle grille's centre to the right one's", PITCH, "104.0; photo 102.0", "a part that screws to a grille"),
     ("4", "Steel sheet, thickness at the hole's edge", None, "none found", "a part that clips to the\nedge; none drawn"),
