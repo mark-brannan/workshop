@@ -1,7 +1,9 @@
 // Fit-check gauge, generated: shop gauge projects/bme688-halpi2 "pod()" 1.6 20
 // Two horizontal slices of the finished part, re-extruded thin. Rerun the command to change it;
 // a hand-written gauge replaces this file and drops this first line.
+// parts: bme688-halpi2-gauge
 use <model.scad>
+$fn = 48;
 
 /* [Gauge] */
 z_plate = 1.6;   // slice height through the plate: its outline and through-holes
