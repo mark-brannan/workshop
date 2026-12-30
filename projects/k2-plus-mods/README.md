@@ -194,7 +194,7 @@ What each would have done in November:
 
 | | Fast stop | Safe-XY guard |
 |---|---|---|
-| 16 Nov, soak ended only by an emergency stop | Unknown. That soak was sent by a script with no job running, and whether Cancel reaches the module then is not known. In a job, yes | Nothing |
+| 16 Nov, soak ended only by an emergency stop | In a job, yes. That soak ran from a script with no job; whether Cancel reaches the module then is untested | Nothing |
 | 22 Nov, bed gouge | Nothing | **Nothing.** It acts just before Z homing; the nozzle dragged earlier, in Y and X homing, after a jog by hand to Z -1.67 |
 
 What covers the gouge is our own lift to Z 5 in `sensorless.cfg`, live since 22 Nov. The guard is for a different start: the firmware

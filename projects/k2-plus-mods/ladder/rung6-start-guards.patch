@@ -8,7 +8,7 @@
 --- a/mnt/UDISK/printer_data/config/start_guards.cfg
 +++ b/mnt/UDISK/printer_data/config/start_guards.cfg
 @@ -0,0 +1,10 @@
-+# Two guards on the start of a print, from Rcpilot33/k2-improvements, features/macros/start_print, at 3c99a7d.
++# Two guards on the start of a print, from Rcpilot33/k2-improvements, features/macros/start_print: the guard at 9699ed5, the fast stop at 3cb2fda.
 +# What each does, and how to take them out: k2-plus-mods README, Rung 6.
 +
 +# Lowers the bed to Z 30 before the move to bed centre that comes ahead of Z homing, when the firmware's own approach stopped early.
@@ -156,7 +156,7 @@
 +    return PRTouchSafeXY(config)
 --- a/usr/share/klipper/klippy/extras/k2_start_print_fast_stop.py
 +++ b/usr/share/klipper/klippy/extras/k2_start_print_fast_stop.py
-@@ -0,0 +1,258 @@
+@@ -0,0 +1,263 @@
 +# From Rcpilot33/k2-improvements (GPLv3), features/macros/start_print, at 3cb2fda. One change, marked "workshop".
 +"""Make managed print preparation honor Creality Fast Stop."""
 +
@@ -222,14 +222,19 @@
 +        # Leave the Cartographer path and native probe routines unchanged.
 +        if stock_probe:
 +            for name in ("MESH_IF_NEEDED", "_CREATE_MESH", "_K2_PRO_FINAL_Z_HOME",
-+                         "_K2_PRO_STOCK_START_PRINT",
-+                         # workshop: our capped soak (chamber_soak.cfg), nested in START_PRINT
-+                         "CHAMBER_SOAK", "_CHAMBER_SOAK_STEP"):
++                         "_K2_PRO_STOCK_START_PRINT"):
 +                macro = self.printer.lookup_object("gcode_macro " + name, None)
 +                if macro is not None and hasattr(macro, "template"):
 +                    self._make_template_cancelable(macro.template, stock_soaks=True)
 +            self.stock_mesh_cancel = PRTouchMeshCancel(self)
 +            self.stock_mesh_cancel.install()
++
++        # workshop: our capped soak (chamber_soak.cfg), nested in START_PRINT.
++        # Independent of the probe: hooked whenever the cancel API is present.
++        for name in ("CHAMBER_SOAK", "_CHAMBER_SOAK_STEP"):
++            macro = self.printer.lookup_object("gcode_macro " + name, None)
++            if macro is not None and hasattr(macro, "template"):
++                self._make_template_cancelable(macro.template, stock_soaks=True)
 +
 +        self.active = True
 +        logging.info("START_PRINT Fast Stop enabled")
