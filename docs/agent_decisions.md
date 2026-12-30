@@ -174,3 +174,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261230t050509z
 - New project folder k2-toolhead-tube-arc for the study, linked from small-mods.md Drawing code kept so the picture can be redrawn once the lid gap is measured Undo: revert the PR ([#72](https://github.com/mark-brannan/workshop/pull/72))
+
+### 20261230t050542z
+- tuning jobs written as g-code by script, not sliced in OrcaSlicer shaper job measures only, never saves pressure advance before flow; advance 0.010-0.070, flow 0.89-1.01 Undo: listed under Pencil in the PR body ([#73](https://github.com/mark-brannan/workshop/pull/73))
