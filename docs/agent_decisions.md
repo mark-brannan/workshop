@@ -171,3 +171,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261229t020606z
 - spool-dry-box: 'wall size' read as acrylic thickness; box hangs on its own four screws, lift-off door, desiccant loose under the spool Undo: revert or redraw the wall; the sizes are inputs in model.scad ([#70](https://github.com/mark-brannan/workshop/pull/70))
+
+### 20261230t050509z
+- New project folder k2-toolhead-tube-arc for the study, linked from small-mods.md Drawing code kept so the picture can be redrawn once the lid gap is measured Undo: revert the PR ([#72](https://github.com/mark-brannan/workshop/pull/72))
