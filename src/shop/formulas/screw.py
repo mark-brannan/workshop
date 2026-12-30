@@ -52,7 +52,7 @@ def insert_pull_out(knurl_diameter: float, length: float, tensile_strength: floa
     the knurls and the whole length; the nylon's strength is a data sheet's, dry for the low figure and moist for the
     high). SPIROL says its test figures are for comparing inserts, not for predicting a part.
     """
-    return tensile_strength / math.sqrt(3) * math.pi * knurl_diameter * length
+    return strip_out_force(knurl_diameter, length, tensile_strength)
 
 
 def boss_tear_off(outer: float, hole: float, tensile_strength: float) -> float:

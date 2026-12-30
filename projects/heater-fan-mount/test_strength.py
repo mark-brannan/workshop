@@ -18,7 +18,7 @@ TALL = 3   # the standoff's height, in box(): only thread above the foot pulls o
 
 
 def pull(name, boss, pilot):
-    r = check_pull(f"{name}, heater-fan-mount", 3, TALL, "ASA-CF", hole=pilot, boss=boss, profile="asa-cf")
+    r = check_pull(f"{name}, heater-fan-mount", 3, TALL, "ASA-CF", hole=pilot, boss=boss)
     print("\n" + text(r))
     return r
 

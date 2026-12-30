@@ -79,7 +79,12 @@ def test_an_insert_is_a_wide_range_and_warns_of_thin_walls():
     r = check_pull("m3 insert", 4.6, 4, "ASA", insert=True, hole=4, boss=8)
     assert r.grip[0] < 0.26 * r.grip[1] and r.what == "insert" and "insert pulls out" in text(r)
     assert not any("walls round" in n for n in r.notes)        # asa: 2.7 mm of walls
-    assert any("walls round" in n for n in check_pull("m3 insert", 4.6, 4, "ASA-CF", insert=True, profile="asa-cf").notes)
+    assert any("walls round" in n for n in check_pull("m3 insert", 4.6, 4, "ASA-CF", insert=True).notes)
+
+
+def test_each_material_prints_with_its_own_walls():
+    got = [check_pull("m3", 3, 6, m, hole=2.5) for m in ("ASA", "ASA-CF", "ABS")]
+    assert [r.profile.name for r in got] == ["asa", "asa-cf", "asa"] and "asa-cf profile" in text(got[1])
 
 
 @pytest.mark.parametrize("bad", [dict(boss=6), dict(boss=2.9, hole=2.5)])
