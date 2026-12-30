@@ -11,8 +11,15 @@
    "url": "https://res.cloudinary.com/engineering-com/image/upload/v1639229518/tips/Designing_With_Plastics_-_Ticona_Brochure_vghwzt.pdf",
    "title": "Designing With Plastic: The Fundamentals (TDM-1)",
    "publisher": "Ticona, 2009",
-   "where": "p. 50",
+   "where": "pp. 20, 50",
    "fetched": "2026-12-26"
+  },
+  {
+   "url": "https://www.cnckitchen.com/blog/helicoils-threaded-insets-and-embedded-nuts-in-3d-prints-strength-amp-strength-assessment",
+   "title": "Helicoils, Threaded Insets and Embedded Nuts in 3D Prints",
+   "publisher": "CNC Kitchen (Stefan Hermann)",
+   "where": "Estimated shear failure calculation",
+   "fetched": "2026-12-29"
   }
  ],
  "kinds": {
@@ -46,6 +53,32 @@
    "kind": "identity",
    "source": "https://res.cloudinary.com/engineering-com/image/upload/v1639229518/tips/Designing_With_Plastics_-_Ticona_Brochure_vghwzt.pdf",
    "where": "p. 50"
+  },
+  {
+   "formula": "screw.insert_pull_out",
+   "inputs": {
+    "knurl_diameter": 4.6,
+    "length": 4,
+    "tensile_strength": 50
+   },
+   "expected": 1668.7,
+   "tolerance": 0.5,
+   "kind": "identity",
+   "source": "https://www.cnckitchen.com/blog/helicoils-threaded-insets-and-embedded-nuts-in-3d-prints-strength-amp-strength-assessment",
+   "where": "Estimated shear failure calculation"
+  },
+  {
+   "formula": "screw.boss_tear_off",
+   "inputs": {
+    "outer": 6,
+    "hole": 2.5,
+    "tensile_strength": 30
+   },
+   "expected": 701.0,
+   "tolerance": 0.5,
+   "kind": "identity",
+   "source": "https://res.cloudinary.com/engineering-com/image/upload/v1639229518/tips/Designing_With_Plastics_-_Ticona_Brochure_vghwzt.pdf",
+   "where": "p. 20, Stress = load/area"
   }
  ]
 }

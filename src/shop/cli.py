@@ -5,11 +5,13 @@
     shop plate plates/<name>.plate     many parts' STLs packed onto one K2 Plus plate (3MF)
     shop slice <asa|asa-cf|settings.3mf> <model.3mf> <outdir>   graft a shared profile's or a saved Orca project's settings
                                        onto a model, slice, keep both
+    shop floating <file.gcode> [...]   pieces of a layer with nothing printed under them; exit 1 when a file has one
     shop views <file.scad> <view> [out.png] [-D k=v ...]   six labelled views of one model view, montaged
     shop widget projects/<slug> [name]  an inline 3D view, as HTML for the chat's widget; name picks out/<slug>_<name>_3d.html
     shop view projects/<slug> [name]   a link to click: the project's 3D view (or any out/ file), served on localhost
     shop measure <mesh> [--at x|y|z=<h>] [--holes z[=<h>,..]] [--between z=<a>,<b>]   a mesh's box, sections, holes and distances
     shop snap <length> <thickness> <width> <flex> [material] [--lead DEG] [--return DEG]   will a snap arm stand that flex?
+    shop pull <diameter> <engagement> [material] [--hole D] [--boss D] [--flat] [--insert]   what pulls a screw or an insert out of a print?
     shop doctor                        which shop tools this box has
     shop printer                       K2 Plus status (read-only)
     shop printer events [klippy.log]   bed drops, shutdowns, restarts and job starts from klippy.log (read-only)
@@ -68,6 +70,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import orcaslice
 
         return orcaslice.main(rest)
+    if cmd == "floating":
+        from . import floating
+
+        return floating.main(rest)
     if cmd == "views":
         from . import views
 
@@ -88,6 +94,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import strength
 
         return strength.main(rest)
+    if cmd == "pull":
+        from . import pullout
+
+        return pullout.main(rest)
     if cmd == "doctor":
         return doctor()
     if cmd == "printer":

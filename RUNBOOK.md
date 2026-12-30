@@ -15,6 +15,7 @@ prints the list; `shop watch <cmd> --help` prints each one's flags.
 | check a part from six sides | `shop views projects/<slug>/model.scad <view>` |
 | print a thin fit-check before the real part | `shop gauge projects/<slug> "mount()" <z_plate> [<z_wall>]` |
 | slice a 3MF to g-code, no GUI | `orca-slicer --slice 0 --outputdir <dir> <file.3mf>` |
+| check sliced g-code for a piece printed on air | `shop floating <file.gcode>` |
 | run every test | `uv run pytest -q` (from `~/workshop`) |
 | see what the printer is doing | `shop printer` |
 | see what each job used and cost | `shop ledger` |
@@ -57,12 +58,13 @@ saved from OrcaSlicer keeps its settings across a rebuild; when the mesh
 changed, the old one is kept under `out/printed/`.
 
 A project with a KiCad board (`one-wire-bus-board`) also writes its Gerbers,
-drill file and upload zip on build.
+drill file and upload zip on build. One with a KiCad schematic
+(`masthead-sky-sensor`) stops on any electrical rule violation, then writes its net list and picture.
 
 ## Check a joint before printing it
 
-Three checks, run from a project's test file on the meshes that get printed.
-Each prints its finding under `uv run pytest -s`; none fails a build because a
+Four checks, run from a project's test file; all but the screw's work on the meshes
+that get printed. Each prints its finding under `uv run pytest -s`; none fails a build because a
 part is weak or loose. Every strength number is pencil until a printed part has
 been tried in the vise and the two compared.
 
@@ -88,6 +90,13 @@ pose, and `check_joint` estimates the pull that opens a dovetail or cleat;
 `projects/k2-clip-in-filament-buffer-side-mount/test_strength.py` is one to
 copy. The formulas and material figures, each with its source, are in
 `src/shop/formulas/`.
+
+**Will this screw hold?** `shop pull <diameter> <engagement> [ASA|ASA-CF|ABS] [--hole D] [--boss D] [--flat] [--insert]`
+gives the pull that strips a screw or a printed thread, or draws a heat-set
+insert, and whether its boss comes off the floor first. `--flat` is a hole lying
+along the layers. An insert's range is wide because makers' tests are.
+`shop.pullout.check_pull` is the same from a test;
+`tests/test_pullout_trial.py` is one to copy.
 
 ## Breakaway fins
 

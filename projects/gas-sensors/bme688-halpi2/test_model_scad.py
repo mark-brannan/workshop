@@ -4,6 +4,7 @@ import re
 import tempfile
 from pathlib import Path
 
+import numpy as np
 import pytest
 import trimesh
 from shop.scad import OpenSCAD, find_openscad
@@ -70,6 +71,18 @@ def test_rim_walls_the_board_in_except_at_the_plug(pod):
     c = [0, P["plate_y"], z]
     assert ray_hits(pod, c, [-1, 0, 0]) and ray_hits(pod, c, [0, 1, 0]) and ray_hits(pod, c, [0, -1, 0])
     assert not ray_hits(pod, c, [1, 0, 0]), "the plug notch is closed"
+
+
+def test_gauge_is_a_closed_solid_cut_from_the_pod_as_printed(pod):
+    gauge = run("part-gauge.scad")
+    assert gauge.is_watertight
+    g = params("part-gauge.scad")
+
+    def loops(mesh, z):   # area of each outline and hole in a horizontal cut
+        cut = mesh.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1])
+        return sorted(abs(np.dot(p[:-1, 0], p[1:, 1]) - np.dot(p[1:, 0], p[:-1, 1])) / 2 for p in cut.discrete)
+
+    assert loops(gauge, g["gauge_t"] / 2) == pytest.approx(loops(pod, g["z_plate"]), abs=0.05)
 
 
 def test_no_component_overlaps_another():

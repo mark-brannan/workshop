@@ -11,13 +11,12 @@ a 57 mm strip laid in 2.4 mm strokes still hangs its whole length in air. Orca's
 from __future__ import annotations
 
 import math
-import re
 from pathlib import Path
 from typing import Iterable
 
-MAX_LENGTH = 10.0   # a bridge region longer than this gets a warning line (a guess, not a measured K2 number)
+from .strokes import strokes
 
-_WORD = re.compile(r"([XYZEIJ])(-?\d*\.?\d+)")
+MAX_LENGTH = 10.0   # a bridge region longer than this gets a warning line (a guess, not a measured K2 number)
 
 
 def bridges(lines: Iterable[str]) -> list[dict]:
@@ -27,60 +26,26 @@ def bridges(lines: Iterable[str]) -> list[dict]:
     longer side), ``span`` (mm, longest stroke), ``strokes`` (how many).
     """
     out: list[dict] = []
-    x = y = 0.0
-    z = 0.0
-    rel_e = False
-    cur: dict | None = None
-    for raw in lines:
-        line = raw.strip()
-        if line.startswith(";"):
-            if line.startswith(";Z:"):
-                z = float(line[3:])
-            elif line.startswith(";TYPE:"):
-                cur = None
-                if line == ";TYPE:Bridge":
-                    cur = {"z": z, "x": [math.inf, -math.inf], "y": [math.inf, -math.inf], "span": 0.0, "strokes": 0}
-                    out.append(cur)
+    region = None
+    for s in strokes(lines):
+        if s.kind != "Bridge":
             continue
-        code = line.split(";", 1)[0].split()
-        if not code:
-            continue
-        op = code[0]
-        if op == "M83":
-            rel_e = True
-        elif op == "M82":
-            rel_e = False
-        if op not in ("G0", "G1", "G2", "G3"):
-            continue
-        w = {k: float(v) for k, v in _WORD.findall(" ".join(code[1:]))}
-        nx, ny = w.get("X", x), w.get("Y", y)
-        extruding = "E" in w and (w["E"] > 0 if rel_e else True) and op != "G0"
-        if cur is not None and extruding and (nx, ny) != (x, y):
-            d = math.hypot(nx - x, ny - y)
-            if op in ("G2", "G3") and ("I" in w or "J" in w):
-                d = _arc(x, y, nx, ny, w.get("I", 0.0), w.get("J", 0.0), op == "G2")
-            cur["span"] = max(cur["span"], d)
-            cur["strokes"] += 1
-            for px, py in ((x, y), (nx, ny)):
-                cur["x"] = [min(cur["x"][0], px), max(cur["x"][1], px)]
-                cur["y"] = [min(cur["y"][0], py), max(cur["y"][1], py)]
-        x, y = nx, ny
+        if s.region != region:
+            region = s.region
+            out.append({"z": s.z, "x": [math.inf, -math.inf], "y": [math.inf, -math.inf], "span": 0.0, "strokes": 0})
+        cur = out[-1]
+        cur["span"] = max(cur["span"], s.length)
+        cur["strokes"] += 1
+        for px, py in (s.points[0], s.points[-1]):
+            cur["x"] = [min(cur["x"][0], px), max(cur["x"][1], px)]
+            cur["y"] = [min(cur["y"][0], py), max(cur["y"][1], py)]
     for b in out:
-        b["x"] = (round(b["x"][0], 1), round(b["x"][1], 1)) if b["strokes"] else (0.0, 0.0)
-        b["y"] = (round(b["y"][0], 1), round(b["y"][1], 1)) if b["strokes"] else (0.0, 0.0)
+        b["x"] = (round(b["x"][0], 1), round(b["x"][1], 1))
+        b["y"] = (round(b["y"][0], 1), round(b["y"][1], 1))
         b["length"] = round(max(b["x"][1] - b["x"][0], b["y"][1] - b["y"][0]), 1)
         b["span"] = round(b["span"], 1)
         b["z"] = round(b["z"], 2)
-    return [b for b in out if b["strokes"]]
-
-
-def _arc(x0, y0, x1, y1, i, j, cw) -> float:
-    cx, cy = x0 + i, y0 + j
-    r = math.hypot(i, j)
-    a0, a1 = math.atan2(y0 - cy, x0 - cx), math.atan2(y1 - cy, x1 - cx)
-    sweep = (a0 - a1) if cw else (a1 - a0)
-    sweep %= 2 * math.pi
-    return r * (sweep or 2 * math.pi)
+    return out
 
 
 def describe(b: dict) -> str:
