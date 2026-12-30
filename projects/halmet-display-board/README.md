@@ -61,6 +61,8 @@ An error of a millimetre in any of these costs nothing but the first: the displa
 
 ## Order
 
+Ordered: six boards, OSH Park order hCnpvTX2, paid 2026-12-30, $5.00, to experiment with. Not yet in hand.
+
 Upload [`halmet-display-board-gerbers.zip`](out/fab/halmet-display-board-gerbers.zip) at https://oshpark.com/ . It should report 1.35 x 0.37 in.
 $2.52 for three, arithmetic from $5 per square inch, not a site quote. The rest of the steps: [one-wire bus board](../one-wire-bus-board/oshpark.md#the-order).
 
@@ -68,4 +70,4 @@ $2.52 for three, arithmetic from $5 per square inch, not a site quote. The rest 
 
 ## Not yet proven
 
-KiCad's rule check is clean. No board has been ordered or tried on the displays.
+KiCad's rule check is clean. No board has been tried on the displays.

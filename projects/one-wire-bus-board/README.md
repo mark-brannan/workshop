@@ -21,6 +21,8 @@ Ordering, prices and OSH Park's rules: [oshpark.md](oshpark.md).
 
 Ordered: three boards from OSH Park, order q8whdAJm, $4.45, paid 2026-11-16, shipped 2026-12-01, in hand (confirmed 2026-12-22).
 
+Ordered: three pinwheel boards, OSH Park order hCnpvTX2, paid 2026-12-30, $4.45. Not yet in hand.
+
 ## Guessed, not measured
 
 | Value | Now | Why |

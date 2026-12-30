@@ -66,6 +66,9 @@ Same header, a Qwiic socket on each face, 10.16 x 9.69 mm. It stands upright on 
 
 ## Order
 
+Ordered: six tee boards ($1.00) and six two-port boards ($1.50), OSH Park order hCnpvTX2, paid 2026-12-30, to experiment with. Not yet in hand.
+The one-port board is not ordered.
+
 Upload the zip at https://oshpark.com/ .
 
 | Board | Zip | Should report | Three | Six |
