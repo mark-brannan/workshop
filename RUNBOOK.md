@@ -95,7 +95,7 @@ gives the pull that strips a screw or a printed thread, or draws a heat-set
 insert, and whether its boss comes off the floor first. `--flat` is a hole lying
 along the layers. An insert's range is wide because makers' tests are.
 `shop.pullout.check_pull` is the same from a test;
-`projects/heater-fan-mount/test_strength.py` is one to copy.
+`tests/test_pullout_trial.py` is one to copy.
 
 ## Breakaway fins
 
