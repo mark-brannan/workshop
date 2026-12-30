@@ -80,7 +80,7 @@ Use:
 3. Turn one screw as told and run it again. If that screw's number grew, the direction is backwards on this bed: turn the other way.
 4. After the last turn: `BED_MANUAL_CAL` (stock: its comment says Z max must be recalibrated after the bed is adjusted by hand),
    then `G29 BED_TEMP=90` for a new full mesh. Our `START_PRINT` re-probes only around the part, so the old mesh would stay elsewhere.
-   Both end with the heaters off.
+   Both end with the heaters off. With rung 4 on, remove each saved mesh too (Rung 4, Use 3), or the next job loads the pre-level one.
 
 If it stays, it goes in `patches/remote.sh`. Until then a firmware update that deletes the cfg but keeps `printer.cfg`,
 as on 18 Nov, stops Klipper on the missing include; deleting the `[include screws_tilt_adjust.cfg]` line clears it.
@@ -97,7 +97,7 @@ later jobs load it. The soak is unchanged, and the re-probe near the part still 
 | ASA or ABS, motors still on since the last job | part area re-probed after the soak, on the last full mesh | the same, with Z homed again first, on the mesh for 90 and 50 |
 | PETG or PLA, first job after a restart or motors off | the firmware levels at the job's bed temperature | the same, once a mesh is saved |
 | PETG or PLA, motors still on since the last job | part area re-probed on the last full mesh | the same, on the mesh for that bed temperature |
-| The soak gives up more than 3 °C short, nothing saved yet | as the ASA rows | as today; nothing is saved under a temperature it did not reach |
+| The soak gives up more than 3 °C short | as the ASA rows | nothing new is saved: with a mesh for 90 and 50 already saved, as the ASA rows; with none, as today |
 
 **It makes no start shorter.** The first job at each pair of temperatures takes a full probe longer (1.4 min with the nozzle probe, 17 Nov), and the
 first row takes a part-area probe longer every time (124 s for one small part, 30 Nov). Time would be saved only by dropping the re-probe near the part.
