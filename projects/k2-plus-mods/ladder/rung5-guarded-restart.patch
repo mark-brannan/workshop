@@ -13,7 +13,7 @@
              msg = "Unable to write config file during SAVE_CONFIG"
              logging.exception(msg)
              raise gcode.error(msg)
-+        # workshop: one firmware restart follows this one, k2_guarded_restart.py; undo: copy from /rom
++        # workshop: one firmware restart follows this one, k2_guarded_restart.py; undo: README, Rung 5
 +        helper = os.path.join(os.path.dirname(os.path.realpath(__file__)),
 +                              'k2_guarded_restart.py')
 +        try:
@@ -30,7 +30,7 @@
  
 --- a/usr/share/klipper/klippy/k2_guarded_restart.py
 +++ b/usr/share/klipper/klippy/k2_guarded_restart.py
-@@ -0,0 +1,116 @@
+@@ -0,0 +1,126 @@
 +# Restart Klipper, restart the firmware once after that, and check that the motor controllers answer.
 +# The sequence is from Rcpilot33/k2-improvements, features/save-config-restart, at fdead02; this file is ours.
 +# By hand, instead of /etc/init.d/klipper restart:  python3 /usr/share/klipper/klippy/k2_guarded_restart.py
@@ -41,8 +41,10 @@
 +API = "http://127.0.0.1:7125"
 +LOG = "/mnt/UDISK/printer_data/logs/guarded_restart.log"
 +KLIPPER = ["/etc/init.d/klipper", "restart"]
++JOB = ("printing", "paused")
 +DOWN_WAIT = 60    # seconds for the old session to end
 +START_WAIT = 120  # seconds for a start; the slowest one logged took 53
++NO_FIELD = "Klipper ready, but it does not report motor_control.motor_ready"
 +
 +
 +def ask(path, post=False):
@@ -79,23 +81,23 @@
 +
 +
 +def wait_start():
-+    """"motors ready", or what went wrong. A fault counts once two polls in a row show it."""
++    """"motors ready", or what went wrong. A fault, or a missing field, counts once two polls in a row show it."""
 +    end = time.monotonic() + START_WAIT
-+    faults = 0
++    faults = missing = 0
 +    state = message = ""
 +    while time.monotonic() < end:
 +        state, message = klipper()
-+        if state == "ready" and query("motor_control", "motor_ready") is True:
++        motors = query("motor_control", "motor_ready") if state == "ready" else False
++        if motors is True:
 +            return "motors ready"
++        missing = missing + 1 if motors is None else 0
++        if missing == 2:
++            return NO_FIELD
 +        faults = faults + 1 if state in ("error", "shutdown") else 0
 +        if faults == 2:
 +            return "%s: %s" % (state, " ".join(message.split()))
 +        time.sleep(1)
 +    return "motors not ready after %d s, Klipper %s" % (START_WAIT, state)
-+
-+
-+def job_running():
-+    return query("print_stats", "state") in ("printing", "paused")
 +
 +
 +def main(after_save, say):
@@ -104,15 +106,23 @@
 +        say("nothing sent, Moonraker does not answer: %s. Next: /etc/init.d/klipper restart" % message)
 +        return 1
 +    if not after_save:
-+        if job_running():
++        job = query("print_stats", "state")
++        if job is None and state == "ready":
++            say("not restarted: cannot read whether a job is running. To restart anyway: /etc/init.d/klipper restart")
++            return 1
++        if job in JOB:
 +            say("not restarted: a job is printing or paused. To restart anyway: /etc/init.d/klipper restart")
 +            return 1
 +        subprocess.Popen(KLIPPER, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 +    if not went_down():
 +        say("Klipper did not go down in %d s; no firmware restart sent" % DOWN_WAIT)
 +        return 1
-+    say("first start: " + wait_start())
-+    if job_running():
++    result = wait_start()
++    say("first start: " + result)
++    if result == NO_FIELD:
++        say("no firmware restart sent; wait a minute, then check that Klipper is still ready")
++        return 1
++    if query("print_stats", "state") in JOB:
 +        say("a job has started; no firmware restart sent")
 +        return 1
 +    try:
