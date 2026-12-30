@@ -63,8 +63,8 @@ drill file and upload zip on build. One with a KiCad schematic
 
 ## Check a joint before printing it
 
-Three checks, run from a project's test file on the meshes that get printed.
-Each prints its finding under `uv run pytest -s`; none fails a build because a
+Four checks, run from a project's test file; all but the screw's work on the meshes
+that get printed. Each prints its finding under `uv run pytest -s`; none fails a build because a
 part is weak or loose. Every strength number is pencil until a printed part has
 been tried in the vise and the two compared.
 
@@ -90,6 +90,13 @@ pose, and `check_joint` estimates the pull that opens a dovetail or cleat;
 `projects/k2-clip-in-filament-buffer-side-mount/test_strength.py` is one to
 copy. The formulas and material figures, each with its source, are in
 `src/shop/formulas/`.
+
+**Will this screw hold?** `shop pull <diameter> <engagement> [ASA|ASA-CF|ABS] [--hole D] [--boss D] [--flat] [--insert]`
+gives the pull that strips a screw or a printed thread, or draws a heat-set
+insert, and whether its boss comes off the floor first. `--flat` is a hole lying
+along the layers. An insert's range is wide because makers' tests are.
+`shop.pullout.check_pull` is the same from a test;
+`tests/test_pullout_trial.py` is one to copy.
 
 ## Breakaway fins
 
