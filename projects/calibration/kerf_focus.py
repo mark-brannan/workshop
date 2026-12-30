@@ -27,7 +27,8 @@ MARKS = 15  # focus marks, numbered 0 to 14
 MARK_PITCH = 10.0
 MARK_LEN = 12.0
 
-# Seven-segment digits: segment -> end points in a unit cell (x 0..1, y 0..2).
+# Seven-segment digits, not DXF text: finish_dxf copies only lines and polylines.
+# Segment -> end points in a unit cell (x 0..1, y 0..2).
 SEGMENTS = {
     "a": ((0, 2), (1, 2)), "b": ((1, 2), (1, 1)), "c": ((1, 1), (1, 0)), "d": ((0, 0), (1, 0)),
     "e": ((0, 1), (0, 0)), "f": ((0, 2), (0, 1)), "g": ((0, 1), (1, 1)),
