@@ -9,6 +9,7 @@ Kept liftable: nothing here imports from the rest of `shop`, or from outside the
 | `snap.py` | cantilever snaps, fillets, push-in and pull-out, a cleat pulled apart |
 | `section.py` | area, centroid, second moment of a cut |
 | `screw.py` | a screw's thread or a heat-set insert pulled out of plastic, a boss pulled off its floor |
+| `hinge.py` | friction in a hinge that turns dry |
 | `layers.py` | strength at an angle to the print layers |
 | `materials.py` | reads `data/materials.json` |
 | `data/materials.json` | ASA, ASA-CF, ABS as printed; every value with its source, all in pencil |

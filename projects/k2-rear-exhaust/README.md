@@ -112,7 +112,9 @@ flat brackets, lap and lip joints) are gone from the model, the view and this pa
     wall as far as 4.5 short of the axis.
   - Weight: under the tail a bar, 40 x 6 x 12, with six blind pilots up into its foot for M3 x 4 self-tappers: each
     screw driven in is a weight. Each pilot ends 8.5 short of the lid's top face, so no air passes the lid. The foot hangs
-    8.5 below the axis, so the weight closes the lid from every angle up to its stop, bare or with all six screws.
+    8.5 below the axis, so the weight pulls the lid toward shut from every angle up to its stop, bare or with all six screws.
+    Against the hinge's friction at its worst (0.9, pencil; calculated), only two, three or four screws let it fall shut
+    from every angle. Bare it can stick open past about 50°, with six within about 10° of shut. Three has the most to spare.
   - Stop: fans on, the long side lifts and the tail drops until the lid's top lands on a strip up each side wall, at 65°.
   - In and out: it goes in last, after the bracket's screws, tilted 60 to 75°, tail down. Each cone goes down a way in,
     open to the mouth, 5 panel-side of its home; the lid is laid back and slid 5 toward the front wall, over a 0.4 ridge.
