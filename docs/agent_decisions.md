@@ -183,3 +183,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261230t054622z
 - k2 rung 4: our own mesh macro, keyed on the bed target and the chamber heater's own target, with Z homed again after a soak Undo: reverse the choice in ladder/rung4-bed-meshes.patch, as listed under Pencil in the PR ([#75](https://github.com/mark-brannan/workshop/pull/75))
+
+### 20261230t070500z
+- rung 5's restart script also runs by hand, not only after SAVE_CONFIG written in Python, not upstream's shell script that needs curl no emergency stop when recovery fails; it says NOT READY and stops 120 s for a start where upstream has 60 upstream's backup pruning and CXSAVE_CONFIG skip left out patch sits in ladder/, not patches/ as the card says Undo: see the PR body's Pencil list, one undo each ([#76](https://github.com/mark-brannan/workshop/pull/76))
