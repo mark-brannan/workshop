@@ -5,7 +5,7 @@ started over Moonraker without the slicer GUI. Layer 1 prints at the profile's f
 the same; layers 2..N print at the tile's own ratio. Pick the tile whose top is smoothest with no gaps
 between lines and no ridges; that ratio goes into the filament profile.
 
-    uv run python projects/calibration/flow_ratio.py [ASA-CF|PETG]   # writes out/flow_ratio_<material>.gcode
+    uv run python projects/calibration/flow_ratio.py [ASA-CF|ASA|PETG]   # writes out/flow_ratio_<material>.gcode
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from pathlib import Path
 @dataclass
 class P:
     material: str = "ASA-CF"
+    chamber: int = 0  # degrees C; set, START_PRINT soaks the chamber to it first (chamber_soak.cfg). 0: no soak
     tool: int | None = None  # None: external spool, no tool change, prints what is in the toolhead. n: CFS via T<n>
     nozzle: int = 270
     bed: int = 90
@@ -127,12 +128,18 @@ DIGITS = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5"
           "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg"}
 
 
+U, PITCH = 3.5, 5.6  # digit width (height 2U = 7 mm) and advance
+
+
 def label(g: G, x0: float, y0: float, text: str, flow: float):
     """Raised 7-segment digits centred on the tab under tile (x0, y0)."""
     p = g.p
-    u, pitch = 3.5, 5.6  # digit width (height 2u = 7 mm) and advance
-    xs = x0 + (p.tile - (len(text) - 1) * pitch - u) / 2
-    ys = y0 - p.tab + (p.tab - 2 * u) / 2
+    digits(g, x0 + (p.tile - (len(text) - 1) * PITCH - U) / 2, y0 - p.tab + (p.tab - 2 * U) / 2, text, flow)
+
+
+def digits(g: G, xs: float, ys: float, text: str, flow: float):
+    """7-segment digits, front-left corner at (xs, ys)."""
+    u, pitch = U, PITCH
     for k, ch in enumerate(text):
         ox = xs + k * pitch
         for sname in DIGITS[ch]:
@@ -143,12 +150,14 @@ def label(g: G, x0: float, y0: float, text: str, flow: float):
 
 def start_gcode(p) -> list[str]:
     """Heat, the printer's own start macro, then a purge line along the front-left edges. Shared by the
-    calibration jobs here; p needs tool, nozzle and bed."""
+    calibration jobs here; p needs tool, nozzle and bed, and may name a chamber temperature to soak to."""
+    chamber = getattr(p, "chamber", 0)
+    soak = f" MATERIAL={p.material} CHAMBER_TEMP={chamber}" if chamber else ""
     return [
         "M140 S0",
         "M104 S0",
         *(["BOX_ENABLE_CFS_PRINT ENABLE=0"] if p.tool is None else []),  # spool holder: CFS out of the print
-        f"START_PRINT EXTRUDER_TEMP={p.nozzle} BED_TEMP={p.bed}",
+        f"START_PRINT EXTRUDER_TEMP={p.nozzle} BED_TEMP={p.bed}{soak}",
         *([f"T{p.tool}"] if p.tool is not None else []),
         f"M109 S{p.nozzle}",
         "M204 S2000",
@@ -209,6 +218,7 @@ def build(p: P) -> str:
         "END_PRINT",
         f"; filament used [g] = {grams:.2f}",
         f"; filament_type = {p.material}",
+        *([f"; chamber_temperature = {p.chamber}"] if p.chamber else []),
         f"; first_layer_bed_temperature = {p.bed}",
         f"; first_layer_temperature = {p.nozzle}",
         f"; nozzle_temperature = {p.nozzle}",
@@ -221,6 +231,9 @@ def build(p: P) -> str:
 
 PRESETS = {
     "ASA-CF": P(),
+    # profiles/asa.json: flow 0.95, 260 C, bed 90, fan at most 30, chamber 50
+    "ASA": P(material="ASA", nozzle=260, bed=90, fan=30, chamber=50, base_flow=0.95,
+             ratios=[round(0.89 + 0.01 * i, 2) for i in range(13)]),
     # SUNLU PETG @System as last printed: flow 0.95, 245 C, bed 60, fan 10-30
     "PETG": P(material="PETG", nozzle=245, bed=60, fan=30, base_flow=0.95,
               ratios=[round(0.90 + 0.01 * i, 2) for i in range(13)]),

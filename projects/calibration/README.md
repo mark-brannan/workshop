@@ -69,3 +69,23 @@ the limit; the filament profile's max volumetric speed goes a little under it.
 | PETG, Generic PETG @K2 Plus (250 °C, fan 80, flow 0.95), spool | 2026-11-25 read | 24 mm³/s (column 9) | 26 (column 10, faint flaws) | 28 (column 11) | 24 mm³/s, the owner's preset (was the preset's 16) |
 
 Overhangs: none; the columns grow from the bed.
+
+## Part 5: shaper, first layer, pressure advance and ASA flow, with one sheet
+
+Four jobs and one page to write on: [out/reading_sheet.pdf](out/reading_sheet.pdf). None has been printed yet.
+
+![reading sheet](out/reading_sheet.png)
+
+| Order | Job in `out/` | Moves only, computed | Plastic, computed | The reading goes to |
+|---|---|---|---|---|
+| 1 | `input_shaper.gcode` | not computed | none | AGENTS.md fit table |
+| 2 | `first_layer_ASA.gcode` | 14 min | 3.0 g | here |
+| 3 | `pressure_advance_ASA.gcode` (also `_ASA-CF`) | 10 min | 2.7 g | AGENTS.md fit table, `profiles/asa.json` |
+| 4 | `flow_ratio_ASA.gcode` | 34 min | 11.5 g | AGENTS.md fit table, `profiles/asa.json` |
+
+`tuning.py` writes 1 to 3, `flow_ratio.py ASA` writes 4, `reading_sheet.py` the page. The ASA jobs pass
+`MATERIAL=` and `CHAMBER_TEMP=`, so the printer soaks its chamber first. A pressure advance reading reaches a print
+only once the profile turns `enable_pressure_advance` on; today it is off and every print uses the printer's 0.038.
+
+Job 1 measures and saves nothing, unlike the printer's own `INPUTSHAPER` macro, which overwrites the saved shaper.
+It leaves `/tmp/resonances_x_workshop.csv` and `_y_` on the printer; copy them off before a restart.
