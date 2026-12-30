@@ -78,7 +78,9 @@ def silk(p: Params) -> list[tuple]:
 def to_kicad(b: dict, models: dict | None = None) -> str:
     """`models` (ref -> STEP path) is for pictures only; the fab file carries none.
     A board with other nets or footprint names gives `nets` and `names` (ref -> name) in `b`. A pad as wide as its
-    drill is a bare hole, unplated."""
+    drill is a bare hole, unplated. `vias` are (net, x, y, size, drill), all tented. `zones` are dicts: net (None is a keepout
+    for tracks, vias and pours), layers, points, and `fills` (layer, points) once pcbfab.fill has run. `ties` (ref -> "2, 4")
+    names pads that join two nets on purpose."""
     p, ox, oy = b["p"], 100.0, 100.0
     nets, names = b.get("nets", NETS), b.get("names", {})
     o = ['(kicad_pcb (version 20221018) (generator "workshop")', ' (general (thickness 1.6))', ' (paper "A4")',
@@ -96,15 +98,19 @@ def to_kicad(b: dict, models: dict | None = None) -> str:
         o.append(f' (footprint "workshop:{name}" (layer "{side}.Cu") (at {ox} {oy}) (attr {attr})')
         o.append(f'  (fp_text reference "{ref}" (at 0 0) (layer "{side}.Fab") {fab})')
         o.append(f'  (fp_text value "{name}" (at 0 0) (layer "{side}.Fab") hide {fab})')
+        if ref in b.get("ties", {}):
+            o.append(f'  (net_tie_pad_groups "{b["ties"][ref]}")')
         for _, num, net, x, y, w, h, drill, _ in mine:
             tag = f' (net {nets[net]} "{net}")' if net else ""
+            solid = " (zone_connect 2)" if b.get("zones") and min(w, h) < 0.5 else ""      # too narrow for thermal spokes
+            wide = " (thermal_bridge_width 1.4)" if b.get("zones") and drill >= 1.3 else ""     # a power terminal's four spokes
             if drill and w == drill:
                 o.append(f'  (pad "" np_thru_hole circle (at {x:.3f} {y:.3f}) (size {w} {h}) (drill {drill}) (layers "*.Cu" "*.Mask"))')
             elif drill:
                 shape = "rect" if num == "1" else "circle"
-                o.append(f'  (pad "{num}" thru_hole {shape} (at {x:.3f} {y:.3f}) (size {w} {h}) (drill {drill}) (layers "*.Cu" "*.Mask"){tag})')
+                o.append(f'  (pad "{num}" thru_hole {shape} (at {x:.3f} {y:.3f}) (size {w} {h}) (drill {drill}) (layers "*.Cu" "*.Mask"){tag}{wide})')
             else:
-                o.append(f'  (pad "{num}" smd roundrect (at {x:.3f} {y:.3f}) (size {w} {h}) (layers "{side}.Cu" "{side}.Paste" "{side}.Mask") (roundrect_rratio 0.25){tag})')
+                o.append(f'  (pad "{num}" smd roundrect (at {x:.3f} {y:.3f}) (size {w} {h}) (layers "{side}.Cu" "{side}.Paste" "{side}.Mask") (roundrect_rratio 0.25){tag}{solid})')
         for r, a, c in b["lines"]:
             if r == ref:
                 o.append(f'  (fp_line (start {a[0]:.3f} {a[1]:.3f}) (end {c[0]:.3f} {c[1]:.3f}) (layer "{side}.SilkS") (width 0.13))')
@@ -113,6 +119,18 @@ def to_kicad(b: dict, models: dict | None = None) -> str:
         o.append(' )')
     for net, a, c, w, layer in b["tracks"]:
         o.append(f' (segment (start {ox + a[0]:.3f} {oy + a[1]:.3f}) (end {ox + c[0]:.3f} {oy + c[1]:.3f}) (width {w}) (layer "{layer}") (net {nets[net]}))')
+    for net, x, y, size, drill in b.get("vias", []):
+        o.append(f' (via (at {ox + x:.3f} {oy + y:.3f}) (size {size}) (drill {drill}) (layers "F.Cu" "B.Cu") (net {nets[net]}))')
+    pts = lambda ps: "(pts " + " ".join(f"(xy {ox + x:.4f} {oy + y:.4f})" for x, y in ps) + ")"
+    for z in b.get("zones", []):
+        o.append(f' (zone (net {nets.get(z["net"], 0)}) (net_name "{z["net"] or ""}") (layers {" ".join(chr(34) + la + chr(34) for la in z["layers"])}) (hatch edge 0.5)')
+        o.append('  (connect_pads (clearance 0.25)) (min_thickness 0.25) (filled_areas_thickness no)')
+        if z["net"] is None:
+            o.append('  (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour not_allowed) (footprints allowed))')
+        o.append(f'  (fill{" yes" if z.get("fills") else ""} (thermal_gap 0.3) (thermal_bridge_width 0.8))')
+        o.append(f'  (polygon {pts(z["points"])})')
+        o += [f'  (filled_polygon (layer "{la}") {pts(ps)})' for la, ps in z.get("fills", [])]
+        o.append(' )')
     for x, y, text, layer, size in b["silk"]:
         mirror = " (justify mirror)" if layer == "B.SilkS" else ""
         o.append(f' (gr_text "{text}" (at {ox + x:.3f} {oy + y:.3f}) (layer "{layer}") '
