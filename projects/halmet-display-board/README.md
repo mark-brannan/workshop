@@ -37,7 +37,7 @@ Left to right, from the box's right-hand wall ("THIS SIDE TO WALL"). The glands 
 
 ## Build
 
-1. **Read the pin names on both displays.** The board expects CLK, DIO, VCC, GND from the top, digits upright, pins on the right. Any other order does not fit this board.
+1. The displays read CLK, DIO, VCC, GND from the top, digits upright, pins on the right. A replacement display with any other order does not fit this board.
 2. Screw both displays to the tier, pins straight out. Slide the board on, "DISPLAY SIDE" to the displays, and solder the eight pins.
 3. 10 k from the wall side.
 4. Each wire: in through its bare hole from the wall side, up behind the board, into the pad above it, soldered on the wall side.
@@ -48,6 +48,7 @@ The two displays are then one unit; to part them, unsolder four pins.
 
 | Value | mm | Source |
 |---|---|---|
+| Display pin order, both | CLK DIO VCC GND from the top | owner, read off the displays, 2026-12-30 |
 | Display to display | 24.0 | `tm_y`, `part-tier-row.scad` |
 | Pins past the display's edge; above its back | 6.8; 5 | owner, caliper ([`parts.md`](../../parts.md)) |
 | Pin holes | 1.1 | 0.64 square pins; the rest is room for the displays' screws |
