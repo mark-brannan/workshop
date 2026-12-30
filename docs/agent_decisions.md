@@ -180,3 +180,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261230t054407z
 - shop pull is its own command and module; a heat-set insert is given as 0.26 to 1.0 of a published relation, the low end being the least share in the maker's tests; torque is left out and named Undo: drop insert_pull_out and --insert; rename the command ([#74](https://github.com/mark-brannan/workshop/pull/74))
+
+### 20261230t054622z
+- k2 rung 4: our own mesh macro, keyed on the bed target and the chamber heater's own target, with Z homed again after a soak Undo: reverse the choice in ladder/rung4-bed-meshes.patch, as listed under Pencil in the PR ([#75](https://github.com/mark-brannan/workshop/pull/75))
