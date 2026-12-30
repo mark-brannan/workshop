@@ -177,3 +177,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261230t050542z
 - tuning jobs written as g-code by script, not sliced in OrcaSlicer shaper job measures only, never saves pressure advance before flow; advance 0.010-0.070, flow 0.89-1.01 Undo: listed under Pencil in the PR body ([#73](https://github.com/mark-brannan/workshop/pull/73))
+
+### 20261230t054407z
+- shop pull is its own command and module; a heat-set insert is given as 0.26 to 1.0 of a published relation, the low end being the least share in the maker's tests; torque is left out and named Undo: drop insert_pull_out and --insert; rename the command ([#74](https://github.com/mark-brannan/workshop/pull/74))
