@@ -68,6 +68,7 @@ Read from those pages on 2026-11-30, none measured:
 - Wanted (owner): the long arc over the small add-on. ASA-CF has broken inside the tube at least once. The
   drag-chain clips tried earlier pinched the tube.
 - No published long arc works without a lid riser.
+- Three concepts of our own that need no riser, drawn and compared: [k2-toolhead-tube-arc](../k2-toolhead-tube-arc/README.md).
 
 | Published | Needs | Notes |
 |---|---|---|
