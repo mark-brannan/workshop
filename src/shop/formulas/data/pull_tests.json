@@ -1,0 +1,260 @@
+{
+ "about": "Published pull-out tests, to hold screw.py's relations against. mm, N, MPa. tensile: the plastic's yield stress, low and high, from its data sheet (nylon: moist and dry; the maker does not say which was tested). calculated: the source's own figure, where it gives no sizes.",
+ "provenance": [
+  {
+   "url": "https://www.emcoplastics.com/assets/pdf/acetal/General%20Design%20Principles%20for%20Engineering%20Polymers.pdf",
+   "title": "General Design Principles for DuPont Engineering Polymers (H-76838)",
+   "publisher": "E.I. du Pont de Nemours, 2000",
+   "where": "Table 10.02, p. 69; engagement 2.5 screw diameters, p. 68",
+   "fetched": "2026-12-29"
+  },
+  {
+   "url": "https://plasticker.de/docs/recybase/943_1784104962.pdf",
+   "title": "Delrin 500 NC010 product information",
+   "publisher": "DuPont, 1999",
+   "where": "yield stress 72 MPa, ISO 527",
+   "fetched": "2026-12-29"
+  },
+  {
+   "url": "https://uk.spirol.com/assets/files/ins-threaded-inserts-design-guide-uk.pdf",
+   "title": "Threaded Inserts for Plastics Design Guide",
+   "publisher": "SPIROL International",
+   "where": "pp. 8-9 and 20-21; unfilled nylon 6/6 bosses, drilled holes, heat installed",
+   "fetched": "2026-12-29"
+  },
+  {
+   "url": "https://www.protolabs.com/media/tcebrq5j/zytel-101l.pdf",
+   "title": "Zytel 101L NC010 data sheet (unfilled nylon 6/6)",
+   "publisher": "DuPont, hosted by Protolabs",
+   "where": "yield stress 82 MPa dry, 55 MPa conditioned, ISO 527-2",
+   "fetched": "2026-12-29"
+  },
+  {
+   "url": "https://www.cnckitchen.com/blog/helicoils-threaded-insets-and-embedded-nuts-in-3d-prints-strength-amp-strength-assessment",
+   "title": "Helicoils, Threaded Insets and Embedded Nuts in 3D Prints",
+   "publisher": "CNC Kitchen (Stefan Hermann)",
+   "where": "M3 in printed PETG, 4 perimeters, 100 % infill, mean of three; loads calculated are read off the bar chart",
+   "fetched": "2026-12-29"
+  }
+ ],
+ "tests": [
+  {
+   "what": "Type A screw no. 6 in Delrin 500",
+   "relation": "strip_out_force",
+   "diameter": 3.6,
+   "pitch_diameter": 3.1,
+   "length": 9.0,
+   "tensile": [
+    72,
+    72
+   ],
+   "measured": 3100,
+   "source": [
+    "https://www.emcoplastics.com/assets/pdf/acetal/General%20Design%20Principles%20for%20Engineering%20Polymers.pdf",
+    "https://plasticker.de/docs/recybase/943_1784104962.pdf"
+   ],
+   "where": "Table 10.02, p. 69"
+  },
+  {
+   "what": "Type A screw no. 7 in Delrin 500",
+   "relation": "strip_out_force",
+   "diameter": 4.0,
+   "pitch_diameter": 3.45,
+   "length": 10.0,
+   "tensile": [
+    72,
+    72
+   ],
+   "measured": 3800,
+   "source": [
+    "https://www.emcoplastics.com/assets/pdf/acetal/General%20Design%20Principles%20for%20Engineering%20Polymers.pdf",
+    "https://plasticker.de/docs/recybase/943_1784104962.pdf"
+   ],
+   "where": "Table 10.02, p. 69"
+  },
+  {
+   "what": "Type A screw no. 8 in Delrin 500",
+   "relation": "strip_out_force",
+   "diameter": 4.3,
+   "pitch_diameter": 3.7,
+   "length": 10.75,
+   "tensile": [
+    72,
+    72
+   ],
+   "measured": 4500,
+   "source": [
+    "https://www.emcoplastics.com/assets/pdf/acetal/General%20Design%20Principles%20for%20Engineering%20Polymers.pdf",
+    "https://plasticker.de/docs/recybase/943_1784104962.pdf"
+   ],
+   "where": "Table 10.02, p. 69"
+  },
+  {
+   "what": "Type A screw no. 10 in Delrin 500",
+   "relation": "strip_out_force",
+   "diameter": 4.9,
+   "pitch_diameter": 4.15,
+   "length": 12.25,
+   "tensile": [
+    72,
+    72
+   ],
+   "measured": 5250,
+   "source": [
+    "https://www.emcoplastics.com/assets/pdf/acetal/General%20Design%20Principles%20for%20Engineering%20Polymers.pdf",
+    "https://plasticker.de/docs/recybase/943_1784104962.pdf"
+   ],
+   "where": "Table 10.02, p. 69"
+  },
+  {
+   "what": "Type A screw no. 12 in Delrin 500",
+   "relation": "strip_out_force",
+   "diameter": 5.6,
+   "pitch_diameter": 4.85,
+   "length": 14.0,
+   "tensile": [
+    72,
+    72
+   ],
+   "measured": 6500,
+   "source": [
+    "https://www.emcoplastics.com/assets/pdf/acetal/General%20Design%20Principles%20for%20Engineering%20Polymers.pdf",
+    "https://plasticker.de/docs/recybase/943_1784104962.pdf"
+   ],
+   "where": "Table 10.02, p. 69"
+  },
+  {
+   "what": "Type A screw no. 14 in Delrin 500",
+   "relation": "strip_out_force",
+   "diameter": 6.5,
+   "pitch_diameter": 5.6,
+   "length": 16.25,
+   "tensile": [
+    72,
+    72
+   ],
+   "measured": 9000,
+   "source": [
+    "https://www.emcoplastics.com/assets/pdf/acetal/General%20Design%20Principles%20for%20Engineering%20Polymers.pdf",
+    "https://plasticker.de/docs/recybase/943_1784104962.pdf"
+   ],
+   "where": "Table 10.02, p. 69"
+  },
+  {
+   "what": "M3 screw driven into printed PETG",
+   "relation": "strip_out_force",
+   "calculated": 1450,
+   "measured": 1158,
+   "source": [
+    "https://www.cnckitchen.com/blog/helicoils-threaded-insets-and-embedded-nuts-in-3d-prints-strength-amp-strength-assessment"
+   ],
+   "where": "Calculated and Tested Failure Loads"
+  },
+  {
+   "what": "M3 heat-set insert in printed PETG",
+   "relation": "insert_pull_out",
+   "calculated": 1350,
+   "measured": 1167,
+   "source": [
+    "https://www.cnckitchen.com/blog/helicoils-threaded-insets-and-embedded-nuts-in-3d-prints-strength-amp-strength-assessment"
+   ],
+   "where": "Calculated and Tested Failure Loads"
+  },
+  {
+   "what": "SPIROL 19 short, M2: the lowest share",
+   "relation": "insert_pull_out",
+   "diameter": 3.58,
+   "length": 3.18,
+   "tensile": [
+    55,
+    82
+   ],
+   "measured": 445,
+   "source": [
+    "https://uk.spirol.com/assets/files/ins-threaded-inserts-design-guide-uk.pdf",
+    "https://www.protolabs.com/media/tcebrq5j/zytel-101l.pdf"
+   ],
+   "where": "pp. 8-9 sizes, p. 20 pulls"
+  },
+  {
+   "what": "SPIROL 19 short, M3",
+   "relation": "insert_pull_out",
+   "diameter": 4.62,
+   "length": 3.56,
+   "tensile": [
+    55,
+    82
+   ],
+   "measured": 780,
+   "source": [
+    "https://uk.spirol.com/assets/files/ins-threaded-inserts-design-guide-uk.pdf",
+    "https://www.protolabs.com/media/tcebrq5j/zytel-101l.pdf"
+   ],
+   "where": "pp. 8-9 sizes, p. 20 pulls"
+  },
+  {
+   "what": "SPIROL 19 long, M3",
+   "relation": "insert_pull_out",
+   "diameter": 4.75,
+   "length": 5.74,
+   "tensile": [
+    55,
+    82
+   ],
+   "measured": 1445,
+   "source": [
+    "https://uk.spirol.com/assets/files/ins-threaded-inserts-design-guide-uk.pdf",
+    "https://www.protolabs.com/media/tcebrq5j/zytel-101l.pdf"
+   ],
+   "where": "pp. 8-9 sizes, p. 20 pulls"
+  },
+  {
+   "what": "SPIROL 29 short, M3",
+   "relation": "insert_pull_out",
+   "diameter": 4.75,
+   "length": 3.56,
+   "tensile": [
+    55,
+    82
+   ],
+   "measured": 1000,
+   "source": [
+    "https://uk.spirol.com/assets/files/ins-threaded-inserts-design-guide-uk.pdf",
+    "https://www.protolabs.com/media/tcebrq5j/zytel-101l.pdf"
+   ],
+   "where": "pp. 8-9 sizes, p. 20 pulls"
+  },
+  {
+   "what": "SPIROL 29 long, M3",
+   "relation": "insert_pull_out",
+   "diameter": 4.75,
+   "length": 5.74,
+   "tensile": [
+    55,
+    82
+   ],
+   "measured": 1890,
+   "source": [
+    "https://uk.spirol.com/assets/files/ins-threaded-inserts-design-guide-uk.pdf",
+    "https://www.protolabs.com/media/tcebrq5j/zytel-101l.pdf"
+   ],
+   "where": "pp. 8-9 sizes, p. 20 pulls"
+  },
+  {
+   "what": "SPIROL 29 long, M4: the highest share",
+   "relation": "insert_pull_out",
+   "diameter": 6.38,
+   "length": 8.15,
+   "tensile": [
+    55,
+    82
+   ],
+   "measured": 3800,
+   "source": [
+    "https://uk.spirol.com/assets/files/ins-threaded-inserts-design-guide-uk.pdf",
+    "https://www.protolabs.com/media/tcebrq5j/zytel-101l.pdf"
+   ],
+   "where": "pp. 8-9 sizes, p. 20 pulls"
+  }
+ ]
+}
