@@ -189,3 +189,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261230t084309z
 - k2 rung 6: our two soak macros added to upstream's fast-stop list Undo: drop CHAMBER_SOAK and _CHAMBER_SOAK_STEP from the module's list ([#78](https://github.com/mark-brannan/workshop/pull/78))
+
+### 20261230t084315z
+- k2 rung 6: safe-XY guard included though it would not have stopped the 22 Nov gouge Undo: delete [k2_prtouch_safe_xy] from start_guards.cfg ([#78](https://github.com/mark-brannan/workshop/pull/78))
