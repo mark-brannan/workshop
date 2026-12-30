@@ -219,8 +219,20 @@ def picture(cs, out):
     fig.savefig(out, dpi=100)
 
 
+def check(cs):
+    """What the README says of the drawing, held each time it is drawn. Not a test file: CI expects a built model beside one."""
+    long = free_tube(HEADROOM, CLIP_X, LONG_LEN)[1]
+    for got, quoted in ((cs["A"]["radius"], 28.5), (cs["B"]["radius"], 41.5), (cs["C"]["radius"], 26.7), (long, 12.2), (guided_radius(53), 41.5)):
+        assert abs(got - quoted) < 0.1, f"README quotes a radius of {quoted}, drawn {got:.2f}"
+    for k in "AB":
+        g = cs[k]["part"]
+        assert g.is_watertight and g.body_count == 1, f"{k} is not one closed solid"
+        assert abs(g.bounds[1][2] - (HEADROOM - LID_AIR)) < 0.1, f"{k} does not stop {LID_AIR} under the lid"
+
+
 def main():
     cs = concepts()
+    check(cs)
     scenes = [Scene(c["title"], c["bodies"], VIEWS, f"tightest bend {c['radius']:.0f} mm, with {HEADROOM:.0f} mm of headroom guessed", "front, left")
               for c in cs.values()]
     print(write_viewer(HERE / "out" / f"{HERE.name}_3d.html", "Tube into the K2 Plus toolhead: three concepts", scenes=scenes))
