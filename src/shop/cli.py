@@ -11,6 +11,7 @@
     shop view projects/<slug> [name]   a link to click: the project's 3D view (or any out/ file), served on localhost
     shop measure <mesh> [--at x|y|z=<h>] [--holes z[=<h>,..]] [--between z=<a>,<b>]   a mesh's box, sections, holes and distances
     shop snap <length> <thickness> <width> <flex> [material] [--lead DEG] [--return DEG]   will a snap arm stand that flex?
+    shop pull <diameter> <engagement> [material] [--hole D] [--boss D] [--flat] [--insert]   what pulls a screw or an insert out of a print?
     shop doctor                        which shop tools this box has
     shop printer                       K2 Plus status (read-only)
     shop printer events [klippy.log]   bed drops, shutdowns, restarts and job starts from klippy.log (read-only)
@@ -93,6 +94,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import strength
 
         return strength.main(rest)
+    if cmd == "pull":
+        from . import pullout
+
+        return pullout.main(rest)
     if cmd == "doctor":
         return doctor()
     if cmd == "printer":
