@@ -98,7 +98,7 @@ def main():
              fontsize=9.5)
 
     block(fig, 0.925, 1, "Shaper: does the printer shake where it did?",
-          "input_shaper.gcode. No plastic, no heat, bed empty.\nIt hums from low to high, side to side, then front to back.\n"
+          "input_shaper.gcode. No plastic, bed empty. With auto-levelling on,\nthe bed first heats to 50 and is probed, about 10 minutes. Then\nit hums from low to high, side to side, then front to back.\n"
           "Nothing to look at: an agent reads the two files it leaves.\nIn use now (saved 30 Nov): X 41.2 Hz ei, Y 44.2 Hz mzv.\n"
           "A new reading near those means no change.",
           "Read:  X ________ Hz  type ______     Y ________ Hz  type ______")

@@ -80,6 +80,12 @@ def test_no_job_saves_a_setting():
         assert not re.search(r"SAVE_CONFIG|SHAPER_CALIBRATE|SET_INPUT_SHAPER|SET_GCODE_OFFSET", code), name
 
 
+def test_the_shaper_job_undoes_the_printers_own_heat_up():
+    """It has no END_PRINT to turn the heaters off or clear the flag that makes the next job skip its prep."""
+    code = [ln for ln in tuning.input_shaper().splitlines() if not ln.startswith(";")]
+    assert code[0] == "TURN_OFF_HEATERS" and code[-1] == "PRINT_PREPARE_CLEAR"
+
+
 def test_committed_files_are_what_the_scripts_write():
     out = Path(tuning.OUT)
     for name, g in tuning.jobs().items():

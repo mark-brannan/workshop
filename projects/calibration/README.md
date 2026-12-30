@@ -87,5 +87,6 @@ Four jobs and one page to write on: [out/reading_sheet.pdf](out/reading_sheet.pd
 `MATERIAL=` and `CHAMBER_TEMP=`, so the printer soaks its chamber first. A pressure advance reading reaches a print
 only once the profile turns `enable_pressure_advance` on; today it is off and every print uses the printer's 0.038.
 
-Job 1 measures and saves nothing, unlike the printer's own `INPUTSHAPER` macro, which overwrites the saved shaper.
+Started with auto-levelling on, job 1 first heats the bed to 50 °C and probes it, about 10 minutes (from the cold-start
+timing in [printer-notes.md](../k2-plus-mods/printer-notes.md)); the file then turns the heaters off and shakes. It measures and saves nothing, unlike the printer's own `INPUTSHAPER` macro, which overwrites the saved shaper.
 It leaves `/tmp/resonances_x_workshop.csv` and `_y_` on the printer; copy them off before a restart.

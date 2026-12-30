@@ -151,16 +151,21 @@ def first_layer(p: FirstLayer) -> str:
 
 
 def input_shaper() -> str:
-    """Shakes the empty, cold printer and leaves two CSVs in its /tmp. Unlike the printer's own INPUTSHAPER
-    macro it never calls SHAPER_CALIBRATE or CXSAVE_CONFIG, so the shaper in use stays as it is."""
+    """Shakes the empty printer and leaves two CSVs in its /tmp. Unlike the printer's own INPUTSHAPER
+    macro it never calls SHAPER_CALIBRATE or CXSAVE_CONFIG, so the shaper in use stays as it is.
+    A file started with auto-levelling first heats the bed to 50, probes a mesh and marks the printer prepared
+    (k2-plus-mods/printer-notes.md); with no START_PRINT or END_PRINT here, the job clears both itself."""
     return "\n".join([
-        "; workshop projects/calibration/tuning.py, input shaper: no filament, no heat, bed empty",
+        "; workshop projects/calibration/tuning.py, input shaper: no filament, bed empty",
+        "; with auto-levelling on, the printer heats the bed to 50 and probes it before this file's first line",
         "; the machine shakes and hums, X then Y, 20 to 120 Hz ([resonance_tester] in printer.cfg)",
+        "TURN_OFF_HEATERS",
         "G28",
         "G90",
         "TEST_RESONANCES AXIS=X NAME=workshop OUTPUT=resonances",
         "TEST_RESONANCES AXIS=Y NAME=workshop OUTPUT=resonances",
         "M400",
+        "PRINT_PREPARE_CLEAR",
         "; read: /tmp/resonances_x_workshop.csv and /tmp/resonances_y_workshop.csv on the printer",
     ]) + "\n"
 
