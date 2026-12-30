@@ -1,0 +1,58 @@
+--- a/mnt/UDISK/printer_data/config/gcode_macro.cfg
++++ b/mnt/UDISK/printer_data/config/gcode_macro.cfg
+@@ -531,2 +531,5 @@
+     CHAMBER_SOAK MATERIAL={params.MATERIAL} CHAMBER_TEMP={params.CHAMBER_TEMP|default(0)} BED_TEMP={params.BED_TEMP}
++  {% endif %}
++  {% if params.BED_TEMP %}
++    MESH_IF_NEEDED BED_TEMP={params.BED_TEMP} LEVELLED={printer['gcode_macro START_PRINT'].prepare}
+   {% endif %}
+--- a/mnt/UDISK/printer_data/config/printer.cfg
++++ b/mnt/UDISK/printer_data/config/printer.cfg
+@@ -14,2 +14,3 @@
+ [include chamber_soak.cfg]
++[include mesh_if_needed.cfg]
+ [include bed_view.cfg]
+--- a/mnt/UDISK/printer_data/config/mesh_if_needed.cfg
++++ b/mnt/UDISK/printer_data/config/mesh_if_needed.cfg
+@@ -0,0 +1,41 @@
++# A bed mesh saved per bed and chamber temperature: probed once when missing, loaded after that.
++# The idea and the profile names (90.0c_50.0c) are from Rcpilot33/k2-improvements, features/macros/bed_mesh, at 3c99a7d.
++# START_PRINT calls it after CHAMBER_SOAK. The area re-probe near the part then works on the mesh loaded here.
++# After turning a bed screw or changing the bed, remove each saved mesh: k2-plus-mods README, Rung 4.
++
++[gcode_macro MESH_IF_NEEDED]
++description: Load the bed mesh saved for this bed and chamber temperature; probe and save it when missing
++gcode:
++  {% set bed = params.BED_TEMP|default(60)|float %}
++  # 1 when the firmware levelled this job before its first line, which is before the soak
++  {% set levelled = params.LEVELLED|default(0)|int %}
++  # The heater's own target, not the slicer's number: at 40 C and below M141 leaves the heater off, and that reads 0
++  {% set chamber = printer['heater_generic chamber_heater'].target|float %}
++  {% set air = printer['temperature_sensor chamber_temp'].temperature|float %}
++  {% set name = "%.1fc_%.1fc" % (bed, chamber) %}
++  {% set saved = name in printer.bed_mesh.profiles %}
++  {% if levelled and saved and chamber == 0 %}
++    {action_respond_info("Mesh %s: the firmware has just levelled for this job, keeping that" % name)}
++  {% elif not saved and air < chamber - 3 %}
++    {action_respond_info("Mesh %s: not saved, the chamber is only at %.1fC" % (name, air))}
++  {% else %}
++    M190 S{bed}
++    {% if chamber > 0 %}
++      # Z zero was set before the soak; G28 Z also puts the default mesh back, so it comes before the load
++      NEXT_HOMEZ_NACCU
++      G28 Z
++    {% endif %}
++    {% if saved %}
++      {action_respond_info("Mesh %s: loading the saved one" % name)}
++      BED_MESH_PROFILE LOAD={name}
++    {% else %}
++      {action_respond_info("Mesh %s: none saved, probing the whole bed" % name)}
++      BED_MESH_CALIBRATE PROFILE={name}
++      # Writes printer.cfg without a restart, as the stock mesh macros do
++      CXSAVE_CONFIG
++    {% endif %}
++    {% if levelled %}
++      # The re-probe near the part, which START_PRINT itself runs only when the firmware has not levelled
++      BED_MESH_CALIBRATE GCODE_FILE='{printer.print_stats.filename}'
++    {% endif %}
++  {% endif %}
