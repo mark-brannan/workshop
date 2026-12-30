@@ -76,16 +76,20 @@ def silk(p: Params) -> list[tuple]:
 
 
 def to_kicad(b: dict, models: dict | None = None) -> str:
-    """`models` (ref -> STEP path) is for pictures only; the fab file carries none."""
+    """`models` (ref -> STEP path) is for pictures only; the fab file carries none.
+    A board with other nets or footprint names gives `nets` and `names` (ref -> name) in `b`. A pad as wide as its
+    drill is a bare hole, unplated."""
     p, ox, oy = b["p"], 100.0, 100.0
+    nets, names = b.get("nets", NETS), b.get("names", {})
     o = ['(kicad_pcb (version 20221018) (generator "workshop")', ' (general (thickness 1.6))', ' (paper "A4")',
          ' (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (34 "B.Paste" user) (35 "F.Paste" user) (36 "B.SilkS" user "B.Silkscreen") '
          '(37 "F.SilkS" user "F.Silkscreen") (38 "B.Mask" user) (39 "F.Mask" user) (44 "Edge.Cuts" user) (48 "B.Fab" user) (49 "F.Fab" user))',
          f' (setup (pad_to_mask_clearance {p.mask_expansion}))', ' (net 0 "")']
-    o += [f' (net {n} "{name}")' for name, n in NETS.items()]
+    o += [f' (net {n} "{name}")' for name, n in nets.items()]
     for ref in dict.fromkeys(q[0] for q in b["pads"]):
         mine = [q for q in b["pads"] if q[0] == ref]
         name, attr = ("PinHeader_1x04_P2.54mm", "through_hole") if mine[0][7] else ("JST_SH_SM04B-SRSS-TB_Horizontal", "smd")
+        name = names.get(ref, name)
         side = "B" if mine[0][8] == "B" else "F"
         flip = " (justify mirror)" if side == "B" else ""
         fab = f'(effects (font (size 1 1) (thickness 0.15)){flip})'
@@ -93,8 +97,10 @@ def to_kicad(b: dict, models: dict | None = None) -> str:
         o.append(f'  (fp_text reference "{ref}" (at 0 0) (layer "{side}.Fab") {fab})')
         o.append(f'  (fp_text value "{name}" (at 0 0) (layer "{side}.Fab") hide {fab})')
         for _, num, net, x, y, w, h, drill, _ in mine:
-            tag = f' (net {NETS[net]} "{net}")' if net else ""
-            if drill:
+            tag = f' (net {nets[net]} "{net}")' if net else ""
+            if drill and w == drill:
+                o.append(f'  (pad "" np_thru_hole circle (at {x:.3f} {y:.3f}) (size {w} {h}) (drill {drill}) (layers "*.Cu" "*.Mask"))')
+            elif drill:
                 shape = "rect" if num == "1" else "circle"
                 o.append(f'  (pad "{num}" thru_hole {shape} (at {x:.3f} {y:.3f}) (size {w} {h}) (drill {drill}) (layers "*.Cu" "*.Mask"){tag})')
             else:
@@ -106,7 +112,7 @@ def to_kicad(b: dict, models: dict | None = None) -> str:
             o.append(f'  (model "{models[ref]}" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
         o.append(' )')
     for net, a, c, w, layer in b["tracks"]:
-        o.append(f' (segment (start {ox + a[0]:.3f} {oy + a[1]:.3f}) (end {ox + c[0]:.3f} {oy + c[1]:.3f}) (width {w}) (layer "{layer}") (net {NETS[net]}))')
+        o.append(f' (segment (start {ox + a[0]:.3f} {oy + a[1]:.3f}) (end {ox + c[0]:.3f} {oy + c[1]:.3f}) (width {w}) (layer "{layer}") (net {nets[net]}))')
     for x, y, text, layer, size in b["silk"]:
         mirror = " (justify mirror)" if layer == "B.SilkS" else ""
         o.append(f' (gr_text "{text}" (at {ox + x:.3f} {oy + y:.3f}) (layer "{layer}") '

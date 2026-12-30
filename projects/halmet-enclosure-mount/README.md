@@ -149,6 +149,10 @@ Only GPIO 32 leaves; the FET, its resistors and the buzzer are in the pod, nothi
 
 ### Ribbon on J201, and the I2C plug
 
+**With the [display board](../halmet-display-board/)**, six ribbon wires (1, 3, 5, 7, 11, 19) are soldered to one strip on the displays' own pins.
+It replaces both Y jumpers, the display and LM393 plugs, the dummy plug and wires 14, 16 and 20, and gives a second set of flame-sensor wires for the pods outside the case.
+Wire 8 still goes to X1; the I2C plug is unchanged. The picture and the bullets below are the crimped build, without that board.
+
 ![ribbon and I2C wiring](out/ribbon-wiring.png)
 
 Source: [`ribbon-wiring.drawio`](ribbon-wiring.drawio). The ribbon is 20-way rainbow, IDC on J201, its far end free (2026-12-16).
