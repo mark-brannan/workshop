@@ -13,8 +13,8 @@ snapped inside it. Three concepts, drawn to choose from. Nothing here is a part 
 
 - Every bend is worked out for 40 between the fitting's mouth and the lid, which is a guess. In A and B each millimetre more or less there
   is a millimetre on the radius. C follows until about 29, then gains nothing from more room.
-- Stretch is the outer skin of 1.75 filament bent from straight: 1.75 / (2 x radius). ASA-CF data sheets give 2 to 10% at break,
-  by brand (read from search results, 2026-12-29, not from the sheets). Which brand broke here is not recorded.
+- Stretch is the outer skin of 1.75 filament bent from straight: 1.75 / (2 x radius). At break, ASA-CF data sheets give 2% (The Filament ASA CF)
+  to 10% ([Fillamentum ASA CF10](https://fillamentum.com/wp-content/uploads/2025/01/TDS_ASA-CF10-Carbon_EN_13012025.pdf)), read 2026-12-29. Which brand broke here is not recorded.
 - The clip is loose, 5.0 inside on a 4.0 tube, since the clips tried earlier pinched it (owner). A and B use it too.
 - B is a bigger job than it looks. Owners call the fitting ["molded into the extruder housing and non replaceable"](https://forum.creality.com/t/extruder-ptfe-connector/25464)
   or "pressed in", so B needs a printed front cover, or a spare to cut (Creality 4001020081). Without the fitting's

@@ -59,6 +59,8 @@ def guide_path(sunk: bool, headroom=HEADROOM):
     arc = np.column_stack([-r + r * np.cos(a), z0 + r * np.sin(a)])
     # two equal arcs, there and back, from level at the guide's end to level on the chain
     (x1, z1), drop = arc[-1], arc[-1][1] - CHAIN_Z
+    if drop <= 0:
+        raise ValueError(f"headroom {headroom} is too small: the arch would end at or below the chain")
     run = x1 - CLIP_X
     s = (run ** 2 + drop ** 2) / (4 * drop)
     b = np.linspace(0, np.arcsin(run / (2 * s)), 20)
@@ -128,6 +130,14 @@ def clip():
     return trimesh.boolean.difference([box(CLIP_X - 4, CLIP_X + 4, -9, 9, CHAIN_Z - 2, CHAIN_Z + 5), box(CLIP_X - 5, CLIP_X + 5, -2.5, 2.5, CHAIN_Z - 3, CHAIN_Z + 3)])
 
 
+def settled(length):
+    """Concept C's tube at rest: its points and tightest radius."""
+    pts, r = free_tube(HEADROOM, CLIP_X, length)
+    if pts is None:
+        raise ValueError(f"no resting shape found for a tube {length} long under {HEADROOM} of headroom")
+    return pts, r
+
+
 def concepts():
     """name -> dict(points, radius, printed part or None, bodies)."""
     lid = box(-150, 45, -30, 65, HEADROOM, HEADROOM + 3)
@@ -135,7 +145,7 @@ def concepts():
     out = {}
     for key, title in (("A", "A, arch"), ("B", "B, sunk arch"), ("C", "C, set length")):
         if key == "C":
-            pts, r = free_tube(HEADROOM, CLIP_X, FREE_LEN)
+            pts, r = settled(FREE_LEN)
             part, arc = None, None
         else:
             pts, arc, r, _ = guide_path(key == "B")
@@ -194,7 +204,7 @@ def side_view(ax, key, c):
         ax.annotate("", (px, pz), (cx, cz), arrowprops=dict(arrowstyle="->", color="#222222"))
         ax.text(cx - 1, cz - 11, f"radius {c['radius']:.1f}\nstretch {stretch(c['radius']):.1f}%", fontsize=13, weight="bold", va="center", ha="right")
     else:
-        long, r_long = free_tube(HEADROOM, CLIP_X, LONG_LEN)
+        long, r_long = settled(LONG_LEN)
         ax.plot(*long.T, color="#c0392b", lw=3, ls=(0, (2, 1.2)))
         ax.text(-62, -13, f"cut right: radius {c['radius']:.0f}, stretch {stretch(c['radius']):.1f}%", fontsize=13, weight="bold", color=TUBE, ha="center")
         ax.text(-62, -20, f"10 mm too long: {r_long:.0f}, stretch {stretch(r_long):.1f}%", fontsize=13, weight="bold", color="#c0392b", ha="center")
@@ -221,7 +231,8 @@ def picture(cs, out):
 
 def check(cs):
     """What the README says of the drawing, held each time it is drawn. Not a test file: CI expects a built model beside one."""
-    long = free_tube(HEADROOM, CLIP_X, LONG_LEN)[1]
+    long = settled(LONG_LEN)[1]
+    assert long < cs["C"]["radius"], "a tube cut too long should bend tighter"
     for got, quoted in ((cs["A"]["radius"], 28.5), (cs["B"]["radius"], 41.5), (cs["C"]["radius"], 26.7), (long, 12.2), (guided_radius(53), 41.5)):
         assert abs(got - quoted) < 0.1, f"README quotes a radius of {quoted}, drawn {got:.2f}"
     for k in "AB":
