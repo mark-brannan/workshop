@@ -78,10 +78,10 @@ Four jobs and one page to write on: [out/reading_sheet.pdf](out/reading_sheet.pd
 
 | Order | Job in `out/` | Moves only, computed | Plastic, computed | The reading goes to |
 |---|---|---|---|---|
-| 1 | `input_shaper.gcode` | not computed | none | AGENTS.md fit table |
+| 1 | `input_shaper.gcode` | not computed | none | here; AGENTS.md's fit table has no shaper row yet, add one with its source |
 | 2 | `first_layer_ASA.gcode` | 14 min | 3.0 g | here |
-| 3 | `pressure_advance_ASA.gcode` (also `_ASA-CF`) | 10 min | 2.7 g | AGENTS.md fit table, `profiles/asa.json` |
-| 4 | `flow_ratio_ASA.gcode` | 34 min | 11.5 g | AGENTS.md fit table, `profiles/asa.json` |
+| 3 | `pressure_advance_ASA.gcode` (also `_ASA-CF`) | 10 min | 2.7 g | here and `profiles/asa.json`; AGENTS.md's fit table has no advance row yet, add one with its source |
+| 4 | `flow_ratio_ASA.gcode` | 34 min | 11.5 g | here and `profiles/asa.json`, as Part 4 did for PETG |
 
 `tuning.py` writes 1 to 3, `flow_ratio.py ASA` writes 4, `reading_sheet.py` the page. The ASA jobs pass
 `MATERIAL=` and `CHAMBER_TEMP=`, so the printer soaks its chamber first. A pressure advance reading reaches a print
