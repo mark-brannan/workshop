@@ -65,7 +65,7 @@ def kerf_geometry() -> dict[str, dict[str, list]]:
         x += width
     x += TOOTH
     comb += [(x, COMB_Y), (x, top), *reversed(edge), (0.0, top)]
-    return {"cut": {"lines": cuts, "loops": [strip, comb]}, "score": {"lines": labels, "loops": []}}
+    return {"score": {"lines": labels, "loops": []}, "cut": {"lines": cuts, "loops": [strip, comb]}}
 
 
 def focus_geometry() -> dict[str, dict[str, list]]:

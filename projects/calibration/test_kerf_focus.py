@@ -37,6 +37,8 @@ def test_kerf_file(tmp_path):
 def test_focus_file(tmp_path):
     msp = load(kf.focus_geometry(), tmp_path).modelspace()
     assert {e.dxf.layer for e in msp} == {"score"}  # nothing here cuts
+    size = bbox.extents(msp).size
+    assert size.x < 160 and size.y < 25  # fits the offcut K40-CARD.md asks for
     marks = [e for e in msp if abs(e.dxf.end.y - e.dxf.start.y) == kf.MARK_LEN]
     assert sorted(e.dxf.start.x for e in marks) == [kf.MARK_PITCH * i for i in range(kf.MARKS)]
 
