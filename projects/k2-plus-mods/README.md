@@ -38,7 +38,7 @@ A factory reset is not counted as a cost (owner, 2026-12-01): rung 1 makes it a 
 | 3 | Screw-turn readout (`SCREWS_TILT_CALCULATE`); written, not applied: [Rung 3](#rung-3-screw-turns) | the bed screw test (owner, 28 Nov); 0.45 to 0.84 mm slope | one new Python module, one cfg, one include line | reverse the patch |
 | 4 | Mesh saved per bed and chamber temperature; written, not applied: [Rung 4](#rung-4-bed-meshes) | mesh re-probed every start; mesh once taken at 50 °C | our `START_PRINT`, one cfg, one include line | reverse the patch |
 | 5 | Guarded restart; written, not applied: [Rung 5](#rung-5-guarded-restart) | `key798` and "motor parameters are initializing" after a restart, 17, 22 (twice) and 29 Nov | `configfile.py`, one new script | reverse the patch |
-| 6 | Safe-XY probe module, fast stop | 22 Nov bed gouge; 16 Nov soak only an emergency stop could end | new Python modules | remove them |
+| 6 | Safe-XY probe module, fast stop; written, not applied: [Rung 6](#rung-6-start-guards) | 16 Nov soak only an emergency stop could end; not the 22 Nov bed gouge | two new Python modules, one cfg, one include line | reverse the patch |
 | 7 | Cartographer mounted, wired and flashed beside the stock probe | V4 AIO owned; fit in the published mount unread | toolhead, USB cable | unplug |
 | 8 | Core stack with our soak in `custom/overrides.cfg`, then the probe switch | 9 x 9 mesh at 42.5 mm spacing on a bed 0.45 mm out; Home Assistant (step 6) | boot path, root home, Moonraker, Fluidd, six Klipper files | factory reset, then rung 1. **Confer first.** |
 
@@ -176,6 +176,62 @@ Use:
 
 If it stays, both files go in `patches/`. A firmware update that resets `configfile.py` only brings back the plain restart after `SAVE_CONFIG`.
 
+### Rung 6: start guards
+
+[`ladder/rung6-start-guards.patch`](ladder/rung6-start-guards.patch), **not on the printer**. Two upstream modules: a fast stop, so Cancel
+ends the soak and the mesh early, and a safe-XY guard, which lowers the bed to Z 30 before the move to bed centre that comes ahead of
+Z homing, when the firmware's own pre-print approach has left the nozzle at the bed. No file of ours or the firmware's changes but one include line in `printer.cfg`.
+
+An ASA start, chamber stuck at 45 °C as on 16 Nov, Cancel pressed at 10 minutes (simulated: our saved macros, the hardware faked):
+
+| | `START_PRINT` lets go at |
+|---|---|
+| Today | 47 min: whole soak, mesh, purge |
+| Upstream's fast stop as shipped | 45 min: it does not know our soak |
+| Rung 6, with our two soak macros added to its list | 10 min |
+
+What each would have done in November:
+
+| | Fast stop | Safe-XY guard |
+|---|---|---|
+| 16 Nov, soak ended only by an emergency stop | Unknown. That soak was sent by a script with no job running, and whether Cancel reaches the module then is not known. In a job, yes | Nothing |
+| 22 Nov, bed gouge | Nothing | **Nothing.** It acts just before Z homing; the nozzle dragged earlier, in Y and X homing, after a jog by hand to Z -1.67 |
+
+What covers the gouge is our own lift to Z 5 in `sensorless.cfg`, live since 22 Nov. The guard is for a different start: the firmware
+relabels Z as the maximum, approaches to Z 20 and stops early against the nozzle.
+
+**What Cancel still does not do:**
+
+- It does not cut short a wait for the bed or nozzle to heat: a cancel 5 minutes into a cold 31-minute bed heat-up lets go at 31.
+- It does not turn the heaters off after an ASA or ABS job. Our heat hold starts, as after any such job today: `HEAT_HOLD_OFF` ends it.
+
+Apply, from this folder, with no job running (the restart turns the heaters off):
+
+```
+ssh root@192.168.0.190 'tar -czf - -C /mnt/UDISK/printer_data config' > ~/k2-backups/$(date +%F-%H%M)-config.tar.gz
+ssh root@192.168.0.190 'cd /usr/share/klipper/klippy && grep -l cancel_pending gcode.py && grep -rl SAFE_MOVE_Z extras'   # gcode.py and a prtouch_v3 file; else stop
+ssh root@192.168.0.190 'cd / && patch -p1 --dry-run' < ladder/rung6-start-guards.patch   # four files, no FAILED; else stop
+ssh root@192.168.0.190 'cd / && patch -p1' < ladder/rung6-start-guards.patch
+ssh root@192.168.0.190 /etc/init.d/klipper restart   # wait a minute, then check it is ready
+curl -s 'http://192.168.0.190:7125/printer/objects/query?k2_start_print_fast_stop'   # "active": true, "stock_mesh_cancel": true
+```
+
+Undo, the same way:
+
+```
+ssh root@192.168.0.190 'cd / && patch -p1 -R && rm mnt/UDISK/printer_data/config/start_guards.cfg usr/share/klipper/klippy/extras/k2_prtouch_safe_xy.py usr/share/klipper/klippy/extras/k2_start_print_fast_stop.py' < ladder/rung6-start-guards.patch
+ssh root@192.168.0.190 /etc/init.d/klipper restart
+```
+
+Use:
+
+1. Fast stop, one dry run with no filament: start a small ASA job, wait for `Chamber soak: waiting` on the console, press Cancel.
+   `Heat soak stopped by print cancellation` should follow within a second or two. Then `HEAT_HOLD_OFF`. Log it below.
+2. The guard needs nothing. When it acts, `klippy.log` has a `[PRTOUCH_SAFE_XY]` line; none in a month of starts says this printer rarely needs it.
+
+If it stays, the cfg and both modules go in `patches/remote.sh`. Until then a firmware update that deletes any of the three but keeps `printer.cfg`,
+as on 18 Nov, stops Klipper; deleting the `[include start_guards.cfg]` line clears it.
+
 ## Access: getting into the printer
 
 The printer is `root@192.168.0.190`. SSH takes keys only (password login off since 2026-11-30); adbd is off.
@@ -262,3 +318,4 @@ Reference only: `macros/start_print` in Rcpilot33/k2-improvements. No full insta
 - 2026-12-27: rung 3 written as `ladder/rung3-screw-turns.patch`, not applied; the printer was off the network. Module and screw positions are upstream's at `3c99a7d` (26 Nov), the newest that touches them; the macro is ours. Checked on copies: busybox `patch` applies it to both 30 Nov snapshots and to one with `wipe_tube_brush.cfg` included, and the undo gives every file back byte for byte. Klipper 0.12's config reader finds two new sections and no change in the 167 others, soak and area mesh included. The macro and module ran against the stock `probe.py` of firmware 1.1.5.5 (upstream's copy) with a stand-in toolhead: idle, unhomed, printing, paused. Not checked: 1.1.8.0's `probe.py`, the screw positions and thread (M4, 0.7 mm) on this bed, and which way a turn moves it.
 - 2026-12-29: rung 4 written as `ladder/rung4-bed-meshes.patch`, not applied. The idea and the profile names are upstream's (`features/macros/bed_mesh`, at `3c99a7d`); the macro is ours. Checked on copies: busybox `patch` applies and undoes it byte for byte on both 30 Nov snapshots and on today's config rebuilt from them, with or without rung 3, in either order. Creality's published Klipper source (`K2_Series_Klipper`, `bc0a520`) reads the result with one section added and only `START_PRINT` changed. Eight starts run on that source's own macro, profile and config code, with motion, heaters and probe faked, did what the table in Rung 4 says, and a saved mesh came back after a restart. Two facts from the same source: with `forced_leveling: true` the firmware levels before a file's first line on the first job after a restart or after the motors go off, and then our `START_PRINT` re-probe is skipped; and the compiled probe module, run under ARM emulation as far as its first touch, starts an area re-probe from the mesh in use, not from the saved `default`. Not checked: firmware 1.1.8.0's own copies of those files, and anything on the printer.
 - 2026-12-29: rung 5 written as `ladder/rung5-guarded-restart.patch`, not applied; the printer was off the network. The order of steps is upstream's (`features/save-config-restart`, at `fdead02`); the script is ours, in Python because upstream's needs `curl`, which it installs itself. Left out of upstream's `configfile.py`: deleting all but five `printer-*.cfg` backups, skipping an unchanged `CXSAVE_CONFIG`, and the emergency stop when recovery fails (the firmware already refuses `G28` until the motors are ready). Its 60 s wait is 120 here, since a restart has taken 53. Checked on copies: busybox `patch` applies and undoes it on both 30 Nov snapshots beside Creality's published Klipper source (`bc0a520`), with and without rungs 3 and 4; stock and patched `configfile.py` read all 167 sections alike and save the same file; 17 restarts against a faked Moonraker, `key798` on the first start and on both among them, ended as they should. `CXSAVE_CONFIG`, which print starts run, is a method of its own there with its restart commented out: run alone it starts nothing and says nothing, before and after the patch. `motor_ready` is a name in that source's compiled `motor_control_wrapper` and the field upstream's script waits on; if the printer does not report it, the script says so after the first start and stops. Not checked: that field read from a real printer, firmware 1.1.8.0's own `configfile.py`, whether Moonraker on the printer answers a local caller without a key (upstream relies on it), whether `key798` can still come after the motors read ready, and a real restart. Seen on the way: that published source already has an `extras/screws_tilt_adjust.py`, a different one from rung 3's; if the printer has it too, rung 3's dry run stops on it.
+- 2026-12-30: rung 6 written as `ladder/rung6-start-guards.patch`, not applied; the printer was off the network. Both modules are upstream's (`features/macros/start_print`: the guard at `9699ed5`, the fast stop at `3cb2fda`, both current at `fdead02`); the one change is `CHAMBER_SOAK` and `_CHAMBER_SOAK_STEP` added to the fast stop's list. Checked on copies: busybox `patch` applies and undoes it on both 30 Nov snapshots and on today's config rebuilt from them, with rungs 3, 4 and 5 before or after it, 32 of 32 back byte for byte. Creality's published Klipper source (`bc0a520`) reads all 167 sections unchanged and two added. Starts run on that source's own macro and command code, hardware faked: with no cancel, ASA and PLA send the same commands at the same second as before, soak and area mesh included, except that the soak's 15 s waits are counted by the module instead of `G4`; the cancel cases are in Rung 6. The published source is older than Creality's cancel feature (firmware 1.1.5.5), so that part of the command loop was a stand-in, modelled as in upstream's tests; upstream reports the real one tested on a 1.1.5.5 printer. Not checked: firmware 1.1.8.0's own `gcode.py` and `SAFE_MOVE_Z` (the Apply grep looks for both; without `SAFE_MOVE_Z` Klipper would not start), whether 1.1.8.0's Cancel also breaks a bed-heating wait, and both dry runs. Seen on the way, already so before this rung: a `#` in a job's file name makes our area-mesh line fail, `Malformed command args`.
