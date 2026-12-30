@@ -12,8 +12,8 @@ B = m.build()
 
 
 def copper():
-    out = [(net, LineString([a, b]).buffer(w / 2)) for net, a, b, w in B["tracks"]]
-    for ref, num, net, x, y, w, h, drill in B["pads"]:
+    out = [(net, LineString([a, b]).buffer(w / 2)) for net, a, b, w, _ in B["tracks"]]
+    for ref, num, net, x, y, w, h, drill, _ in B["pads"]:
         round_ = drill and num != "1"
         out.append((net or f"{ref}.{num}@{x}", Point(x, y).buffer(w / 2) if round_ else box(x - w / 2, y - h / 2, x + w / 2, y + h / 2)))
     return out

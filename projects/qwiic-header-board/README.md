@@ -20,21 +20,42 @@ Four header holes, SDA SCL VCC GND, wired to one JST SH 4-pin socket. Board 10.1
 - All copper is on top, no vias. SDA goes round under the socket's body, because the two connectors order SDA and SCL oppositely.
 - No mounting hole: the header holds it.
 
+## Two-port board
+
+![both faces](out/two-port/faces.png)
+
+Same header, a Qwiic socket on each face, 10.16 x 9.69 mm. It stands upright on a right-angle (L) header:
+
+- Front: the port points up, away from the HALMET. Back: the port points toward the GND end, under the display tier.
+- **The L header goes on the back**, the face that says "L PIN THIS SIDE". On the front it would turn the board round.
+- Both ports are the same bus. The header holes join the two faces; no vias. The back socket's lower solder tab carries GND.
+- Solder both sockets before the header.
+- In the [HALMET's box](../halmet-enclosure-mount/): ~21 mm from the board's top to the lid, ~4 mm from the side plug to the
+  display tier's underside. Pencil: a typical 8.5 mm socket and L header, not measured.
+
+`two_port.py` builds it into `out/two-port/`. Pictures with stand-in parts: [front](out/two-port/assembled-front.png), [back](out/two-port/assembled-back.png).
+
 ## Parts
 
 | Part | Note |
 |---|---|
 | JST SM04B-SRSS-TB, or Adafruit 4208 (pack of ten) | side entry, surface mount; solder it before the header |
-| 1 x 4 male header, 2.54 mm | 0.64 mm square pins; holes are 1.0 mm |
+| 1 x 4 male header, 2.54 mm | 0.64 mm square pins; holes are 1.0 mm. Straight for one port, right-angle for two |
 
 ## Order
 
-Upload [`out/fab/qwiic-header-board-gerbers.zip`](out/fab/qwiic-header-board-gerbers.zip) at https://oshpark.com/ . It should report 0.40 x 0.34 in.
-Three boards $0.68, six $1.36: $5 per square inch buys three, in lots of three. Arithmetic from that rate, not a site quote.
+Upload the zip at https://oshpark.com/ .
+
+| Board | Zip | Should report | Three | Six |
+|---|---|---|---|---|
+| One port | [`qwiic-header-board-gerbers.zip`](out/fab/qwiic-header-board-gerbers.zip) | 0.40 x 0.34 in | $0.68 | $1.36 |
+| Two ports | [`qwiic-two-port-gerbers.zip`](out/two-port/fab/qwiic-two-port-gerbers.zip) | 0.40 x 0.38 in | $0.76 | $1.53 |
+
+$5 per square inch buys three, in lots of three. Arithmetic from that rate, not a site quote.
 The rest of the order steps: [one-wire bus board](../one-wire-bus-board/oshpark.md#the-order).
 
-`uv run python projects/qwiic-header-board/model.py` rebuilds everything and stops on a rule violation.
+`uv run python projects/qwiic-header-board/model.py`, and `two_port.py` beside it, rebuild everything and stop on a rule violation.
 
 ## Not yet proven
 
-The socket's land pattern is KiCad's for the JST part. Neither the board nor the fit of its header in the HALMET has been tried.
+The socket's land pattern is KiCad's for the JST part. Neither board nor the fit of its header in the HALMET has been tried.

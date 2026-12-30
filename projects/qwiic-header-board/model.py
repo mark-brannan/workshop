@@ -31,15 +31,28 @@ class Params:
     rev: str = "A"
 
 
+def header_pads(p: Params) -> list[tuple]:
+    """Pads are (ref, num, net name or None, x, y, w, h, drill, copper side)."""
+    return [("J1", str(i + 1), net, (i - 1.5) * p.pitch, p.row_y, p.pad_d, p.pad_d, p.drill, "*") for i, net in enumerate(HEADER)]
+
+
+def up_socket(ref: str, cy: float) -> tuple[list, list]:
+    """Pads and outline of a top-side socket, mouth toward -y: KiCad's JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal
+    land pattern, turned 180 degrees."""
+    pads = [(ref, str(i + 1), net, 1.5 - i, cy + 2.0, 0.6, 1.55, 0, "F") for i, net in enumerate(QWIIC)]
+    pads += [(ref, "MP", None, x, cy - 1.875, 1.2, 1.8, 0, "F") for x in (2.8, -2.8)]
+    lines = []     # the body's sides and mouth, clear of the pads
+    for x in (-3.11, 3.11):
+        lines.append((ref, (x, cy - 0.715), (x, cy + 1.785)))
+        lines.append((ref, (x, cy + 1.785), (2.06 if x > 0 else -2.06, cy + 1.785)))
+    lines.append((ref, (-1.94, cy - 2.685), (1.94, cy - 2.685)))
+    return pads, lines
+
+
 def build(p: Params = Params()) -> dict:
-    pads = []      # ref, num, net name or None, x, y, w, h, drill
-    for i, net in enumerate(HEADER):
-        pads.append(("J1", str(i + 1), net, (i - 1.5) * p.pitch, p.row_y, p.pad_d, p.pad_d, p.drill))
-    # KiCad's JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal land pattern, turned 180 degrees
-    for i, net in enumerate(QWIIC):
-        pads.append(("J2", str(i + 1), net, 1.5 - i, 2.0, 0.6, 1.55, 0))
-    for x in (2.8, -2.8):
-        pads.append(("J2", "MP", None, x, -1.875, 1.2, 1.8, 0))
+    pads = header_pads(p)
+    socket, lines = up_socket("J2", 0.0)
+    pads += socket
     hx, hy = {n: (i - 1.5) * p.pitch for i, n in enumerate(HEADER)}, p.row_y
     paths = {
         "GND": [(1.5, 2.0), (hx["GND"], 2.0), (hx["GND"], hy)],
@@ -47,16 +60,15 @@ def build(p: Params = Params()) -> dict:
         "SCL": [(-1.5, 2.0), (-1.5, 3.5), (hx["SCL"], hy)],
         "SDA": [(-0.5, 2.0), (-0.5, 0.9), (-0.9, 0.5), (hx["SDA"] + 0.4, 0.5), (hx["SDA"], 0.9), (hx["SDA"], hy)],
     }
-    tracks = [(net, a, b, p.power_w if net in ("GND", "VCC") else p.signal_w)
+    tracks = [(net, a, b, p.power_w if net in ("GND", "VCC") else p.signal_w, "F.Cu")
               for net, pts in paths.items() for a, b in zip(pts, pts[1:])]
     half = 1.5 * p.pitch + p.pad_d / 2 + p.margin
     outline = (-half, -(1.875 + 0.9 + p.margin), half, p.row_y + p.pad_d / 2 + p.margin)
-    return {"pads": pads, "tracks": tracks, "outline": outline, "p": p}
+    return {"pads": pads, "tracks": tracks, "outline": outline, "lines": lines, "silk": silk(p), "p": p}
 
 
-def silk(b: dict) -> list[tuple]:
+def silk(p: Params) -> list[tuple]:
     """(x, y, text, layer, height)"""
-    p = b["p"]
     out = [(-3.7, 2.55, "SDA", "F.SilkS", 0.8), (3.7, 2.55, "GND", "F.SilkS", 0.8)]
     out += [((i - 1.5) * p.pitch, p.row_y - 1.9, n, "B.SilkS", 0.8) for i, n in enumerate(HEADER)]
     out += [(0, 0.3, "I2C 3V3", "B.SilkS", 1.0), (0, -1.6, f"QWIIC  {p.rev}", "B.SilkS", 1.0)]
@@ -67,35 +79,35 @@ def to_kicad(b: dict, models: dict | None = None) -> str:
     """`models` (ref -> STEP path) is for pictures only; the fab file carries none."""
     p, ox, oy = b["p"], 100.0, 100.0
     o = ['(kicad_pcb (version 20221018) (generator "workshop")', ' (general (thickness 1.6))', ' (paper "A4")',
-         ' (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (35 "F.Paste" user) (36 "B.SilkS" user "B.Silkscreen") '
-         '(37 "F.SilkS" user "F.Silkscreen") (38 "B.Mask" user) (39 "F.Mask" user) (44 "Edge.Cuts" user) (49 "F.Fab" user))',
+         ' (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (34 "B.Paste" user) (35 "F.Paste" user) (36 "B.SilkS" user "B.Silkscreen") '
+         '(37 "F.SilkS" user "F.Silkscreen") (38 "B.Mask" user) (39 "F.Mask" user) (44 "Edge.Cuts" user) (48 "B.Fab" user) (49 "F.Fab" user))',
          f' (setup (pad_to_mask_clearance {p.mask_expansion}))', ' (net 0 "")']
     o += [f' (net {n} "{name}")' for name, n in NETS.items()]
-    font = '(effects (font (size 1 1) (thickness 0.15)))'
-    for ref, name, attr in (("J1", "PinHeader_1x04_P2.54mm", "through_hole"), ("J2", "JST_SH_SM04B-SRSS-TB_Horizontal", "smd")):
-        o.append(f' (footprint "workshop:{name}" (layer "F.Cu") (at {ox} {oy}) (attr {attr})')
-        o.append(f'  (fp_text reference "{ref}" (at 0 0) (layer "F.Fab") {font})')
-        o.append(f'  (fp_text value "{name}" (at 0 0) (layer "F.Fab") hide {font})')
-        for r, num, net, x, y, w, h, drill in b["pads"]:
-            if r != ref:
-                continue
+    for ref in dict.fromkeys(q[0] for q in b["pads"]):
+        mine = [q for q in b["pads"] if q[0] == ref]
+        name, attr = ("PinHeader_1x04_P2.54mm", "through_hole") if mine[0][7] else ("JST_SH_SM04B-SRSS-TB_Horizontal", "smd")
+        side = "B" if mine[0][8] == "B" else "F"
+        flip = " (justify mirror)" if side == "B" else ""
+        fab = f'(effects (font (size 1 1) (thickness 0.15)){flip})'
+        o.append(f' (footprint "workshop:{name}" (layer "{side}.Cu") (at {ox} {oy}) (attr {attr})')
+        o.append(f'  (fp_text reference "{ref}" (at 0 0) (layer "{side}.Fab") {fab})')
+        o.append(f'  (fp_text value "{name}" (at 0 0) (layer "{side}.Fab") hide {fab})')
+        for _, num, net, x, y, w, h, drill, _ in mine:
             tag = f' (net {NETS[net]} "{net}")' if net else ""
             if drill:
                 shape = "rect" if num == "1" else "circle"
                 o.append(f'  (pad "{num}" thru_hole {shape} (at {x:.3f} {y:.3f}) (size {w} {h}) (drill {drill}) (layers "*.Cu" "*.Mask"){tag})')
             else:
-                o.append(f'  (pad "{num}" smd roundrect (at {x:.3f} {y:.3f}) (size {w} {h}) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25){tag})')
-        if ref == "J2":     # the body's sides and mouth, clear of the pads
-            for x in (-3.11, 3.11):
-                o.append(f'  (fp_line (start {x} -0.715) (end {x} 1.785) (layer "F.SilkS") (width 0.13))')
-                o.append(f'  (fp_line (start {x} 1.785) (end {2.06 if x > 0 else -2.06} 1.785) (layer "F.SilkS") (width 0.13))')
-            o.append('  (fp_line (start -1.94 -2.685) (end 1.94 -2.685) (layer "F.SilkS") (width 0.13))')
+                o.append(f'  (pad "{num}" smd roundrect (at {x:.3f} {y:.3f}) (size {w} {h}) (layers "{side}.Cu" "{side}.Paste" "{side}.Mask") (roundrect_rratio 0.25){tag})')
+        for r, a, c in b["lines"]:
+            if r == ref:
+                o.append(f'  (fp_line (start {a[0]:.3f} {a[1]:.3f}) (end {c[0]:.3f} {c[1]:.3f}) (layer "{side}.SilkS") (width 0.13))')
         if models and ref in models:
             o.append(f'  (model "{models[ref]}" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
         o.append(' )')
-    for net, a, c, w in b["tracks"]:
-        o.append(f' (segment (start {ox + a[0]:.3f} {oy + a[1]:.3f}) (end {ox + c[0]:.3f} {oy + c[1]:.3f}) (width {w}) (layer "F.Cu") (net {NETS[net]}))')
-    for x, y, text, layer, size in silk(b):
+    for net, a, c, w, layer in b["tracks"]:
+        o.append(f' (segment (start {ox + a[0]:.3f} {oy + a[1]:.3f}) (end {ox + c[0]:.3f} {oy + c[1]:.3f}) (width {w}) (layer "{layer}") (net {NETS[net]}))')
+    for x, y, text, layer, size in b["silk"]:
         mirror = " (justify mirror)" if layer == "B.SilkS" else ""
         o.append(f' (gr_text "{text}" (at {ox + x:.3f} {oy + y:.3f}) (layer "{layer}") '
                  f'(effects (font (size {size} {size * 0.88:.2f}) (thickness 0.15)){mirror}))')
@@ -126,34 +138,38 @@ def stand_ins(p: Params) -> dict:
     return {"J1": header, "J2": socket}
 
 
-def assembled(b: dict, out: Path) -> None:
+def assembled(b: dict, out: Path, parts_by_ref: dict, views: tuple, zoom: float = 0.8) -> None:
     import tempfile
     from build123d import Compound, export_step
     from shop import pcbfab
     with tempfile.TemporaryDirectory(dir=out, prefix="_assembled") as d:
         tmp, models = Path(d), {}
-        for ref, parts in stand_ins(b["p"]).items():
+        for ref, parts in parts_by_ref.items():
             models[ref] = tmp / f"{ref}.step"
             export_step(Compound(children=parts), str(models[ref]))
         pcb = tmp / "assembled.kicad_pcb"
         pcb.write_text(to_kicad(b, models))
-        for name, rotate in (("front", "-50,0,-25"), ("socket", "-55,0,155")):
-            if pcbfab.render3d(pcb, tmp / f"{name}.png", rotate, 0.8):
+        for name, rotate in views:
+            if pcbfab.render3d(pcb, tmp / f"{name}.png", rotate, zoom):
                 (tmp / f"{name}.png").replace(out / f"assembled-{name}.png")
 
 
-def main() -> None:
+def make(b: dict, name: str, out: Path) -> None:
     from shop import pcbfab
-    out = Path(__file__).parent / "out"
-    out.mkdir(exist_ok=True)
-    b = build()
-    pcb = out / f"{NAME}.kicad_pcb"
+    out.mkdir(parents=True, exist_ok=True)
+    pcb = out / f"{name}.kicad_pcb"
     pcb.write_text(to_kicad(b))
     print(pcbfab.fab(pcb, out / "fab", (1000, 900, 1.0)))
-    assembled(b, out)
     x0, y0, x1, y1 = b["outline"]
     area = (x1 - x0) * (y1 - y0) / 645.16
-    print(f"board {x1 - x0:.2f} x {y1 - y0:.2f} mm, {area:.3f} sq in, ${area * 5:.2f} for three")
+    print(f"{name}: {x1 - x0:.2f} x {y1 - y0:.2f} mm, {area:.3f} sq in, ${area * 5:.2f} for three")
+
+
+def main() -> None:
+    out = Path(__file__).parent / "out"
+    b = build()
+    make(b, NAME, out)
+    assembled(b, out, stand_ins(b["p"]), (("front", "-50,0,-25"), ("socket", "-55,0,155")))
 
 
 if __name__ == "__main__":
