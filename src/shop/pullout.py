@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 
 from .formulas import screw
 from .formulas.materials import Value, material
-from .strength import G, Profile, _angled
+from .strength import G, PROFILES, Profile, _angled
 
 INSERT_WALLS = 2.4   # mm of walls round an insert's hole, past which it held no more: Kastner et al., J. Manuf. Mater.
 #                      Process. 7(1) 42, 2023, sec. 3.2, https://www.mdpi.com/2504-4494/7/1/42
@@ -116,9 +116,11 @@ def main(argv: list[str]) -> int:
             raise ValueError("a diameter and an engagement, in mm")
         size, deep = float(args[0]), float(args[1])
         kind = "insert" if opts.get("insert") else "screw"
-        r = check_pull(f"{size:g} {kind}, {deep:g} deep", size, deep, args[2].upper() if len(args) > 2 else "ASA",
+        mat = args[2].upper() if len(args) > 2 else "ASA"
+        prof = mat.lower() if (PROFILES / f"{mat.lower()}.json").exists() else "asa"
+        r = check_pull(f"{size:g} {kind}, {deep:g} deep", size, deep, mat,
                        insert="insert" in opts, hole=opts.get("hole"), boss=opts.get("boss"),
-                       angle=90.0 if "flat" in opts else 0.0)
+                       angle=90.0 if "flat" in opts else 0.0, profile=prof)
     except (ValueError, KeyError) as e:
         print(f"{e.args[0]}\nusage: shop pull <diameter> <engagement> [ASA|ASA-CF|ABS] [--hole D] [--boss D] [--flat] "
               "[--insert]\n  diameter: a screw's outside, an insert's over its knurls; --flat: the hole lies along the layers")
