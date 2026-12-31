@@ -140,7 +140,7 @@ GPIO picks avoid the strapping pins (5, 12, 15) and GPIO 33, which symphony-halm
 | LM393 GND | GPIO 2x10, 14 | GND |
 | LM393 DO | GPIO 2x10, 11 | GPIO 35, input only, no internal pull-up |
 | 10 k pull-up | GPIO 2x10, 11 to 20 | GPIO 35 to 3V3, so an unplugged module reads no flame |
-| Piezo trigger, out to the engine-room pod | GPIO 2x10, 8, to 9-pin B, pin 6 | GPIO 32 |
+| Piezo trigger, out to the engine-room pod | GPIO 2x10, 8, to the 5-pin, pin 4 | GPIO 32 |
 
 The 1-Wire header order is G, V, D; the one-wire bus board's terminals are G, D, V, so the cable between them crosses V and D.
 The A and D input terminals sit on the isolated side (their own ground); none of these parts uses them.
@@ -151,7 +151,7 @@ Only GPIO 32 leaves; the FET, its resistors and the buzzer are in the pod, nothi
 
 **With the [display board](../halmet-display-board/)**, six ribbon wires (1, 3, 5, 7, 11, 19) are soldered to one strip on the displays' own pins.
 It replaces both Y jumpers, the display and LM393 plugs, the dummy plug and wires 14, 16 and 20, and gives a second set of flame-sensor wires for the pods outside the case.
-Wire 8 still leaves the box, on 9-pin B; the I2C plug is unchanged. The picture and the bullets below are the crimped build, without that board.
+Wire 8 still leaves the box, on the 5-pin; the I2C plug is unchanged. The picture and the bullets below are the crimped build, without that board.
 
 ![ribbon and I2C wiring](out/ribbon-wiring.png)
 
@@ -163,7 +163,7 @@ Every joint is a 2.54 mm Dupont crimp plug, no solder, so any module pulls out a
 - **Two splits, in bought parts.** Pin 1 (+3V3) and pin 7 (CLK) each feed both TM1637s through a Dupont Y jumper, one in, two female out. The hours display takes its ground from pin 16, so ground needs no split.
 - **Spares** (2, 4, 6, 9, 10, 12, 13, 15, 17, 18) are crimped and parked in one 2×5 housing, so no bare end touches anything: 13 and 15 are strapping pins, and IO12 pulled high at boot stops the board booting.
 - **The 10 k pull-up on GPIO 35.** Most LM393 modules carry their own 10 k on DO, which holds the pin while the module is plugged in (agent's reading, not checked on this module): measure DO to VCC on the bare module. With the module unplugged, a dummy plug holds it: a 10 k with one lead crimped into each of two male contacts, in a 1×3 male housing on VCC and DO.
-- **I2C**: J702 is a female 1×4 socket on the board (1 GND, 2 3V3, 3 SCL, 4 SDA). A 1×4 male plug goes in; a 4-wire splitter feeds a 1×4 female onto the OLED and a 1×4 female for the external I2C run on 9-pin B, pins 1 to 4. Read the OLED's pin order off its board; some put VCC before GND.
+- **I2C**: J702 is a female 1×4 socket on the board (1 GND, 2 3V3, 3 SCL, 4 SDA). A 1×4 male plug goes in; a 4-wire splitter feeds a 1×4 female onto the OLED and a 1×4 female for the external I2C run on 9-pin B. Read the OLED's pin order off its board; some put VCC before GND.
 
 Bench list: 2.54 mm Dupont female crimp contacts for 28 AWG (and a few male, for the Y inputs and the dummy plug); housings: twelve 1-pin, one 1×3, one 2×5, one 1×4 male, two 1×4 female; two Dupont Y jumpers; the 4-wire I2C splitter; a Dupont crimper (SN-28B class); pin-number flags.
 
@@ -199,8 +199,8 @@ Source: [`panel-holes.drawio`](panel-holes.drawio). Numbered from the left, look
 |---|---|---|
 | 1, high | Power: the SP13 2-pin now, an NMEA 2000 connector later | nearest the power/N2K block |
 | 2, low | **9-pin A**, engine | closest to the A and D plugs (owner, 2026-12-30) |
-| 3, high | **9-pin B**, 3.3 V | closest to the I2C socket (owner, 2026-12-30) |
-| 4, low | 3-pin, 1-Wire | in front of its terminals |
+| 3, high | **9-pin B**, I2C | closest to the I2C socket (owner, 2026-12-30) |
+| 4, low | 5-pin: 1-Wire, flame, buzzer | in front of the 1-Wire terminals |
 | 5, high | Spare, plugged | under the display tier |
 | 6, low | Vent, already there | shallow, no wires, under the display tier |
 
@@ -214,17 +214,9 @@ All six are 13 mm and round, sold by Hat Labs as fitting an SP13. The SP13 is ma
 
 ### What to solder
 
-**Ready to solder:** all of 9-pin A, pins 1 to 4 of 9-pin B, and the 1-Wire 3-pin. Nothing outside the box has to be decided first.
+**Ready to solder:** all three connectors, in the tables below (owner, 2026-12-30). Fitting them waits for the base and display tier to be moved clear.
 
-**Still open:**
-
-| Question | Holds up |
-|---|---|
-| How the flame sensors' power gets out: three ways, below | B's pins 5 to 9 |
-| Do the two 9-pin panel halves differ, one pins and one sockets? | which half goes on the box for A and for B |
-| How much of the base and display tier moves clear of the connectors | fitting the connectors, not soldering them |
-
-**Pin numbers**, from [Weipu's drawing](https://www.weipuconnector.com/wp-content/uploads/2023/04/SP13-solder.png). On the 9-pin, 9 is the centre and 1 to 8 go round from the key:
+**Pin numbers**, from [Weipu's drawing](https://www.weipuconnector.com/wp-content/uploads/2023/04/SP13-solder.png). On the 9-pin, 9 is the centre and 1 to 8 go round from the key; the 5-pin counts 1 to 5 the same way:
 
 | Half | On the solder side, pin 1 is | Count |
 |---|---|---|
@@ -245,44 +237,37 @@ The drawing shows only the male half's mating face; the solder sides are mirrore
 | 6 | A2, alternator volts | J604, pin 2 |
 | 7 | A3, ignition | J605, pin 2 |
 | 8 | A4, oil pressure or fuel vacuum | J607, pin 2 |
-| 9 | Isolated ground | J1103, pin 1; the A and D terminals share it on the board |
+| 9, centre | A/D ground | J1103, pin 1; the A and D terminals share it on the board |
 
-**9-pin B, 3.3 V.**
+In the cable half, leave pins 4 and 8 empty. Nothing uses them yet, and that is what makes a swap with B safe.
 
-| Pin | Signal | HALMET, on the bench now | Once the ordered boards arrive |
-|---|---|---|---|
-| 1 | 3.3 V | J702, pin 2 | [tee board](../qwiic-header-board/#tee-board-the-halmets-i2c-split), front row |
-| 2 | SDA | J702, pin 4 | same |
-| 3 | SCL | J702, pin 3 | same |
-| 4 | Ground | J702, pin 1 | same |
-| 5 to 9 | **Open:** flame, buzzer trigger, spare | see below | |
+**9-pin B, I2C.**
 
-- Pins 1 to 4 keep the I2C order of the [small sensor boxes](../small-box-sensors/).
-- **Permanent now:** the joints at the connector, soldered and heat-shrunk. **Temporary until the tee board arrives:** the inside ends of pins 1 to 4, on ready-made jumper leads into J702. No crimping until the permanent build (owner, 2026-12-30).
-- The buzzer trigger comes from J201, pin 8 (GPIO 32), and replaces the buzzer's own gland and X1 plug.
+| Pin | Signal | HALMET, on the bench now | Once the ordered boards arrive | If A's cable is plugged in here |
+|---|---|---|---|---|
+| 1 | SDA | J702, pin 4 | [tee board](../qwiic-header-board/#tee-board-the-halmets-i2c-split), front row | meets the D1 tach, voltage unknown |
+| 4 | 3.3 V | J702, pin 2 | same | meets empty D4 |
+| 8 | SCL | J702, pin 3 | same | meets empty A4 |
+| 9, centre | Ground | J702, pin 1 | same | meets ground |
+| 2, 3, 5, 6, 7 | **leave empty** | | | the 12 V wires reach nothing |
 
-**Open: the flame sensors.** The [display board](../halmet-display-board/) already brings out ground, signal and 3.3 V together, for a [bus board](../one-wire-bus-board/) of their own outside.
+- **Permanent now:** the joints at the connector, soldered and heat-shrunk. **Temporary until the tee board arrives:** the inside ends, on ready-made jumper leads into J702. No crimping until the permanent build (owner, 2026-12-30).
+- This is not the 4-pin I2C order of the [small sensor boxes](../small-box-sensors/): their cables don't fit here.
 
-| | Shares B's pins 1 and 4 | Own three wires on B (suggested) | Own 3-pin in hole 5 |
-|---|---|---|---|
-| B pin 5 | flame signal | flame ground | buzzer trigger |
-| B pin 6 | buzzer trigger | flame signal | spare |
-| B pin 7 | spare | flame 3.3 V | spare |
-| B pin 8 | spare | buzzer trigger | spare |
-| B pin 9 | spare | spare | spare |
-| Matches the display board and bus board | no | yes | yes |
-| Unplugs apart from I2C | no | no | yes |
-| Costs | flame power splits off I2C's outside | two of B's spares | the spare hole and another connector |
+**5-pin: 1-Wire, flame, buzzer.** 1-Wire and flame share 3.3 V and ground.
 
-All three run from the same 3.3 V supply. Until the display board arrives, the flame signal shares J201, pin 11 (GPIO 35) with the module inside, so the bench needs a splitter there.
-
-**3-pin, 1-Wire.** J801 is empty from the factory; the owner has soldered screw terminals there (2026-12-30), so the tails screw in.
-
-| Pin | Signal | HALMET J801 |
+| Pin | Signal | HALMET |
 |---|---|---|
-| 1 | Ground | 1 |
-| 2 | 3.3 V | 2 |
-| 3 | Data | 3 |
+| 1 | 3.3 V | J801, pin 2 |
+| 2 | 1-Wire data | J801, pin 3 |
+| 3 | Flame signal | J201, pin 11 (GPIO 35); the [display board](../halmet-display-board/)'s DO once it arrives |
+| 4 | Buzzer trigger | J201, pin 8 (GPIO 32) |
+| 5 | Ground | J801, pin 1 |
+
+- J801 is empty from the factory; the owner has soldered screw terminals there (2026-12-30), so pins 1, 2 and 5 screw in.
+- Until the display board arrives, the flame signal shares J201, pin 11 with the module inside, so the bench needs a splitter there.
+- Outside, 3.3 V and ground feed two [bus boards](../one-wire-bus-board/), one for the probes and one for the [flame pods](../photocell-flame-pod/).
+- The buzzer trigger replaces the buzzer's own gland and X1 plug.
 
 **Power.** Leave the 2-pin as it is; NMEA 2000 replaces it. The 2-pin column is a guess: meter the wired plug and trust that.
 
@@ -296,9 +281,9 @@ All three run from the same 3.3 V supply. Until the display board arrives, the f
 
 **Wire:** 22 to 24 AWG stranded, tails about 150 mm (a guess: trim to fit). Weipu's limit for the 9-pin is 20 AWG; distributors list its cable at 4 to 6.5 mm across.
 
-**A and B must not be swapped:** A's cable carries 12 V and B's pins take 3.3 V. If the two panel halves differ, pins on the box for A and sockets for B: then neither cable fits the other's place. If they match, a mark on each half is the only guard.
+**If A and B get swapped,** the empty pins keep every 12 V wire off the 3.3 V ones; only the tach meets SDA. Look at this again when the tach sender is identified, or before anything goes on D4 or A4. It relies on D2 and D3 connecting on the switch side of their lamps. Mark the pairs anyway.
 
-**A's ground and B's ground stay apart**, on the bench too.
+**Grounds:** [the rule](https://github.com/mark-brannan/symphony/pull/255) is one A/D ground wire to the engine block, 3.3 V ground shared by everything else, and no second join.
 
 **Test before plugging in the HALMET end:** mate the pair, then beep each pin from the inside tail to the far side of the cable half, and check that no pin beeps to its neighbour or to the shell.
 
