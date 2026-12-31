@@ -89,6 +89,8 @@ owner's eyeball numbers. The frame is built to be tuned from a fit check.
 - Display tier, a separate flat print (`part-tier-row.scad`), no supports: two TM1637s on 3 mm printed bosses and
   the SSD1306 on four 10 mm M2 F/F standoffs through plain 2.5 mm holes, in one column. It sits on three 25 mm M3 F/F standoffs in heat-set inserts in
   10 mm pads on the plate; three M3 from above hold it down.
+  Sliced, not yet printed: `out/halmet-enclosure-mount_tier-row_asa.gcode` (6.1 g, 34 min, outer brim) and `_petg.gcode` (6.8 g, 22 min).
+  The one overhang is the roof of the light sensor's screw-head recess, a 6.2 mm circle round a 3.7 hole; it prints bare, its underside hidden.
 - Four more insert pads (`mid_cols`) wait for a future middle tier.
 - Light sensor, on the tier under the OLED: the LM393 module ([`parts.md`](../../parts.md)) in a cradle
   between the OLED's post rows, photocell end 4 mm out past the tier's left edge so the cell sees the lid.
