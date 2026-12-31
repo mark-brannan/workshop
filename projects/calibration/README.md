@@ -31,11 +31,12 @@ from the first layer.
 
 ## Part 2: K40 kerf cut, per material
 
-A comb of slots and a measured square per material.
+A strip of ten squares, a comb of slots and a focus strip per material. `kerf_focus.py` writes the two DXFs
+(`out/k40_kerf.dxf`, `out/k40_focus.dxf`); [`K40-CARD.md`](K40-CARD.md) is the one page to run them by and write on.
 
 | Material | Measured | Fills AGENTS.md row |
 |---|---|---|
-| 3 mm ply | Square outer size minus model, and slot width minus model, both halved | K40 kerf, 3 mm ply |
+| 3 mm ply | Kerf (full width of the cut) from the ten squares; the comb slot that holds a square | K40 kerf, 3 mm ply |
 | 3 mm acrylic | Same | K40 kerf, 3 mm acrylic |
 
 The K40 half is a live session: the user runs it from the workshop Mac in
