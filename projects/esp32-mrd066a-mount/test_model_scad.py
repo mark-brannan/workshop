@@ -1,54 +1,33 @@
 """Tests for the MRD066A ESP32 terminal-adapter mount: bounding box, volume window, feature counts."""
 
-import re
 from pathlib import Path
 
 import numpy as np
 import pytest
 import trimesh
 from shop.scad import build_scad, find_openscad
-from shop.testing import ray_hits
+from shop.testing import load_model, scad_params
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
+checks = load_model(HERE.parent / "esp32-freenove-mount" / "din_mount.scad", "din_mount_checks")
 
-
-def params(path: Path) -> dict[str, float]:
-    return {k: float(v) for k, v in re.findall(r"^(\w+)\s*=\s*([-\d.]+)\s*;", path.read_text(), re.M)}
-
-
-P = params(HERE / "model.scad")
-L, W, T, H = P["plate_l"], P["plate_w"], P["plate_t"], P["standoff_h"]
+P = scad_params(HERE / "model.scad")
+H = P["standoff_h"]
 
 
 @pytest.fixture(scope="module")
 def base(tmp_path_factory):
     d = tmp_path_factory.mktemp("esp")
-    src = d / "model.scad"
-    src.write_text((HERE / "model.scad").read_text())
-    return trimesh.load(build_scad(src, d, "base", render=False)["stl"])
-
-
-def hits(mesh, x, y, down=True):
-    z, dz = (50, -1) if down else (-50, 1)
-    return ray_hits(mesh, (x, y, z), (0, 0, dz))
+    return trimesh.load(build_scad(HERE / "model.scad", d, "base", render=False)["stl"])
 
 
 def test_bounds_and_watertight(base):
-    assert base.is_watertight
-    assert np.allclose(base.bounds, [[-L / 2, -W / 2, 0], [L / 2, W / 2, T + H]], atol=0.02)
+    checks.bounds_and_watertight(base, P)
 
 
 def test_four_standoffs_with_blind_pilot_holes(base):
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            x, y = sx * P["hole_dx"] / 2, sy * P["hole_dy"] / 2
-            h = hits(base, x, y)
-            # rim-less first hit is the bottom of the pilot hole, inside the plate
-            assert np.isclose(h[0][2], T + H - P["pilot_depth"], atol=0.02)
-            assert T + H - P["pilot_depth"] > 0.5  # never breaks through the underside
-            # the standoff body is there, off-axis
-            assert np.isclose(hits(base, x + P["pilot_d"] / 2 + 0.5, y)[0][2], T + H, atol=0.02)
+    checks.four_standoffs_with_blind_holes(base, P, P["pilot_d"], P["pilot_depth"])
 
 
 def test_standoff_clears_back_of_board_and_fits_m3(base):
@@ -68,31 +47,8 @@ def test_hole_spacing_matches_calipers():
 
 
 def test_four_countersunk_clip_holes_through_the_plate(base):
-    xs = [float(v) for v in re.search(r"clip_xs\s*=\s*\[([^\]]*)\]", (HERE / "model.scad").read_text()).group(1).split(",")]
-    ys = [float(v) for v in re.search(r"clip_ys\s*=\s*\[([^\]]*)\]", (HERE / "model.scad").read_text()).group(1).split(",")]
-    assert len(xs) * len(ys) == 4
-    assert abs(ys[0] - ys[1]) == pytest.approx(51, abs=0.01)  # clip span across the rail = the board's long side (Y)
-    for x in xs:
-        for y in ys:
-            assert hits(base, x, y) == [] and len(hits(base, x + 2.5, y)) > 0  # open through the shank; solid just beside it
-
-
-CLIP_STL = HERE.parent / "din-rail-psu-mount" / "ref_din_clip_heat_insert.stl"
-# the clip turned, not mirrored: its x (hook 5, latch 56) along -Y, its flat face on the plate's back, body toward the rail
-CLIP_PLACE = "multmatrix([[0,-1,0,{x}],[-1,0,0,27.05],[0,0,-1,0],[0,0,0,1]])"
+    checks.four_countersunk_clip_holes(base)
 
 
 def test_clips_seat_on_the_back_and_their_holes_line_up_with_the_plate(base, tmp_path):
-    from shop.testing import seated_overlap
-
-    clip = trimesh.load(CLIP_STL)
-    xs = [float(v) for v in re.search(r"clip_xs\s*=\s*\[([^\]]*)\]", (HERE / "model.scad").read_text()).group(1).split(",")]
-    for x in xs:
-        assert seated_overlap(tmp_path, base, clip, CLIP_PLACE.format(x=x)) < 0.01
-        # a clip seated one plate-thickness off the face, or the wrong way round, would not touch: it must touch the back
-        placed = clip.copy()
-        placed.apply_transform([[0, -1, 0, x], [-1, 0, 0, 27.05], [0, 0, -1, 0], [0, 0, 0, 1]])
-        assert np.isclose(placed.bounds[1][2], 0, atol=0.02)
-        for y in (22.05, -28.95):  # the plate's screw holes land on the clip's insert holes: open all the way down through both
-            assert ray_hits(placed, (x, y, 20), (0, 0, -1)) == [] or ray_hits(placed, (x, y, 20), (0, 0, -1))[0][2] < 0.01
-            assert len(ray_hits(placed, (x + 2.5, y, 20), (0, 0, -1))) > 0
+    checks.clips_seat_and_line_up(base, tmp_path)
