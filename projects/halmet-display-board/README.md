@@ -53,7 +53,7 @@ The two displays are then one unit; to part them, unsolder four pins.
 | Display to display | 24.0 | `tm_y`, `part-tier-row.scad` |
 | Pins past the display's edge; above its back | 6.8; 5 | owner, caliper ([`parts.md`](../../parts.md)) |
 | Pin holes | 1.1 | 0.64 square pins; the rest is room for the displays' screws |
-| Pin ends to the box wall | ~4 | from the owner's 151 inner floor length |
+| Pin ends to the box wall | ~1.9 | from the owner's 151 inner floor length; the lid's inside is not measured; clip the tips if they touch |
 | Board's bottom edge over the tier's top | ~0.5 | arithmetic |
 | Ribbon insulation | ~0.9 | guess, 28 AWG |
 | Sensor wires' insulation | up to 1.7 | guess |

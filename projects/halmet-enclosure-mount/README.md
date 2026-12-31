@@ -114,7 +114,8 @@ Order, on the bench then in the box:
 
 Two fixed steps: the tier covers the right-hand floor screws,
 so the tier comes off before the plate. The standoffs come off only with the plate out of the box.
-The tier overhangs the HALMET's right edge by 2 mm, so the HALMET comes off with the tier off; its left edge is 1.5 mm from the left floor-screw heads.
+No part of the tier is over the HALMET: its left edge is 0.55 mm clear of the board's right edge, so a USB plug goes in with the tier on (owner, 2026-12-31; not yet tried by hand).
+The light sensor's photocell end still reaches ~0.5 mm over the ESP32's antenna end, far above it. The HALMET's left edge is 1.5 mm from the left floor-screw heads.
 
 ## Wiring
 

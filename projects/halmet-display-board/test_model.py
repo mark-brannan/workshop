@@ -98,7 +98,7 @@ def test_fits_between_the_displays_and_the_wall():
     assert pin_z - y1 > 0.3                                       # stands above the tier
     assert pin_z - y0 < tier("tm_boss_h") + 7 + 0.5               # no taller than the displays' faces
     board_edge, wall = tier("cx") + 41.5 / 2, 75.5
-    assert wall - (board_edge + 6.8) > 3                          # pin ends to the wall
+    assert wall - (board_edge + 6.8) > 1.5                        # pin ends to the wall: 1.9, and the tips can be clipped
     assert 6.8 - 1.6 > 1                                          # pins reach through the board
 
 
