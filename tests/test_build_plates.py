@@ -53,6 +53,23 @@ def test_a_plate_of_two_built_projects_is_built_once_and_a_named_plate_with_it(t
     assert done == ["a", "b", "both.plate", "changed.plate"]
 
 
+def test_parallel_builds_print_in_the_order_named_and_one_failure_fails_the_run(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(build, "_build_apart", {tmp_path / "a": (0, "x\n"), tmp_path / "b": (1, "y\n")}.__getitem__)
+    assert build.build_projects([tmp_path / "a", tmp_path / "b"], jobs=2) == 1
+    assert capsys.readouterr().out == "x\ny\n"
+
+
+def test_a_parallel_build_runs_each_project_apart_and_leaves_the_plates(tmp_path, monkeypatch):
+    ran = []
+    monkeypatch.setattr(build.subprocess, "run", lambda cmd, **kw: ran.append(cmd) or build.subprocess.CompletedProcess(cmd, 3))
+    assert build._build_apart(tmp_path) == (3, "")
+    assert ran[0][1:] == ["-u", "-m", "shop.build", "--no-plates", str(tmp_path)]
+    (tmp_path / "model.scad").write_text("cube(1);")
+    monkeypatch.setattr(build, "build_project", lambda p: 0)
+    monkeypatch.setattr(build, "rebuild_plates", lambda *a: pytest.fail("--no-plates rebuilt the plates"))
+    assert build.main(["shop build", "--no-plates", str(tmp_path)]) == 0
+
+
 def slab(hole_x=0.0, fan=False):
     """A 40 x 20 x 4 mm slab with a 6 mm square through hole; ``fan`` cuts each face into four triangles, not two.
 
