@@ -197,16 +197,16 @@ Source: [`panel-holes.drawio`](panel-holes.drawio). Numbered from the left, look
 
 | Hole | Connector | Why there |
 |---|---|---|
-| 1, high | Power: the SP13 2-pin now, an NMEA 2000 connector later | nearest the power/N2K block, 38 mm |
-| 2, low | Spare, plugged | the best place for a later gland to the A and D terminals |
-| 3, high | **9-pin A**, engine | clears the plate; only 6 to 8 mm further from the A and D plugs than hole 2 |
-| 4, low | 3-pin, 1-Wire | right in front of its terminals, and the thinnest bundle for a low hole |
-| 5, high | **9-pin B**, 3.3 V | clears the plate; near I2C and the display board, one hole away from A |
-| 6, low | Vent, already there | shallow, no wires, and under the display tier where hands don't reach |
+| 1, high | Power: the SP13 2-pin now, an NMEA 2000 connector later | nearest the power/N2K block |
+| 2, low | **9-pin A**, engine | closest to the A and D plugs (owner, 2026-12-30) |
+| 3, high | **9-pin B**, 3.3 V | closest to the I2C socket (owner, 2026-12-30) |
+| 4, low | 3-pin, 1-Wire | in front of its terminals |
+| 5, high | Spare, plugged | under the display tier |
+| 6, low | Vent, already there | shallow, no wires, under the display tier |
 
-**Low holes are tight.** An SP13 reaches 13 mm behind the wall. In the model that runs into the plate's cable-tie staple behind each low hole, and into the plate's front edge. The high holes clear both. For the 3-pin in hole 4, cut off the staple behind it if it touches. The heights behind this are estimates, so the dry fit decides.
+Holes 1, 4, 5 and 6 can still trade places.
 
-**Hole 5 is under the display tier:** take the tier off, three screws, to tighten B's nut.
+**Low holes are tight on the plate as printed.** An SP13 reaches 13 mm behind the wall. In the model that runs into the cable-tie staple behind holes 2 and 4, and may touch the plate's front edge. The base is to be reworked to clear them. The heights behind this are estimates.
 
 Hole positions are read off the vendor's photos. Try each connector in its hole before soldering. The nut goes on from inside, so pass the soldered tails through the hole and the nut before connecting their far ends.
 
