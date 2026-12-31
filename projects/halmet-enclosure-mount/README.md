@@ -109,8 +109,8 @@ Order, on the bench then in the box:
 1. Tier: light sensor into its cradle, one M3 from under the tier and a nut on top; then the TM1637s onto their bosses, M2.5 up from under the tier, and the OLED.
 2. Plate, out of the box: tier standoffs into the pad inserts, any time.
 3. Plate into the box, six screws through the fork slots.
-4. HALMET onto its standoffs, two screws from above.
-5. Tier onto its standoffs, three screws from above. Then wire everything and fit the lid.
+4. HALMET onto its standoffs, two screws from above. Connectors into the wall, nuts from inside, and their tails wired, while the tier is off.
+5. Tier onto its standoffs, three screws from above. Then wire the displays and fit the lid.
 
 Two fixed steps: the tier covers the right-hand floor screws,
 so the tier comes off before the plate. The standoffs come off only with the plate out of the box.
@@ -163,13 +163,13 @@ Every joint is a 2.54 mm Dupont crimp plug, no solder, so any module pulls out a
 - **Two splits, in bought parts.** Pin 1 (+3V3) and pin 7 (CLK) each feed both TM1637s through a Dupont Y jumper, one in, two female out. The hours display takes its ground from pin 16, so ground needs no split.
 - **Spares** (2, 4, 6, 9, 10, 12, 13, 15, 17, 18) are crimped and parked in one 2×5 housing, so no bare end touches anything: 13 and 15 are strapping pins, and IO12 pulled high at boot stops the board booting.
 - **The 10 k pull-up on GPIO 35.** Most LM393 modules carry their own 10 k on DO, which holds the pin while the module is plugged in (agent's reading, not checked on this module): measure DO to VCC on the bare module. With the module unplugged, a dummy plug holds it: a 10 k with one lead crimped into each of two male contacts, in a 1×3 male housing on VCC and DO.
-- **I2C**: J702 is a female 1×4 socket on the board (1 GND, 2 3V3, 3 SCL, 4 SDA). A 1×4 male plug goes in; a 4-wire splitter feeds a 1×4 female onto the OLED and a 1×4 female to the gland for an external I2C run. Read the OLED's pin order off its board; some put VCC before GND.
+- **I2C**: J702 is a female 1×4 socket on the board (1 GND, 2 3V3, 3 SCL, 4 SDA). A 1×4 male plug goes in; a 4-wire splitter feeds a 1×4 female onto the OLED and a 1×4 female for the external I2C run on 9-pin B, pins 1 to 4. Read the OLED's pin order off its board; some put VCC before GND.
 
 Bench list: 2.54 mm Dupont female crimp contacts for 28 AWG (and a few male, for the Y inputs and the dummy plug); housings: twelve 1-pin, one 1×3, one 2×5, one 1×4 male, two 1×4 female; two Dupont Y jumpers; the 4-wire I2C splitter; a Dupont crimper (SN-28B class); pin-number flags.
 
 ## External wires and glands
 
-Sized on paper, nothing bought or run. These are the runs beyond the connectors in [The six holes](#the-six-holes). One cable does all four: **18 AWG tinned shielded pair, 105 °C, 6.07 mm over the jacket** ([Belden 9318](https://catalog.belden.com/techdata/EN/9318_techdata.pdf) or its equal).
+Sized on paper, nothing bought or run. The tach and switch runs now start at a breakout box, not here: 9-pin A takes one cable of 4 to 6.5 mm, so these pairs don't reach the HALMET's box, and their shields and returns need another look when that box is designed. As sized for the gland build, one cable does all four: **18 AWG tinned shielded pair, 105 °C, 6.07 mm over the jacket** ([Belden 9318](https://catalog.belden.com/techdata/EN/9318_techdata.pdf) or its equal).
 
 | Run | Current | Return | Drop at 12 V |
 |---|---|---|---|
@@ -214,9 +214,24 @@ All six are 13 mm and round, sold by Hat Labs as fitting an SP13. The SP13 is ma
 
 ### What to solder
 
-The panel halves, in this order. Nothing outside the box has to be decided first: every wire here ends on the HALMET.
+**Ready to solder:** all of 9-pin A, pins 1 to 4 of 9-pin B, and the 1-Wire 3-pin. Nothing outside the box has to be decided first.
 
-**Pin numbers:** use the ones moulded on the insert. If there are none, mark a pin 1 on the solder side of both halves with the pair mated. The two halves mirror each other.
+**Still open:**
+
+| Question | Holds up |
+|---|---|
+| How the flame sensors' power gets out: three ways, below | B's pins 5 to 9 |
+| Do the two 9-pin panel halves differ, one pins and one sockets? | which half goes on the box for A and for B |
+| How much of the base and display tier moves clear of the connectors | fitting the connectors, not soldering them |
+
+**Pin numbers**, from [Weipu's drawing](https://www.weipuconnector.com/wp-content/uploads/2023/04/SP13-solder.png). On the 9-pin, 9 is the centre and 1 to 8 go round from the key:
+
+| Half | On the solder side, pin 1 is | Count |
+|---|---|---|
+| Pins (male) | right of the key | clockwise |
+| Sockets (female) | left of the key | counterclockwise |
+
+The drawing shows only the male half's mating face; the solder sides are mirrored from it. Numbers moulded on the insert win.
 
 **9-pin A, engine.** The tails go into the HALMET's own screw plugs, no solder at that end. Ferrules only once it is permanent.
 
@@ -240,13 +255,26 @@ The panel halves, in this order. Nothing outside the box has to be decided first
 | 2 | SDA | J702, pin 4 | same |
 | 3 | SCL | J702, pin 3 | same |
 | 4 | Ground | J702, pin 1 | same |
-| 5 | Flame signal | J201, pin 11 (GPIO 35) | [display board](../halmet-display-board/), DO |
-| 6 | Buzzer trigger | J201, pin 8 (GPIO 32) | unchanged |
-| 7, 8, 9 | Spare | a tail on each, capped | |
+| 5 to 9 | **Open:** flame, buzzer trigger, spare | see below | |
 
 - Pins 1 to 4 keep the I2C order of the [small sensor boxes](../small-box-sensors/).
 - **Permanent now:** the joints at the connector, soldered and heat-shrunk. **Temporary until the tee board arrives:** the inside ends of pins 1 to 4, on ready-made jumper leads into J702. No crimping until the permanent build (owner, 2026-12-30).
-- Pins 1 and 4 also power the flame pods, and pin 6 replaces the buzzer's own gland and its X1 plug.
+- The buzzer trigger comes from J201, pin 8 (GPIO 32), and replaces the buzzer's own gland and X1 plug.
+
+**Open: the flame sensors.** The [display board](../halmet-display-board/) already brings out ground, signal and 3.3 V together, for a [bus board](../one-wire-bus-board/) of their own outside.
+
+| | Shares B's pins 1 and 4 | Own three wires on B (suggested) | Own 3-pin in hole 5 |
+|---|---|---|---|
+| B pin 5 | flame signal | flame ground | buzzer trigger |
+| B pin 6 | buzzer trigger | flame signal | spare |
+| B pin 7 | spare | flame 3.3 V | spare |
+| B pin 8 | spare | buzzer trigger | spare |
+| B pin 9 | spare | spare | spare |
+| Matches the display board and bus board | no | yes | yes |
+| Unplugs apart from I2C | no | no | yes |
+| Costs | flame power splits off I2C's outside | two of B's spares | the spare hole and another connector |
+
+All three run from the same 3.3 V supply. Until the display board arrives, the flame signal shares J201, pin 11 (GPIO 35) with the module inside, so the bench needs a splitter there.
 
 **3-pin, 1-Wire.** J801 is empty from the factory; the owner has soldered screw terminals there (2026-12-30), so the tails screw in.
 
@@ -256,7 +284,7 @@ The panel halves, in this order. Nothing outside the box has to be decided first
 | 2 | 3.3 V | 2 |
 | 3 | Data | 3 |
 
-**Power.** Leave the 2-pin as it is; NMEA 2000 replaces it.
+**Power.** Leave the 2-pin as it is; NMEA 2000 replaces it. The 2-pin column is a guess: meter the wired plug and trust that.
 
 | | HALMET J802 | SP13 2-pin, now | N2K, later |
 |---|---|---|---|
@@ -266,9 +294,9 @@ The panel halves, in this order. Nothing outside the box has to be decided first
 | CAN low | 4 | | 5 |
 | Shield | not connected | | 1 |
 
-**Wire:** 22 to 24 AWG stranded, tails about 150 mm (a guess: trim to fit). Distributors list the 9-pin's cups at 0.75 mm² at most, about 18 AWG, and its cable at 4 to 6.5 mm across.
+**Wire:** 22 to 24 AWG stranded, tails about 150 mm (a guess: trim to fit). Weipu's limit for the 9-pin is 20 AWG; distributors list its cable at 4 to 6.5 mm across.
 
-**A and B must not be swapped:** A's cable carries 12 V and B's pins take 3.3 V. If the two panel halves differ, pins on the box for A and sockets for B. If they match, mark both halves of each pair.
+**A and B must not be swapped:** A's cable carries 12 V and B's pins take 3.3 V. If the two panel halves differ, pins on the box for A and sockets for B: then neither cable fits the other's place. If they match, a mark on each half is the only guard.
 
 **A's ground and B's ground stay apart**, on the bench too.
 
