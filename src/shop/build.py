@@ -2,6 +2,10 @@
 
     uv run python -m shop.build                      # all projects/*
     uv run python -m shop.build projects/esp32-freenove-universal-mount  # one project
+    uv run python -m shop.build -j 4 projects/a projects/b plates/c.plate  # four at once
+
+Plates are built after every named project, each plate once: those that list a part of a project that built, and any
+``.plate`` named. ``-j N`` builds N projects at once, each in its own process, its output printed whole.
 
 ``model.py`` runs as a script (it exports itself). ``model.scad`` builds via
 ``shop.scad.build_scad`` into ``out/<slug>_scad.*`` (STL, 3MF, PNGs); a model with
@@ -24,9 +28,13 @@ tests seat one part on another but never check that it is held gets a one-line n
 
 from __future__ import annotations
 
+import argparse
 import subprocess
 import sys
+import tempfile
 import time
+import traceback
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import debris, footing, hanging, orcacheck, overhang, slivers, solid, thinwall, viewer
@@ -141,35 +149,86 @@ def _scad_edited(proj: Path) -> bool:
     return r.returncode != 0 or any(line.rstrip().endswith(".scad") for line in r.stdout.splitlines())
 
 
-def rebuild_plates(proj: Path) -> int:
-    """Rebuild every plates/*.plate that lists one of this project's parts, so no plate keeps yesterday's part."""
+def plates_listing(projs: list[Path]) -> list[Path]:
+    """The plates/*.plate files that list a part of any of these projects, each once."""
+    from . import plate
+
+    outs = {p / "out" for p in projs}
+    return [f for f in sorted((ROOT / "plates").glob("*.plate")) if any(stl.parent in outs for stl, _ in plate.read_plate(f))]
+
+
+def rebuild_plates(projs: list[Path], named: list[Path] = ()) -> int:
+    """Rebuild every plate that lists a part of one of these projects, so no plate keeps yesterday's part, and every
+    ``named`` one; each once."""
     from . import plate
 
     rc = 0
-    for f in sorted((ROOT / "plates").glob("*.plate")):
-        if any(stl.parent == proj / "out" for stl, _ in plate.read_plate(f)):
-            print(f"== {f}")
-            try:
-                plate.build(f)
-            except SystemExit as e:
-                print(f"   WARNING {f.name} not rebuilt: {e}")
-                rc = 1
+    for f in sorted({*plates_listing(projs), *named}):
+        print(f"== {f}")
+        try:
+            plate.build(f)
+        except SystemExit as e:
+            print(f"   WARNING {f.name} not rebuilt: {e}")
+            rc = 1
     return rc
 
 
+def _build_apart(proj: Path) -> tuple[int, str]:
+    """``build_project`` in its own process: its exit code and output. A file, not a pipe, takes the output, so a server
+    the build leaves running cannot hold this open."""
+    with tempfile.TemporaryFile("w+") as out:
+        rc = subprocess.run([sys.executable, "-u", "-m", "shop.build", "--no-plates", str(proj)], stdout=out, stderr=out).returncode
+        out.seek(0)
+        return rc, out.read()
+
+
+def build_projects(projs: list[Path], jobs: int = 1) -> tuple[int, list[Path]]:
+    """Build each project, a failure never stopping the rest: the exit code, and the projects that built."""
+    codes = []
+    if jobs > 1 and len(projs) > 1:
+        with ThreadPoolExecutor(jobs) as pool:
+            for code, out in pool.map(_build_apart, projs):
+                print(out, end="", flush=True)
+                codes.append(code)
+    else:
+        for p in projs:
+            started = time.monotonic()
+            try:
+                codes.append(build_project(p))
+            except Exception:  # noqa: BLE001 -- one broken model must not stop the other projects or the plates
+                traceback.print_exc(file=sys.stdout)
+                codes.append(1)
+            print(f"-- {p.name}: {time.monotonic() - started:.0f} s", flush=True)
+    built = [p for p, code in zip(projs, codes) if not code]
+    for p in projs:
+        if p not in built:
+            print(f"   WARNING {p.name} failed: its parts do not get their plates rebuilt")
+    return int(len(built) < len(projs)), built
+
+
 def main(argv: list[str]) -> int:
-    named = [_project_dir(a) for a in argv[1:]]
-    for a, p in zip(argv[1:], named):
+    ap = argparse.ArgumentParser(prog="shop build")
+    ap.add_argument("targets", nargs="*", help="projects and .plate files; none builds every project")
+    ap.add_argument("-j", "--jobs", type=int, default=1, help="projects to build at once")
+    ap.add_argument("--no-plates", action="store_true", help="leave plates as they are")
+    a = ap.parse_args(argv[1:])
+    plate_files = [Path(t).resolve() for t in a.targets if t.endswith(".plate")]
+    names = [t for t in a.targets if not t.endswith(".plate")]
+    named = [_project_dir(n) for n in names]
+    for n, p in zip(names, named):
         if p is None:
-            print(f"shop build: no model.scad or model.py at {a} (nor at projects/{a})", file=sys.stderr)
+            print(f"shop build: no model.scad or model.py at {n} (nor at projects/{n})", file=sys.stderr)
     if None in named:
         return 2
-    projs = named or sorted(p for p in (ROOT / "projects").iterdir() if p.is_dir())
-    rc = 0
-    for p in projs:
-        if _has_model(p):
-            rc |= build_project(p)
-            rc |= rebuild_plates(p)
+    for f in plate_files:
+        if not f.is_file():
+            print(f"shop build: no plate at {f}", file=sys.stderr)
+            return 2
+    projs = named if a.targets else sorted(p for p in (ROOT / "projects").iterdir() if p.is_dir())
+    projs = [p for p in dict.fromkeys(projs) if _has_model(p)]  # each once: two builds of one would share its out/
+    rc, built = build_projects(projs, a.jobs)
+    if not a.no_plates:
+        rc |= rebuild_plates(built, plate_files)
     return rc
 
 

@@ -110,14 +110,13 @@ jobs:
           read -ra plates <<<"$PLATES"
           touch "$RUNNER_TEMP/build-start"
           rc=0
+          targets=()
           for p in "${projects[@]}"; do
-            if [ -e "$p/model.scad" ] || [ -e "$p/model.py" ]; then
-              SECONDS=0
-              xvfb-run -a uv run python -m shop.build "$p" || rc=1
-              echo "-- $p: ${SECONDS} s"
-            fi
+            if [ -e "$p/model.scad" ] || [ -e "$p/model.py" ]; then targets+=("$p"); fi
           done
-          if [ "${#plates[@]}" -gt 0 ]; then xvfb-run -a uv run python -m shop.plate "${plates[@]}" || rc=1; fi
+          targets+=("${plates[@]}")
+          # with nothing named, shop build would build every project
+          if [ "${#targets[@]}" -gt 0 ]; then xvfb-run -a uv run python -m shop.build -j "$(nproc)" "${targets[@]}" || rc=1; fi
           mkdir "$RUNNER_TEMP/out"
           find projects plates -path '*/out/*' -type f -newer "$RUNNER_TEMP/build-start" -exec cp --parents -t "$RUNNER_TEMP/out" {} +
           exit "$rc"
