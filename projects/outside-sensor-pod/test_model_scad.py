@@ -1,13 +1,12 @@
 """Tests for the outside sensor pod: bounding box, volume window and feature counts for the louvre, cap and base."""
 
 import re
-import tempfile
 from pathlib import Path
 
 import pytest
 import trimesh
-from shop.scad import OpenSCAD, find_openscad
-from shop.testing import ray_hits
+from shop.scad import find_openscad
+from shop.testing import ray_hits, scad_mesh
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
@@ -17,13 +16,7 @@ UP = [0, 0, 1]
 
 
 def run(part: str) -> trimesh.Trimesh:
-    osc = OpenSCAD()
-    with tempfile.TemporaryDirectory() as d:
-        stl = Path(d) / "m.stl"
-        osc.run(HERE / "model.scad", stl, "-D", f'part="{part}"')
-        mesh = trimesh.load(stl)
-    osc.cleanup()
-    return mesh
+    return scad_mesh(HERE / "model.scad", f'part="{part}"')
 
 
 @pytest.fixture(scope="module")

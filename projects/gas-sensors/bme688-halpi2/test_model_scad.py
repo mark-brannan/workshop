@@ -1,27 +1,18 @@
 """Tests for the BME688 pod: bounding box, volume window, feature counts, no part overlapping another, the chip under the vent."""
 
-import re
-import tempfile
 from pathlib import Path
 
 import numpy as np
 import pytest
 import trimesh
-from shop.scad import OpenSCAD, find_openscad
-from shop.testing import ray_hits
+from shop.scad import find_openscad
+from shop.testing import ray_hits, scad_mesh, scad_params
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
 
 
-def params(*files) -> dict[str, float]:
-    out = {}
-    for f in files:
-        out |= {k: float(v) for k, v in re.findall(r"^(\w+)\s*=\s*(-?[\d.]+)\s*;", (HERE / f).read_text(), re.M)}
-    return out
-
-
-P = params("../../small-box-sensors/box.scad", "model.scad", "assembly.scad")
+P = scad_params(HERE / "../../small-box-sensors/box.scad", HERE / "model.scad", HERE / "assembly.scad")
 CEIL = P["box_h"] - P["lid_top"] - P["box_floor"]            # lid underside above the inside floor
 POD_H = CEIL - P["lid_gap"] - P["boss_h"]
 BLK_L = P["board_l"] + 2 * (P["rim_fit"] + P["rim_t"])
@@ -29,14 +20,7 @@ BLK_W = P["board_w"] + 2 * (P["rim_fit"] + P["rim_t"])
 
 
 def run(scad: str, *defs: str) -> trimesh.Trimesh:
-    osc = OpenSCAD()
-    with tempfile.TemporaryDirectory() as d:
-        stl = Path(d) / "m.stl"
-        args = [a for kv in defs for a in ("-D", kv)]
-        osc.run(HERE / scad, stl, *args)
-        mesh = trimesh.load(stl)
-    osc.cleanup()
-    return mesh
+    return scad_mesh(HERE / scad, *defs)
 
 
 @pytest.fixture(scope="module")
@@ -76,7 +60,7 @@ def test_rim_walls_the_board_in_except_at_the_plug(pod):
 def test_gauge_is_a_closed_solid_cut_from_the_pod_as_printed(pod):
     gauge = run("part-gauge.scad")
     assert gauge.is_watertight
-    g = params("part-gauge.scad")
+    g = scad_params(HERE / "part-gauge.scad")
 
     def loops(mesh, z):   # area of each outline and hole in a horizontal cut
         cut = mesh.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1])

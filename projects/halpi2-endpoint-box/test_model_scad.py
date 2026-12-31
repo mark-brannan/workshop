@@ -1,14 +1,13 @@
 """Tests for the HALPI2 EndPoint box: bounds, volume, solid floor, screws outside the cavity, openings."""
 
 import re
-import tempfile
 from pathlib import Path
 
 import numpy as np
 import pytest
 import trimesh
-from shop.scad import OpenSCAD, find_openscad
-from shop.testing import ray_hits
+from shop.scad import find_openscad
+from shop.testing import ray_hits, scad_mesh
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
@@ -27,13 +26,7 @@ PITCH = P["mount_pitch"]
 
 @pytest.fixture(scope="module")
 def box():
-    osc = OpenSCAD()
-    with tempfile.TemporaryDirectory() as d:
-        stl = Path(d) / "m.stl"
-        osc.run(HERE / "model.scad", stl)
-        mesh = trimesh.load(stl)
-    osc.cleanup()
-    return mesh
+    return scad_mesh(HERE / "model.scad")
 
 
 def down(mesh, x, y):

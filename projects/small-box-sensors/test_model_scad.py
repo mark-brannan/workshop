@@ -1,37 +1,21 @@
 """Tests for the small-box sensor carrier: bounding box, volume window, feature counts, and no part overlapping another."""
 
-import re
-import tempfile
 from pathlib import Path
 
 import pytest
 import trimesh
-from shop.scad import OpenSCAD, find_openscad
-from shop.testing import ray_hits
+from shop.scad import find_openscad
+from shop.testing import ray_hits, scad_mesh, scad_params
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
 
 
-def params(*files) -> dict[str, float]:
-    out = {}
-    for f in files:
-        out |= {k: float(v) for k, v in re.findall(r"^(\w+)\s*=\s*(-?[\d.]+)\s*;", (HERE / f).read_text(), re.M)}
-    return out
-
-
-P = params("box.scad", "model.scad", "assembly.scad")
+P = scad_params(HERE / "box.scad", HERE / "model.scad", HERE / "assembly.scad")
 
 
 def run(scad: str, *defs: str) -> trimesh.Trimesh:
-    osc = OpenSCAD()
-    with tempfile.TemporaryDirectory() as d:
-        stl = Path(d) / "m.stl"
-        args = [a for kv in defs for a in ("-D", kv)]
-        osc.run(HERE / scad, stl, *args)
-        mesh = trimesh.load(stl)
-    osc.cleanup()
-    return mesh
+    return scad_mesh(HERE / scad, *defs)
 
 
 @pytest.fixture(scope="module")

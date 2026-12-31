@@ -9,21 +9,17 @@ import numpy as np
 import pytest
 import trimesh
 from shop.scad import build_scad, find_openscad
-from shop.testing import ray_hits, seated_overlap
+from shop.testing import ray_hits, scad_params, seated_overlap
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
-
-
-def params(path: Path) -> dict[str, float]:
-    return {k: float(v) for k, v in re.findall(r"^(\w+)\s*=\s*([-\d.]+)\s*;", path.read_text(), re.M)}
 
 
 def lists(path: Path) -> dict[str, list]:
     return {k: json.loads(v) for k, v in re.findall(r"^(\w+)\s*=\s*(\[[-\d.,\s\[\]]*\]);", path.read_text(), re.M)}
 
 
-P = params(HERE / "model.scad")
+P = scad_params(HERE / "model.scad")
 LISTS = lists(HERE / "model.scad")
 RECESS = max(0.0, P["boss_h"] - P["post_h"])  # underside pocket over each holed boss
 T, H = P["plate_t"], P["standoff_h"]  # T: full body thickness
@@ -256,7 +252,7 @@ def test_centre_prop_through_hole_in_a_solid_island(frame):
 # Tier fit gauge: two square plates, hollowed, one per display module
 def test_tier_gauge_plates_are_square_hollow_and_holed(tmp_path):
     src = (HERE / "part-tier-gauge.scad").read_text()
-    g = params(HERE / "part-tier-gauge.scad")
+    g = scad_params(HERE / "part-tier-gauge.scad")
     (tmp_path / "part-tier-gauge.scad").write_text(src)
     m = trimesh.load(build_scad(tmp_path / "part-tier-gauge.scad", tmp_path, "tg", render=False)["stl"])
     assert m.is_watertight and m.body_count == 2
