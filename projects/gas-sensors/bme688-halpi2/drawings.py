@@ -1,23 +1,16 @@
 """Drill drawing (connector wall and lid) and the wiring picture. Usage: uv run python drawings.py"""
-import re
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
+from shop.testing import scad_params
 
 HERE = Path(__file__).parent
 
 
-def params(*files):
-    out = {}
-    for f in files:
-        out |= {k: float(v) for k, v in re.findall(r"^(\w+)\s*=\s*(-?[\d.]+)\s*;", (HERE / f).read_text(), re.M)}
-    return out
-
-
-P = params("../../small-box-sensors/box.scad", "model.scad", "assembly.scad")
+P = scad_params(HERE / "../../small-box-sensors/box.scad", HERE / "model.scad", HERE / "assembly.scad")
 L, W, H = P["box_l"], P["box_w"], P["box_h"]
 
 

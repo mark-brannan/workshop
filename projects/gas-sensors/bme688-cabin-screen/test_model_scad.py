@@ -1,14 +1,13 @@
 """Tests for the overhead BME688 cabin screen: bounding box, volume window, holes, an open air path, no straight line to the chip."""
 
 import re
-import tempfile
 from pathlib import Path
 
 import numpy as np
 import pytest
 import trimesh
-from shop.scad import OpenSCAD, find_openscad
-from shop.testing import ray_hits
+from shop.scad import find_openscad
+from shop.testing import ray_hits, scad_mesh
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
@@ -22,13 +21,7 @@ CHANNEL_Z = FLOOR_TOP + 1                                     # under the arch, 
 
 
 def run(part: str) -> trimesh.Trimesh:
-    osc = OpenSCAD()
-    with tempfile.TemporaryDirectory() as d:
-        stl = Path(d) / "m.stl"
-        osc.run(HERE / "model.scad", stl, "-D", f'part="{part}"')
-        mesh = trimesh.load(stl)
-    osc.cleanup()
-    return mesh
+    return scad_mesh(HERE / "model.scad", f'part="{part}"')
 
 
 OH_CHIP = [0, 0, P["plate_t"] + P["pad_h"] + 2.5]
