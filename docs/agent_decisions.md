@@ -201,3 +201,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261231t091536z
 - `coverage` added to the project dependencies (and `uv.lock`), run as `coverage run -m pytest`, sysmon tracer to keep the 5 minute job's time down. ([#81](https://github.com/mark-brannan/workshop/pull/81))
+
+### 20261231t091541z
+- Every Python file in the repo counts, run or not, so the total's denominator does not shift with the picked projects. ([#81](https://github.com/mark-brannan/workshop/pull/81))
