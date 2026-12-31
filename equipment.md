@@ -37,7 +37,7 @@ surfacing bits (1" and 2", one with inserts). 1/8" bits run in a 1/4" to
 
 | Machine | Role | Software |
 |---|---|---|
-| Windows PC, WSL2 | Where the agent runs | VS Code, OpenSCAD (Windows install), uv/Python |
+| Windows PC, WSL2 | Where the agent runs | VS Code, OpenSCAD (native, in WSL), uv/Python |
 | Mac, in the workshop | Drives the machines (confirm) | LightBurn, OrcaSlicer (confirm) |
 
 ## Measuring
