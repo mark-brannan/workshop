@@ -90,7 +90,7 @@ jobs:
           COVERAGE_CORE: sysmon # the cheaper tracer on 3.12
         run: |
           read -ra projects <<<"$PROJECTS"
-          xvfb-run -a uv run coverage run -m pytest -q -rs --durations=25 tests "${projects[@]}"
+          xvfb-run -a uv run coverage run -m pytest -q -rs -n 4 --dist loadscope --durations=25 tests "${projects[@]}"
           uv run coverage combine -q
           uv run coverage xml -q -o coverage.xml
       # On main too: main's report at a PR's merge base is what the total's delta is measured against.
