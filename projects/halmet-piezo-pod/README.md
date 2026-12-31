@@ -24,6 +24,55 @@ snap-on lid; no seal. The flanged buzzer sits inside, stacked over the module; o
 - [ ] Solder a 2-pin header to the module's J1 trigger pads, on the bench
 - [ ] Redesign from scratch: this box blocks too much sound and its vent holes are not exposed (owner, 2026-11-28)
 
+## Concepts for the redesign
+
+Three ways to let the sound out, drawn as a study in `concepts.py`; none is chosen and the model above is unchanged.
+`uv run python projects/halmet-piezo-pod/concepts.py` draws the 3D view, a tab each and one for today's box;
+`... concepts.py pictures` redraws the PNGs as well.
+
+To look at or measure first, because the record holds only an eye's guess, a listing or nothing:
+
+| What | Drawn as (pencil) | If it is wrong |
+|---|---|---|
+| Where the buzzer's sound holes are: face, round side or back | not drawn, not on record | it decides between A and B |
+| Ear hole pitch | 40 | the bosses move; a reprint if it were printed |
+| Ear hole diameter | 3.2 | under 3.2, the M3 screws do not pass |
+| Buzzer height, back to face | 15 | A: its 6 of drip clearance shrinks as it grows. B: nothing. C: its gap to the cap shrinks |
+| Ear tip radius | 3.5 | nothing in A, B; the posts' seat in C |
+| Trigger board's hole pitch, across | 13.2 | the two small screws miss |
+| Trigger board's height | 12 | A, B: about 6 to spare. C: 1.6 to spare |
+| Cable and lead diameters | holes of 6, 5.6 for C's leads | the holes change size |
+
+![A, B, C and today's box, as mounted and cut on the centre line](out/concepts.png)
+
+| | A, out the front | B, out the bottom | C, out the sides | today's box |
+|---|---|---|---|---|
+| Buzzer surface outside the box, of 1617 mm2 | 1617 | 1617 | 1617, behind a cap; its mouth is 2151 | 934 |
+| Straight lines out, from the face / the round side | 92 % / 42 % | 53 % / 37 % | 15 % / 16 % | 100 % / 20 % |
+| Outside, W x H x D | 56 x 116 x 29 | 80 x 69 x 40 | 58 x 83 x 48 | 40 x 85 x 30 |
+| Plastic, cm3 | 34.1 | 31.7 | 33.4 | 25.1 |
+| Drips from above | the box is the roof; they fall 6 ahead of the face | fall 6 ahead of the round side; the face looks down | a hood over the top 150 degrees sheds them | run over the face |
+| Splash | straight at the face reaches it | only from below | the cap stops it from the front; sides and below are open | reaches the face |
+| Buzzer swap | two screws from the front, its leads off the board | the same, from below | two long screws through the cap free both | lid off |
+| Weakness | tallest; face open to knocks and spray | deepest mount, 80 wide; face points at the space below; screws turned from below | most plastic in the sound's way; sticks out furthest | the round side is buried |
+
+"Straight lines out" is the share of outward directions from that surface that meet no plastic, buzzer or bulkhead;
+a bare buzzer on the bulkhead scores 100 % / 51 %. It is geometry, sampled from the meshes, not loudness, and nothing
+here has been listened to. Sizes leave out the cover screw's 2 mm head. Today's figures take its 3 mm of showing buzzer.
+
+Common to all three: the base stays on the bulkhead with two #8 or M4 screws, reached without opening anything; the
+board keeps today's seat and tie staples; cables come up from below, so a loop below the box sheds water, and the cable
+holes are the drain. The cover hooks on one edge, tilts, and takes one M3 screw into a heat-set insert; behind it the
+terminals face you. No seal. In A and B a ledge on the base laps over the roof's back edge.
+
+Print: each base back down, each cover, front and cap outer face down. No supports: what leans past 45 degrees is the
+crown of holes up to 6 across, the tie staples' 5 mm roofs (the exception below) and a 0.8 bevel at the bed.
+`shop build`'s mesh checks also name a few slivers under one line wide in B's and C's parts: for the final model to clear.
+
+- [A from four sides](out/concept-a.png)
+- [B from four sides](out/concept-b.png)
+- [C from four sides](out/concept-c.png)
+
 ## Known, and from what
 
 Module calipered; buzzer measured by the owner, partly by eye.
