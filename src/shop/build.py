@@ -172,24 +172,21 @@ def rebuild_plates(projs: list[Path], named: list[Path] = ()) -> int:
     return rc
 
 
-def _build_apart(proj: Path) -> tuple[int, str, float]:
-    """``build_project`` in its own process: its exit code, output and seconds taken. A file, not a pipe, takes the output,
-    so a server the build leaves running cannot hold this open."""
+def _build_apart(proj: Path) -> tuple[int, str]:
+    """``build_project`` in its own process: its exit code and output. A file, not a pipe, takes the output, so a server
+    the build leaves running cannot hold this open."""
     with tempfile.TemporaryFile("w+") as out:
-        started = time.monotonic()
         rc = subprocess.run([sys.executable, "-u", "-m", "shop.build", "--no-plates", str(proj)], stdout=out, stderr=out).returncode
-        elapsed = time.monotonic() - started
         out.seek(0)
-        return rc, out.read(), elapsed
+        return rc, out.read()
 
 
 def build_projects(projs: list[Path], jobs: int = 1) -> int:
     rc = 0
     if jobs > 1 and len(projs) > 1:
         with ThreadPoolExecutor(jobs) as pool:
-            for p, (code, out, secs) in zip(projs, pool.map(_build_apart, projs)):
+            for code, out in pool.map(_build_apart, projs):
                 print(out, end="", flush=True)
-                print(f"-- {p.name}: {secs:.0f} s", flush=True)
                 rc |= 1 if code else 0
     else:
         for p in projs:
