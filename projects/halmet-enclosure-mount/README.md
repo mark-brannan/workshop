@@ -109,8 +109,8 @@ Order, on the bench then in the box:
 1. Tier: light sensor into its cradle, one M3 from under the tier and a nut on top; then the TM1637s onto their bosses, M2.5 up from under the tier, and the OLED.
 2. Plate, out of the box: tier standoffs into the pad inserts, any time.
 3. Plate into the box, six screws through the fork slots.
-4. HALMET onto its standoffs, two screws from above.
-5. Tier onto its standoffs, three screws from above. Then wire everything and fit the lid.
+4. HALMET onto its standoffs, two screws from above. Connectors into the wall, nuts from inside, and their tails wired, while the tier is off.
+5. Tier onto its standoffs, three screws from above. Then wire the displays and fit the lid.
 
 Two fixed steps: the tier covers the right-hand floor screws,
 so the tier comes off before the plate. The standoffs come off only with the plate out of the box.
@@ -126,7 +126,7 @@ GPIO picks avoid the strapping pins (5, 12, 15) and GPIO 33, which symphony-halm
 | Supply 0 V (N2K NET-C) | power/N2K 4-pin, 1 | GND |
 | Supply +5 to 32 V (N2K NET-S) | power/N2K 4-pin, 2 | V+ |
 | N2K CAN_H, CAN_L | power/N2K 4-pin, 3, 4 | empty off N2K |
-| DS18B20 GND | 1-Wire 3-pin (not fitted from the factory), 1 | GND |
+| DS18B20 GND | 1-Wire 3-pin (screw terminals, soldered on by the owner), 1 | GND |
 | DS18B20 VDD | 1-Wire, 2 | 3V3 |
 | DS18B20 DQ | 1-Wire, 3 | GPIO 4, 2.2 k pull-up on the board |
 | SSD1306 GND, VCC, SCL, SDA | I2C 4-pin socket, 1, 2, 3, 4 | GND, 3V3, GPIO 22, GPIO 21 |
@@ -140,7 +140,7 @@ GPIO picks avoid the strapping pins (5, 12, 15) and GPIO 33, which symphony-halm
 | LM393 GND | GPIO 2x10, 14 | GND |
 | LM393 DO | GPIO 2x10, 11 | GPIO 35, input only, no internal pull-up |
 | 10 k pull-up | GPIO 2x10, 11 to 20 | GPIO 35 to 3V3, so an unplugged module reads no flame |
-| Piezo trigger, out to the engine-room pod | GPIO 2x10, 8, to X1 at the gland | GPIO 32 |
+| Piezo trigger, out to the engine-room pod | GPIO 2x10, 8, to the 5-pin, pin 4 | GPIO 32 |
 
 The 1-Wire header order is G, V, D; the one-wire bus board's terminals are G, D, V, so the cable between them crosses V and D.
 The A and D input terminals sit on the isolated side (their own ground); none of these parts uses them.
@@ -151,7 +151,7 @@ Only GPIO 32 leaves; the FET, its resistors and the buzzer are in the pod, nothi
 
 **With the [display board](../halmet-display-board/)**, six ribbon wires (1, 3, 5, 7, 11, 19) are soldered to one strip on the displays' own pins.
 It replaces both Y jumpers, the display and LM393 plugs, the dummy plug and wires 14, 16 and 20, and gives a second set of flame-sensor wires for the pods outside the case.
-Wire 8 still goes to X1; the I2C plug is unchanged. The picture and the bullets below are the crimped build, without that board.
+Wire 8 still leaves the box, on the 5-pin; the I2C plug is unchanged. The picture and the bullets below are the crimped build, without that board.
 
 ![ribbon and I2C wiring](out/ribbon-wiring.png)
 
@@ -163,13 +163,13 @@ Every joint is a 2.54 mm Dupont crimp plug, no solder, so any module pulls out a
 - **Two splits, in bought parts.** Pin 1 (+3V3) and pin 7 (CLK) each feed both TM1637s through a Dupont Y jumper, one in, two female out. The hours display takes its ground from pin 16, so ground needs no split.
 - **Spares** (2, 4, 6, 9, 10, 12, 13, 15, 17, 18) are crimped and parked in one 2×5 housing, so no bare end touches anything: 13 and 15 are strapping pins, and IO12 pulled high at boot stops the board booting.
 - **The 10 k pull-up on GPIO 35.** Most LM393 modules carry their own 10 k on DO, which holds the pin while the module is plugged in (agent's reading, not checked on this module): measure DO to VCC on the bare module. With the module unplugged, a dummy plug holds it: a 10 k with one lead crimped into each of two male contacts, in a 1×3 male housing on VCC and DO.
-- **I2C**: J702 is a female 1×4 socket on the board (1 GND, 2 3V3, 3 SCL, 4 SDA). A 1×4 male plug goes in; a 4-wire splitter feeds a 1×4 female onto the OLED and a 1×4 female to the gland for an external I2C run. Read the OLED's pin order off its board; some put VCC before GND.
+- **I2C**: J702 is a female 1×4 socket on the board (1 GND, 2 3V3, 3 SCL, 4 SDA). A 1×4 male plug goes in; a 4-wire splitter feeds a 1×4 female onto the OLED and a 1×4 female for the external I2C cable, through the gland in hole 3. Read the OLED's pin order off its board; some put VCC before GND.
 
 Bench list: 2.54 mm Dupont female crimp contacts for 28 AWG (and a few male, for the Y inputs and the dummy plug); housings: twelve 1-pin, one 1×3, one 2×5, one 1×4 male, two 1×4 female; two Dupont Y jumpers; the 4-wire I2C splitter; a Dupont crimper (SN-28B class); pin-number flags.
 
 ## External wires and glands
 
-Sized on paper, nothing bought or run. One cable does all four runs: **18 AWG tinned shielded pair, 105 °C, 6.07 mm over the jacket** ([Belden 9318](https://catalog.belden.com/techdata/EN/9318_techdata.pdf) or its equal).
+Sized on paper, nothing bought or run. The tach and switch runs now start at a breakout box, not here: the 9-pin takes one cable of 4 to 6.5 mm, so these pairs don't reach the HALMET's box, and their shields and returns need another look when that box is designed. As sized for the gland build, one cable does all four: **18 AWG tinned shielded pair, 105 °C, 6.07 mm over the jacket** ([Belden 9318](https://catalog.belden.com/techdata/EN/9318_techdata.pdf) or its equal).
 
 | Run | Current | Return | Drop at 12 V |
 |---|---|---|---|
@@ -191,20 +191,98 @@ Sized on paper, nothing bought or run. One cable does all four runs: **18 AWG ti
 
 ### The six holes
 
-All 13 mm, round, drilled by Hat Labs, who sell them as fitting an SP13. The SP13's socket is made for a hole with a flat ([`parts.md`](../../parts.md)), so nothing in a round one stops it turning: hold the socket while its nut is tightened. A PG7 gland clamps [3 to 6.5 mm](https://shop.hatlabs.fi/products/pg7-cable-gland-pack-of-2); an SP13 plug takes [4 to 6.5 mm](https://shop.hatlabs.fi/products/sp13-connector-2-pin-male-plug).
+![which connector goes in which hole](out/panel-holes.png)
 
-| Hole for | Fitting | Cable |
+Source: [`panel-holes.drawio`](panel-holes.drawio). Numbered from the left, looking at the wall from outside, lid up.
+
+| Hole | Connector | Why there |
 |---|---|---|
-| 12 V feed | SP13, 2-pin | the pair |
-| D1 tach | PG7 | the pair |
-| D2 and D3 switches | PG7, one for both | the pair |
-| DS18B20 chain | SP13, 3-pin (plan) | not sized here |
-| Piezo trigger to the [pod](../halmet-piezo-pod/README.md#wiring) | PG7 | the pair, one wire spare; a bare single wire is too thin to seal |
-| Spare: I2C or thermocouple | SP13, 5-pin (plan) | not sized here |
+| 1, high | Power: the SP13 2-pin now, an NMEA 2000 connector later | nearest the power/N2K block |
+| 2, low | **9-pin**, engine | closest to the A and D plugs (owner, 2026-12-30) |
+| 3, high | **PG7 gland**, I2C, tentative (owner, 2026-12-31) | closest to the I2C socket (owner, 2026-12-30) |
+| 4, low | **5-pin**: 1-Wire, flame, buzzer (owner, 2026-12-31) | in front of the 1-Wire terminals |
+| 5, high | Spare, plugged | under the display tier |
+| 6, low | Vent, already there | shallow, no wires, under the display tier |
 
-That fills the box: an NMEA 2000 drop would take the spare.
+Holes 1, 5 and 6 can still trade places. The second 9-pin is not used.
 
-A three-wire cable is the obvious pick for D2 and D3, and does not work in a PG7. The tinned 105 °C one ([Belden 9493](https://catalog.belden.com/techdata/EN/9493_techdata.pdf)) is 6.73, over the clamp. The one that fits ([Belden 8770](https://catalog.belden.com/techdata/EN/8770_techdata.pdf), 6.25) is rated 60 °C, which the table does not allow in an engine space. To use 9493, drill that hole to 16 for a [PG9](https://shop.hatlabs.fi/products/pg9-cable-gland-pack-of-2) (4 to 8 mm).
+**Low holes are tight on the plate as printed.** An SP13 reaches 13 mm behind the wall. In the model that runs into the cable-tie staple behind holes 2 and 4, and may touch the plate's front edge. The base is to be reworked to clear them. The heights behind this are estimates.
+
+Hole positions are read off the vendor's photos. Try each connector in its hole before soldering. The nut goes on from inside, so pass the soldered tails through the hole and the nut before connecting their far ends.
+
+All six are 13 mm and round, sold by Hat Labs as fitting an SP13. The SP13 is made for a hole with a flat ([`parts.md`](../../parts.md)), so hold the socket while its nut is tightened. Check that the N2K connector fits 13 mm before buying it.
+
+### What to solder
+
+**Ready to solder:** the 9-pin's box half, in the table below. The 5-pin follows once the gland for I2C is firm: if I2C goes back on a connector, it could need the 5-pin. Fitting them waits for the base and display tier to be moved clear.
+
+**Pin numbers**, from [Weipu's drawing](https://www.weipuconnector.com/wp-content/uploads/2023/04/SP13-solder.png). On the 9-pin, 9 is the centre and 1 to 8 go round from the key; the 5-pin counts 1 to 5 the same way:
+
+| Half | On the solder side, pin 1 is | Count |
+|---|---|---|
+| Pins (male) | right of the key | clockwise |
+| Sockets (female) | left of the key | counterclockwise |
+
+The drawing shows only the male half's mating face; the solder sides are mirrored from it. Numbers moulded on the insert win.
+
+**9-pin, engine.** The tails go into the HALMET's own screw plugs, no solder at that end. Ferrules only once it is permanent.
+
+| Pin | Signal | HALMET terminal |
+|---|---|---|
+| 1 | D1, tach | J1103, pin 2 |
+| 2 | D2, oil switch | J1104, pin 2 |
+| 3 | D3, coolant switch | J1105, pin 2 |
+| 4 | D4, free | J1106, pin 2 |
+| 5 | A1, start battery volts | J606, pin 2 |
+| 6 | A2, alternator volts | J604, pin 2 |
+| 7 | A3, ignition | J605, pin 2 |
+| 8 | A4, oil pressure or fuel vacuum | J607, pin 2 |
+| 9, centre | A/D ground | J1103, pin 1; the A and D terminals share it on the board |
+
+In the cable half, pins 4 and 8 stay empty until something uses D4 or A4.
+
+**PG7 gland, I2C.** One round, jacketed 4-wire cable, 3 to 6.5 mm across ([`parts.md`](../../parts.md)). Loose wires won't seal: water gets in between them.
+
+| Signal | HALMET, on the bench now | Once the ordered boards arrive |
+|---|---|---|
+| Ground | J702, pin 1 | [tee board](../qwiic-header-board/#tee-board-the-halmets-i2c-split), front row |
+| 3.3 V | J702, pin 2 | same |
+| SCL | J702, pin 3 | same |
+| SDA | J702, pin 4 | same |
+
+- Feed the bare cable through the gland first, then fit its inside end. Until the tee board arrives that end is on ready-made jumper leads into J702; no crimping until the permanent build (owner, 2026-12-30).
+- A gland doesn't unplug: taking the box off means undoing these four wires inside. If that turns out to happen often, use a connector here instead.
+
+**5-pin: 1-Wire, flame, buzzer.** 1-Wire and flame share 3.3 V and ground.
+
+| Pin | Signal | HALMET |
+|---|---|---|
+| 1 | 3.3 V | J801, pin 2 |
+| 2 | 1-Wire data | J801, pin 3 |
+| 3 | Flame signal | J201, pin 11 (GPIO 35); the [display board](../halmet-display-board/)'s DO once it arrives |
+| 4 | Buzzer trigger | J201, pin 8 (GPIO 32) |
+| 5 | Ground | J801, pin 1 |
+
+- J801 is empty from the factory; the owner has soldered screw terminals there (2026-12-30), so pins 1, 2 and 5 screw in.
+- Until the display board arrives, the flame signal shares J201, pin 11 with the module inside, so the bench needs a splitter there.
+- Outside, 3.3 V and ground feed two [bus boards](../one-wire-bus-board/), one for the probes and one for the [flame pods](../photocell-flame-pod/).
+- The buzzer trigger replaces the buzzer's own gland and X1 plug.
+
+**Power.** Leave the 2-pin as it is; NMEA 2000 replaces it. The 2-pin column is a guess: meter the wired plug and trust that.
+
+| | HALMET J802 | SP13 2-pin, now | N2K, later |
+|---|---|---|---|
+| Ground | 1 | 2 | 3 |
+| +12 V | 2 | 1 | 2 |
+| CAN high | 3 | | 4 |
+| CAN low | 4 | | 5 |
+| Shield | not connected | | 1 |
+
+**Wire:** 22 to 24 AWG stranded, tails about 150 mm (a guess: trim to fit). Weipu's limit for the 9-pin is 20 AWG; distributors list its cable at 4 to 6.5 mm across.
+
+**Grounds:** [the rule](https://github.com/mark-brannan/symphony/pull/255) is one A/D ground wire to the engine block, 3.3 V ground shared by everything else, and no second join.
+
+**Test before plugging in the HALMET end:** mate the pair, then beep each pin from the inside tail to the far side of the cable half, and check that no pin beeps to its neighbour or to the shell.
 
 ## Fit check
 
