@@ -20,7 +20,8 @@ _spec.loader.exec_module(one)
 
 NAME = "halmet-display-board"
 NETS = {"GND": 1, "VCC": 2, "CLK": 3, "DIO1": 4, "DIO2": 5, "DO": 6}
-RIBBON = {1: "VCC", 3: "GND", 5: "DIO1", 7: "CLK", 11: "DO", 19: "DIO2"}    # J201 pin -> net, left to right
+RIBBON = {1: "VCC", 3: "GND", 5: "DIO1", 7: "CLK", 11: "DO", 19: "DIO2"}    # number printed at the hole -> net, left to right, as ordered
+WIRES = {"VCC": 1, "GND": 3, "DIO1": 5, "CLK": 7, "DO": 6, "DIO2": 8}       # net -> ribbon wire that goes in
 SENSOR = ("GND", "DO", "VCC")       # both flame-sensor sets, left to right: the one-wire bus board's order
 
 
