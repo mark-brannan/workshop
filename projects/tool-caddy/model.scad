@@ -10,6 +10,9 @@ cal_beam = 16; cal_head = 40;    // beam width; head length along X (guess)
 c_n = 9; c_pitch = 25; c_handle = 18; c_hlen = 90; c_len = 155; c_shaft = 3;   // c_hlen guessed
 b_n = 7; b_pitch = 15; b_post = 9.9; b_h = 25;
 f_n = 14; f_pitch = 6; f_len = 120; f_handle = 5.2; f_hlen = 87; f_shaft = 3;
+f_neck = [5, 4];                 // the driver's diameter at riser 1 and riser 2
+f_bore_play = 0.5;               // each bore is that diameter plus this
+f_bore = [for (d = f_neck) d + f_bore_play];
 k = sin(45);
 front_depth = 85;
 back_gap = 3;
@@ -40,13 +43,25 @@ module calipers() { x0 = wall + a_len + wall; y0 = wall + 31 + 5;
     translate([0, -45+cal_beam-0, 0]) cube([cal_head, cal_wid, 3]); } }
 // Drivers lie at 45 deg, swivel/handle end down at the front, tip up and back. The footboard is a
 // plate square to the drivers (its face at 45 deg the other way); two risers cradle the shafts.
-module angled(n, pitch, L, hd, hlen, sd, risers, cradle_d=0, clip_s=0) { hw = foot_w(hd); zo = hw*k + 0.5; yo = hw*k; wd = (n-1)*pitch + hd + 4;
+neck_l = 14;                     // drawn length of a driver's narrow part, enough to clear the riser wall
+// a driver's handle, narrowed to necks[j] where it crosses riser j
+module handle(hd, hlen, risers, necks) { difference() {
+    translate([0,0,-0.5]) cylinder(d=hd, h=hlen+0.5, $fn=32);
+    for (j=[0:1:len(necks)-1]) translate([0,0,risers[j]-neck_l/2]) difference() {
+      cylinder(d=hd+1, h=neck_l, $fn=32);
+      translate([0,0,-1]) cylinder(d=necks[j], h=neck_l+2, $fn=32); } } }
+module angled(n, pitch, L, hd, hlen, sd, risers, cradle_d=0, clip_s=0, necks=[], bores=[]) { hw = foot_w(hd); zo = hw*k + 0.5; yo = hw*k; wd = (n-1)*pitch + hd + 4;
+  assert(len(bores) == len(necks) && (len(bores) == 0 || len(bores) == len(risers)), "one neck and one bore per riser");
   // footboard solid: sloped face on top, down to the base
   translate([-hd/2-2, 0, 0]) rotate([90,0,90]) linear_extrude(wd) polygon([
     [yo-hw*k, zo+hw*k], [yo+hw*k, zo-hw*k], [yo+hw*k, 0], [yo-hw*k, 0]]);
   translate([0, yo, zo]) rotate([-45,0,0]) for (i=[0:n-1]) translate([i*pitch,0,0]) {
-    cylinder(d=hd, h=hlen, $fn=32); cylinder(d=sd, h=L, $fn=16); }
-  for (s = risers) translate([-hd/2-2, yo+s*k-1.5, 0]) cube([wd, 3, zo+s*k-hd/2*k]);
+    handle(hd, hlen, risers, necks); cylinder(d=sd, h=L, $fn=16); }
+  // open-topped bores: the wall stops at the driver's axis, and a slot as wide as the bore clears the way up
+  for (j=[0:1:len(bores)-1]) let(s = risers[j], b = bores[j]) difference() {
+    translate([-hd/2-2, yo+s*k-1.5, 0]) cube([wd, 3, zo+s*k]);
+    for (i=[0:n-1]) translate([i*pitch, yo, zo]) rotate([-45,0,0]) { cylinder(d=b, h=L, $fn=48); translate([-b/2, -b, 0]) cube([b, b, L]); } }
+  if (len(bores) == 0) for (s = risers) translate([-hd/2-2, yo+s*k-1.5, 0]) cube([wd, 3, zo+s*k-hd/2*k]);
   if (cradle_d > 0) {
     // lower support: a half-circle trough (cradle_d) at the first riser position; clip: a U slot of the shaft diameter, open at the top
     for (s = [risers[0]]) difference() {
@@ -62,7 +77,7 @@ module c_zone() { translate([wall+f_w+wall+0.9+c_handle/2+1, c_y, base_t])
 module b_posts() { x0 = front_w + 5 + b_post/2; y0 = wall + 10;
   for (i=[0:b_n-1]) translate([x0+i*b_pitch, y0, base_t]) cylinder(d=b_post, h=b_h, $fn=32); }
 module f_zone() { translate([wall + 6, wall+front_depth+wall, base_t])
-  angled(f_n, f_pitch, f_len, f_handle, f_hlen, f_shaft, [20, 72]); }
+  angled(f_n, f_pitch, f_len, f_handle, f_hlen, f_shaft, [20, 72], necks = f_neck, bores = f_bore); }
 // Wire snips, nose down, hung by the shoulders (45 from the tip, 40 wide, where the recurve begins).
 // One continuous swept wall: seen from above ⊂ ⊃ joined at the back. Its inner face runs from the left
 // thumb's tip, round the left web (10 inside), along the back wall, round the right web to the right thumb's
