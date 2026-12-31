@@ -10,8 +10,7 @@ from pathlib import Path
 import pyvista as pv
 import trimesh
 
-from shop.render import VIEWS, _look
-from shop.scad import OpenSCAD
+from shop.components import build, scene, sheet
 from shop.viewer import Body, Scene, write_viewer
 
 HERE = Path(__file__).parent
@@ -41,17 +40,6 @@ PARTS = {
 TIER = ["tier", "screws_m25", "seg", "seg_body", "oled", "oled_glass", "oled_header", "ldr", "screws_ldr", "screws_tier"]
 
 
-def build(tmp: Path) -> dict[str, pv.PolyData]:
-    osc = OpenSCAD()
-    meshes = {}
-    for name in PARTS:
-        stl = tmp / f"{name}.stl"
-        osc.run(HERE / "assembly.scad", stl, "-D", f'show="{name}"')
-        meshes[name] = pv.read(str(stl))
-    osc.cleanup()
-    return meshes
-
-
 def view():
     def bodies(names):
         return [Body(n.replace("_", " "), trimesh.Trimesh(MESHES[n].points, MESHES[n].faces.reshape(-1, 4)[:, 1:]), PARTS[n][0]) for n in names]
@@ -61,19 +49,12 @@ def view():
         Scene("everything", bodies(PARTS), ties, "gland wall at the front")])
 
 
-def scene(p, meshes, names, explode=False):
-    for n in names:
-        colour, alpha, dz = PARTS[n]
-        m = meshes[n].translate((0, 0, dz), inplace=False) if explode else meshes[n]
-        p.add_mesh(m, color=colour, opacity=alpha, smooth_shading=False)
-
-
 def shot(path, panels, size=700):
     rows, cols = (1, len(panels)) if len(panels) < 4 else (2, 2)
     p = pv.Plotter(off_screen=True, shape=(rows, cols), window_size=(size * cols, size * rows), border=True)
     for i, (label, names, explode, cam) in enumerate(panels):
         p.subplot(i // cols, i % cols)
-        scene(p, MESHES, names, explode)
+        scene(p, PARTS, MESHES, names, explode)
         p.add_text(label, font_size=11)
         if cam in ("iso", "iso_front", "under", "under_front"):   # iso: from the back-right; *_front: the front-left
             p.view_isometric()
@@ -90,23 +71,10 @@ def shot(path, panels, size=700):
     print(path)
 
 
-def sheet(path, names, explode=False, size=600):
-    """The same labelled 3x3 as shop.render: top, bottom, front, back, left, right, three isos."""
-    p = pv.Plotter(off_screen=True, shape=(3, 3), window_size=(size * 3, size * 3), border=True)
-    for i, (label, (vec, up, ortho)) in enumerate(VIEWS.items()):
-        p.subplot(i // 3, i % 3)
-        scene(p, MESHES, names, explode)
-        p.add_text(label, font_size=12)
-        _look(p, vec, up, ortho)
-    p.screenshot(str(path))
-    p.close()
-    print(path)
-
-
 if __name__ == "__main__":
     pv.OFF_SCREEN = True
     with tempfile.TemporaryDirectory() as d:
-        MESHES = build(Path(d))
+        MESHES = build(HERE / "assembly.scad", PARTS, Path(d))
     view()
     inside = [n for n in PARTS if n != "lid"]
     shot(OUT / "assembly_tier.png", [("tier from the back-right", TIER, False, "iso"),
@@ -120,7 +88,7 @@ if __name__ == "__main__":
         ("from the right end", list(PARTS), False, "yz"),
     ])
     shot(OUT / "assembly_exploded.png", [("exploded, bottom to top in assembly order", list(PARTS), True, "iso")], size=1100)
-    sheet(OUT / "assembly_tier_views.png", TIER)
-    sheet(OUT / "assembly_views.png", list(PARTS))
-    sheet(OUT / "assembly_exploded_views.png", list(PARTS), True)
+    sheet(OUT / "assembly_tier_views.png", PARTS, MESHES, TIER)
+    sheet(OUT / "assembly_views.png", PARTS, MESHES, list(PARTS))
+    sheet(OUT / "assembly_exploded_views.png", PARTS, MESHES, list(PARTS), True)
     sys.exit(0)
