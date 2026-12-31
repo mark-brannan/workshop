@@ -16,7 +16,11 @@ Purpose: a small carrier for up to three heated gas sensors, for the engine spac
 
 ## Proposed: a carrier strip and plug-in sensor heads
 
-Everything below is an agent's proposal, not yet seen by the owner in this form.
+Everything below is an agent's proposal, not yet agreed by the owner.
+
+![proposed layout, and what to measure on a module](out/layout.png)
+
+Drawn by `layout.py` from typical listing sizes, none measured.
 
 - **Carrier:** three 1x4 sensor headers in a line, about 21 mm apart, so the modules stand side by side and all face one vented wall.
   The ADS1115 module lies flat over the board on its 1x10 header. About 53 x 15 mm, $6 for three (guess).
