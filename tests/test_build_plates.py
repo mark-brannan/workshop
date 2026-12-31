@@ -18,7 +18,7 @@ def test_build_rebuilds_the_plates_that_list_the_project(tmp_path, monkeypatch):
     monkeypatch.setattr(plate, "ROOT", tmp_path)
     built = []
     monkeypatch.setattr(plate, "build", lambda f: built.append(f.name))
-    assert build.rebuild_plates(proj) == 0
+    assert build.rebuild_plates([proj]) == 0
     assert built == ["uses.plate"]
 
 
@@ -32,8 +32,25 @@ def test_a_plate_that_cannot_be_rebuilt_fails_the_build(tmp_path, monkeypatch, c
         raise SystemExit("does not fit the bed")
 
     monkeypatch.setattr(plate, "build", refuse)
-    assert build.rebuild_plates(tmp_path / "projects" / "vent") == 1
+    assert build.rebuild_plates([tmp_path / "projects" / "vent"]) == 1
     assert "not rebuilt" in capsys.readouterr().out
+
+
+def test_a_plate_of_two_built_projects_is_built_once_and_a_named_plate_with_it(tmp_path, monkeypatch):
+    (tmp_path / "plates").mkdir()
+    (tmp_path / "plates" / "both.plate").write_text("projects/a/out/a_scad.stl\nprojects/b/out/b_scad.stl\n")
+    (tmp_path / "plates" / "changed.plate").write_text("projects/c/out/c_scad.stl\n")
+    for name in "ab":
+        (tmp_path / "projects" / name).mkdir(parents=True)
+        (tmp_path / "projects" / name / "model.scad").write_text("cube(1);")
+    monkeypatch.setattr(build, "ROOT", tmp_path)
+    monkeypatch.setattr(plate, "ROOT", tmp_path)
+    monkeypatch.chdir(tmp_path)
+    done = []
+    monkeypatch.setattr(build, "build_project", lambda p: done.append(p.name) or 0)
+    monkeypatch.setattr(plate, "build", lambda f: done.append(f.name))
+    assert build.main(["shop build", "a", "b", "plates/changed.plate", "plates/both.plate"]) == 0
+    assert done == ["a", "b", "both.plate", "changed.plate"]
 
 
 def slab(hole_x=0.0, fan=False):
