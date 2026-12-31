@@ -1,6 +1,6 @@
 """``shop``: the workshop on PATH.
 
-    shop build [-j N] [projects/<slug> ...]   build every project, or the ones named, N at once
+    shop build [-j N] [projects/<slug> | plates/<name>.plate ...]   build every project, or the ones named, N at once; then their plates
     shop gauge projects/<slug> "mount()" <z_plate> [<z_wall>]   a thin fit-check part sliced from the model
     shop plate plates/<name>.plate     many parts' STLs packed onto one K2 Plus plate (3MF)
     shop slice <asa|asa-cf|settings.3mf> <model.3mf> <outdir>   graft a shared profile's or a saved Orca project's settings
