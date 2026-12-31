@@ -109,3 +109,4 @@ HALMET pin numbers are from `HALMET.kicad_pcb` (hatlabs/HALMET-hardware) pad net
 - Boat, once wired: meter HALMET GND to the pod's VIN− with the engine cranking and running. The 0.8 V budget comes from the bench check.
 
 If the bench check fails, the fallback is an NPN stage in the pod (for example a 2N3904, 0.6 V base turn-on). It still uses one wire and adds nothing to the HALMET box.
+Steps, a results table and the drawn fallback: [`bench-check.md`](bench-check.md).
