@@ -2,7 +2,7 @@
 
 Raw inputs are written with ezdxf in the two shapes OpenSCAD produces (R12
 LINE segments from 2021.01, closed LWPOLYLINEs from the Nightly), so this
-runs without openscad.exe.
+runs without OpenSCAD.
 """
 
 import ezdxf

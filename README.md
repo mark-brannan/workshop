@@ -53,6 +53,6 @@ Windows host the user's OrcaSlicer GUI.
     shop views projects/<slug>/model.scad <view>   # six labelled OpenSCAD views, montaged into out/
 
 `.scad` models build through whatever OpenSCAD the box has (`src/shop/scad.py`);
-on WSL the Windows Nightly is preferred when installed. `projects/README-ab.md` is the measured
+on WSL the native install is picked; `OPENSCAD=` names any other. `projects/README-ab.md` is the measured
 OpenSCAD vs build123d comparison on two demo parts (since removed; see git history).
 
