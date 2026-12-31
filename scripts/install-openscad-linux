@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Native Linux OpenSCAD (Manifold) + BOSL2 for this user, outside any repo or
-# worktree, so every session finds `openscad` on PATH and src/shop/scad.py
-# picks it before any Windows install.
+# worktree, so every session finds `openscad`, on PATH or at ~/.local/bin, and
+# src/shop/scad.py never needs the Windows install.
 #
 #   ~/.local/opt/openscad/<version>/   extracted AppImage (no FUSE needed)
 #   ~/.local/opt/openscad/current      -> <version>

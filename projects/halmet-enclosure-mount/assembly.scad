@@ -33,11 +33,19 @@ module box() {
     translate([-L/2 - wall_t, -W/2 - wall_t, floor_z - floor_t]) difference() {
         cube([L + 2*wall_t, W + 2*wall_t, floor_t + rim_z]);
         translate([wall_t, wall_t, floor_t]) cube([L, W, rim_z]);
-        for (i = [0:5]) translate([L/2 + wall_t - 62.5 + i*25, -1, floor_t + 20]) rotate([-90, 0, 0]) cylinder(d = 13, h = wall_t + 2);
+        for (h = wall_holes) translate([L/2 + wall_t + h[0], -1, h[1]]) rotate([-90, 0, 0]) cylinder(d = wall_hole_d, h = wall_t + 2);
     }
     for (sx = [-1, 1], k = [-1, 0, 1]) translate([sx*boss_span/2, k*boss_pitch, floor_z]) cylinder(d = boss_d, h = boss_h);
     for (sx = [-1, 1], sy = [-1, 1]) translate([sx*post_dx/2, sy*post_dy/2, floor_z]) cylinder(d = 5, h = post_h);
     for (sx = [-1, 1], sy = [-1, 1]) scale([sx, sy, 1]) translate([lid_col_x, lid_col_y, floor_z]) cube([75.5 - lid_col_x, 41.5 - lid_col_y, rim_z]);
+}
+
+// SP13 sockets as plain cylinders, flange outside: what the plate and its ties must leave room for.
+module fittings() {
+    for (h = wall_holes) translate([h[0], -83/2 - wall_t, floor_z - floor_t + h[1]]) rotate([-90, 0, 0]) {
+        cylinder(d = wall_hole_d - 0.2, h = wall_t + fitting_in);
+        translate([0, 0, -2]) cylinder(d = 19.5, h = 2);
+    }
 }
 
 module lid() { translate([-79, -45, rim_z - boss_h + lid_depth]) cube([158, 90, wall_t]); }
@@ -98,6 +106,7 @@ module screws_m25() {   // TM1637: M2.5 up from under the tier, nut on top
 
 if (show == "box") box();
 else if (show == "lid") lid();
+else if (show == "fittings") fittings();
 else if (show == "frame") frame();
 else if (show == "tier") translate([0, 0, tier_z1]) tier_row();
 else if (show == "halmet") halmet();

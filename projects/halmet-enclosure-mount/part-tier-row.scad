@@ -3,7 +3,7 @@
 // plate top at z = 0, everything else up. Origin as model.scad (box floor centre). Three M3 from above hold it to the standoffs.
 /* [Plate] */
 plate_t = 2.5;
-x0 = 21.3;  x1 = 72;     // plate edges; the back part stops at x_back for the lid-screw column
+x0 = 24.3;  x1 = 72;     // plate edges; the left one is 0.55 clear of the HALMET's right edge (23.75), so no tier over the board at the USB (owner, 2026-12-31); the back part stops at x_back for the lid-screw column
 x_back = 63.8;
 y_front = -38;  y_back = 39.5;  y_col = 31.4;   // the full-width part spans -y_col..y_col; front edge is the lower-right post's radius tangent
 round_r = 1.5;
@@ -13,7 +13,7 @@ tier_hole = 3.7;
 island_d = 8;            // solid round each screw, an ear where it falls off the plate
 head_d = 6.5;            // M3 pan head on the tier top
 /* [Modules, one centre line, end to end: 24 + 24 + 28] */
-cx = 43.55;              // 0.5 left of first packing, the most the front-left tier screw's island allows
+cx = 46.05;              // the left bosses stand on the plate's left edge; the pins on the right end 1.9 short of the box wall
 tm_y = [-25, -1];        // TM1637 centres, 23 x 41 boards
 tm_w = 41;  tm_h = 23;
 oled_y = 25.4;           // 27.3 x 27.8 board
@@ -35,7 +35,7 @@ swoop_r = 8;             // outline: inside corners swept at this radius, so ear
 corner_r = 3;            // outline: outside corners
 mid_y1 = 15.4;           // centre: window under the OLED's I2C header, up to short of the sensor cradle's front wall
 /* [Light sensor on top: LM393 module, component side up, one M3 up from under the tier, nut on top] */
-ldr_x0 = 17.3;  ldr_y = 25.4;  ldr_l = 31;  ldr_w = 14;   // photocell end at ldr_x0: 4 mm out past the plate's left edge, the ledges start on it (x0 = ldr_x0 + ldr_cell_clear)
+ldr_x0 = 20.3;  ldr_y = 25.4;  ldr_l = 31;  ldr_w = 14;   // photocell end at ldr_x0: 4 mm out past the plate's left edge, the ledges start on it (x0 = ldr_x0 + ldr_cell_clear)
 ldr_hole_in = 7;         // screw hole from the header end
 ldr_part_h = 4.6;        // trimpot above the board top
 pcb_t = 1.6;
@@ -90,7 +90,7 @@ module plate2d() {
                     rr(x0, y_front, x_back, y_back);
                     rr(x0, -y_col, x1, y_col);
                     for (p = tier_pts) ear2d(p);
-                    bosses2d(tm_posts, tm_boss_d + 1);
+                    intersection() { bosses2d(tm_posts, tm_boss_d + 1); translate([x0, -100]) square(200); }
                     translate([cx, y_front]) square([100, y_back - y_front]);   // out to the right side's line
                     intersection() {   // the lower-right corner: the post's own radius, cut at the front edge
                         translate(lr_post) circle(r = lr_r);
@@ -101,9 +101,9 @@ module plate2d() {
             }
         }
     }
-    intersection() {   // every boss stands on plate where the corner rounding nicks it; none past the straight right edge
+    intersection() {   // every boss stands on plate where the corner rounding nicks it; none past the straight left and right edges
         bosses2d(tm_posts, tm_boss_d + 0.4);
-        translate([-100, -100]) square([100 + cx + tm_edge, 200]);
+        translate([x0, -100]) square([cx + tm_edge - x0, 200]);
     }
     bosses2d(oled_posts, oled_pad_d + 0.4);
 }
@@ -134,7 +134,7 @@ module windows2d() {
                 translate([oled_posts[3][0] + oled_pad_d/2 + post_margin, tm_posts[7][1] + tm_boss_d/2 + post_margin]) square([100, 100]);
             }
             // a rounded-rectangle bay under the OLED's right half, between its right-hand posts, 2.7 mm short of the sensor ledges' ends
-            offset(r = 3) offset(delta = -3) translate([51, 19.5]) square([9, 11.5]);
+            offset(r = 3) offset(delta = -3) translate([54, 19.5]) square([9, 11.5]);
         }
         translate(tier_pts[2]) circle(r = island_d/2 + 1);
     }
@@ -169,6 +169,7 @@ module tier_row() {
             }
         }
         for (p = tier_pts) translate([p[0], p[1], -plate_t - 1]) cylinder(d = tier_hole, h = plate_t + 2);
+        for (p = tier_pts) translate([p[0], p[1], 0]) cylinder(d = head_d + 0.6, h = 20);   // room for each head: trims the TM1637 boss beside the right screw
         for (p = tm_posts) translate([p[0], p[1], -plate_t - 1]) cylinder(d = tm_hole, h = plate_t + tm_boss_h + 2);
         for (p = oled_posts) translate([p[0], p[1], -plate_t - 1]) cylinder(d = oled_hole, h = plate_t + 2);
         translate([ldr_post[0], ldr_post[1], -plate_t - 1]) cylinder(d = tier_hole, h = 20);   // M3 up through the board, nut on top

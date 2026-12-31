@@ -80,8 +80,8 @@ owner's eyeball numbers. The frame is built to be tuned from a fit check.
 - Flat underneath, resting on the six bosses. Four pads reach over the no-hole posts, which sit
   about 1 mm lower; a 1 mm stick-on pad on each closes the gap if the plate rocks.
 - Zip-tie strain relief: small staples, 5 x 8.4 mm and 4.5 mm tall, rounded on every edge but the foot, with a 0.8 mm chamfer at the foot of each leg,
-  each with a low slot the tie passes under, all worked from above with the plate screwed in. Six along the gland-side edge,
-  two on the left end beside the terminal blocks. The slot is 2 mm high under a flat roof, its top corners chamfered 0.5 mm, its mouths flared 0.5 mm
+  each with a low slot the tie passes under, all worked from above with the plate screwed in. Along the gland side, one at each of the three high wall holes and one on each rest-post pad;
+  none behind a low hole, where a fitting needs the room. A 9-pin SP13 clears the plate as it is; its wires and heat shrink are what got in the way of a tie (owner, 2026-12-30), so the front edge stays plain. Two more on the left end beside the terminal blocks, one on the right end, one at the back. The slot is 2 mm high under a flat roof, its top corners chamfered 0.5 mm, its mouths flared 0.5 mm
   so the tie bends over a curve. The roof's flat span, 3.4 mm between the chamfers, prints as a bridge
   between the legs, no support. Ties to 3.6 mm wide. The laser profile has no tie points: use stick-on tie mounts.
 - `board_dy` moves the board, rails and standoffs together, away from the
@@ -89,6 +89,8 @@ owner's eyeball numbers. The frame is built to be tuned from a fit check.
 - Display tier, a separate flat print (`part-tier-row.scad`), no supports: two TM1637s on 3 mm printed bosses and
   the SSD1306 on four 10 mm M2 F/F standoffs through plain 2.5 mm holes, in one column. It sits on three 25 mm M3 F/F standoffs in heat-set inserts in
   10 mm pads on the plate; three M3 from above hold it down.
+  Sliced, not yet printed: `out/halmet-enclosure-mount_tier-row_asa.gcode` (6.1 g, 34 min, outer brim) and `_petg.gcode` (6.8 g, 22 min).
+  The one overhang is the roof of the light sensor's screw-head recess, a 6.2 mm circle round a 3.7 hole; it prints bare, its underside hidden.
 - Four more insert pads (`mid_cols`) wait for a future middle tier.
 - Light sensor, on the tier under the OLED: the LM393 module ([`parts.md`](../../parts.md)) in a cradle
   between the OLED's post rows, photocell end 4 mm out past the tier's left edge so the cell sees the lid.
@@ -114,12 +116,14 @@ Order, on the bench then in the box:
 
 Two fixed steps: the tier covers the right-hand floor screws,
 so the tier comes off before the plate. The standoffs come off only with the plate out of the box.
-The tier overhangs the HALMET's right edge by 2 mm, so the HALMET comes off with the tier off; its left edge is 1.5 mm from the left floor-screw heads.
+No part of the tier is over the HALMET: its left edge is 0.55 mm clear of the board's right edge, so a USB plug goes in with the tier on (owner, 2026-12-31; not yet tried by hand).
+The light sensor's photocell end still reaches ~0.5 mm over the ESP32's antenna end, far above it. The HALMET's left edge is 1.5 mm from the left floor-screw heads.
 
 ## Wiring
 
 Pin numbers are from `HALMET.kicad_pcb` (hatlabs/HALMET-hardware) pad nets, read 2026-11-17.
-GPIO picks avoid the strapping pins (5, 12, 15) and GPIO 33, which symphony-halmet drives as a test pulse. The hours display's DIO is on GPIO 14 (the JTAG TMS pin, header pin 19), which gives up hardware JTAG debugging; GPIO 13 (pin 17) stays free as an output.
+GPIO picks avoid the strapping pins (5, 12, 15) and keep every signal on header pins 1 to 9.
+**Flash [symphony's firmware](https://github.com/mark-brannan/symphony/tree/main/firmware/halmet) with these pins before wire 9 is connected:** the older one sends a 380 Hz test pulse out of GPIO 33, which would sound the piezo.
 
 | From | HALMET connector, pin | Net |
 |---|---|---|
@@ -130,42 +134,54 @@ GPIO picks avoid the strapping pins (5, 12, 15) and GPIO 33, which symphony-halm
 | DS18B20 VDD | 1-Wire, 2 | 3V3 |
 | DS18B20 DQ | 1-Wire, 3 | GPIO 4, 2.2 k pull-up on the board |
 | SSD1306 GND, VCC, SCL, SDA | I2C 4-pin socket, 1, 2, 3, 4 | GND, 3V3, GPIO 22, GPIO 21 |
-| TM1637 VCC, both displays | GPIO 2x10, 1 | 3V3 |
-| TM1637 GND, RPM display | GPIO 2x10, 3 | GND |
-| TM1637 GND, hours display | GPIO 2x10, 16 | GND |
-| TM1637 CLK, both displays | GPIO 2x10, 7 | GPIO 16 |
+| Display board VCC | GPIO 2x10, 1 | 3V3 |
+| Display board GND | GPIO 2x10, 3 | GND |
 | TM1637 DIO, RPM display | GPIO 2x10, 5 | GPIO 17 |
-| TM1637 DIO, hours display | GPIO 2x10, 19 | GPIO 14 |
-| LM393 VCC | GPIO 2x10, 20 | 3V3 |
-| LM393 GND | GPIO 2x10, 14 | GND |
-| LM393 DO | GPIO 2x10, 11 | GPIO 35, input only, no internal pull-up |
-| 10 k pull-up | GPIO 2x10, 11 to 20 | GPIO 35 to 3V3, so an unplugged module reads no flame |
-| Piezo trigger, out to the engine-room pod | GPIO 2x10, 8, to X1 at the gland | GPIO 32 |
+| Flame sensors DO, in the case and outside | GPIO 2x10, 6 | GPIO 39, input only, no internal pull-up |
+| TM1637 CLK, both displays | GPIO 2x10, 7 | GPIO 16 |
+| TM1637 DIO, hours display | GPIO 2x10, 8 | GPIO 32 |
+| Piezo trigger, out to the engine-room pod | GPIO 2x10, 9, to the 4-pin SP13 | GPIO 33 |
 
 The 1-Wire header order is G, V, D; the one-wire bus board's terminals are G, D, V, so the cable between them crosses V and D.
 The A and D input terminals sit on the isolated side (their own ground); none of these parts uses them.
 The piezo alarm leaves this box for an engine-room pod: [`halmet-piezo-pod`](../halmet-piezo-pod/README.md#wiring).
-Only GPIO 32 leaves; the FET, its resistors and the buzzer are in the pod, nothing for them in this box.
+Only GPIO 33 leaves for it; the FET, its resistors and the buzzer are in the pod, nothing for them in this box.
 
-### Ribbon on J201, and the I2C plug
+### Ribbon on J201
 
-![ribbon and I2C wiring](out/ribbon-wiring.png)
+![ribbon, power feeds and SP13 pins](out/ribbon-wiring.png)
 
 Source: [`ribbon-wiring.drawio`](ribbon-wiring.drawio). The ribbon is 20-way rainbow, IDC on J201, its far end free (2026-12-16).
-Every joint is a 2.54 mm Dupont crimp plug, no solder, so any module pulls out and swaps.
 
-- **Pin 1 first.** The IDC's ▼ mark is pin 1; the map assumes brown is on it. Check: the second red wire (12) beeps to power/N2K pin 1 (GND). If it does not, the IDC is the other way round and every signal moves.
-- **Colours repeat every 10.** No module has two of one colour; brown is used twice (1, 11), and black (20) is +3V3, not ground. Flag each end with its pin number before it is crimped.
-- **Two splits, in bought parts.** Pin 1 (+3V3) and pin 7 (CLK) each feed both TM1637s through a Dupont Y jumper, one in, two female out. The hours display takes its ground from pin 16, so ground needs no split.
-- **Spares** (2, 4, 6, 9, 10, 12, 13, 15, 17, 18) are crimped and parked in one 2×5 housing, so no bare end touches anything: 13 and 15 are strapping pins, and IO12 pulled high at boot stops the board booting.
-- **The 10 k pull-up on GPIO 35.** Most LM393 modules carry their own 10 k on DO, which holds the pin while the module is plugged in (agent's reading, not checked on this module): measure DO to VCC on the bare module. With the module unplugged, a dummy plug holds it: a 10 k with one lead crimped into each of two male contacts, in a 1×3 male housing on VCC and DO.
-- **I2C**: J702 is a female 1×4 socket on the board (1 GND, 2 3V3, 3 SCL, 4 SDA). A 1×4 male plug goes in; a 4-wire splitter feeds a 1×4 female onto the OLED and a 1×4 female to the gland for an external I2C run. Read the OLED's pin order off its board; some put VCC before GND.
+- **Pin 1 first.** The IDC's ▼ mark is pin 1; the map assumes brown is on it. Before cutting anything, the second red wire (12) beeps to power/N2K pin 1 (GND). If it does not, the IDC is the other way round and every signal moves.
+- **Two slits:** 9 from 10, then 8 from 9. Cut 10 to 20 off at the IDC, ends staggered so no two touch: 13 and 15 are strapping pins, and IO12 pulled high at boot stops the board booting. The wires left are nine different colours.
+- **Wires 1 to 8** go to the [display board](../halmet-display-board/#holes) as one strip; 2 and 4 are trimmed short there, staggered too.
+- **Wire 9** splits off and goes straight to the 4-pin SP13.
 
-Bench list: 2.54 mm Dupont female crimp contacts for 28 AWG (and a few male, for the Y inputs and the dummy plug); housings: twelve 1-pin, one 1×3, one 2×5, one 1×4 male, two 1×4 female; two Dupont Y jumpers; the 4-wire I2C splitter; a Dupont crimper (SN-28B class); pin-number flags.
+### 3V3 and GND
+
+Three feeds leave the HALMET, each one 3V3 and one GND. None is spliced by hand.
+
+| Feed | Split by | Goes to |
+|---|---|---|
+| Ribbon wires 1 and 3 | [display board](../halmet-display-board/) | both TM1637s, the LM393 in the case, the 4-pin SP13 |
+| I2C socket J702 | [I2C tee](../qwiic-header-board/#tee-board-the-halmets-i2c-split) | the OLED, the I2C SP13 |
+| 1-Wire header J801 | nothing | the DS18B20 SP13 |
+
+### The 4-pin SP13, to the engine room
+
+The flame pods and the piezo trigger share it, so unplugging it disconnects both. Pin numbers are our convention, the same at both ends.
+
+| SP13 pin | From | In the engine room |
+|---|---|---|
+| 1, GND | display board, left GND | the pods' [bus board](../one-wire-bus-board/), G |
+| 2, flame DO | display board, left DO | the same board, D |
+| 3, 3V3 | display board, left VCC | the same board, V |
+| 4, piezo trigger | ribbon wire 9 | on to the [piezo pod](../halmet-piezo-pod/README.md#wiring) |
 
 ## External wires and glands
 
-Sized on paper, nothing bought or run. One cable does all four runs: **18 AWG tinned shielded pair, 105 °C, 6.07 mm over the jacket** ([Belden 9318](https://catalog.belden.com/techdata/EN/9318_techdata.pdf) or its equal).
+Sized on paper, nothing bought or run. One cable does the four runs in the table: **18 AWG tinned shielded pair, 105 °C, 6.07 mm over the jacket** ([Belden 9318](https://catalog.belden.com/techdata/EN/9318_techdata.pdf) or its equal).
 
 | Run | Current | Return | Drop at 12 V |
 |---|---|---|---|
@@ -195,7 +211,7 @@ All 13 mm, round, drilled by Hat Labs, who sell them as fitting an SP13. The SP1
 | D1 tach | PG7 | the pair |
 | D2 and D3 switches | PG7, one for both | the pair |
 | DS18B20 chain | SP13, 3-pin (plan) | not sized here |
-| Piezo trigger to the [pod](../halmet-piezo-pod/README.md#wiring) | PG7 | the pair, one wire spare; a bare single wire is too thin to seal |
+| Flame pods and piezo trigger | SP13, 4-pin | four wires, 4 to 6.5 mm over the jacket; not sized here |
 | Spare: I2C or thermocouple | SP13, 5-pin (plan) | not sized here |
 
 That fills the box: an NMEA 2000 drop would take the spare.

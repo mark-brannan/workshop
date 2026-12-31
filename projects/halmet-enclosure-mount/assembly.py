@@ -1,15 +1,18 @@
 """Colour renders of the assembled mount in its box: assembled, exploded, and the tier on its own.
 
-Usage: uv run python assembly.py   (writes out/assembly*.png, each with a _views.png nine-view sheet; one openscad run per component)
+Usage: uv run python assembly.py   (writes out/assembly*.png, each with a _views.png nine-view sheet, and the rotatable
+out/halmet-enclosure-mount_3d.html; one openscad run per component)
 """
 import sys
 import tempfile
 from pathlib import Path
 
 import pyvista as pv
+import trimesh
 
 from shop.render import VIEWS, _look
 from shop.scad import OpenSCAD
+from shop.viewer import Body, Scene, write_viewer
 
 HERE = Path(__file__).parent
 OUT = HERE / "out"
@@ -17,6 +20,7 @@ OUT = HERE / "out"
 # component: (colour, opacity, exploded dz). Order is assembly order. The LM393 light sensor is left out for now.
 PARTS = {
     "box": ("#9aa4ad", 0.18, -45),
+    "fittings": ("#5a6470", 0.6, -45),
     "frame": ("#c8a24a", 1, 0),
     "screws_floor": ("#333333", 1, 12),
     "tier_standoffs": ("#d4af37", 1, 22),
@@ -46,6 +50,15 @@ def build(tmp: Path) -> dict[str, pv.PolyData]:
         meshes[name] = pv.read(str(stl))
     osc.cleanup()
     return meshes
+
+
+def view():
+    def bodies(names):
+        return [Body(n.replace("_", " "), trimesh.Trimesh(MESHES[n].points, MESHES[n].faces.reshape(-1, 4)[:, 1:]), PARTS[n][0]) for n in names]
+    ties = {"ties and holes": ((0, -30, 5), (0, -150, 90)), "from above": ((0, 0, 0), (0, -1, 230))}
+    write_viewer(OUT / "halmet-enclosure-mount_3d.html", "halmet-enclosure-mount", scenes=[
+        Scene("plate in the box", bodies(["box", "fittings", "frame"]), ties, "gland wall at the front; hole positions from the vendor photos, not measured", "ties and holes"),
+        Scene("everything", bodies(PARTS), ties, "gland wall at the front")])
 
 
 def scene(p, meshes, names, explode=False):
@@ -94,6 +107,7 @@ if __name__ == "__main__":
     pv.OFF_SCREEN = True
     with tempfile.TemporaryDirectory() as d:
         MESHES = build(Path(d))
+    view()
     inside = [n for n in PARTS if n != "lid"]
     shot(OUT / "assembly_tier.png", [("tier from the back-right", TIER, False, "iso"),
                                      ("tier from the front-left", TIER, False, "iso_front"),

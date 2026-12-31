@@ -87,6 +87,65 @@ def fab(pcb: Path, out: Path, picture: tuple = (2000, 420, 3.2)) -> str:
     return f"pcbfab: rule check clean, {len(files)} files in {bundle.relative_to(root)}"
 
 
+def _pcbnew(workdir: Path, script: str, *args: str) -> str:
+    """Run `script` with KiCad's own Python, from the container. Returns what it printed."""
+    r = subprocess.run(["docker", "run", "--rm", "-i", "-u", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp", "-v", f"{workdir}:{workdir}",
+                        "-w", str(workdir), IMAGE, "python3", "-", *args], input=script, capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(r.stdout + r.stderr)
+    return r.stdout
+
+
+def route(board: str, jar: Path, passes: int = 60) -> dict:
+    """Autoroute a board (KiCad text) with freerouting (github.com/freerouting/freerouting), its tracks so far kept as they are.
+    Returns every track (net, a, c, width, layer) and via (net, x, y, size, drill), KiCad page millimetres."""
+    with tempfile.TemporaryDirectory(prefix="route") as d:
+        tmp = Path(d)
+        (tmp / "b.kicad_pcb").write_text(board)
+        _pcbnew(tmp, "import pcbnew\nb = pcbnew.LoadBoard('b.kicad_pcb')\n[t.SetLocked(True) for t in b.GetTracks()]\n"
+                     "assert pcbnew.ExportSpecctraDSN(b, 'b.dsn')")
+        r = subprocess.run(["unshare", "-rn", "java", "-jar", str(jar.resolve()), "-de", "b.dsn", "-do", "b.ses", "-mp", str(passes), "-mt", "1",
+                            "--gui.enabled=false"], cwd=tmp, capture_output=True, text=True, timeout=570)
+        if not (tmp / "b.ses").exists():
+            raise RuntimeError("freerouting wrote no session\n" + (r.stdout + r.stderr)[-3000:])
+        found = _pcbnew(tmp, """import json, pcbnew
+b = pcbnew.LoadBoard('b.kicad_pcb')
+[t.SetLocked(True) for t in b.GetTracks()]
+assert pcbnew.ImportSpecctraSES(b, 'b.ses')
+mm = lambda v: round(v / 1e6, 4)
+t, v = [], []
+for i in b.GetTracks():
+    if i.GetClass() == 'PCB_VIA':
+        v.append([i.GetNetname(), mm(i.GetPosition().x), mm(i.GetPosition().y), mm(i.GetWidth(pcbnew.F_Cu)), mm(i.GetDrill())])
+    else:
+        t.append([i.GetNetname(), [mm(i.GetStart().x), mm(i.GetStart().y)], [mm(i.GetEnd().x), mm(i.GetEnd().y)], mm(i.GetWidth()), i.GetLayerName()])
+print('ROUTES' + json.dumps({'tracks': t, 'vias': v}))
+""")
+    return json.loads(found.split("ROUTES", 1)[1])
+
+
+def fill(board: str) -> list:
+    """Pour a board's zones (KiCad text): for each zone in the file's order, its [layer, [[x, y], ...]] pieces, page millimetres."""
+    with tempfile.TemporaryDirectory(prefix="fill") as d:
+        (Path(d) / "b.kicad_pcb").write_text(board)
+        found = _pcbnew(Path(d), """import json, pcbnew
+b = pcbnew.LoadBoard('b.kicad_pcb')
+zones = list(b.Zones())
+pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+out = []
+for z in zones:
+    mine = []
+    for la in ([] if z.GetIsRuleArea() else z.GetLayerSet().Seq()):
+        p = z.GetFilledPolysList(la)
+        for i in range(p.OutlineCount()):
+            c = p.Outline(i)
+            mine.append([b.GetLayerName(la), [[round(c.CPoint(k).x / 1e6, 4), round(c.CPoint(k).y / 1e6, 4)] for k in range(c.PointCount())]])
+    out.append(mine)
+print('FILLS' + json.dumps(out))
+""")
+    return json.loads(found.split("FILLS", 1)[1])
+
+
 def erc(sch: Path) -> tuple[list[str], dict[str, list[str]]] | None:
     """KiCad's own reading of `sch`: every electrical rule violation, warnings included, and its nets as
     {net: ["U1.3", ...]}. None when the box lacks KiCad."""

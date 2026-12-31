@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 import trimesh
 from shop.scad import build_scad, find_openscad
-from shop.testing import ray_hits
+from shop.testing import ray_hits, seated_overlap
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
@@ -147,7 +147,7 @@ LOOPS = [(x, P["tie_bar_y"], 1, 0) for x in LISTS["tie_bar_xs"]] + [(X_END, y, 0
 
 
 def test_tie_staples_worked_from_above(frame):
-    assert len(LOOPS) == 10  # six gland-side, two on the left end, one on the right, one on the back
+    assert len(LOOPS) == 9  # five gland-side, two on the left end, one on the right, one on the back
     assert P["tie_bar_y"] - (P["tie_w"] / 2 + P["tie_wall"]) - P["tie_foot"] > P["plate_y_lo"]  # foot chamfer stays on the plate, clear of the tab bevel
     assert P["tie_rise"] - P["tie_t"] - P["tie_round"] - P["tie_mouth"] >= 0.4  # roof keeps a flat band between its top round and the mouth flare
     for x, y, ux, uy in LOOPS:
@@ -159,6 +159,21 @@ def test_tie_staples_worked_from_above(frame):
         through = ray_hits(frame, (x - ux * 10, y - uy * 10, z), (ux, uy, 0))
         assert not any(abs((h[0] - x) * ux + (h[1] - y) * uy) < P["tie_len"] for h in through)
         assert np.isclose(bottom(frame, x, y), 0, atol=0.02)  # underside untouched
+
+
+def test_ties_stand_at_the_high_holes_and_the_pads_clear_of_every_fitting(frame):
+    holes, xs = LISTS["wall_holes"], LISTS["tie_bar_xs"]
+    z0 = -P["boss_h"] - 2.5  # the box's underside: floor, then a 2.5 wall (assembly.scad)
+    high = [x for x, z in holes if z > 20]
+    assert len(holes) == 6 and len(high) == 3
+    assert all(min(abs(x - h) for x in xs) < 1 for h in high)
+    assert all(min(abs(x - sx * P["post_dx"] / 2) for x in xs) <= P["tab_r"] for sx in (-1, 1))
+    r = P["wall_hole_d"] / 2
+    v = frame.vertices[(frame.vertices[:, 2] > T + 0.05) & (frame.vertices[:, 1] < P["tie_bar_y"] + 5)]
+    v = v[v[:, 1] < -83 / 2 + P["fitting_in"]]  # what stands on the plate beside a fitting's inner end
+    assert len(v)
+    for x, z in holes:
+        assert np.hypot(v[:, 0] - x, v[:, 2] - (z + z0)).min() > r + 0.5, x
 
 
 def test_board_clear_of_the_left_fork_slots():
@@ -319,6 +334,19 @@ def test_row_screws_are_the_frame_standoffs():
     assert ROW_SCREWS == COLS and RT == P["tier_t"]
 
 
+def test_row_bolts_down_on_the_printed_frame_and_its_mirror_image_does_not(frame, row, tmp_path):
+    # three M3 screws standing in the frame's pads, up through the tier: standoffs hold the two apart
+    pins = trimesh.util.concatenate([trimesh.creation.cylinder(radius=1.5, segment=[(x, y, 0), (x, y, TIER_TOP + 5)]) for x, y in COLS])
+    cx = float(np.mean([x for x, _ in COLS]))
+    tier = row.copy()
+    tier.apply_translation([-cx, 0, 0])
+    place = f"translate([{cx}, 0, {TIER_TOP}])"
+    assert seated_overlap(tmp_path, pins, frame, "translate([0, 0, 0])") == 0
+    assert seated_overlap(tmp_path, pins, tier, place) == 0
+    assert seated_overlap(tmp_path, frame, tier, place) == 0
+    assert seated_overlap(tmp_path, pins, tier, place, mirror="[1, 0, 0]") > 5
+
+
 def test_row_bounds_volume_and_plan_inside_the_box(row):
     assert row.is_watertight and row.body_count == 1
     lo, hi = row.bounds
@@ -350,13 +378,20 @@ def test_row_three_screw_holes_in_solid_islands_clear_of_modules(row):
     boards.append(box(CX - R["oled_w"] / 2, R["oled_y"] - R["oled_h"] / 2, CX + R["oled_w"] / 2, R["oled_y"] + R["oled_h"] / 2))
     posts = [Point(p).buffer(R["tm_boss_d"] / 2) for p in TM_POSTS] + [Point(p).buffer(R["oled_pad_d"] / 2) for p in OLED_POSTS]
     assert len(ROW_SCREWS) == 3
+    assert R["tm_boss_h"] >= P["head_h"] + 0.5  # a display's underside is above the heads
     for x, y in ROW_SCREWS:
         assert top(row, x, y) is None
         island = Point(x, y).buffer(R["island_d"] / 2)
-        assert all(not island.intersects(g) for g in boards + posts)
-        for r in (R["tier_hole"] / 2 + 0.3, R["island_d"] / 2 - 0.3, R["head_d"] / 2):
-            for a in np.radians(range(0, 360, 20)):
+        assert all(not island.intersects(g) for g in posts[len(TM_POSTS):])
+        for px, py in TM_POSTS:  # a boss may be trimmed for the head, down to this wall beside its hole
+            assert np.hypot(x - px, y - py) - R["head_d"] / 2 - 0.3 - R["tm_hole"] / 2 > 0.7
+        assert all(not Point(x, y).buffer(R["head_d"] / 2).intersects(g) for g in boards)  # the head, so the screw comes out with the displays on
+        for a in np.radians(range(0, 360, 20)):
+            for r in (R["tier_hole"] / 2 + 0.3, R["head_d"] / 2, R["head_d"] / 2 + 0.2):
                 assert top(row, x + r * np.cos(a), y + r * np.sin(a)) == pytest.approx(0, abs=0.02)  # solid, flat under the head
+            r = R["island_d"] / 2 - 0.3
+            z = top(row, x + r * np.cos(a), y + r * np.sin(a))
+            assert z is not None and z >= -0.02  # solid; a trimmed boss may stand here
         assert R["island_d"] >= 8
 
 
@@ -368,6 +403,14 @@ def test_row_module_holes_and_tm_bosses(row):
     for x, y in OLED_POSTS:  # plain holes in flat plate, no boss: the OLED stands on standoffs
         assert top(row, x, y) is None
         assert top(row, x - R["oled_hole"] / 2 - 0.5, y) == pytest.approx(0, abs=0.02)
+
+
+def test_row_is_nowhere_over_the_halmet(row):
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    board = Polygon([(x - 44.5 + DX, y - 29 + DY) for x, y in HALMET])
+    tier = unary_union([Polygon(t[:, :2]) for t, n in zip(row.triangles, row.face_normals) if n[2] < -0.5])
+    assert tier.distance(board) > 0.4  # owner, 2026-12-31: a USB plug goes in with the tier on
 
 
 def test_row_oled_clears_the_sensor_stack_and_cell_sees_past_it():

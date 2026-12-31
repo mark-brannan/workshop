@@ -68,7 +68,6 @@ def scad_hash(project: Path) -> str:
 NOT_YET: dict[str, str] = {
     "din-rail-psu-mount": "a014823d787d",
     "gv30-lux-mount": "0b1d195b8b0b",
-    "halmet-enclosure-mount": "397fbb8160a7",
     "imu-tray": "14ef6790f43b",
     "lux-capsule": "25c5a0761bce",
     "lux-sensor-mount": "3decb5a5bf5b",

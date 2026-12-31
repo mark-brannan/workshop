@@ -1,10 +1,12 @@
 """Build an OpenSCAD model the same way export_all builds a build123d one.
 
 Whichever OpenSCAD this box has: ``$OPENSCAD``, a native ``openscad`` on
-PATH, the macOS app, or the Windows install driven from WSL. For the Windows
-exe, file arguments are converted with ``wslpath -w``; the repo is reachable
-from Windows as a ``\\\\wsl.localhost`` UNC path. If the exe cannot write to a
-UNC path the output is written to the Windows temp dir and moved back.
+PATH or in ``~/.local/bin``, or the macOS app. The Windows install is never
+picked on its own: it is unsigned, so Smart App Control blocks it. When
+``$OPENSCAD`` names a Windows exe from WSL, file arguments are converted with
+``wslpath -w``; the repo is reachable from Windows as a ``\\\\wsl.localhost``
+UNC path. If the exe cannot write to a UNC path the output is written to the
+Windows temp dir and moved back.
 """
 
 from __future__ import annotations
@@ -24,9 +26,8 @@ from .render import render_png
 
 # Searched after $OPENSCAD and a native ``openscad`` on PATH, in this order.
 CANDIDATES = (
+    Path.home() / ".local/bin/openscad",  # install-openscad-linux; a session's PATH can lack this directory
     Path("/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"),  # macOS
-    Path("/mnt/c/Program Files/OpenSCAD (Nightly)/openscad.exe"),  # WSL: dev snapshot, preferred
-    Path("/mnt/c/Program Files/OpenSCAD/openscad.exe"),  # WSL: 2021.01
 )
 WIN_TEMP = Path("/mnt/c/Users/Solace/AppData/Local/Temp")
 ISO_CAMERA = "0,0,0,55,0,25,200"  # gimbal: tx,ty,tz,rx,ry,rz,dist; dist/translate overridden by --viewall/--autocenter
@@ -53,7 +54,9 @@ class OpenSCAD:
     def __init__(self, exe: Path | None = None):
         self.exe = exe or find_openscad()
         if self.exe is None:
-            raise FileNotFoundError("openscad not found; set OPENSCAD=/path/to/openscad")
+            raise FileNotFoundError(
+                "openscad not found; run scripts/install-openscad-linux (Mac: scripts/install-openscad-mac)"
+                " or set OPENSCAD=/path/to/openscad")
         self.windows = self.exe.suffix.lower() == ".exe"  # Windows exe driven from WSL
         self._help: str | None = None
         self.staged = False  # route files through the Windows temp dir (see run)
