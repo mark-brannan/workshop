@@ -30,6 +30,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 2 # a pull request's merge commit and its first parent, the base
+          # Leaves out what no test or build reads: print records, and renders and g-code under out/ (the plates' g-code
+          # is read by tests). A test that comes to read one of these fails here: add its path back.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !**/out/printed/**
+            !**/out/**/*.png
+            !**/out/**/*.gcode
+            /plates/out/*.gcode
       # symphony is public: its checkout lets the tests fail on a dead Related: link into it.
       - uses: actions/checkout@v7
         with:
