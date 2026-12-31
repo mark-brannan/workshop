@@ -55,8 +55,8 @@ def test_a_plate_of_two_built_projects_is_built_once_and_a_named_plate_with_it(t
 
 def test_parallel_builds_print_in_the_order_named_and_one_failure_fails_the_run(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(build, "_build_apart", {tmp_path / "a": (0, "x\n"), tmp_path / "b": (1, "y\n")}.__getitem__)
-    assert build.build_projects([tmp_path / "a", tmp_path / "b"], jobs=2) == 1
-    assert capsys.readouterr().out == "x\ny\n"
+    assert build.build_projects([tmp_path / "a", tmp_path / "b"], jobs=2) == (1, [tmp_path / "a"])
+    assert capsys.readouterr().out.startswith("x\ny\n")
 
 
 def test_a_parallel_build_runs_each_project_apart_and_leaves_the_plates(tmp_path, monkeypatch):
@@ -68,6 +68,29 @@ def test_a_parallel_build_runs_each_project_apart_and_leaves_the_plates(tmp_path
     monkeypatch.setattr(build, "build_project", lambda p: 0)
     monkeypatch.setattr(build, "rebuild_plates", lambda *a: pytest.fail("--no-plates rebuilt the plates"))
     assert build.main(["shop build", "--no-plates", str(tmp_path)]) == 0
+
+
+def test_a_project_that_raises_leaves_its_own_plate_and_not_the_others(tmp_path, monkeypatch):
+    (tmp_path / "plates").mkdir()
+    for name in ("bad", "good"):
+        (tmp_path / "plates" / f"{name}.plate").write_text(f"projects/{name}/out/{name}_scad.stl\n")
+        (tmp_path / "projects" / name).mkdir(parents=True)
+        (tmp_path / "projects" / name / "model.scad").write_text("cube(1);")
+    monkeypatch.setattr(build, "ROOT", tmp_path)
+    monkeypatch.setattr(plate, "ROOT", tmp_path)
+    monkeypatch.chdir(tmp_path)
+    done = []
+
+    def one(p):
+        if p.name == "bad":
+            raise RuntimeError("export failed")
+        done.append(p.name)
+        return 0
+
+    monkeypatch.setattr(build, "build_project", one)
+    monkeypatch.setattr(plate, "build", lambda f: done.append(f.name))
+    assert build.main(["shop build", "bad", "good", "projects/good"]) == 1
+    assert done == ["good", "good.plate"]
 
 
 def slab(hole_x=0.0, fan=False):

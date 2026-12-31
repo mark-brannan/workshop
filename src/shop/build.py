@@ -4,7 +4,7 @@
     uv run python -m shop.build projects/esp32-freenove-universal-mount  # one project
     uv run python -m shop.build -j 4 projects/a projects/b plates/c.plate  # four at once
 
-Plates are built after every named project, each plate once: those that list a part of a built project, and any
+Plates are built after every named project, each plate once: those that list a part of a project that built, and any
 ``.plate`` named. ``-j N`` builds N projects at once, each in its own process, its output printed whole.
 
 ``model.py`` runs as a script (it exports itself). ``model.scad`` builds via
@@ -33,6 +33,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -181,19 +182,28 @@ def _build_apart(proj: Path) -> tuple[int, str]:
         return rc, out.read()
 
 
-def build_projects(projs: list[Path], jobs: int = 1) -> int:
-    rc = 0
+def build_projects(projs: list[Path], jobs: int = 1) -> tuple[int, list[Path]]:
+    """Build each project, a failure never stopping the rest: the exit code, and the projects that built."""
+    codes = []
     if jobs > 1 and len(projs) > 1:
         with ThreadPoolExecutor(jobs) as pool:
             for code, out in pool.map(_build_apart, projs):
                 print(out, end="", flush=True)
-                rc |= 1 if code else 0
+                codes.append(code)
     else:
         for p in projs:
             started = time.monotonic()
-            rc |= build_project(p)
+            try:
+                codes.append(build_project(p))
+            except Exception:  # noqa: BLE001 -- one broken model must not stop the other projects or the plates
+                traceback.print_exc(file=sys.stdout)
+                codes.append(1)
             print(f"-- {p.name}: {time.monotonic() - started:.0f} s", flush=True)
-    return rc
+    built = [p for p, code in zip(projs, codes) if not code]
+    for p in projs:
+        if p not in built:
+            print(f"   WARNING {p.name} failed: its parts do not get their plates rebuilt")
+    return int(len(built) < len(projs)), built
 
 
 def main(argv: list[str]) -> int:
@@ -215,10 +225,10 @@ def main(argv: list[str]) -> int:
             print(f"shop build: no plate at {f}", file=sys.stderr)
             return 2
     projs = named if a.targets else sorted(p for p in (ROOT / "projects").iterdir() if p.is_dir())
-    projs = [p for p in projs if _has_model(p)]
-    rc = build_projects(projs, a.jobs)
+    projs = [p for p in dict.fromkeys(projs) if _has_model(p)]  # each once: two builds of one would share its out/
+    rc, built = build_projects(projs, a.jobs)
     if not a.no_plates:
-        rc |= rebuild_plates(projs, plate_files)
+        rc |= rebuild_plates(built, plate_files)
     return rc
 
 
