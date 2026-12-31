@@ -48,9 +48,12 @@ def test_every_hole_carries_its_net():
 def test_ribbon_map_agrees_with_the_enclosures_wiring_table():
     t = (Path(__file__).parents[1] / "halmet-enclosure-mount" / "README.md").read_text()
     pin = lambda name: int(re.search(rf"^\| {re.escape(name)} \| GPIO 2x10, (\d+)", t, re.M)[1])
-    net = {n: k for k, n in m.RIBBON.items()}
-    assert net["VCC"] == pin("TM1637 VCC, both displays") and net["GND"] == pin("TM1637 GND, RPM display")
-    assert net["CLK"] == pin("TM1637 CLK, both displays") and net["DO"] == pin("LM393 DO")
+    own = (Path(__file__).parent / "README.md").read_text()
+    printed = re.findall(r"^\| \**(\d+)\** \| \**(\d+)\** \| \w+ \|", own, re.M)
+    net = m.WIRES
+    assert {m.RIBBON[int(h)]: int(w) for h, w in printed} == net
+    assert net["VCC"] == pin("Display board VCC") and net["GND"] == pin("Display board GND")
+    assert net["CLK"] == pin("TM1637 CLK, both displays") and net["DO"] == pin("Flame sensors DO, in the case and outside")
     assert net["DIO1"] == pin("TM1637 DIO, RPM display") and net["DIO2"] == pin("TM1637 DIO, hours display")
 
 
