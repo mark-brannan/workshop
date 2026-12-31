@@ -44,7 +44,15 @@ def scad_mesh(scad: Path, *defines: str):
         stl = Path(d) / "m.stl"
         osc.run(scad, stl, *[a for kv in defines for a in ("-D", kv)])
         mesh = trimesh.load(stl)
-    osc.cleanup()
+    osc = OpenSCAD()
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            stl = Path(d) / "m.stl"
+            osc.run(scad, stl, *[a for kv in defines for a in ("-D", kv)])
+            mesh = trimesh.load(stl)
+    finally:
+        osc.cleanup()
+    return mesh
     return mesh
 
 

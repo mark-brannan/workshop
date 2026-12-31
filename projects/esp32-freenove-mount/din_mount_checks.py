@@ -51,17 +51,20 @@ def four_countersunk_clip_holes(base):
 
 CLIP_STL = HERE.parent / "din-rail-psu-mount" / "ref_din_clip_heat_insert.stl"
 # the clip turned, not mirrored: its x (hook 5, latch 56) along -Y, its flat face on the plate's back, body toward the rail
-CLIP_PLACE = "multmatrix([[0,-1,0,{x}],[-1,0,0,27.05],[0,0,-1,0],[0,0,0,1]])"
+HOOK_OFFSET = 5  # the clip's hook sits this far past its first hole row
+CLIP_PLACE = "multmatrix([[0,-1,0,{x}],[-1,0,0,{y}],[0,0,-1,0],[0,0,0,1]])"
 
 
 def clips_seat_and_line_up(base, tmp_path):
     clip = trimesh.load(CLIP_STL)
+    clip_ys = clip_list("clip_ys")
+    clip_y = clip_ys[0] + HOOK_OFFSET
     for x in clip_list("clip_xs"):
-        assert seated_overlap(tmp_path, base, clip, CLIP_PLACE.format(x=x)) < 0.01
+        assert seated_overlap(tmp_path, base, clip, CLIP_PLACE.format(x=x, y=clip_y)) < 0.01
         # a clip seated one plate-thickness off the face, or the wrong way round, would not touch: it must touch the back
         placed = clip.copy()
-        placed.apply_transform([[0, -1, 0, x], [-1, 0, 0, 27.05], [0, 0, -1, 0], [0, 0, 0, 1]])
+        placed.apply_transform([[0, -1, 0, x], [-1, 0, 0, clip_y], [0, 0, -1, 0], [0, 0, 0, 1]])
         assert np.isclose(placed.bounds[1][2], 0, atol=0.02)
-        for y in (22.05, -28.95):  # the plate's screw holes land on the clip's insert holes: open all the way down through both
+        for y in clip_ys:  # the plate's screw holes land on the clip's insert holes: open all the way down through both
             assert ray_hits(placed, (x, y, 20), (0, 0, -1)) == [] or ray_hits(placed, (x, y, 20), (0, 0, -1))[0][2] < 0.01
             assert len(ray_hits(placed, (x + 2.5, y, 20), (0, 0, -1))) > 0
