@@ -126,7 +126,7 @@ GPIO picks avoid the strapping pins (5, 12, 15) and GPIO 33, which symphony-halm
 | Supply 0 V (N2K NET-C) | power/N2K 4-pin, 1 | GND |
 | Supply +5 to 32 V (N2K NET-S) | power/N2K 4-pin, 2 | V+ |
 | N2K CAN_H, CAN_L | power/N2K 4-pin, 3, 4 | empty off N2K |
-| DS18B20 GND | 1-Wire 3-pin (not fitted from the factory), 1 | GND |
+| DS18B20 GND | 1-Wire 3-pin (screw terminals, soldered on by the owner), 1 | GND |
 | DS18B20 VDD | 1-Wire, 2 | 3V3 |
 | DS18B20 DQ | 1-Wire, 3 | GPIO 4, 2.2 k pull-up on the board |
 | SSD1306 GND, VCC, SCL, SDA | I2C 4-pin socket, 1, 2, 3, 4 | GND, 3V3, GPIO 22, GPIO 21 |
@@ -197,14 +197,18 @@ Source: [`panel-holes.drawio`](panel-holes.drawio). Numbered from the left, look
 
 | Hole | Connector | Why there |
 |---|---|---|
-| 1, high | Power: the SP13 2-pin now, an NMEA 2000 connector later | next to the HALMET's power/N2K block |
-| 2, low | Vent | its nut would foul the plate's front tab if it were a big one; a vent's is small |
-| 3, high | **9-pin A**, engine | nearest free hole to the A and D terminals |
-| 4, low | 3-pin, 1-Wire | in front of the 1-Wire header |
-| 5, high | **9-pin B**, 3.3 V | near the I2C socket and the display board, one hole away from A |
-| 6, low | Spare, plugged | |
+| 1, high | Power: the SP13 2-pin now, an NMEA 2000 connector later | nearest the power/N2K block, 38 mm |
+| 2, low | Spare, plugged | the best place for a later gland to the A and D terminals |
+| 3, high | **9-pin A**, engine | clears the plate; only 6 to 8 mm further from the A and D plugs than hole 2 |
+| 4, low | 3-pin, 1-Wire | right in front of its terminals, and the thinnest bundle for a low hole |
+| 5, high | **9-pin B**, 3.3 V | clears the plate; near I2C and the display board, one hole away from A |
+| 6, low | Vent, already there | shallow, no wires, and under the display tier where hands don't reach |
 
-Hole positions are read off the vendor's photos. Try each connector in its hole before soldering. The nut goes on from inside, so pass the soldered tails through the hole and the nut before crimping their ends.
+**Low holes are tight.** An SP13 reaches 13 mm behind the wall. In the model that runs into the plate's cable-tie staple behind each low hole, and into the plate's front edge. The high holes clear both. For the 3-pin in hole 4, cut off the staple behind it if it touches. The heights behind this are estimates, so the dry fit decides.
+
+**Hole 5 is under the display tier:** take the tier off, three screws, to tighten B's nut.
+
+Hole positions are read off the vendor's photos. Try each connector in its hole before soldering. The nut goes on from inside, so pass the soldered tails through the hole and the nut before connecting their far ends.
 
 All six are 13 mm and round, sold by Hat Labs as fitting an SP13. The SP13 is made for a hole with a flat ([`parts.md`](../../parts.md)), so hold the socket while its nut is tightened. Check that the N2K connector fits 13 mm before buying it.
 
@@ -214,7 +218,7 @@ The panel halves, in this order. Nothing outside the box has to be decided first
 
 **Pin numbers:** use the ones moulded on the insert. If there are none, mark a pin 1 on the solder side of both halves with the pair mated. The two halves mirror each other.
 
-**9-pin A, engine.** Ferrules into the HALMET's own screw plugs, no solder at that end.
+**9-pin A, engine.** The tails go into the HALMET's own screw plugs, no solder at that end. Ferrules only once it is permanent.
 
 | Pin | Signal | HALMET terminal |
 |---|---|---|
@@ -241,10 +245,10 @@ The panel halves, in this order. Nothing outside the box has to be decided first
 | 7, 8, 9 | Spare | a tail on each, capped | |
 
 - Pins 1 to 4 keep the I2C order of the [small sensor boxes](../small-box-sensors/).
-- Until the tee board arrives, crimp a 1x4 male Dupont plug on tails 1 to 4. It takes J702, so the OLED needs the splitter or stays unplugged.
+- **Permanent now:** the joints at the connector, soldered and heat-shrunk. **Temporary until the tee board arrives:** the inside ends of pins 1 to 4, on ready-made jumper leads into J702. No crimping until the permanent build (owner, 2026-12-30).
 - Pins 1 and 4 also power the flame pods, and pin 6 replaces the buzzer's own gland and its X1 plug.
 
-**3-pin, 1-Wire.** Solder the 3-pin header into J801 first; it is not fitted from the factory.
+**3-pin, 1-Wire.** J801 is empty from the factory; the owner has soldered screw terminals there (2026-12-30), so the tails screw in.
 
 | Pin | Signal | HALMET J801 |
 |---|---|---|
