@@ -87,9 +87,19 @@ jobs:
         env:
           PROJECTS: ${{ steps.pick.outputs.projects }}
           SYMPHONY_DIR: .symphony
+          COVERAGE_CORE: sysmon # the cheaper tracer on 3.12
         run: |
           read -ra projects <<<"$PROJECTS"
-          xvfb-run -a uv run pytest -q -rs --durations=25 tests "${projects[@]}"
+          xvfb-run -a uv run coverage run -m pytest -q -rs --durations=25 tests "${projects[@]}"
+          uv run coverage combine -q
+          uv run coverage xml -q -o coverage.xml
+      # On main too: main's report at a PR's merge base is what the total's delta is measured against.
+      - if: github.event_name == 'pull_request' || github.event_name == 'push'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage
+          path: coverage.xml
+          retention-days: 90
       - name: Build
         if: ${{ !cancelled() && steps.pick.outcome == 'success' }}
         env:
@@ -119,6 +129,17 @@ jobs:
           path: ${{ runner.temp }}/out
           # a plate whose parts have not changed writes nothing
           if-no-files-found: ${{ steps.pick.outputs.projects != '' && 'error' || 'ignore' }}
+
+  # Of the lines a pull request changes, the share the tests hit; the total's
+  # move against main's report at the merge base. A measurement, not a gate, so
+  # it stays out of ci-gate's needs.
+  coverage:
+    needs: build
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    uses: mark-brannan/.github/.github/workflows/coverage.yml@main
 
   # Refuses to call an empty PR green.
   nonempty:
