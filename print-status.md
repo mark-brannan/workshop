@@ -43,6 +43,7 @@ Problems are what went wrong on that job, once someone has seen it; blank is "no
 | [symphony-head-mirror](projects/symphony-head-mirror/) · [out](projects/symphony-head-mirror/out/) | outline drawn, not printed | | | DXF outline from tape and speed-square readings (commit 2d9a94b) |
 | [tool-caddy](projects/tool-caddy/) · [out](projects/tool-caddy/out/) | prototype, not printed | | | numbers owner-stated, not calipered (README) |
 | [workshop-relay-box](projects/workshop-relay-box/) · [out](projects/workshop-relay-box/out/) | first draft, not printed | | | not ready to print (README) |
+| [spool-dry-box](projects/spool-dry-box/) · [out](projects/spool-dry-box/out/) | draft, not cut | | | six acrylic panels, nothing to print; waits on spool count and sheet, then tape numbers (README) |
 
 ## Watched jobs
 
