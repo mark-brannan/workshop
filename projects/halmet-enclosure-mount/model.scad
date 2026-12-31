@@ -27,6 +27,9 @@ lid_col_y = 34;      // and across Y; keep the display clear of both
 wall_holes = [[-55, 26], [-33.5, 14], [-12.7, 26], [9.5, 14], [31, 26], [51.5, 14]];  // [x, height above the box's underside], left to right from outside; high and low by turns
 wall_hole_d = 13;    // vendor
 fitting_in = 13;     // an SP13 socket reaches this far in from the wall
+fitting_gap = 0.5;   // the plate's front edge is scooped this clear of the fittings in the low holes
+floor_t = 2.5;       // box floor thickness, guess
+box_w = 83;          // inside, wall to wall across Y (owner)
 
 /* [Rest posts: four no-hole posts on the long sides] */
 post_dx = 80;        // centre to centre along the length (photo 77 to 80)
@@ -296,6 +299,12 @@ module tab_bevel_cut() {
         [-frame_w/2 - 1, body_t + 1], [plate_y_lo - 0.1, body_t + 1]]);
 }
 
+// Round scoops in the front edge, open upward, where a low hole's fitting reaches over the plate.
+module fitting_scoops() {
+    for (h = wall_holes) translate([h[0], -box_w/2 - 1, h[1] - floor_t - boss_h]) rotate([-90, 0, 0])
+        cylinder(d = wall_hole_d + 2*fitting_gap, h = fitting_in + 1 + fitting_gap, $fn = 96);
+}
+
 // Z = 0 is the top of the rest posts; the holed bosses reach up into the pockets.
 module frame() {
     difference() {
@@ -308,6 +317,7 @@ module frame() {
         translate([support_xy[0], support_xy[1], -1]) cylinder(d = insert_d, h = body_t + 2);   // centre prop: through, insert from the top
         tie_channels();
         tab_bevel_cut();
+        fitting_scoops();
         if (recess > 0) recess_cut();
         translate([0, 0, body_t - relief_h]) linear_extrude(relief_h + 1) for (sx = [-1, 1], k = [-1, 0, 1]) scale([sx, 1]) translate([0, k*boss_pitch]) hull() {
             translate([boss_span/2 - slot_reach - slot_in, 0]) circle(d = relief_d);

@@ -163,7 +163,7 @@ def test_tie_staples_worked_from_above(frame):
 
 def test_ties_stand_at_the_high_holes_and_the_pads_clear_of_every_fitting(frame):
     holes, xs = LISTS["wall_holes"], LISTS["tie_bar_xs"]
-    z0 = -P["boss_h"] - 2.5  # the box's underside: floor, then a 2.5 wall (assembly.scad)
+    z0 = -P["boss_h"] - P["floor_t"]  # the box's underside
     high = [x for x, z in holes if z > 20]
     assert len(holes) == 6 and len(high) == 3
     assert all(min(abs(x - h) for x in xs) < 1 for h in high)
@@ -174,6 +174,17 @@ def test_ties_stand_at_the_high_holes_and_the_pads_clear_of_every_fitting(frame)
     assert len(v)
     for x, z in holes:
         assert np.hypot(v[:, 0] - x, v[:, 2] - (z + z0)).min() > r + 0.5, x
+
+
+def test_a_fitting_in_every_hole_clears_the_printed_plate(frame, tmp_path):
+    z0, y0 = -P["boss_h"] - P["floor_t"], -P["box_w"] / 2
+    sockets = trimesh.util.concatenate([
+        trimesh.creation.cylinder(radius=P["wall_hole_d"] / 2, segment=[(x, y0, z + z0), (x, y0 + P["fitting_in"], z + z0)])
+        for x, z in LISTS["wall_holes"]])
+    assert seated_overlap(tmp_path, frame, sockets, "translate([0, 0, 0])") == 0
+    for x, z in LISTS["wall_holes"]:
+        if z < 20:
+            assert top(frame, x, P["plate_y_lo"] + 2) >= 0.8  # the plate under it is still there
 
 
 def test_board_clear_of_the_left_fork_slots():

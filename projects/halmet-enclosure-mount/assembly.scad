@@ -6,7 +6,6 @@ part = "assembly";
 show = "frame";      // one component per run; assembly.py loops over them
 
 /* [Stand-ins: guesses unless marked] */
-floor_t = 2.5;       // guess
 wall_t = 2.5;        // guess
 hex_af = 5.5;        // M3 F/F standoff across flats (assumed)
 board_z = body_t + standoff_h;      // HALMET underside
