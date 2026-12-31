@@ -23,6 +23,11 @@ boss_d = 6;          // holed boss outside diameter (photo)
 lid_col_x = 68;      // lid-screw column in each corner, full height: inner edge along X (from the 158 x 90 outside, wall ~2.5)
 lid_col_y = 34;      // and across Y; keep the display clear of both
 
+/* [Holes in the gland-side wall: read off the vendor's photos, not measured] */
+wall_holes = [[-55, 26], [-33.5, 14], [-12.7, 26], [9.5, 14], [31, 26], [51.5, 14]];  // [x, height above the box's underside], left to right from outside; high and low by turns
+wall_hole_d = 13;    // vendor
+fitting_in = 13;     // an SP13 socket reaches this far in from the wall
+
 /* [Rest posts: four no-hole posts on the long sides] */
 post_dx = 80;        // centre to centre along the length (photo 77 to 80)
 post_dy = 70;        // centre to centre across the width (photo 67 to 69)
@@ -45,7 +50,7 @@ tie_chamfer = 0.5;   // the slot's roof meets its walls on a 45-degree chamfer
 tie_foot = 0.8;      // 45-degree chamfer at the foot of each leg, outside; the mouth faces stay plain, clear of the end bars' screw pockets
 tie_mouth = 0.5;     // the slot's mouths flare by this radius at the roof and walls, so the tie bends over a curve
 tie_bar_y = -27.7;   // staples along the gland-side edge, foot chamfer clear of the plate's front edge and the tab bevel
-tie_bar_xs = [-55, -33, -11, 11, 33, 55];  // evenly along the gland-side edge
+tie_bar_xs = [-55, -43.5, -12.7, 31, 41.5];  // gland side: one under each high hole, one on each rest-post pad (post_dx/2), slid outward off the low holes' fittings; none behind a low hole
 tie_end_ys = [-10.5, 10.5];  // loops on the left end, between bosses
 tie_right_ys = [-10.5];      // right end: the front one mirrors the left; the back one's place is the tier pad at (70, 10.85)
 tie_back = [[48, 34.2]];     // loops along the back edge, run along X, behind the OLED; foot chamfer clear of the rim
