@@ -4,13 +4,10 @@ from pathlib import Path
 
 import numpy as np
 import pyvista as pv
+from din_mount_clips import CLIP_RAIL_Y, CLIP_STL, CLIP_XS
 
 from shop.testing import scad_params
 
-CLIP_STL = Path(__file__).parent.parent / "din-rail-psu-mount" / "ref_din_clip_heat_insert.stl"
-CLIP_RAIL_Y = 27.05  # the clip's rail centre in its own model, x; it lands on y = 0 across the rail
-
-CLIP_XS = [-20.0, 20.0]
 # The clip is turned, not mirrored: its x (hook end 5, latch end 56) runs along -Y, its flat z = 0 face
 # against the plate's back, its body toward the rail (-Z). Hook ends up at +Y.
 CLIP_TURN = np.array([[0, -1, 0, 0], [-1, 0, 0, CLIP_RAIL_Y], [0, 0, -1, 0], [0, 0, 0, 1]], float)
