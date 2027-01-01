@@ -3,24 +3,19 @@
 Features are counted by vertical ray probes through the STL.
 """
 
-import re
 from pathlib import Path
 
 import numpy as np
 import pytest
 import trimesh
 from shop.scad import build_scad, find_openscad
-from shop.testing import ray_hits
+from shop.testing import ray_hits, scad_params
 
 HERE = Path(__file__).parent
 pytestmark = pytest.mark.skipif(find_openscad() is None, reason="openscad not found")
 
 
-def params(path: Path) -> dict[str, float]:
-    return {k: float(v) for k, v in re.findall(r"^(\w+)\s*=\s*([-\d.]+)\s*;", path.read_text(), re.M)}
-
-
-P = params(HERE / "model.scad")
+P = scad_params(HERE / "model.scad")
 L, W, T, EXT = P["plate_l"], P["plate_w"], P["plate_t"], P["ext"]
 TIE_Y = -W / 2 - EXT / 2
 SH_LEN = P["shelf_len"]
@@ -154,7 +149,7 @@ def gauge(tmp_path_factory):
 
 
 def test_gauge_is_the_mount_sliced_thin_with_the_same_holes(gauge):
-    G = params(HERE / "part-gauge.scad")
+    G = scad_params(HERE / "part-gauge.scad")
     GT, GR = G["gauge_t"], G["gauge_rise"]
     assert 0 < G["z_plate"] < T < G["z_wall"] < TOP  # one slice through the plate, one through the lip
     assert gauge.is_watertight and gauge.body_count == 1

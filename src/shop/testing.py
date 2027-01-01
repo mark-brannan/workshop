@@ -7,7 +7,9 @@ not packages, so tests load the sibling module by path under a unique name.
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
+import tempfile
 from pathlib import Path
 from types import ModuleType
 
@@ -21,6 +23,31 @@ def load_model(test_file: str | Path, name: str = "model") -> ModuleType:
     sys.modules[modname] = mod
     spec.loader.exec_module(mod)
     return mod
+
+
+def scad_params(*files: Path) -> dict[str, float]:
+    """The numbers .scad files set on their own lines (``name = 3.5;``), read as text; a later file wins."""
+    out = {}
+    for f in files:
+        out |= {k: float(v) for k, v in re.findall(r"^(\w+)\s*=\s*(-?[\d.]+)\s*;", Path(f).read_text(), re.M)}
+    return out
+
+
+def scad_mesh(scad: Path, *defines: str):
+    """The mesh OpenSCAD makes of ``scad`` with each ``name=value`` of ``defines`` set."""
+    import trimesh
+
+    from .scad import OpenSCAD
+
+    osc = OpenSCAD()
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            stl = Path(d) / "m.stl"
+            osc.run(scad, stl, *[a for kv in defines for a in ("-D", kv)])
+            mesh = trimesh.load(stl)
+    finally:
+        osc.cleanup()
+    return mesh
 
 
 def ray_hits(mesh, origin, direction) -> list[list[float]]:
