@@ -1,6 +1,6 @@
 """``shop``: the workshop on PATH.
 
-    shop build [projects/<slug> ...]   build every project, or the named ones (throwaway conflict check)
+    shop build [-j N] [projects/<slug> ...]   build every project, or the named ones, N at once (throwaway conflict check)
     shop gauge projects/<slug> "mount()" <z_plate> [<z_wall>]   a thin fit-check part sliced from the model
     shop plate plates/<name>.plate     many parts' STLs packed onto one K2 Plus plate (3MF)
     shop slice <asa|asa-cf|settings.3mf> <model.3mf> <outdir>   graft a shared profile's or a saved Orca project's settings
