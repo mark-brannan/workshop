@@ -1,3 +1,4 @@
+# throwaway conflict-sweep check, do not merge
 version = 1
 revision = 5
 requires-python = "==3.12.*"
